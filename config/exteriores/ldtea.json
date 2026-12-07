@@ -39,7 +39,8 @@
           ]
         ],
         "topo": 13.6,
-        "cor": "#eceae3"
+        "cor": "#eceae3",
+        "janelas": false
       },
       {
         "tipo": "abobada",
@@ -68,7 +69,8 @@
           6.36
         ],
         "topo": 19.2,
-        "cor": "#f1efe9"
+        "cor": "#f1efe9",
+        "janelas": false
       },
       {
         "tipo": "ripas",

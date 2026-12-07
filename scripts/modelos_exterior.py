@@ -96,7 +96,7 @@ class Exterior:
         self.predio, self.conv, self.features = predio, conv, []
         self.locais = []  # (polígono em metros da planta, base, topo, parte): apoio dos painéis
 
-    def peca(self, pontos, base, topo, cor, parte, furos=()):
+    def peca(self, pontos, base, topo, cor, parte, furos=(), janelas=True):
         base = max(0.0, base)
         if topo - base < .005:
             return
@@ -108,9 +108,12 @@ class Exterior:
                 return
             coords.append(ll + [ll[0]])
         self.locais.append((Polygon(pontos, [list(f) for f in furos]).buffer(0), base, topo, parte))
-        self.features.append({'type': 'Feature', 'properties': {
-            'tipo': 'exterior', 'predio': self.predio, 'parte': parte,
-            'base_m': round(base, 3), 'altura_m': round(topo, 3), 'cor_hex': cor},
+        props = {'tipo': 'exterior', 'predio': self.predio, 'parte': parte,
+                 'base_m': round(base, 3), 'altura_m': round(topo, 3), 'cor_hex': cor}
+        # Fachada cega (sem janelas de verdade): o mapa 3D não desenha as janelas genéricas nela.
+        if not janelas:
+            props['janelas'] = False
+        self.features.append({'type': 'Feature', 'properties': props,
             'geometry': {'type': 'Polygon', 'coordinates': coords}})
 
     # ------------------------------------------------------------ fachada
@@ -182,7 +185,7 @@ class Exterior:
         pts = retangulo(e['retangulo']) if 'retangulo' in e else [tuple(p) for p in e['poligono']]
         furos = [retangulo(f) if len(f) == 4 and not isinstance(f[0], list) else [tuple(p) for p in f]
                  for f in e.get('furos', [])]
-        self.peca(pts, e.get('base', 0.), e['topo'], e['cor'], e.get('parte', 'volume'), furos)
+        self.peca(pts, e.get('base', 0.), e['topo'], e['cor'], e.get('parte', 'volume'), furos, e.get('janelas', True))
 
     def fachada_entrada(self, e):
         """Vidros recuados sob a borda branca descendente da fachada da UAC."""

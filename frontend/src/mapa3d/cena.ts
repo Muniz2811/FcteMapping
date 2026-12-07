@@ -10,7 +10,7 @@
    - antialiasing (MSAA) e resolução até 2x, que baixa sozinha se o quadro ficar lento; o quadro só é redesenhado quando algo muda, com o
      vento a 30 quadros por segundo quando ninguém está mexendo. */
 import {MODO_LEVE} from '../shared/modo.ts';
-import {alturaEm, relevarGeometria, relevarPosicoes} from './relevo.ts';
+import {alturaEm, chaoEmCamadas, relevarAndar, relevarGeometria, relevarLinhas} from './relevo.ts';
 import {nevoaDaBorda} from './nevoa.ts';
 import * as THREE from 'three';
 import {MapControls} from 'three/examples/jsm/controls/MapControls.js';
@@ -464,17 +464,22 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   // 2,5 m abaixo: a grade é mais grossa que o chão e, nos vales, passaria por cima dele
   const fundo = new THREE.Mesh(relevarGeometria(new THREE.PlaneGeometry(9000, 9000, 300, 300).rotateX(-Math.PI / 2).translate(0, -2.5, 0)), toon({color: '#a5be72'}, {escala: .012, forca: .22, tracos: .06}));
   fundo.receiveShadow = true;
+  fundo.renderOrder = -3;   // antes do chão em camadas, que testa a profundidade contra ele
   cena.add(fundo);
 
   const solo = malha(geo.solo, toon({vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1}, {escala: .06, forca: .16, tracos: .07}));
-  // relevo: o chão e as marcas são polígonos grandes; subdivididos, acompanham o terreno
-  solo.geometry = relevarGeometria(solo.geometry, 10);
+  // relevo: o chão e as marcas são polígonos grandes; subdivididos, acompanham o terreno. Com relevo,
+  // o chão é pintado em camadas (grama, vias, calçadas, marcas): nenhum caminho some sob a grama.
+  solo.geometry = relevarGeometria(solo.geometry, 6, true);
+  const profundidadeDoChao = chaoEmCamadas(solo, -2);
+  if (profundidadeDoChao) cena.add(profundidadeDoChao);
   solo.receiveShadow = true;
   cena.add(solo);
   const matMarcas = new THREE.MeshBasicMaterial({vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
   matMarcas.onBeforeCompile = (s) => comTinta(s);
   const marcas = malha(geo.marcas, matMarcas);
-  marcas.geometry = relevarGeometria(marcas.geometry, 10);
+  marcas.geometry = relevarGeometria(marcas.geometry, 6, true);
+  chaoEmCamadas(marcas, -1, false);
   cena.add(marcas);
 
   const matPredios = new THREE.MeshToonMaterial({gradientMap: GRADIENTE, vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1});
@@ -515,8 +520,10 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   cena.add(predios);
 
   const gLinhas = new THREE.BufferGeometry();
-  gLinhas.setAttribute('position', new THREE.BufferAttribute(geo.linhas, 3));
-  relevarGeometria(gLinhas);
+  // contornos rentes ao chão seguem o terreno em pedaços (relevo.ts); os do alto sobem inteiros
+  const contornos = relevarLinhas(geo.linhas);
+  gLinhas.setAttribute('position', new THREE.BufferAttribute(contornos.pos, 3));
+  gLinhas.computeBoundingSphere();
   const materialLinha = new THREE.LineBasicMaterial({color: '#4a3426', transparent: true, opacity: .55});
   const linhas: THREE.LineSegments = new THREE.LineSegments(gLinhas, materialLinha);
   cena.add(linhas);
@@ -742,10 +749,10 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     predios.material = id ? [matPredios] : matPredios;
     linhas.material = id ? [materialLinha] : materialLinha;
     recortar(predios.geometry, geo.predios.idx.length, ocultas.map(f => [f.inicio, f.fim]));
-    recortar(linhas.geometry, geo.linhas.length / 3, ocultas.map(f => [f.linhaInicio, f.linhaFim]));
+    recortar(linhas.geometry, contornos.pos.length / 3, ocultas.map(f => [contornos.indice[f.linhaInicio], contornos.indice[f.linhaFim]]));
     if (buffers) {
       coresOriginais = buffers.cor;
-      posicoesOriginais = relevarPosicoes(buffers.pos);
+      posicoesOriginais = relevarAndar(buffers.pos);   // o andar sobe inteiro: o terreno não atravessa o piso
       piso = malha({...buffers, cor: buffers.cor.slice(), pos: posicoesOriginais.slice()}, matPiso);
       // O andar novo sobe até o lugar (animação curta, sem com movimento reduzido).
       if (!REDUZIDO) { piso.position.y = -3.2; animPiso = performance.now(); }

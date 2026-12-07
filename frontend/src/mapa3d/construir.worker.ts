@@ -484,14 +484,21 @@ self.onmessage = async ({data}) => {
     // dos prédios não tem as vidraças modeladas e ficava um bloco preto à noite.
     predios.brilho = ['janela', 'vidro', 'entrada-vidro', 'entrada-porta-vidro'].includes(parte) ? 1
       : parte === 'detalhe' && (p.cor_hex === '#d9dcd8' || p.cor_hex === '#f6f3e8') ? 2
-      : ['corpo', 'conteiner', 'torre', 'parede'].includes(parte) && grande ? 3 : 0;
+      : ['corpo', 'conteiner', 'torre', 'parede'].includes(parte) && grande && p.janelas !== false ? 3 : 0;   // janelas: false = fachada cega
     for (const pol of aneis(f.geometry)) prisma(predios, linhas, pol, base, topo, cor, [cor[0] * 1.04, cor[1] * 1.03, cor[2] * 1.0], id, grande);
     predios.brilho = 0;
   }
+  // Polígono do OSM que cai dentro de uma peça alta de um modelo detalhado é duplicata (ex.: um bloco
+  // num "furo" de pátio da relação da UED, já modelado como os sanitários): o bloco genérico, bege e com
+  // janelas desenhadas, aparecia por cima do modelo e nem sumia ao abrir o mapa interno.
+  const pecasAltas = (exteriores?.features || []).filter((f) => Number(f.properties.altura_m) - (Number(f.properties.base_m) || 0) > 3)
+    .flatMap((f) => aneis(f.geometry).map((pol) => pol[0]).filter(Boolean));
   for (const f of campus?.features || []) {
     const p = f.properties;
     const chave = String(p.predio || p.id);
     if (p.tipo !== 'predio' || comExterior.has(chave)) continue;
+    const contorno = aneis(f.geometry)[0]?.[0];
+    if (contorno && pecasAltas.some((anel) => contem(anel, centroAnel(contorno)))) continue;
     registrar(chave);
     const id = idPredio(chave, String(p.nome || chave));
     predios.brilho = 3;

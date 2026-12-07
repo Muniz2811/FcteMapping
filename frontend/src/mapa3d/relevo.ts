@@ -131,16 +131,49 @@ function subdividir(g: THREE.BufferGeometry, maximo: number): THREE.BufferGeomet
 }
 
 /** Levanta cada vértice pela altura do chão onde ele está (geometria em coordenadas do mundo).
-    Com `maximo`, subdivide antes (para chão e marcas, que são polígonos grandes). */
-export function relevarGeometria(g: THREE.BufferGeometry, maximo = 0): THREE.BufferGeometry {
+    Com `maximo`, subdivide antes (para chão e marcas, que são polígonos grandes). Com `camadas`,
+    ordena os triângulos pelo nível original (grama .06, asfalto .09, calçada .12): ver chaoEmCamadas. */
+export function relevarGeometria(g: THREE.BufferGeometry, maximo = 0, camadas = false): THREE.BufferGeometry {
   if (!grade) return g;
   const r = maximo > 0 ? subdividir(g, maximo) : g;
   const p = r.getAttribute('position') as THREE.BufferAttribute;
+  if (camadas) {
+    const niveis = new Float32Array(p.count);
+    for (let i = 0; i < p.count; i++) niveis[i] = p.getY(i);
+    ordenarPorCamada(r, niveis);
+  }
   for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + alturaEm(p.getX(i), p.getZ(i)));
   p.needsUpdate = true;
   r.computeBoundingSphere();
   r.computeBoundingBox();
   return r;
+}
+
+/** Linhas de contorno (pares de pontos): as que correm rente ao chão (até 0,6 m) e são longas são
+    divididas em pedaços de até `maximo` m antes de subir, para não cortarem o terreno em linha reta
+    (no plano, a grama escondia o contorno das bases baixas; no relevo, ele aparecia por cima). */
+export function relevarLinhas(pos: Float32Array, maximo = 6): {pos: Float32Array; indice: Uint32Array} {
+  // indice[v]: onde o vértice v da entrada começa na saída (as faixas de cada prédio, que escondem o
+  // contorno quando o mapa interno abre, contam vértices); indice[total] é o novo total.
+  const total = pos.length / 3, indice = new Uint32Array(total + 1);
+  if (!grade) { for (let v = 0; v <= total; v++) indice[v] = v; return {pos, indice}; }
+  const saida: number[] = [];
+  for (let i = 0; i + 5 < pos.length; i += 6) {
+    indice[i / 3] = saida.length / 3;
+    const ax = pos[i], ay = pos[i + 1], az = pos[i + 2], bx = pos[i + 3], by = pos[i + 4], bz = pos[i + 5];
+    const len = Math.hypot(bx - ax, bz - az);
+    const n = ay < .6 && by < .6 && len > maximo ? Math.ceil(len / maximo) : 1;
+    // abaixo do nível da grama (.06), o plano escondia o contorno; no relevo ele desce um pouco mais
+    const sob = ay < .06 && by < .06 ? .3 : 0;
+    for (let k = 0; k < n; k++) {
+      const t0 = k / n, t1 = (k + 1) / n;
+      const x0 = ax + (bx - ax) * t0, z0 = az + (bz - az) * t0, x1 = ax + (bx - ax) * t1, z1 = az + (bz - az) * t1;
+      saida.push(x0, ay + (by - ay) * t0 + alturaEm(x0, z0) - sob, z0, x1, ay + (by - ay) * t1 + alturaEm(x1, z1) - sob, z1);
+    }
+    indice[i / 3 + 1] = saida.length / 3 - 1;
+  }
+  indice[total] = saida.length / 3;
+  return {pos: new Float32Array(saida), indice};
 }
 
 /** Instâncias (árvores, postes, poços de luz): sobe cada uma pela altura do chão no seu pé. */
@@ -159,10 +192,63 @@ export function relevarInstancias(im: THREE.InstancedMesh): void {
 /** Ponto local [x, z] -> altura do chão; atalho para LngLat. */
 export const alturaNoLngLat = (p: LngLat): number => { const [x, z] = paraLocal(p); return alturaEm(x, z); };
 
+/** Andar aberto do mapa interno: sobe inteiro, plano, até a maior altura do terreno sob o prédio
+    (vértices e uma grade de 3 m na área dele). Subir vértice a vértice deixava o piso abaixo da grama
+    onde o terreno ondula entre os cantos dos polígonos, e uma faixa de grama cruzava as salas. */
+export function relevarAndar(pos: Float32Array): Float32Array {
+  const r = pos.slice();
+  if (!grade || !r.length) return r;
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, topo = -Infinity;
+  for (let i = 0; i < r.length; i += 3) {
+    x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 2]); z1 = Math.max(z1, r[i + 2]);
+    topo = Math.max(topo, alturaEm(r[i], r[i + 2]));
+  }
+  for (let x = x0; x <= x1; x += 3) for (let z = z0; z <= z1; z += 3) topo = Math.max(topo, alturaEm(x, z));
+  topo += .03;
+  for (let i = 1; i < r.length; i += 3) r[i] += topo;
+  return r;
+}
+
 /** Mesmo que relevarGeometria, direto num Float32Array de posições (x, y, z): devolve uma cópia. */
 export function relevarPosicoes(pos: Float32Array): Float32Array {
   const r = pos.slice();
   if (!grade) return r;
   for (let i = 0; i < r.length; i += 3) r[i + 1] += alturaEm(r[i], r[i + 2]);
   return r;
+}
+
+/* Camadas do chão sobre o relevo. Grama, asfalto, calçada e marcas ficam a poucos centímetros uma
+   da outra; cada camada é subdividida à parte e, numa encosta (e na borda do patamar plano sob cada
+   prédio), as aproximações do terreno diferem mais que isso: a grama passava por cima dos caminhos.
+   Solução de pintor: os triângulos do chão vão em ordem de camada (o nível original de cada um,
+   antes do relevo) e o chão é desenhado primeiro, sem gravar profundidade (chaoEmCamadas). A camada
+   de cima sempre cobre a de baixo; prédios, árvores e carros vêm depois e ficam por cima. */
+export function ordenarPorCamada(g: THREE.BufferGeometry, niveis: Float32Array): void {
+  if (!g.index) return;
+  const idx = g.index.array as ArrayLike<number>, n = idx.length / 3;
+  const tri = new Array<number>(n), nivel = new Float32Array(n);
+  for (let t = 0; t < n; t++) {
+    tri[t] = t;
+    nivel[t] = Math.max(niveis[idx[t * 3]], niveis[idx[t * 3 + 1]], niveis[idx[t * 3 + 2]]);   // canteiros elevados ficam por cima
+  }
+  tri.sort((a, b) => nivel[a] - nivel[b] || a - b);   // estável: mantém a ordem dentro da camada
+  const novo = new (idx instanceof Uint16Array ? Uint16Array : Uint32Array)(idx.length);
+  tri.forEach((t, k) => { novo[k * 3] = idx[t * 3]; novo[k * 3 + 1] = idx[t * 3 + 1]; novo[k * 3 + 2] = idx[t * 3 + 2]; });
+  g.setIndex(new THREE.BufferAttribute(novo, 1));
+}
+
+/** Chão em camadas: a cor é pintada antes de tudo (ordem), sem gravar profundidade, com os
+    triângulos já ordenados. Devolve a passada só de profundidade (sem cor), para pôr na cena logo
+    depois: o que fica abaixo do chão (bases baixas de praça, por exemplo) continua escondido como
+    no mapa plano, e prédios, árvores e carros testam contra ela normalmente. */
+export function chaoEmCamadas(malha: THREE.Mesh, ordem: number, comProfundidade = true): THREE.Mesh | null {
+  if (!grade) return null;
+  (malha.material as THREE.Material).depthWrite = false;
+  malha.renderOrder = ordem;
+  if (!comProfundidade) return null;
+  const profundidade = new THREE.Mesh(malha.geometry, new THREE.MeshBasicMaterial({colorWrite: false}));
+  profundidade.renderOrder = -.5;   // depois das cores do chão e das marcas, antes do resto
+  profundidade.matrixAutoUpdate = false;
+  profundidade.name = 'chao-profundidade';
+  return profundidade;
 }

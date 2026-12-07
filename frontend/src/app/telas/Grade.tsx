@@ -101,7 +101,9 @@ async function emJpegSePreciso(f: File): Promise<File> {
 }
 
 function ComoTrazer() {
-  const [modo, setModo] = useState<'digitar' | 'foto' | 'doc'>('digitar');
+  // Quem volta com grade já lida quer reenviar o comprovante: já começa em "Foto ou print".
+  const jaLida = lerGrade().some((a) => a.codigo);
+  const [modo, setModo] = useState<'digitar' | 'foto' | 'doc'>(jaLida ? 'foto' : 'digitar');
   const [lendo, setLendo] = useState(false);
   const [erro, setErro] = useState('');
   const entrada = useRef<HTMLInputElement>(null);
@@ -143,8 +145,9 @@ function ComoTrazer() {
   return (
     <Passo passo={1} titulo="Como trago sua grade?" subtitulo="Com ela eu aviso da próxima aula e já deixo a rota pronta."
            rodape={<><Botao bloco disabled={lendo} onClick={continuar}>{lendo ? 'Lendo o comprovante…' : modo === 'digitar' ? 'Continuar' : modo === 'foto' ? 'Escolher imagem' : 'Escolher PDF'}</Botao>
-             <Botao tipo="texto" onClick={() => { cancelar.current?.abort(); irDepoisDaIntro(); }}>Agora não</Botao></>}>
+             <Botao tipo="texto" onClick={() => { cancelar.current?.abort(); if (jaLida) voltar('grade/semana'); else irDepoisDaIntro(); }}>{jaLida ? 'Voltar' : 'Agora não'}</Botao></>}>
       {/* LGPD: o que acontece com o arquivo aparece antes de escolher, não depois (#132). */}
+      {jaLida && modo !== 'digitar' && <p className="nota-sutil" role="note">As aulas do comprovante anterior serão trocadas pelas do novo. As que você digitou ficam.</p>}
       {modo !== 'digitar' && <p className="nota-sutil aviso-privacidade" role="note"><strong>Antes de escolher o arquivo: </strong>prefira o comprovante de matrícula, não o histórico. Ele é lido e descartado na hora, sem ficar guardado no servidor. Fico só com disciplina, turma, horário e sala; nome, matrícula, CPF e notas são ignorados.</p>}
       <div className="lista-opcoes">
         <Opcao figura="grade/digitar" titulo="Digitar disciplinas" texto="Nome, dias, horário e sala. Eu acho a sala no mapa." ativo={modo === 'digitar'} onClick={() => setModo('digitar')} />
@@ -237,6 +240,10 @@ function Semana() {
         </section>
       ))}
       <Botao tipo="secundario" bloco icone="acoes/aproximar" onClick={() => setEditando(novaAula())}>Adicionar aula</Botao>
+      {/* Semestre novo, troca de turma ou leitura errada: dá para mandar o comprovante de novo a qualquer hora. */}
+      <Botao tipo="secundario" bloco icone="sistema/grade" onClick={() => irPara('grade/como')}>
+        {grade.some((a) => a.codigo) ? 'Enviar comprovante de novo' : 'Enviar comprovante'}
+      </Botao>
       {alertas.porDia.size > 0 && <p className="fonte">{`Alertas do RUmo (Grupo 04) com o calendário 2026.2 e os horários do RU${alertas.fonte ? ` · ${alertas.fonte}` : ''}.`}</p>}
       {grade.length > 0 && <div className="nota-milton"><Milton tamanho={36} seguir={false} petAntes="bia" /><p>Mostro a próxima aula no mapa, com a rota pronta.</p></div>}
       {editando && <EditarAula aula={editando} aoFechar={() => setEditando(null)} aoSalvar={salvar}

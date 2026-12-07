@@ -29,11 +29,11 @@ def run(corpo: str):
     return json.loads(r.stdout)
 
 
-def dia(pedido_texto, grade=GRADE, eventos=()):
+def dia(pedido_texto, grade=GRADE, eventos=(), clima=None):
     return run(f'''
 const agora = new Date(2026, 11, 7, 20, 0);   // segunda, 07/12/2026, à noite
 const pedido = m.interpretarPedidoDia({json.dumps(pedido_texto)}, agora);
-const plano = pedido && m.montarDia({{grade: {json.dumps(grade)}, pedido, refeicoes: {json.dumps(RU)}, pratos: {{almoco: 'Lasanha de frango', jantar: 'Strogonoff'}}, eventos: {json.dumps(list(eventos))}}});
+const plano = pedido && m.montarDia({{grade: {json.dumps(grade)}, pedido, refeicoes: {json.dumps(RU)}, pratos: {{almoco: 'Lasanha de frango', jantar: 'Strogonoff'}}, eventos: {json.dumps(list(eventos))}, clima: {json.dumps(clima)}}});
 console.log(JSON.stringify({{pedido, plano, resumo: plano && m.resumoParaFala(plano)}}));
 ''')
 
@@ -88,7 +88,7 @@ def test_sem_grade_e_dia_livre():
 
 def test_resumo_para_a_fala_leva_so_o_que_o_cartao_mostra():
     r = dia('como vai ser meu dia amanhã')['resumo']
-    assert set(r) == {'rotulo', 'dia_semana', 'livre', 'sem_grade', 'aulas', 'buracos', 'extras'}
+    assert set(r) == {'rotulo', 'dia_semana', 'livre', 'sem_grade', 'aulas', 'buracos', 'extras', 'clima'}
     assert r['aulas'][0] == {'nome': 'Cálculo 1', 'inicio': '08:00', 'fim': '09:50', 'local': 'UED · S10'}
     assert r['buracos'][0]['inicio'] == '09:50' and 'predio' not in json.dumps(r)
 
@@ -98,3 +98,23 @@ def test_jantar_mostra_o_prato_do_jantar_e_nao_o_do_almoco():
     buraco = next(b for b in dia('como vai ser meu dia amanhã', grade=grade)['plano']['blocos'] if b['tipo'] == 'buraco')
     ru = buraco['sugestoes'][0]
     assert ru['titulo'] == 'Jantar no RU' and 'Strogonoff' in ru['detalhe'] and 'Lasanha' not in ru['detalhe']
+
+
+CHUVA_A_TARDE = {'rotulo': 'Chuva moderada', 'tipo': 'chuva', 'min': 18.4, 'max': 26.2, 'chuva': 80,
+                 'horas': [{'hora': h, 'chuva': 80 if 10 <= h <= 13 else 10, 'temp': 22} for h in range(24)]}
+
+
+def test_clima_entra_no_cartao_tira_o_ar_livre_na_chuva_e_vai_para_a_fala():
+    r = dia('como vai ser meu dia amanhã', clima=CHUVA_A_TARDE)
+    plano, resumo = r['plano'], r['resumo']
+    assert plano['clima'] == {'rotulo': 'Chuva moderada', 'icone': '🌧️', 'min': 18, 'max': 26, 'chuva': 80}
+    buraco = next(b for b in plano['blocos'] if b['tipo'] == 'buraco')    # 09:50–12:10, chuva às 10h–13h
+    assert buraco['chuva'] == 80 and 'descanso' not in [s['tipo'] for s in buraco['sugestoes']]
+    assert next(b for b in plano['blocos'] if b['tipo'] == 'chegada')['chuva'] == 10
+    assert 'guarda-chuva' in plano['fala'] and '18°' in plano['fala']
+    assert resumo['clima']['chuva'] == 80 and resumo['buracos'][0]['chuva'] == 80
+
+
+def test_sem_previsao_o_cartao_segue_sem_clima():
+    plano = dia('como vai ser meu dia amanhã')['plano']
+    assert 'clima' not in plano and '°' not in plano['fala']

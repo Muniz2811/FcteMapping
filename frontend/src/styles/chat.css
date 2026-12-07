@@ -596,5 +596,9 @@ a.as-dia-cartao:hover .as-dia-seta, a.as-dia-sug:hover .as-dia-seta, a.as-dia-ca
 .as-dia [data-revela].revelado { animation:dia-entra .55s var(--mola) both; animation-delay:calc(var(--k, 0) * 70ms); }
 .as-dia ol[data-revela].revelado { animation:none; opacity:1; }
 .as-dia-linha > li.revelado::before { animation:etiqueta-entra .45s var(--mola) both; animation-delay:calc(var(--k, 0) * 70ms + .12s); }
+.as-dia-clima { display:flex; align-items:center; gap:8px; margin:-2px 0 10px; padding:6px 10px; border-radius:var(--r-pill); background:var(--superficie); border:1px solid var(--linha); font-size:var(--t-xs); color:var(--suave); }
+.as-dia-clima > span:first-child { font-size:16px; }
+.as-dia-clima strong { color:var(--tinta, inherit); font-weight:var(--peso-forte); }
+.as-dia-chuva { display:block; color:var(--azul-700) !important; font-weight:var(--peso-medio); }
 .as-dia-fala { margin-bottom:8px; animation:conteudo-entra .4s var(--mola) both; }
 @keyframes dia-entra { from { opacity:0; transform:translateY(14px) scale(.98); } to { opacity:1; transform:none; } }

@@ -467,6 +467,18 @@ class BuracoResumo(BaseModel):
     inicio: str = Field(pattern=r'^\d{2}:\d{2}$')
     fim: str = Field(pattern=r'^\d{2}:\d{2}$')
     sugestoes: list[str] = Field(default_factory=list, max_length=5)
+    chuva: int | None = Field(default=None, ge=0, le=100)
+
+
+class ClimaResumo(BaseModel):
+    """Previsão do dia (Open-Meteo, lida pelo app): condição, temperaturas e chance de chuva."""
+    model_config = ConfigDict(extra='forbid')
+    rotulo: str = Field(max_length=40)
+    min: int = Field(ge=-10, le=50)
+    max: int = Field(ge=-10, le=50)
+    chuva: int = Field(ge=0, le=100)
+    chuva_chegada: int | None = Field(default=None, ge=0, le=100)
+    chuva_saida: int | None = Field(default=None, ge=0, le=100)
 
 
 class DiaResumo(BaseModel):
@@ -480,6 +492,7 @@ class DiaResumo(BaseModel):
     aulas: list[AulaResumo] = Field(default_factory=list, max_length=12)
     buracos: list[BuracoResumo] = Field(default_factory=list, max_length=12)
     extras: list[str] = Field(default_factory=list, max_length=6)
+    clima: ClimaResumo | None = None
 
 
 class FalaDiaInput(BaseModel):
@@ -493,7 +506,9 @@ Você escreve a fala de abertura do cartão "seu dia" do app do campus FCTE/UnB 
 já mostra cada aula, trajeto e sugestão: a fala não lista tudo. Em português, de 20 a 45 palavras, 1 ou 2 frases,
 com o jeito do guia. Diga como começa o dia, destaque o maior intervalo e uma ou duas ideias para ele.
 Use SOMENTE as aulas, horários, locais e sugestões do JSON; não invente horários, salas, pratos nem eventos.
-Escreva horários como 8h ou 9h50. Se não houver aula, anime a pessoa para o dia livre. Sem listas e sem títulos."""
+Escreva horários como 8h ou 9h50. Se não houver aula, anime a pessoa para o dia livre. Sem listas e sem títulos.
+Se houver previsão do tempo, inclua-a numa frase curta com as temperaturas: chuva provável (50% ou mais) pede guarda-chuva
+e lugares cobertos; calor de 31° ou mais pede água; frio de 14° ou menos pede casaco. Use só os números do JSON."""
 
 _HORA_FALA = re.compile(r'\b(\d{1,2})(?:h(\d{2})?|:(\d{2}))\b')
 

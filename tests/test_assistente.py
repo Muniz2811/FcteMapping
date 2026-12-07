@@ -342,3 +342,13 @@ def test_fala_do_dia_com_hora_inventada_ou_sem_llm_fica_com_o_texto_por_regras(c
         assert c.post('/api/dia/fala', json={'dia': DIA}).status_code == 204
     with chat(transport, chat_llm_key='sk-teste') as c:   # resumo fora do formato
         assert c.post('/api/dia/fala', json={'dia': {**DIA, 'aulas': [{'nome': 'x', 'inicio': '8h', 'fim': '9h'}]}}).status_code == 422
+
+
+def test_fala_do_dia_aceita_o_clima_no_resumo(chat):
+    transport, chamadas = rumo_e_llm(llm_respostas=['Amanhã às 8h com chuva (70%) e 18° a 26°: leva guarda-chuva e aproveita a biblioteca!'])
+    dia = {**DIA, 'clima': {'rotulo': 'Chuva moderada', 'min': 18, 'max': 26, 'chuva': 70, 'chuva_chegada': 40, 'chuva_saida': 70},
+           'buracos': [{**DIA['buracos'][0], 'chuva': 70}]}
+    with chat(transport, chat_llm_key='sk-teste') as c:
+        r = c.post('/api/dia/fala', json={'dia': dia})
+    assert r.status_code == 200 and 'guarda-chuva' in r.json()['fala']
+    assert 'Chuva moderada' in json.dumps(chamadas[-1][1], ensure_ascii=False)

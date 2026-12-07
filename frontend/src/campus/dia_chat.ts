@@ -2,7 +2,8 @@
    (app/dia.ts) e calcula os minutos a pé com o motor de rotas do mapa. A fala do guia vem depois,
    do Gemini (/api/dia/fala), com o texto por regras valendo enquanto isso ou se ele não responder. */
 import {lerGrade} from '../app/grade.ts';
-import {LUGARES, PARADAS, montarDia, resumoParaFala, type Bloco, type EventoDia, type PlanoDia, type RefeicaoDia} from '../app/dia.ts';
+import {LUGARES, PARADAS, montarDia, resumoParaFala, type Bloco, type ClimaDia, type EventoDia, type PlanoDia, type RefeicaoDia} from '../app/dia.ts';
+import {climaDoCodigo} from './sol.ts';
 import {minutosAPe} from './navegacao_chat.ts';
 import type {Alvo} from './rotas.ts';
 import {guia} from '../pets/guia.ts';
@@ -21,6 +22,34 @@ async function ru(data: string): Promise<{refeicoes: RefeicaoDia[]; pratos: Reco
   const [almoco, jantar] = await Promise.all([uma('almoco'), uma('jantar')]);
   const principal = (d: typeof almoco) => d?.cardapio?.itens?.find((i) => i.categoria === 'principal')?.nome || '';
   return {refeicoes: almoco?.refeicoes || jantar?.refeicoes || [], pratos: {almoco: principal(almoco), jantar: principal(jantar)}};
+}
+
+// Previsão do Open-Meteo: a mesma que o mapa já guardou (clima.ts, fcte-clima-v1) se tiver até 3 h;
+// senão busca de novo, só com o que o cartão usa.
+const URL_PREVISAO = 'https://api.open-meteo.com/v1/forecast?latitude=-15.989&longitude=-48.044'
+  + '&hourly=temperature_2m,precipitation_probability,weather_code'
+  + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&forecast_days=7';
+interface Previsao {daily?: {time: string[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max: (number | null)[]};
+  hourly?: {time: string[]; temperature_2m: number[]; precipitation_probability: (number | null)[]}}
+
+async function clima(data: string): Promise<ClimaDia | null> {
+  let json: Previsao | null = null;
+  try {
+    const guardado = JSON.parse(localStorage.getItem('fcte-clima-v1') || 'null') as {quando: number; json: Previsao} | null;
+    if (guardado && Date.now() - guardado.quando < 3 * 3600e3 && guardado.json?.daily?.time?.includes(data)) json = guardado.json;
+  } catch { /* sem cache */ }
+  if (!json) {
+    try {
+      const r = await fetch(URL_PREVISAO, {cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'});
+      json = r.ok ? await r.json() as Previsao : null;
+    } catch { json = null; }
+  }
+  const d = json?.daily, i = d?.time.indexOf(data) ?? -1;
+  if (!d || i < 0) return null;
+  const c = climaDoCodigo(d.weather_code[i]);
+  const h = json!.hourly;
+  const horas = h ? h.time.flatMap((t, k) => (t.startsWith(data) ? [{hora: Number(t.slice(11, 13)), chuva: h.precipitation_probability[k] ?? 0, temp: h.temperature_2m[k]}] : [])) : [];
+  return {rotulo: c.rotulo, tipo: c.tipo, min: d.temperature_2m_min[i], max: d.temperature_2m_max[i], chuva: d.precipitation_probability_max[i] ?? 0, horas};
 }
 
 async function eventos(): Promise<EventoDia[]> {
@@ -65,8 +94,8 @@ async function tempos(plano: PlanoDia): Promise<void> {
 }
 
 export async function prepararDia(pedido: {data: string; rotulo: string; dia: number}): Promise<PlanoDia> {
-  const [cardapio, lista] = await Promise.all([ru(pedido.data), eventos()]);
-  const plano = montarDia({grade: lerGrade(), pedido, refeicoes: cardapio.refeicoes, pratos: cardapio.pratos, eventos: lista});
+  const [cardapio, lista, previsao] = await Promise.all([ru(pedido.data), eventos(), clima(pedido.data)]);
+  const plano = montarDia({grade: lerGrade(), pedido, refeicoes: cardapio.refeicoes, pratos: cardapio.pratos, eventos: lista, clima: previsao});
   // Os lugares das sugestões existem nas plantas atuais? Se o mapa mudar, a sugestão fica sem rota.
   await tempos(plano);
   return plano;

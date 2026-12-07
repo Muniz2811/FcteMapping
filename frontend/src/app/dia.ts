@@ -26,17 +26,56 @@ export const PARADAS: {nome: string; lngLat: [number, number]}[] = [
 export const ONIBUS_CHEGADA = 'https://www.google.com/maps/dir/?api=1&destination=-15.9893,-48.0445&travelmode=transit';
 export const ONIBUS_SAIDA = 'https://www.google.com/maps/dir/?api=1&origin=-15.9893,-48.0445&travelmode=transit';
 
+/** Previsão do dia (Open-Meteo, já convertida pelo chat): resumo e chance de chuva por hora. */
+export interface ClimaDia {rotulo: string; tipo: string; min: number; max: number; chuva: number; horas: {hora: number; chuva: number; temp: number}[]}
+export interface ClimaPlano {rotulo: string; icone: string; min: number; max: number; chuva: number}
+
 export type TipoSugestao = 'ru' | 'estudo' | 'lanche' | 'descanso' | 'evento';
 export interface Sugestao {tipo: TipoSugestao; titulo: string; detalhe: string; lugar?: Lugar; url?: string; minutos?: number | null}
 export type Bloco =
-  | {tipo: 'chegada'; hora: string; minutos?: number | null; parada?: string; onibus: string}
+  | {tipo: 'chegada'; hora: string; minutos?: number | null; parada?: string; onibus: string; chuva?: number}
   | {tipo: 'aula'; inicio: string; fim: string; nome: string; local: string; predio: string; sala: string}
   | {tipo: 'trajeto'; de: string; para: string; minutos?: number | null; origem: string; destino: string}
-  | {tipo: 'buraco'; inicio: string; fim: string; minutos: number; sugestoes: Sugestao[]}
-  | {tipo: 'saida'; hora: string; minutos?: number | null; parada?: string; onibus: string};
+  | {tipo: 'buraco'; inicio: string; fim: string; minutos: number; sugestoes: Sugestao[]; chuva?: number}
+  | {tipo: 'saida'; hora: string; minutos?: number | null; parada?: string; onibus: string; chuva?: number};
 export interface PlanoDia {
   data: string; rotulo: string; diaSemana: string; aulas: number; buracos: number; maiorBuraco: number;
   semGrade: boolean; livre: boolean; blocos: Bloco[]; extrasLivre: Sugestao[]; fala: string; falaIa?: boolean;
+  clima?: ClimaPlano;
+}
+
+const ICONE_CLIMA: Record<string, string> = {limpo: '☀️', poucas_nuvens: '🌤️', parcial: '⛅', nublado: '☁️', neblina: '🌫️',
+  garoa: '🌦️', chuva: '🌧️', pancadas: '🌧️', tempestade: '⛈️', neve: '❄️'};
+/** Maior chance de chuva nas horas que cruzam [ini, fim) minutos. */
+export function chuvaEntre(clima: ClimaDia, ini: number, fim: number): number {
+  const h = clima.horas.filter((x) => x.hora * 60 + 60 > ini && x.hora * 60 < fim);
+  return h.length ? Math.max(...h.map((x) => x.chuva)) : clima.chuva;
+}
+
+/** Junta a previsão ao plano: chuva em cada buraco, na chegada e na saída; com chuva provável no
+    intervalo, a sugestão de descansar ao ar livre sai. */
+export function aplicarClima(plano: PlanoDia, clima: ClimaDia | null | undefined): PlanoDia {
+  if (!clima) return plano;
+  plano.clima = {rotulo: clima.rotulo, icone: ICONE_CLIMA[clima.tipo] || '🌡️', min: Math.round(clima.min), max: Math.round(clima.max), chuva: Math.round(clima.chuva)};
+  for (const b of plano.blocos) {
+    if (b.tipo === 'buraco') {
+      b.chuva = chuvaEntre(clima, min(b.inicio), min(b.fim));
+      if (b.chuva >= 50) b.sugestoes = b.sugestoes.filter((s) => s.tipo !== 'descanso');
+    } else if (b.tipo === 'chegada') b.chuva = chuvaEntre(clima, min(b.hora) - 60, min(b.hora));
+    else if (b.tipo === 'saida') b.chuva = chuvaEntre(clima, min(b.hora), min(b.hora) + 60);
+  }
+  return plano;
+}
+
+/** Uma frase sobre o tempo para a fala do guia (ou vazio sem previsão). */
+export function falaClima(plano: PlanoDia): string {
+  const c = plano.clima;
+  if (!c) return '';
+  const chuvas = plano.blocos.flatMap((b) => (b.tipo === 'chegada' || b.tipo === 'saida' || b.tipo === 'buraco' ? [b.chuva || 0] : []));
+  if (c.chuva >= 50 || chuvas.some((x) => x >= 50)) return ` Previsão de chuva (${Math.max(c.chuva, ...chuvas)}%) e ${c.min}° a ${c.max}°: leva guarda-chuva!`;
+  if (c.max >= 31) return ` Vai fazer calor, até ${c.max}°: leva uma garrafinha de água.`;
+  if (c.min <= 14) return ` Começa frio, ${c.min}°: leva um casaquinho.`;
+  return ` Tempo firme, de ${c.min}° a ${c.max}°.`;
 }
 
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -81,7 +120,7 @@ export function sugerir(ini: number, fim: number, proxima: string, refeicoes: Re
   return s.slice(0, 5);
 }
 
-export function montarDia(opcoes: {grade: AulaDia[]; pedido: {data: string; rotulo: string; dia: number}; refeicoes?: RefeicaoDia[]; pratos?: Record<string, string>; eventos?: EventoDia[]}): PlanoDia {
+export function montarDia(opcoes: {grade: AulaDia[]; pedido: {data: string; rotulo: string; dia: number}; refeicoes?: RefeicaoDia[]; pratos?: Record<string, string>; eventos?: EventoDia[]; clima?: ClimaDia | null}): PlanoDia {
   const {grade, pedido} = opcoes;
   const refeicoes = opcoes.refeicoes || [], eventos = opcoes.eventos || [], pratos = opcoes.pratos || {};
   const diaSemana = DIAS[pedido.dia];
@@ -95,7 +134,9 @@ export function montarDia(opcoes: {grade: AulaDia[]; pedido: {data: string; rotu
     const fala = !grade.length
       ? 'Ainda não tenho sua grade. Manda o comprovante de matrícula na aba Grade que eu monto seu dia rapidinho!'
       : `${cap(pedido.rotulo)} (${diaSemana}) você não tem aula. Dia livre!${extras.some((e) => e.tipo === 'evento') ? ' Separei uns eventos que estão rolando.' : ''}`;
-    return {...base, buracos: 0, maiorBuraco: 0, livre: grade.length > 0, blocos: [], extrasLivre: extras, fala};
+    const livre = aplicarClima({...base, buracos: 0, maiorBuraco: 0, livre: grade.length > 0, blocos: [], extrasLivre: extras, fala}, opcoes.clima);
+    if (grade.length) livre.fala += falaClima(livre);
+    return livre;
   }
   const blocos: Bloco[] = [];
   const primeira = aulas[0];
@@ -118,7 +159,8 @@ export function montarDia(opcoes: {grade: AulaDia[]; pedido: {data: string; rotu
   const ultima = aulas[aulas.length - 1];
   blocos.push({tipo: 'saida', hora: ultima.fim, onibus: ONIBUS_SAIDA});
   const plano: PlanoDia = {...base, buracos, maiorBuraco: maior, livre: false, blocos, extrasLivre: [], fala: ''};
-  plano.fala = falaRegras(plano, aulas);
+  aplicarClima(plano, opcoes.clima);
+  plano.fala = falaRegras(plano, aulas) + falaClima(plano);
   return plano;
 }
 
@@ -141,7 +183,9 @@ export function resumoParaFala(plano: PlanoDia) {
   return {
     rotulo: plano.rotulo, dia_semana: plano.diaSemana, livre: plano.livre, sem_grade: plano.semGrade,
     aulas: plano.blocos.flatMap((b) => (b.tipo === 'aula' ? [{nome: b.nome.slice(0, 80), inicio: b.inicio, fim: b.fim, local: b.local.slice(0, 60)}] : [])),
-    buracos: plano.blocos.flatMap((b) => (b.tipo === 'buraco' ? [{inicio: b.inicio, fim: b.fim, sugestoes: b.sugestoes.map((s) => s.titulo.slice(0, 80))}] : [])),
+    buracos: plano.blocos.flatMap((b) => (b.tipo === 'buraco' ? [{inicio: b.inicio, fim: b.fim, sugestoes: b.sugestoes.map((s) => s.titulo.slice(0, 80)), chuva: b.chuva ?? null}] : [])),
     extras: plano.extrasLivre.map((s) => s.titulo.slice(0, 80)),
+    clima: plano.clima ? {rotulo: plano.clima.rotulo.slice(0, 40), min: plano.clima.min, max: plano.clima.max, chuva: plano.clima.chuva,
+      chuva_chegada: plano.blocos.find((b) => b.tipo === 'chegada')?.chuva ?? null, chuva_saida: plano.blocos.find((b) => b.tipo === 'saida')?.chuva ?? null} : null,
   };
 }

@@ -322,6 +322,7 @@ function DiaNoChat({plano}: {plano: PlanoDia}) {
           <span className="as-dia-hora">{b.inicio}<small>{b.fim}</small></span>
           <div className="as-dia-livre">
             <strong>{`Buraco de ${duracao(b.minutos)}`}</strong>
+            {(b.chuva ?? 0) >= 50 ? <small className="as-dia-chuva">{`🌧️ ${b.chuva}% de chuva nesse horário: melhor ficar no coberto`}</small> : null}
             {b.sugestoes.length ? <ul>{b.sugestoes.map((s, k) => <SugestaoDia key={k} s={s} de={de} />)}</ul> : <small>Dá uma respirada!</small>}
           </div>
         </li>
@@ -337,6 +338,7 @@ function DiaNoChat({plano}: {plano: PlanoDia}) {
             <small>{chegada
               ? (b.minutos ? `Da ${b.parada} até a 1ª aula: ${b.minutos} min a pé · ônibus` : 'Chegue uns minutinhos antes · ver ônibus')
               : (b.minutos ? `${b.minutos} min a pé até a ${b.parada} · ônibus pra casa` : 'Ver ônibus pra casa')}</small>
+            {(b.chuva ?? 0) >= 40 ? <small className="as-dia-chuva">{`☔ ${b.chuva}% de chuva: leva guarda-chuva`}</small> : null}
           </span>
           <Seta externa />
         </Link>
@@ -350,6 +352,12 @@ function DiaNoChat({plano}: {plano: PlanoDia}) {
           {plano.aulas ? <small>{`${plano.aulas} aula${plano.aulas > 1 ? 's' : ''} · ${plano.buracos ? `${plano.buracos} buraco${plano.buracos > 1 ? 's' : ''}` : 'sem buracos'}`}</small> : null}</span>
         <span className="as-dia-data">{`${plano.diaSemana}, ${dia}/${mes}`}</span>
       </figcaption>
+      {plano.clima ? (
+        <p className="as-dia-clima" data-revela="">
+          <span aria-hidden="true">{plano.clima.icone}</span>
+          <span><strong>{plano.clima.rotulo}</strong>{` · ${plano.clima.min}° a ${plano.clima.max}° · ${plano.clima.chuva}% de chuva`}</span>
+        </p>
+      ) : null}
       {linhas.length ? <ol className="as-dia-linha" data-revela="">{linhas}</ol> : null}
       {plano.extrasLivre.length ? <ul className="as-dia-extras">{plano.extrasLivre.map((s, k) => <SugestaoDia key={k} s={s} de="" />)}</ul> : null}
       {plano.semGrade ? <Link url="/?tela=grade" className="u-btn u-btn--principal as-prato-btn">Enviar minha grade</Link> : null}

@@ -10,51 +10,6 @@
  },
  "itens": [
   {
-   "tipo": "mesa_colorida",
-   "ponto": [
-    -48.0445471,
-    -15.9906893
-   ],
-   "rumo": 0,
-   "cor": "#f2c62f"
-  },
-  {
-   "tipo": "mesa_colorida",
-   "ponto": [
-    -48.0445453,
-    -15.9906329
-   ],
-   "rumo": 0,
-   "cor": "#c94fb0"
-  },
-  {
-   "tipo": "mesa_colorida",
-   "ponto": [
-    -48.0445436,
-    -15.9905764
-   ],
-   "rumo": 0,
-   "cor": "#ef7d2b"
-  },
-  {
-   "tipo": "mesa_colorida",
-   "ponto": [
-    -48.0445419,
-    -15.9905199
-   ],
-   "rumo": 0,
-   "cor": "#e86fb3"
-  },
-  {
-   "tipo": "mesa_colorida",
-   "ponto": [
-    -48.0445401,
-    -15.9904635
-   ],
-   "rumo": 0,
-   "cor": "#ef7d2b"
-  },
-  {
    "tipo": "totem",
    "ponto": [
     -48.0441276,
@@ -139,6 +94,42 @@
    "largura_m": 0.45,
    "altura_placa_m": 0.7,
    "texto": "Proibido estacionar ao longo da faixa amarela"
+  },
+  {
+   "tipo": "mesa_colorida",
+   "rumo": 0,
+   "ponto": [
+    -48.0445366,
+    -15.9905483
+   ],
+   "cor": "#f2c62f"
+  },
+  {
+   "tipo": "mesa_colorida",
+   "rumo": 0,
+   "ponto": [
+    -48.0445366,
+    -15.9905166
+   ],
+   "cor": "#c94fb0"
+  },
+  {
+   "tipo": "mesa_colorida",
+   "rumo": 0,
+   "ponto": [
+    -48.0445366,
+    -15.990485
+   ],
+   "cor": "#ef7d2b"
+  },
+  {
+   "tipo": "mesa_colorida",
+   "rumo": 0,
+   "ponto": [
+    -48.0445366,
+    -15.9904533
+   ],
+   "cor": "#e86fb3"
   }
  ]
 }

@@ -82,7 +82,7 @@ function comTinta(s: {uniforms: Record<string, unknown>; fragmentShader: string}
   s.fragmentShader = s.fragmentShader
     .replace('#include <common>', '#include <common>\nuniform vec3 uTintaCor;\nuniform float uTintaForca;\nuniform float uJanelas;\nuniform float uLampadas;' + (brilho ? '\nvarying float vBrilho;' : ''))
     .replace('#include <opaque_fragment>', `outgoingLight *= mix(vec3(1.0), uTintaCor, uTintaForca);
-      ${brilho ? `outgoingLight += diffuseColor.rgb * 0.0 + (step(.5, vBrilho) * step(vBrilho, 1.5) * uJanelas * vec3(1.0, .78, .42) + step(1.5, vBrilho) * step(vBrilho, 2.5) * uLampadas * vec3(1.0, .93, .74)) * 1.15;` : ''}
+      ${brilho ? `outgoingLight += diffuseColor.rgb * 0.0 + (step(.5, vBrilho) * step(vBrilho, 1.5) * uJanelas * .45 * vec3(1.0, .78, .42) + step(1.5, vBrilho) * step(vBrilho, 2.5) * uLampadas * vec3(1.0, .93, .74)) * 1.15;` : ''}
       #include <opaque_fragment>`);
 }
 
@@ -499,7 +499,8 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBrilho = brilho;\nvPosP = (modelMatrix * vec4(position, 1.0)).xyz;\nvNorP = normal;');
     comTinta(s, true);
     // Janelas desenhadas nas fachadas lisas (brilho 3, construir.worker.ts): uma por andar
-    // (3,6 m) a cada 2,8 m. De dia, vidro um pouco mais escuro; à noite ~70% delas acendem.
+    // (3,6 m) a cada 2,8 m. De dia, vidro um pouco mais escuro; à noite só ~15% acendem: o campus
+    // à noite fica quase todo apagado (com 70% acesas tudo parecia um prédio comercial).
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPosP;\nvarying vec3 vNorP;')
       .replace('#include <opaque_fragment>', `
@@ -515,7 +516,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
           // longe demais a grade vira ruído: some aos poucos
           float nitida = 1.0 - smoothstep(.25, .5, max(w.x, w.y));
           float janela = jx * jy * nitida;
-          float acesa = step(fract(sin(dot(floor(cel), vec2(12.9898, 78.233))) * 43758.5453), .72);
+          float acesa = step(fract(sin(dot(floor(cel), vec2(12.9898, 78.233))) * 43758.5453), .15);
           outgoingLight = mix(outgoingLight, outgoingLight * vec3(.7, .78, .9), janela * .5 * (1.0 - uJanelas));
           outgoingLight += janela * acesa * uJanelas * vec3(1.0, .78, .42) * 1.1;
         }
@@ -872,9 +873,28 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   const raio = new THREE.Raycaster();
   let aoClicar: ((p: {id: string; nome: string} | null, lngLat: LngLat | null) => void) | null = null;
   let inicio: [number, number] | null = null;
+  // Nome de prédio ou sala sob o ponto: os rótulos não recebem toque (interiores.css), para a pinça
+  // e a roda em cima deles moverem o mapa em vez de ampliar a página; o toque curto vira clique.
+  const rotuloEm = (x: number, y: number): HTMLElement | null => {
+    const els = container.querySelectorAll<HTMLElement>('.tres-predio:not([hidden]), .tres-sala:not([hidden])');
+    for (let i = els.length - 1; i >= 0; i--) {
+      const r = els[i].getBoundingClientRect();
+      if (r.width && x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4) return els[i];
+    }
+    return null;
+  };
+  let cursorPendente = false;
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || cursorPendente) return;
+    cursorPendente = true;
+    requestAnimationFrame(() => { cursorPendente = false; renderer.domElement.style.cursor = rotuloEm(e.clientX, e.clientY) ? 'pointer' : ''; });
+  });
   renderer.domElement.addEventListener('pointerdown', (e) => { inicio = [e.clientX, e.clientY]; });
   renderer.domElement.addEventListener('pointerup', (e) => {
-    if (!inicio || Math.hypot(e.clientX - inicio[0], e.clientY - inicio[1]) > 6 || !aoClicar) return;
+    if (!inicio || Math.hypot(e.clientX - inicio[0], e.clientY - inicio[1]) > 6) return;
+    const rotulo = rotuloEm(e.clientX, e.clientY);
+    if (rotulo) { rotulo.click(); return; }
+    if (!aoClicar) return;
     const r = renderer.domElement.getBoundingClientRect();
     raio.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
     const [hit] = raio.intersectObjects(piso ? [piso, predios, fundo] : [predios, fundo], false);

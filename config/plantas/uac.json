@@ -4786,6 +4786,8 @@
   },
   "exterior": {
     "observacao": "Exterior para o mapa do campus (scripts/modelos_exterior.py). Volumes da laje do superior; fachadas pelas fotos da FCTE (2025) e do UnB Imagens (2023): brise cinza em quadro de concreto na ala norte (foto Entrada Norte), torres de escada em cobogó nas pontas, chapa branca nas pontas e no sul, auditório mais alto com rasgo de janela, balanço sobre o vidro da entrada sul, painéis solares (fotos aéreas). Pátio, arena, passarela, postes e jardins vêm do mapa interno, 0,65 m acima do chão externo (pátio +0,55 na planta). Alturas estimadas: 9,3 m nas alas e 11,2 m no auditório; sem levantamento.",
+    "escala_altura": 1.06,
+    "_escala_altura": "Voo de drone de 13/11/2026 (splat georreferenciado em splatslab/_analise): telhado medido contra o chão em volta; fator = média das razões da mediana e do p90 entre drone e modelo.",
     "elementos": [
       {
         "tipo": "volume",

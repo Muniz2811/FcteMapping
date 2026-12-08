@@ -8,6 +8,8 @@
  "_ancora": "Medida no contorno do OSM (osm-w302367610): x ao longo da fachada maior, y para o lado do gramado da UAC.",
  "exterior": {
   "observacao": "Fotos aéreas UnB Imagens (2023): térreo com coberturas claras em níveis, nave central mais alta com faixa de janelas, caixa de concreto no teto, painéis solares sobre a nave e varanda coberta de refeições voltada ao gramado. Alturas estimadas (OSM: 6,7 m).",
+  "escala_altura": 0.87,
+  "_escala_altura": "Voo de drone de 13/11/2026 (splat georreferenciado em splatslab/_analise): telhado medido contra o chão em volta; fator = média das razões da mediana e do p90 entre drone e modelo.",
   "elementos": [
    {
     "tipo": "volume",

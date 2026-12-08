@@ -23,7 +23,9 @@
         "flecha": 3.9,
         "partes": 16,
         "espessura": 0.2,
-        "cor": "#d9dcdf"
+        "cor": "#d9dcdf",
+        "macica": true,
+        "_macica": "Fechada acima do beiral: as faixas soltas deixavam frestas entre si no 3D; no vídeo (0040_088) o arco é uma chapa contínua, fechada nas pontas."
       },
       {
         "tipo": "volume",
@@ -257,6 +259,288 @@
         ],
         "topo": 7.3,
         "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "fachada-vidro",
+        "retangulo": [
+          11.1,
+          12.0,
+          47.4,
+          12.15
+        ],
+        "base": 0.6,
+        "topo": 7.0,
+        "cor": "#3e6c96",
+        "janelas": false,
+        "_": "Fachada de vidro azul nas pontas norte e sul (quadro 0040_088)."
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          13.95,
+          11.5,
+          14.55,
+          12.0
+        ],
+        "base": 0,
+        "topo": 8.38,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          17.7,
+          11.5,
+          18.3,
+          12.0
+        ],
+        "base": 0,
+        "topo": 9.36,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          21.45,
+          11.5,
+          22.05,
+          12.0
+        ],
+        "base": 0,
+        "topo": 10.14,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          25.2,
+          11.5,
+          25.8,
+          12.0
+        ],
+        "base": 0,
+        "topo": 10.64,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          28.95,
+          11.5,
+          29.55,
+          12.0
+        ],
+        "base": 0,
+        "topo": 10.81,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          32.7,
+          11.5,
+          33.3,
+          12.0
+        ],
+        "base": 0,
+        "topo": 10.64,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          36.45,
+          11.5,
+          37.05,
+          12.0
+        ],
+        "base": 0,
+        "topo": 10.14,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          40.2,
+          11.5,
+          40.8,
+          12.0
+        ],
+        "base": 0,
+        "topo": 9.36,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          43.95,
+          11.5,
+          44.55,
+          12.0
+        ],
+        "base": 0,
+        "topo": 8.38,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "fachada-vidro",
+        "retangulo": [
+          11.1,
+          51.85,
+          47.4,
+          52.0
+        ],
+        "base": 0.6,
+        "topo": 7.0,
+        "cor": "#3e6c96",
+        "janelas": false,
+        "_": "Fachada de vidro azul nas pontas norte e sul (quadro 0040_088)."
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          13.95,
+          52.0,
+          14.55,
+          52.5
+        ],
+        "base": 0,
+        "topo": 8.38,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          17.7,
+          52.0,
+          18.3,
+          52.5
+        ],
+        "base": 0,
+        "topo": 9.36,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          21.45,
+          52.0,
+          22.05,
+          52.5
+        ],
+        "base": 0,
+        "topo": 10.14,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          25.2,
+          52.0,
+          25.8,
+          52.5
+        ],
+        "base": 0,
+        "topo": 10.64,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          28.95,
+          52.0,
+          29.55,
+          52.5
+        ],
+        "base": 0,
+        "topo": 10.81,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          32.7,
+          52.0,
+          33.3,
+          52.5
+        ],
+        "base": 0,
+        "topo": 10.64,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          36.45,
+          52.0,
+          37.05,
+          52.5
+        ],
+        "base": 0,
+        "topo": 10.14,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          40.2,
+          52.0,
+          40.8,
+          52.5
+        ],
+        "base": 0,
+        "topo": 9.36,
+        "cor": "#cdc9bf",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "portico",
+        "retangulo": [
+          43.95,
+          52.0,
+          44.55,
+          52.5
+        ],
+        "base": 0,
+        "topo": 8.38,
+        "cor": "#cdc9bf",
         "janelas": false
       }
     ]

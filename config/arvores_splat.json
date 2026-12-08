@@ -1,19 +1,5 @@
 {
  "_comentario": "Árvores que o scripts/splat_campus.py não acha sozinho (a busca de copas é pela cor verde) e que foram marcadas a olho na ortofoto do splat e conferidas em corte vertical. O splat_campus.py junta estas às copas medidas.",
- "grupos": [
-  {
-   "nome": "Grade de árvores de copa branca ao sul da via com carros, no leste do lote",
-   "_splat": "Grade regular de 4 colunas a cada ~6 m e 4 fileiras a cada ~12,6 m, mais 3 soltas. Copas brancas (floração) de ~2,4 m de diâmetro; no corte a copa vai de ~1 m a ~3,5 m acima do chão, com tronco fino embaixo. A primeira fileira fica na beira do barro.",
-   "raio_m": 1.2,
-   "altura_m": 3.5,
-   "pontos": [
-    [-48.0435902, -15.9902113], [-48.0435313, -15.9902113], [-48.0434779, -15.9902113], [-48.0434204, -15.9902113],
-    [-48.0435284, -15.9902561],
-    [-48.0435902, -15.9903253], [-48.0435341, -15.9903253], [-48.0434793, -15.9903253], [-48.0434232, -15.9903253],
-    [-48.0436688, -15.9903795], [-48.0436379, -15.9903958],
-    [-48.043593, -15.9904379], [-48.0435355, -15.9904379], [-48.0434807, -15.9904379], [-48.0434246, -15.9904379],
-    [-48.0435944, -15.9905532], [-48.0435383, -15.9905532], [-48.0434793, -15.9905532], [-48.043426, -15.9905532]
-   ]
-  }
- ]
+ "grupos": [],
+ "_pratos": "A 'grade de copas brancas' a leste do LDTEA não é árvore: nos quadros 0040_072 e 0040_111 do vídeo são antenas parabólicas brancas em pedestais. As 19 posições medidas aqui viraram config/exteriores/pratos-ldtea.json."
 }

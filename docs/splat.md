@@ -98,3 +98,32 @@ Em `docs/splat/`:
 - `altura_sobre_chao.jpg`: altura sobre o chão;
 - `diferenca_modelo.jpg`: splat menos modelo, em vermelho onde falta volume no modelo e em azul onde sobra;
 - `conferencia.jpg`: contornos e copas sobre a ortofoto.
+
+## Segunda passada (Pedro, 08/12/2026): vídeo junto com o splat
+
+Os quadros do vídeo do voo (DJI_0040 a 0043) mostram de lado o que o splat só mostra de cima. As medidas novas foram feitas numa ortofoto própria do splat e levadas para a georreferência de `config/splat_georef.json`: +1,65 m para leste e −0,80 m para norte na praça, medido comparando as duas transformações sobre os mesmos pontos.
+
+- **Pratos, não árvores.** A "grade de copas brancas" a leste do LDTEA são antenas parabólicas brancas em pedestal (quadros 0040_072 e 0040_111). As 19 posições viraram `config/exteriores/pratos-ldtea.json`. Saíram de `config/arvores_splat.json` (nota `_pratos`), do `config/splat_campus.json` e do chão.
+- **Módulos, não garagem.** O `splat-cobertura-praca` são três módulos fechados (paredes brancas, portas, ar-condicionado) com uma laje vazia ao lado (quadros 0040_081, 0040_096 e 0040_111). Estão em `config/exteriores/modulos-containers.json`, e o `splat-cobertura-praca` saiu do `config/predios_splat.json`.
+- **Praça dos Containers.**
+  - As plantas `praca-containers-norte/sul` foram para rotação 90°, com as fileiras medidas nos telhados.
+  - Os containers soltos da ponta norte (o do mural e o branco) viraram salas da planta.
+  - O canteiro do corredor ganhou as quatro mesas (no mapa interno também, como `elementos_3d`) e a pista sinuosa pintada.
+  - As coberturas reais (chapa bege da fileira leste, chapas cinza e galpão em arco da do meio, galpões em arco da oeste) ficam em `config/exteriores/praca-containers-*.json`, com o mesmo id da praça, e somem quando o interior abre.
+  - Saíram os contornos tortos do OSM (`osm-w1107122535/37/38/40` e `osm-w1494414576`) e os `splat-conteineres-*`, `splat-galpao-g1` e `splat-conteiner-*-norte`, que duplicavam as salas.
+  - O `ligar_plantas.py` pinta os containers de branco e não põe a laje genérica das varandas quando a praça tem coberturas próprias.
+- **Ginásio.** Ficaram as alturas medidas acima. A `abobada` foi fechada (`macica`): as faixas soltas deixavam frestas. Entraram as fachadas de vidro azul e os pórticos de concreto nas pontas (quadro 0040_088).
+- **Alturas dos prédios grandes.** As medidas da tabela acima entraram pelo `escala_altura` da seção `exterior` (UAC ×1,06, UED ×1,04, LDTEA ×0,95, RU ×0,87): o modelo inteiro estica ou encolhe, sem mudar as proporções.
+- **Relevo.** O `scripts/relevo_drone.py` aplica `config/relevo_drone.json`, a diferença local entre o chão do splat e o Copernicus. O resultado é o talude de até −3 m a sudoeste, com subida limitada a +0,6 m perto da DF e patamar plano sob os prédios. Roda uma vez e grava a marca `drone` em `relevo/info.json`.
+- **Passeios novos** (revisões `drone-20261208` e `praca-containers-drone` em `config/campus_caminhos.json`):
+  - ponta norte dos containers;
+  - lado leste dos galpões oeste;
+  - frente dos módulos e a ligação deles até os containers;
+  - do estacionamento leste até o tapume do ginásio;
+  - cimento do corredor e grama nos canteiros entre as fileiras e junto ao LDTEA.
+
+  O passeio norte-sul que liga os laboratórios aos containers não foi mexido: na georreferência daqui ele bate a menos de 1 m.
+- **Noite, árvores e calçada do LDTEA.**
+  - A grade de janelas que o shader inventava nas fachadas lisas saiu de todos os prédios: aparecia até na caixa d'água e não existe na UED nem na UAC. À noite só acendem as entradas envidraçadas modeladas e as luminárias.
+  - O `scripts/arvores_rarear.py` (também chamado no fim do `campus_chao.py`) rareia as árvores do núcleo (175 m): sai a copa sobreposta a outra maior e a que encosta em prédio. Ficam as de canteiro.
+  - A calçada da fachada oeste do LDTEA ficou com ~2,8 m, colada na parede e acompanhando o giro de 1,2° do prédio (sem faixa de grama entre as duas). Ela emenda no pavimento da entrada (toldo verde) e no caminho que segue para a Praça Solar. No canto sul ela vira a esquina e emenda na calçada que contorna o prédio pelo sul e pelo leste.

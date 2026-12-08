@@ -1,0 +1,80 @@
+{
+ "_comentario": "Coberturas e peças soltas da Praça dos Containers (LabLivre), medidas no voo de drone de 13/11/2026 (ortofoto do splat georreferenciado em splatslab/_analise; quadros 0040_099, 0040_101, 0040_111). Mesma âncora e mesmo sistema das plantas praca-containers-norte/sul: x para o norte, y para o leste, em metros. Os containers em si vêm das plantas (scripts/ligar_plantas.py). Peças da Praça dos Containers Sul: mesmo id do prédio, para sumirem quando o interior abre.",
+ "ancora": {
+  "lat": -15.9909697,
+  "lon": -48.0447856,
+  "rotacao_graus": 90.0
+ },
+ "exterior": {
+  "elementos": [
+   {
+    "tipo": "abobada",
+    "parte": "cobertura",
+    "retangulo": [
+     40.6,
+     -2.8,
+     57.4,
+     6.7
+    ],
+    "eixo": "y",
+    "base": 3.0,
+    "flecha": 1.2,
+    "partes": 8,
+    "espessura": 0.12,
+    "macica": true,
+    "cor": "#e9eae7",
+    "_": "Fileira oeste: galpão norte em arco."
+   },
+   {
+    "tipo": "abobada",
+    "parte": "cobertura",
+    "retangulo": [
+     27.7,
+     -2.8,
+     40.5,
+     6.7
+    ],
+    "eixo": "y",
+    "base": 3.0,
+    "flecha": 1.2,
+    "partes": 8,
+    "espessura": 0.12,
+    "macica": true,
+    "cor": "#e9eae7",
+    "_": "Fileira oeste: galpão sul em arco."
+   },
+   {
+    "tipo": "abobada",
+    "parte": "cobertura",
+    "retangulo": [
+     11.0,
+     4.9,
+     26.6,
+     13.3
+    ],
+    "eixo": "y",
+    "base": 3.0,
+    "flecha": 1.0,
+    "partes": 8,
+    "espessura": 0.12,
+    "macica": true,
+    "cor": "#c9cdcf",
+    "_": "Galpão a sudoeste, cobertura cinza em arco."
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     16.6,
+     17.2
+    ],
+    "raio": 0.9,
+    "base": 2.9,
+    "topo": 4.1,
+    "cor": "#3f6f9a",
+    "_": "Caixa d'água azul sobre o bloco G1."
+   }
+  ]
+ },
+ "_georef": "Coordenadas medidas no splat e levadas para a georreferência de config/splat_georef.json (+1,65 m leste, -0,80 m norte na praça)."
+}

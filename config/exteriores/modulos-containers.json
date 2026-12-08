@@ -1,0 +1,114 @@
+{
+ "_comentario": "Módulos pré-fabricados (dois de telhado bege e um cinza) e a laje de concreto ao lado, a noroeste das fileiras de containers. Voo de drone de 13/11/2026 (splat georreferenciado em splatslab/_analise e quadros do DJI_0040, 0040_072 e 0040_096).",
+ "ancora": {
+  "lat": -15.9902272,
+  "lon": -48.0448836,
+  "rotacao_graus": 41.4
+ },
+ "_ancora": "Canto oeste da fileira de módulos na ortofoto; x para ENE ao longo da fileira, y para SSE.",
+ "exterior": {
+  "elementos": [
+   {
+    "tipo": "volume",
+    "parte": "laje",
+    "poligono": [
+     [
+      -25.5,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      17.7
+     ],
+     [
+      -25.5,
+      17.7
+     ]
+    ],
+    "topo": 0.4,
+    "cor": "#d9d3c8",
+    "_": "Laje de concreto vazia, encostada nos módulos (quadro 0040_072)."
+   },
+   {
+    "tipo": "volume",
+    "parte": "conteiner",
+    "retangulo": [
+     0.15,
+     0.6,
+     8.35,
+     11.1
+    ],
+    "topo": 2.75,
+    "cor": "#e9e7e1"
+   },
+   {
+    "tipo": "volume",
+    "parte": "cobertura",
+    "retangulo": [
+     0.05,
+     0.2,
+     8.45,
+     11.5
+    ],
+    "base": 2.75,
+    "topo": 3.05,
+    "cor": "#b7bcbd"
+   },
+   {
+    "tipo": "volume",
+    "parte": "conteiner",
+    "retangulo": [
+     8.65,
+     0.6,
+     16.85,
+     11.1
+    ],
+    "topo": 2.75,
+    "cor": "#e9e7e1"
+   },
+   {
+    "tipo": "volume",
+    "parte": "cobertura",
+    "retangulo": [
+     8.55,
+     0.2,
+     16.95,
+     11.5
+    ],
+    "base": 2.75,
+    "topo": 3.05,
+    "cor": "#b39b78"
+   },
+   {
+    "tipo": "volume",
+    "parte": "conteiner",
+    "retangulo": [
+     17.15,
+     0.6,
+     25.35,
+     11.1
+    ],
+    "topo": 2.75,
+    "cor": "#e9e7e1"
+   },
+   {
+    "tipo": "volume",
+    "parte": "cobertura",
+    "retangulo": [
+     17.05,
+     0.2,
+     25.45,
+     11.5
+    ],
+    "base": 2.75,
+    "topo": 3.05,
+    "cor": "#b39b78"
+   }
+  ]
+ },
+ "_georef": "Coordenadas medidas no splat e levadas para a georreferência de config/splat_georef.json (+1,65 m leste, -0,80 m norte na praça)."
+}

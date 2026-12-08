@@ -324,11 +324,15 @@ button.tile-info { cursor:pointer; }
 
 /* ---------------------------------------------------------------- Avaliações */
 .folha-centro { display:grid; justify-items:center; gap:6px; text-align:center; }
+/* Botão do Google no padrão claro da marca (branco, borda cinza, texto quase preto) nos dois
+   temas: no azul do app o "G" colorido perdia contraste. */
 .botao-google {
-  display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:44px; cursor:pointer;
-  border-radius:var(--raio-pill); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave);
-  color:var(--cor-texto-primario); font:600 15px/20px var(--fonte-titulo);
+  display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:48px; cursor:pointer;
+  border-radius:var(--raio-pill); background:#fff; border:1px solid #747775;
+  color:#1f1f1f; font:600 15px/20px var(--fonte-titulo); box-shadow:0 1px 2px rgb(0 0 0 / .12);
 }
+.botao-google:not(:disabled):active { background:#f2f2f2; }
+.botao-google:focus-visible { outline:3px solid var(--cor-acao-fundo); outline-offset:2px; }
 .botao-google:disabled { opacity:.5; cursor:default; }
 .aceite { display:flex; align-items:center; justify-content:center; gap:8px; font:400 13px/18px var(--fonte); color:var(--cor-texto-primario); }
 .aceite input { width:18px; height:18px; accent-color:var(--p-salvia-sombra); }
@@ -608,6 +612,29 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 @media (min-width:900px) {
   .abertura-mapa--vivo { height:24dvh; }
 }
+/* 08/12: o botão de avançar sempre visível, sem rolar. A tela cabe na altura útil (100dvh já
+   desconta as barras do navegador do celular): a faixa do mapa é quem cede espaço (até 72 px) e,
+   se nem assim couber, só o miolo da folha rola, com o rodapé (botão) preso embaixo. */
+@media (max-width:899px) {
+  .app-tela[data-tela^="boas-vindas"] .abertura { height:100dvh; min-height:0; overflow:hidden; }
+  /* a faixa do mapa parte de 42% e cede até 72 px; a folha ocupa o resto (sem vão embaixo) e, se
+     o conteúdo passar disso, rola por dentro */
+  .app-tela[data-tela^="boas-vindas"] .abertura-mapa--vivo { flex:0 1 42dvh; height:auto; min-height:72px; }
+  .app-tela[data-tela^="boas-vindas"] .abertura-corpo {
+    flex:1 0 auto; max-height:calc(100dvh - 72px + 26px); min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:0;
+  }
+  .app-tela[data-tela^="boas-vindas"] .abertura-rodape {
+    position:sticky; bottom:0; z-index:2; margin-top:auto; background:var(--cor-fundo-pagina);
+    padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* celular baixo: folha mais compacta para o mapa não sumir */
+@media (max-width:899px) and (max-height:700px) {
+  .app-tela[data-tela^="boas-vindas"] .abertura-titulo { font-size:22px; line-height:28px; }
+  .app-tela[data-tela^="boas-vindas"] .abertura-corpo { gap:6px; }
+  .app-tela[data-tela^="boas-vindas"] .abertura-opcoes { gap:6px; }
+  .app-tela[data-tela^="boas-vindas"] .abertura-opcoes .opcao { padding-top:9px; padding-bottom:9px; }
+}
 @keyframes abertura-sobe { from { translate:0 24px; opacity:.4; } }
 .abertura-opcoes { width:100%; }
 .amostra-tema { flex:none; width:44px; height:44px; border-radius:12px; border:2px solid var(--cor-borda-suave); }
@@ -860,3 +887,10 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 .loja-selo .loja-logo { width:24px; height:26px; flex:none; }
 .loja-selo:active { transform:scale(.98); }
 @media (prefers-reduced-motion: no-preference) { .bv-app-vantagens li { animation:ab-entra .45s calc(.25s + var(--i, 0) * .07s) var(--curva) both; } }
+
+/* Mascotes no tema escuro (08/12): contorno branco, como figurinha, para o pet não se perder no
+   fundo azul-escuro (o lobo-guará laranja e marrom quase sumia). */
+:root[data-theme=dark] .milton {
+  filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+         drop-shadow(0 3px 6px rgb(0 0 0 / .35));
+}

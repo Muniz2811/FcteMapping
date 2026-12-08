@@ -1,0 +1,54 @@
+/* Contador de faltas: um toque depois da aula ("fui" ou "faltei") e o app conta quantas ainda
+   cabem nos 25% de faltas da UnB. Tudo fica no aparelho (localStorage); nada vai para o servidor.
+   O total de encontros vem do período letivo e dos dias da aula na grade, sem descontar feriados:
+   é uma estimativa, e a tela diz isso. Lógica pura, testada em tests/test_ilha.py. */
+
+export interface Registro {faltas: string[]; presencas: string[]}
+export type RegistroFaltas = Record<string, Registro>;
+export type Nivel = 'ok' | 'atencao' | 'risco' | 'estourou';
+export interface Situacao {faltas: number; presencas: number; total: number; limite: number; restam: number; nivel: Nivel}
+
+export const CHAVE_FALTAS = 'fcte-faltas';
+export const chaveDaAula = (a: {codigo?: string; nome: string}) => (a.codigo || a.nome).trim().toLowerCase();
+
+/** Quantos dias do período [ini, fim] caem num dos dias da semana da aula (1 = segunda). */
+export function encontros(dias: number[], periodo: [string, string]): number {
+  const [a, m, d] = periodo[0].split('-').map(Number);
+  const dia = new Date(a, m - 1, d);
+  let n = 0;
+  const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  for (let i = 0; i < 400 && iso(dia) <= periodo[1]; i++) {
+    if (dias.includes(dia.getDay())) n++;
+    dia.setDate(dia.getDate() + 1);
+  }
+  return n;
+}
+
+export function situacao(reg: RegistroFaltas, aula: {codigo?: string; nome: string; dias: number[]}, periodo: [string, string]): Situacao {
+  const r = reg[chaveDaAula(aula)] || {faltas: [], presencas: []};
+  const total = encontros(aula.dias, periodo);
+  const limite = Math.floor(total * 0.25);
+  const restam = limite - r.faltas.length;
+  const nivel: Nivel = restam < 0 ? 'estourou' : restam <= 1 ? 'risco' : r.faltas.length * 2 >= limite ? 'atencao' : 'ok';
+  return {faltas: r.faltas.length, presencas: r.presencas.length, total, limite, restam, nivel};
+}
+
+/** Marca (ou troca) a resposta do dia; devolve um registro novo. */
+export function marcar(reg: RegistroFaltas, aula: {codigo?: string; nome: string}, data: string, foi: boolean): RegistroFaltas {
+  const k = chaveDaAula(aula);
+  const r = reg[k] || {faltas: [], presencas: []};
+  const faltas = r.faltas.filter((x) => x !== data), presencas = r.presencas.filter((x) => x !== data);
+  (foi ? presencas : faltas).push(data);
+  return {...reg, [k]: {faltas: faltas.sort(), presencas: presencas.sort()}};
+}
+
+export function marcado(reg: RegistroFaltas, aula: {codigo?: string; nome: string}, data: string): 'foi' | 'faltei' | null {
+  const r = reg[chaveDaAula(aula)];
+  return r?.presencas.includes(data) ? 'foi' : r?.faltas.includes(data) ? 'faltei' : null;
+}
+
+export function textoSituacao(s: Situacao): string {
+  if (s.nivel === 'estourou') return `${s.faltas} faltas: passou do limite de ${s.limite}`;
+  if (s.restam === 0) return `${s.faltas} de ${s.limite} faltas: nenhuma sobrando`;
+  return `${s.faltas} de ${s.limite} faltas · ainda cabem ${s.restam}`;
+}

@@ -9,6 +9,7 @@ import ConstruirWorker from './construir.worker.ts?worker';
 import {contem} from './plantas.ts';
 import {carregarRelevo} from './relevo.ts';
 import {instalarNavegacao} from './navegar.ts';
+import {instalarMaquete} from './maquete.ts';
 import type {Mapa3D} from './cena.ts';
 
 /* Clima (src/campus/clima.ts) no mapa Three.js: o mesmo módulo do MapLibre, com um adaptador.
@@ -84,6 +85,7 @@ async function iniciar() {
   }
   const nav = instalarNavegacao(mapa, (predio, codigo) => mapa.focarSala(predio, codigo));
   instalarClima3D(mapa);
+  instalarMaquete(mapa);
   // Toque num prédio (no mapa ou no rótulo): abre o destino (Figma 11:454). O interior só
   // abre pelo "Ver por dentro".
   mapa.aoClicarPredio((p, ponto) => {

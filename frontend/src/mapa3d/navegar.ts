@@ -21,6 +21,8 @@ import {marcarSalaAberta} from '../shared/sala-aberta.ts';
 import {dicaDoPredio, preencherDestino} from '../shared/destino.ts';
 import {MANOBRA} from '../shared/manobra.ts';
 import {guia} from '../pets/guia.ts';
+import {PARADAS} from '../app/dia.ts';
+import {registrarNavDia} from './maquete.ts';
 
 type Ponta = Alvo & {nome: string};
 interface Item {
@@ -309,6 +311,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       worker.postMessage({tipo: 'iniciar', campus: c, chaoUrl: '/assets/data/chao.geojson', plantas: [...plantas.values()].map(({id, nome, titulo, doc, andares, predio}) => ({id, nome, titulo, doc, andares, andar: 0, predio}))});
     } catch (e) { console.warn('rotas sem Worker', e); }
     registrarChat();
+    registrarMaquete();
     aplicarHash();
     void marcarEventos();
   }
@@ -377,6 +380,31 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
         mostrar('v-rota', 'meio');
         atualizarCampos();
         mostrarResultado(r);
+      },
+    });
+  }
+
+  /* Maquete do dia (maquete.ts): pontos do dia ("predio/sala", "predio" ou "parada:i") no mapa
+     e rotas a pé entre eles, com o mesmo motor da navegação. */
+  function registrarMaquete() {
+    const ponto = (p: string): {alvo: Ponta; pos: [number, number, number]} | null => {
+      if (p.startsWith('parada:')) {
+        const pr = PARADAS[Number(p.slice(7))] || PARADAS[0];
+        return {alvo: {tipo: 'ponto', lngLat: pr.lngLat, nome: pr.nome}, pos: [pr.lngLat[0], pr.lngLat[1], .05]};
+      }
+      const [predio, sala] = p.split('/');
+      const it = sala ? indice.find((x) => x.predio === predio && x.sala === sala) : indice.find((x) => x.alvo.tipo === 'predio' && x.predio === predio);
+      return it ? {alvo: it.alvo, pos: [it.centro[0], it.centro[1], it.sala ? alturaPiso(predio, it.andar ?? 0) : .05]} : null;
+    };
+    registrarNavDia({
+      ponto: (p) => ponto(p)?.pos || null,
+      rota: async (de, para) => {
+        const a = ponto(de), b = ponto(para);
+        if (!a || !b) return null;
+        const r = await pedirRota(a.alvo, b.alvo, false);
+        if (!r || 'erro' in r || !r.linhas?.length) return null;
+        const {trechos, pontos} = trechosDa(r);
+        return {trechos, pontos, minutos: Math.max(1, Math.round(r.minutos))};
       },
     });
   }

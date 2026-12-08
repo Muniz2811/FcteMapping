@@ -1,0 +1,149 @@
+/* Ilha do Dia: pílula acima da barra de abas e painel com a régua do dia.
+   Papel em camadas (2.5D): o corpo tem uma "folha de baixo" deslocada (::before), como as
+   plaquinhas da maquete. Cor por fase: sair = terracota (ação), aula = azul do mapa,
+   livre = verde-água dos eventos, resto neutro. */
+.ilha {
+  --fase:var(--cor-texto-secundario);
+  --papel-baixo:var(--p-inativo-sombra, #d9cfc2);
+  position:fixed; z-index:41; left:50%; bottom:calc(var(--abas-h) + 6px);
+  width:min(380px, calc(100vw - 2 * var(--margem, 16px)));
+  translate:-50% 0;
+  transition:width .42s var(--mola), translate .35s var(--curva), opacity .25s var(--curva);
+}
+.ilha--sair { --fase:var(--acao-ru); --papel-baixo:var(--p-terracota-sombra, #c98a6c); }
+.ilha--aula { --fase:var(--acao-mapa); --papel-baixo:var(--p-ceu-sombra, #9fbad3); }
+.ilha--livre { --fase:var(--acao-eventos); --papel-baixo:var(--p-salvia-sombra, #a9c2a6); }
+.ilha--fim, .ilha--dia-livre { --fase:var(--acao-perfil); --papel-baixo:var(--p-lilas-sombra, #bfb0d6); }
+.ilha--amanha, .ilha--antes { --fase:var(--acao-milton); --papel-baixo:var(--p-ipe-sombra, #e0c479); }
+.ilha[data-oculta], body.navegando .ilha, body.buscando .ilha, body.teclado-aberto .ilha,
+body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; translate:-50% 24px; pointer-events:none; }
+.ilha--aberta { width:min(460px, calc(100vw - 2 * var(--margem, 16px))); }
+/* No mapa (celular), a folha de baixo do mapa fica embaixo: a ilha flutua logo acima dela. */
+@media (max-width:899px) {
+  body:not(.app-tela-aberta) .ilha:not(.ilha--aberta) { bottom:calc(var(--abas-h) + var(--folha, 172px) + 8px); }
+  /* os botões do mapa sobem para dar lugar à ilha */
+  body:has(.ilha:not([data-oculta])) .cp-fabs { bottom:calc(var(--folha, 172px) + var(--abas-h) + 80px); }
+}
+@media (min-width:900px) { .ilha { bottom:calc(var(--abas-h) + 10px); } }
+
+.ilha-corpo {
+  position:relative; border-radius:24px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave);
+  color:var(--cor-texto-primario);
+  /* a folha de baixo (papel em camadas), na cor da fase, e a sombra flutuante */
+  box-shadow:0 5px 0 var(--papel-baixo), var(--sombra-flutuante); transition:box-shadow .4s var(--curva);
+}
+.ilha--aberta .ilha-corpo { box-shadow:0 7px 0 var(--papel-baixo), var(--sombra-flutuante); }
+
+/* ---------------------------------------------------------------- pílula */
+.ilha-topo { display:flex; align-items:center; gap:6px; padding:6px; }
+.ilha-pilula {
+  flex:1; min-width:0; display:flex; align-items:center; gap:10px; height:46px; padding:0 8px 0 4px;
+  border:0; border-radius:18px; background:none; color:inherit; text-align:left; cursor:pointer; font:inherit;
+}
+.ilha-pilula:active { scale:.98; }
+.ilha-txt { min-width:0; display:flex; flex-direction:column; }
+.ilha-txt strong { font:700 14px/18px var(--fonte-titulo); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ilha-txt small { font-size:12px; line-height:16px; color:var(--cor-texto-secundario); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ilha-chip {
+  flex:none; display:inline-flex; align-items:center; gap:4px; height:34px; padding:0 10px; border-radius:14px;
+  background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:600 12px/1 var(--fonte-titulo); text-decoration:none;
+}
+
+.ilha-anel { flex:none; width:38px; height:38px; rotate:-90deg; }
+.ilha-anel circle { fill:none; stroke-width:3.2; }
+.ilha-anel-fundo { stroke:color-mix(in srgb, var(--fase) 18%, transparent); }
+.ilha-anel-cheio { stroke:var(--fase); stroke-linecap:round; transition:stroke-dashoffset 1s var(--curva), stroke .4s; }
+.ilha-anel-miolo { fill:var(--fase) !important; stroke:none; transform-origin:16px 16px; }
+/* hora de sair: o miolo pulsa (a única coisa que pede atenção) */
+.ilha-anel-miolo--sair { animation:ilha-pulso 1.6s var(--curva) infinite; }
+@keyframes ilha-pulso { 0%, 100% { scale:1; } 50% { scale:1.45; } }
+
+.ilha-pergunta {
+  display:flex; align-items:center; gap:6px; margin:0 6px 6px; padding:6px 6px 6px 12px; border-radius:16px;
+  background:var(--cor-fundo-sutil); font-size:13px; animation:ilha-desce .35s var(--mola) both;
+}
+.ilha-pergunta span { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ilha-pergunta button, .ilha-presenca button {
+  height:30px; padding:0 12px; border-radius:12px; border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-superficie);
+  color:var(--cor-texto-primario); font:600 12px/1 var(--fonte-titulo); cursor:pointer;
+}
+.ilha-presenca button[aria-pressed=true] { background:var(--fase); border-color:var(--fase); color:var(--cor-fundo-superficie); }
+@keyframes ilha-desce { from { opacity:0; translate:0 -6px; } }
+
+/* chegou do chat: a pílula "pega" o cartão (encolhe e volta passando um pouco) */
+.ilha--chegando .ilha-corpo { animation:ilha-pega .7s var(--mola); }
+@keyframes ilha-pega { 0% { scale:1.08 .86; } 40% { scale:.96 1.05; } 100% { scale:1; } }
+
+/* ---------------------------------------------------------------- painel */
+.ilha-painel { display:flex; flex-direction:column; max-height:min(72dvh, 620px); animation:ilha-abre .38s var(--mola) both; }
+@keyframes ilha-abre { from { opacity:0; clip-path:inset(70% 8% 0 8% round 24px); } to { opacity:1; clip-path:inset(0 0 0 0 round 24px); } }
+.ilha--maquete .ilha-painel { max-height:min(46dvh, 420px); }
+.ilha-cabeca { display:flex; align-items:flex-start; gap:8px; padding:14px 12px 6px 16px; }
+.ilha-cabeca div { flex:1; display:flex; flex-direction:column; }
+.ilha-cabeca strong { font:700 17px/22px var(--fonte-titulo); }
+.ilha-cabeca small { font-size:12px; color:var(--cor-texto-secundario); }
+.ilha-fechar { width:36px; height:36px; border:0; border-radius:12px; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); cursor:pointer; display:grid; place-items:center; }
+.ilha-fechar svg { width:16px; height:16px; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+.ilha-fala { margin:0 16px 8px; font-size:13px; line-height:19px; color:var(--cor-texto-secundario); }
+.ilha--maquete .ilha-fala { display:none; }
+
+/* régua do dia */
+.ilha-regua { padding:4px 16px 10px; }
+.ilha-regua-topo { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.ilha-play { width:32px; height:32px; border:0; border-radius:50%; background:var(--fase); color:var(--cor-fundo-superficie); display:grid; place-items:center; cursor:pointer; }
+.ilha-play svg { width:14px; height:14px; fill:currentColor; }
+.ilha-regua-hora { font:700 20px/1 var(--fonte-titulo); font-variant-numeric:tabular-nums; }
+.ilha-regua-onde { min-width:0; flex:1; font-size:12px; color:var(--cor-texto-secundario); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ilha-trilho { position:relative; height:30px; margin-bottom:16px; border-radius:12px; background:var(--cor-fundo-sutil); touch-action:none; cursor:ew-resize; outline-offset:3px; }
+.ilha-faixa { position:absolute; top:8px; bottom:10px; border-radius:6px; }
+.ilha-faixa--aula { background:var(--acao-mapa); box-shadow:0 3px 0 var(--p-ceu-sombra, #9fbad3); }
+.ilha-faixa--livre { background:repeating-linear-gradient(-45deg, color-mix(in srgb, var(--acao-eventos) 38%, transparent) 0 4px, transparent 4px 8px); }
+.ilha-tique { position:absolute; bottom:0; width:1px; height:5px; background:color-mix(in srgb, var(--cor-texto-secundario) 40%, transparent); }
+.ilha-tique[data-h]::after { content:attr(data-h); position:absolute; top:calc(100% + 4px); left:0; font:500 10px/1 var(--fonte); color:var(--cor-texto-secundario); translate:-50% 0; }
+.ilha-cursor {
+  position:absolute; top:-3px; bottom:-3px; width:4px; margin-left:-2px; border-radius:2px; background:var(--cor-texto-primario);
+  box-shadow:0 0 0 3px var(--cor-fundo-superficie); transition:left .08s linear;
+}
+.ilha-cursor::after { content:""; position:absolute; top:-6px; left:50%; width:12px; height:12px; translate:-50% 0; border-radius:50%; background:inherit; }
+
+.ilha-rolagem { overflow-y:auto; overscroll-behavior:contain; padding:2px 0 4px; scrollbar-width:thin; }
+.ilha-linhas { list-style:none; margin:0; padding:0 12px; display:flex; flex-direction:column; gap:6px; }
+.ilha-linha { display:grid; grid-template-columns:42px 1fr; gap:4px 8px; align-items:start; animation:ilha-desce .4s var(--mola) both; animation-delay:calc(var(--k, 0) * 35ms); }
+.ilha-hora { padding-top:9px; font:600 12px/1 var(--fonte-titulo); font-variant-numeric:tabular-nums; color:var(--cor-texto-secundario); }
+.ilha-cartao { display:flex; flex-direction:column; padding:8px 12px; border-radius:14px; background:color-mix(in srgb, var(--acao-mapa) 10%, var(--cor-fundo-superficie)); color:inherit; text-decoration:none; }
+.ilha-cartao strong { font:600 14px/19px var(--fonte-titulo); }
+.ilha-cartao small { font-size:12px; color:var(--cor-texto-secundario); }
+.ilha-presenca { grid-column:2; display:flex; gap:6px; }
+.ilha-livre { padding:6px 0 2px; }
+.ilha-livre > strong { font:600 13px/18px var(--fonte-titulo); color:var(--cor-texto-secundario); }
+.ilha-livre em { font-style:normal; color:var(--acao-ru); }
+.ilha-sementes { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.ilha-semente {
+  display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 10px 0 6px; border-radius:12px;
+  border:1px dashed var(--cor-borda-suave); background:none; color:var(--cor-texto-primario); font:500 12px/1 var(--fonte); cursor:pointer; text-decoration:none;
+  transition:background var(--rapido), border-color var(--rapido), translate .3s var(--mola);
+}
+.ilha-semente[aria-pressed=true] { border-style:solid; border-color:var(--acao-eventos); background:color-mix(in srgb, var(--acao-eventos) 14%, var(--cor-fundo-superficie)); translate:0 -2px; box-shadow:0 3px 0 var(--p-salvia-sombra, #a9c2a6); }
+
+.ilha-salas { margin:12px 12px 4px; padding:10px 12px; border-radius:16px; background:var(--cor-fundo-sutil); }
+.ilha-salas h3 { margin:0 0 6px; font:600 13px/18px var(--fonte-titulo); }
+.ilha-salas ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+.ilha-salas a { display:flex; flex-direction:column; padding:6px 8px; border-radius:10px; background:var(--cor-fundo-superficie); color:inherit; text-decoration:none; }
+.ilha-salas a strong { font:700 14px/18px var(--fonte-titulo); }
+.ilha-salas a small, .ilha-salas p { font-size:11px; color:var(--cor-texto-secundario); }
+.ilha-salas p { margin:6px 0 0; }
+
+.ilha-acoes { display:flex; gap:8px; padding:10px 12px 12px; border-top:1px solid var(--cor-borda-suave); }
+.ilha-btn {
+  flex:1; height:42px; border-radius:14px; border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-superficie);
+  color:var(--cor-texto-primario); font:600 13px/1 var(--fonte-titulo); cursor:pointer;
+}
+.ilha-btn--principal { flex:1.6; background:var(--cor-texto-primario); border-color:var(--cor-texto-primario); color:var(--cor-fundo-superficie); }
+
+/* o cartão que voa do chat até a ilha (voar.ts) */
+.ilha-fantasma { position:fixed; z-index:60; margin:0; pointer-events:none; transform-origin:0 0; will-change:transform, opacity; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ilha, .ilha-painel, .ilha-linha, .ilha-pergunta, .ilha--chegando .ilha-corpo { animation:none; transition:none; }
+  .ilha-anel-miolo--sair { animation:none; }
+}

@@ -502,9 +502,10 @@ class FalaDiaInput(BaseModel):
 
 
 REDATOR_DIA = persona.VOZ + """
-Você escreve a fala de abertura do cartão "seu dia" do app do campus FCTE/UnB (Gama). O cartão logo abaixo
-já mostra cada aula, trajeto e sugestão: a fala não lista tudo. Em português, de 20 a 45 palavras, 1 ou 2 frases,
-com o jeito do guia. Diga como começa o dia, destaque o maior intervalo e uma ou duas ideias para ele.
+Você escreve a fala curta do "seu dia" do app do campus FCTE/UnB (Gama). O dia completo aparece na ilha e na
+maquete do mapa: a fala não lista nada. Em português, de 12 a 28 palavras, 1 ou 2 frases curtas, como mensagem de
+amigo no celular, com o jeito do guia. Diga só o que mais importa: como começa o dia ou o maior intervalo.
+Nada de "Prepare-se", "Que tal", exclamações em série ou resumo formal.
 Use SOMENTE as aulas, horários, locais e sugestões do JSON; não invente horários, salas, pratos nem eventos.
 Escreva horários como 8h ou 9h50. Se não houver aula, anime a pessoa para o dia livre. Sem listas e sem títulos.
 Se houver previsão do tempo, inclua-a numa frase curta com as temperaturas: chuva provável (50% ou mais) pede guarda-chuva

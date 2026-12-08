@@ -19,6 +19,7 @@ import {CHAVES, ler} from './armazem.ts';
 import {iniciarConta} from './conta.ts';
 import {iniciarGatilhos} from './gatilhos.ts';
 import {ehAvaliarAgora} from './telas/AvaliarAgora.tsx';
+import {Ilha} from './ilha/Ilha.tsx';
 
 type Tela = ComponentType<{tela: string}>;
 const carregar = <K extends string>(f: () => Promise<Record<K, Tela>>, nome: K) => lazy(() => f().then((m) => ({default: m[nome]})));
@@ -105,6 +106,7 @@ function App() {
           </Suspense>
         </main>
       )}
+      {!SEM_BARRA.test(tela) && <Ilha />}
       {!SEM_BARRA.test(tela) && <BarraAbas aba={chat ? 'milton' : aba} humor={humor} conversa={chat} />}
       <AvisoOffline />
     </>

@@ -19,9 +19,11 @@ import {Icone} from '../ui/Icone.tsx';
 import {guia} from '../pets/guia.ts';
 import {useGuia} from '../pets/usarGuia.ts';
 import {ORIGEM_GPS, resolverNavegacao, limparOrigemNavegacaoChat, type PlanoNavegacao, type EscolhasNavegacao, type ResolucaoNavegacao} from './navegacao_chat.ts';
-import {duracao, interpretarPedidoDia, type Bloco, type PlanoDia, type Sugestao} from '../app/dia.ts';
+import {duracao, interpretarPedidoDia, min, type Bloco, type PlanoDia} from '../app/dia.ts';
+import {voarParaIlha} from '../app/ilha/voar.ts';
+import {salasVazias} from '../app/ilha/lugares.ts';
+import {fixarDia, lerIlha} from '../app/ilha/estado.ts';
 import {falaDoDia, prepararDia} from './dia_chat.ts';
-import {montarHashRota} from './rotavista.ts';
 
 const CHAVE = 'campus-fcte-chat-v1';
 const MAX_TURNOS = 30;
@@ -241,126 +243,46 @@ function PratoNoChat({prato}: {prato: PratoRU}) {
   );
 }
 
-/* ---------- seu dia (app/dia.ts): aulas, trajetos, buracos e o que fazer neles ----------
-   Cada linha é um toque só (a aula abre no mapa, a sugestão e o trajeto abrem a rota, chegada e saída
-   abrem o ônibus). As linhas entram com a mola do app (app/movimento.css) quando aparecem ao rolar. */
+/* ---------- seu dia: o cartão sai do chat e vai para a Ilha do Dia (app/ilha) ----------
+   No chat fica só um bilhete compacto: data, quantas aulas, a régua do dia em miniatura e o tempo.
+   Logo depois da resposta, o bilhete voa até a ilha (acima da barra de abas) e a conversa fecha;
+   o dia passa a ser acompanhado lá e na maquete do mapa. Bilhetes antigos podem voltar à ilha. */
 
-const ICONE_SUGESTAO: Record<Sugestao['tipo'], string> = {ru: '🍽️', estudo: '📚', lanche: '🥪', descanso: '🌳', evento: '🎟️'};
-const aPe = (m?: number | null) => (typeof m === 'number' ? `🚶 ${m} min` : '');
-const salaChave = (predio: string, sala: string) => (sala ? `${predio}/${sala}` : predio);
-const Seta = ({externa}: {externa?: boolean}) => <span className="as-dia-seta" aria-hidden="true">{externa ? '↗' : '›'}</span>;
-
-/** Revela as linhas do cartão ao entrarem na área visível da conversa, em cascata. */
-function useRevelar() {
-  const raiz = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const el = raiz.current;
-    if (!el) return;
-    const alvos = [...el.querySelectorAll<HTMLElement>('[data-revela]')];
-    let obs: IntersectionObserver | null = null;
-    const revelar = (lista: HTMLElement[]) => lista.forEach((a, k) => { a.style.setProperty('--k', String(k)); a.classList.add('revelado'); });
-    if (!('IntersectionObserver' in window)) { revelar(alvos); return; }
-    // Espera a rolagem até o início do cartão terminar: senão tudo passaria pela tela de uma vez.
-    const espera = setTimeout(() => {
-      obs = new IntersectionObserver((entradas) => {
-        const vistos = entradas.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement)
-          .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-        vistos.forEach((a) => obs?.unobserve(a));
-        revelar(vistos);
-      }, {root: el.closest('.as-corpo'), threshold: 0.15, rootMargin: '0px 0px -6% 0px'});
-      alvos.forEach((a) => obs?.observe(a));
-    }, 550);
-    return () => { clearTimeout(espera); obs?.disconnect(); };
-  }, []);
-  return raiz;
-}
-
-function SugestaoDia({s, de}: {s: Sugestao; de: string}) {
-  const url = s.lugar ? `/#${montarHashRota(de, salaChave(s.lugar.predio, s.lugar.sala))}` : s.url || undefined;
-  return (
-    <li data-revela="">
-      <Link url={url} className={`as-dia-sug as-dia-sug--${s.tipo}`}>
-        <span className="as-dia-sug-ico" aria-hidden="true">{ICONE_SUGESTAO[s.tipo]}</span>
-        <span className="as-dia-txt"><strong>{s.titulo}</strong><small>{[s.detalhe, aPe(s.minutos)].filter(Boolean).join(' · ')}</small></span>
-        {url ? <Seta externa={!url.startsWith('/')} /> : null}
-      </Link>
-    </li>
-  );
-}
+let planoNovo: PlanoDia | null = null;   // o dia que acabou de ser montado: só ele voa sozinho
 
 function DiaNoChat({plano}: {plano: PlanoDia}) {
-  const raiz = useRevelar();
+  const raiz = useRef<HTMLElement>(null);
   const [, mes, dia] = plano.data.split('-');
-  let anterior = '';
-  const linhas = plano.blocos.map((b: Bloco, i) => {
-    if (b.tipo === 'aula') {
-      anterior = salaChave(b.predio, b.sala);
-      return (
-        <li key={i} className="as-dia-aula" data-revela="">
-          <span className="as-dia-hora">{b.inicio}<small>{b.fim}</small></span>
-          <Link url={b.predio ? `/#${anterior}` : undefined} className="as-dia-cartao">
-            <span className="as-dia-txt"><strong>{b.nome}</strong><small>{b.local}</small></span>
-            {b.predio ? <Seta /> : null}
-          </Link>
-        </li>
-      );
-    }
-    if (b.tipo === 'trajeto') {
-      return (
-        <li key={i} className="as-dia-trajeto" data-revela="">
-          <span className="as-dia-hora" aria-hidden="true" />
-          <Link url={`/#${montarHashRota(b.origem, b.destino)}`} className="as-dia-caminho">
-            {`🚶 ${typeof b.minutos === 'number' ? `${b.minutos} min` : 'Caminho'} até ${b.para}`}<Seta />
-          </Link>
-        </li>
-      );
-    }
-    if (b.tipo === 'buraco') {
-      const de = anterior;
-      return (
-        <li key={i} className="as-dia-buraco" data-revela="">
-          <span className="as-dia-hora">{b.inicio}<small>{b.fim}</small></span>
-          <div className="as-dia-livre">
-            <strong>{`Buraco de ${duracao(b.minutos)}`}</strong>
-            {(b.chuva ?? 0) >= 50 ? <small className="as-dia-chuva">{`🌧️ ${b.chuva}% de chuva nesse horário: melhor ficar no coberto`}</small> : null}
-            {b.sugestoes.length ? <ul>{b.sugestoes.map((s, k) => <SugestaoDia key={k} s={s} de={de} />)}</ul> : <small>Dá uma respirada!</small>}
-          </div>
-        </li>
-      );
-    }
-    const chegada = b.tipo === 'chegada';
-    return (
-      <li key={i} className="as-dia-ponta" data-revela="">
-        <span className="as-dia-hora" aria-hidden="true">{chegada ? '🚌' : '🏠'}</span>
-        <Link url={b.onibus} className="as-dia-cartao as-dia-cartao--leve">
-          <span className="as-dia-txt">
-            <strong>{chegada ? 'Chegada' : `Saída às ${b.hora}`}</strong>
-            <small>{chegada
-              ? (b.minutos ? `Da ${b.parada} até a 1ª aula: ${b.minutos} min a pé · ônibus` : 'Chegue uns minutinhos antes · ver ônibus')
-              : (b.minutos ? `${b.minutos} min a pé até a ${b.parada} · ônibus pra casa` : 'Ver ônibus pra casa')}</small>
-            {(b.chuva ?? 0) >= 40 ? <small className="as-dia-chuva">{`☔ ${b.chuva}% de chuva: leva guarda-chuva`}</small> : null}
-          </span>
-          <Seta externa />
-        </Link>
-      </li>
-    );
-  });
+  const aulas = plano.blocos.filter((b): b is Extract<Bloco, {tipo: 'aula'}> => b.tipo === 'aula');
+  const ini = aulas.length ? Math.floor((Math.min(...aulas.map((a) => min(a.inicio))) - 30) / 60) * 60 : 480;
+  const fim = aulas.length ? Math.ceil((Math.max(...aulas.map((a) => min(a.fim))) + 30) / 60) * 60 : 1080;
+  const pos = (m: number) => `${((m - ini) / Math.max(1, fim - ini)) * 100}%`;
+  const atual = useRef(plano);
+  atual.current = plano;   // a fala do Gemini pode chegar antes do voo: voa a versão mais nova
+  useEffect(() => {
+    if (planoNovo !== plano || plano.semGrade) return;
+    planoNovo = null;
+    const t = setTimeout(() => { void voarParaIlha(raiz.current, atual.current, () => window.milton?.fechar()); }, 1400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
-    <figure className="as-dia" ref={raiz as React.RefObject<HTMLElement & HTMLDivElement>}>
-      <figcaption data-revela="">
-        <span><strong>{`Seu dia · ${plano.rotulo.charAt(0).toUpperCase()}${plano.rotulo.slice(1)}`}</strong>
-          {plano.aulas ? <small>{`${plano.aulas} aula${plano.aulas > 1 ? 's' : ''} · ${plano.buracos ? `${plano.buracos} buraco${plano.buracos > 1 ? 's' : ''}` : 'sem buracos'}`}</small> : null}</span>
-        <span className="as-dia-data">{`${plano.diaSemana}, ${dia}/${mes}`}</span>
+    <figure className="as-bilhete" ref={raiz as React.RefObject<HTMLElement & HTMLDivElement>}>
+      <div className="as-bilhete-data" aria-hidden="true"><small>{plano.diaSemana.slice(0, 3)}</small><strong>{dia}</strong><small>{`/${mes}`}</small></div>
+      <figcaption>
+        <strong>{plano.semGrade ? 'Sem grade ainda' : plano.aulas ? `${plano.aulas} aula${plano.aulas > 1 ? 's' : ''}${plano.buracos ? ` · ${plano.buracos} livre${plano.buracos > 1 ? 's' : ''} (${duracao(plano.maiorBuraco)})` : ''}` : 'Dia livre'}</strong>
+        {aulas.length ? (
+          <span className="as-bilhete-regua" aria-hidden="true">
+            {plano.blocos.map((b, i) => (b.tipo === 'aula' || b.tipo === 'buraco'
+              ? <i key={i} className={`as-bilhete-faixa as-bilhete-faixa--${b.tipo}`} style={{left: pos(min(b.inicio)), width: `calc(${pos(min(b.fim))} - ${pos(min(b.inicio))})`}} />
+              : null))}
+          </span>
+        ) : null}
+        <small>{[aulas.length ? `${aulas[0].inicio}–${aulas[aulas.length - 1].fim}` : '', plano.clima ? `${plano.clima.min}°–${plano.clima.max}° · ${plano.clima.chuva}% chuva` : ''].filter(Boolean).join(' · ')}</small>
       </figcaption>
-      {plano.clima ? (
-        <p className="as-dia-clima" data-revela="">
-          <span aria-hidden="true">{plano.clima.icone}</span>
-          <span><strong>{plano.clima.rotulo}</strong>{` · ${plano.clima.min}° a ${plano.clima.max}° · ${plano.clima.chuva}% de chuva`}</span>
-        </p>
-      ) : null}
-      {linhas.length ? <ol className="as-dia-linha" data-revela="">{linhas}</ol> : null}
-      {plano.extrasLivre.length ? <ul className="as-dia-extras">{plano.extrasLivre.map((s, k) => <SugestaoDia key={k} s={s} de="" />)}</ul> : null}
-      {plano.semGrade ? <Link url="/?tela=grade" className="u-btn u-btn--principal as-prato-btn">Enviar minha grade</Link> : null}
+      {plano.semGrade
+        ? <Link url="/?tela=grade" className="as-bilhete-acao">Enviar grade</Link>
+        : <button type="button" className="as-bilhete-acao" onClick={() => { void voarParaIlha(raiz.current, atual.current, () => window.milton?.fechar()).then(() => dispatchEvent(new Event('ilha-abrir'))); }}>Acompanhar</button>}
     </figure>
   );
 }
@@ -641,6 +563,25 @@ function Assistente() {
       dispatchEvent(new CustomEvent('fcte-ir', {detail: 'eventos/cartaz'}));
       return;
     }
+    // "Tem sala livre agora?": salas de aula da UAC sem turma no SIGAA (app/salas_livres.ts), sem IA.
+    if (/salas? (livres?|vazias?|desocupadas?|disponive(l|is))|onde (eu )?(posso|da pra|dá pra) estudar( agora)?/i.test(pergunta)) {
+      const agora = new Date(), m = agora.getHours() * 60 + agora.getMinutes();
+      const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+      const lista = (await salasVazias(hoje, m).catch(() => null))?.filter((x) => x.lugar).slice(0, 6) || null;
+      const hhmm = (x: number) => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
+      const resposta = lista === null
+        ? 'Hoje não tem oferta de turmas para comparar (fora do semestre ou domingo). A biblioteca da UAC tem cabines individuais e mesas para grupo.'
+        : lista.length
+          ? `Agora, às ${hhmm(m)}, estas salas da UAC estão sem turma no SIGAA: ${lista.map((x) => `**${x.nome}** (${x.ate === null ? 'resto do dia' : `até ${hhmm(x.ate)}`})`).join(', ')}. Pode estar trancada, mas vale a tentativa! Se preferir, a biblioteca tem cabines individuais.`
+          : 'Agora todas as salas de aula da UAC têm turma no SIGAA. A biblioteca da UAC tem cabines individuais e mesas para grupo.';
+      const parte: Parte = {grupo: 'assistente', rotulo: guia().nome, resposta, encontrou_base: true, fontes: [],
+        acoes: (lista || []).slice(0, 2).map((x) => ({url: `/#${x.lugar!.predio}/${x.lugar!.sala}`, rotulo: `Ver ${x.nome} no mapa`}))};
+      const novos = [...turnosRef.current, {pergunta, resposta: {partes: [parte]} as Resposta}];
+      salvar(novos);
+      setTurnos(novos);
+      rolarFim();
+      return;
+    }
     // "Como vai ser meu dia amanhã?": o cartão é montado aqui, com a grade que fica no aparelho.
     const pedidoDia = interpretarPedidoDia(pergunta);
     if (pedidoDia) {
@@ -651,6 +592,7 @@ function Assistente() {
       let plano: PlanoDia | null = null;
       try { plano = await prepararDia(pedidoDia); } catch { plano = null; }
       const parte: Parte = plano ? {grupo: 'assistente', rotulo: guia().nome, resposta: plano.fala, encontrou_base: true, fontes: [], dia: plano} : {};
+      planoNovo = plano;
       const resposta: Resposta = plano ? {partes: [parte], milton: {fala: '', humor: 'happy'}} : {erro: 'Não consegui montar seu dia agora. Tente de novo.'};
       const novos = [...turnosRef.current, {pergunta, resposta}];
       salvar(novos);
@@ -662,6 +604,7 @@ function Assistente() {
       // A fala do guia vem do Gemini, com a personalidade do chat; enquanto isso vale o texto por regras.
       if (plano && !plano.semGrade) {
         const fala = await falaDoDia(plano);
+        if (fala && lerIlha()?.plano.data === plano.data) fixarDia({...lerIlha()!.plano, fala, falaIa: true});
         if (fala) setTurnos((x) => {
           const n = x.map((t) => (t.resposta === resposta ? {...t, resposta: {...resposta, partes: [{...parte, resposta: fala, dia: {...plano!, fala, falaIa: true}}]}} : t));
           salvar(n);

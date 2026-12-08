@@ -12,6 +12,8 @@ import {CHAVE_GRADE, CHAVE_SEMESTRE_GRADE, DIAS, aulasDoComprovante, juntarGrade
 import {procurarSalas, type SalaIndice} from '../../shared/salas.ts';
 import {rumoPost} from '../../shared/rumo.ts';
 import {turmasDoPerfil} from '../proativo.ts';
+import {CHAVE_FALTAS, situacao, textoSituacao, type RegistroFaltas} from '../faltas.ts';
+import {carregarOferta} from '../salas_livres.ts';
 
 /* Alertas da semana pelo RUmo (Grupo 04, #64, POST /minha-semana): feriado e recesso do calendário
    oficial, intervalo apertado entre aulas e janela para o RU. Vai só código e turma de cada
@@ -216,6 +218,15 @@ function Semana() {
   const grade = gradeBruta || [];
   const alertas = useAlertasSemana(grade);
   const [editando, setEditando] = useState<AulaGrade | null>(null);
+  // Contador de faltas (marcadas na Ilha do Dia depois da aula): só aparece com alguma resposta.
+  const [faltas] = useGuardado<RegistroFaltas>(CHAVE_FALTAS, {});
+  const [periodo, setPeriodo] = useState<[string, string] | null>(null);
+  useEffect(() => { void carregarOferta().then((o) => setPeriodo(o?.periodo || null)); }, []);
+  const faltasDe = (a: AulaGrade) => {
+    if (!periodo) return null;
+    const s = situacao(faltas, a, periodo);
+    return s.faltas || s.presencas ? s : null;
+  };
   const salvar = (a: AulaGrade) => { setGrade(grade.some((x) => x.id === a.id) ? grade.map((x) => (x.id === a.id ? a : x)) : [...grade, a]); setEditando(null); };
   const porDia = [1, 2, 3, 4, 5, 6].map((d) => ({d, aulas: grade.filter((a) => a.dias.includes(d)).sort((x, y) => x.inicio.localeCompare(y.inicio))})).filter((x) => x.aulas.length);
   return (
@@ -231,7 +242,8 @@ function Semana() {
               <li key={a.id + d}>
                 <button type="button" className="aula-linha aula-linha--botao" onClick={() => setEditando(a)}>
                   <span className="hora-badge">{a.inicio}</span>
-                  <span className="linha-texto"><strong>{a.nome}</strong><small>{a.local || 'Sala não informada'}</small></span>
+                  <span className="linha-texto"><strong>{a.nome}</strong><small>{a.local || 'Sala não informada'}</small>
+                    {faltasDe(a) ? <small className={`faltas-linha faltas-linha--${faltasDe(a)!.nivel}`}>{textoSituacao(faltasDe(a)!)}</small> : null}</span>
                   <Icone nome="acoes/editar" tamanho={18} className="item-seta" />
                 </button>
               </li>
@@ -245,6 +257,7 @@ function Semana() {
         {grade.some((a) => a.codigo) ? 'Enviar comprovante de novo' : 'Enviar comprovante'}
       </Botao>
       {alertas.porDia.size > 0 && <p className="fonte">{`Alertas do RUmo (Grupo 04) com o calendário 2026.2 e os horários do RU${alertas.fonte ? ` · ${alertas.fonte}` : ''}.`}</p>}
+      {grade.some((a) => faltasDe(a)) && <p className="fonte">Faltas que você marcou depois das aulas, contra 25% dos encontros do semestre (sem descontar feriados). Ficam só neste aparelho.</p>}
       {grade.length > 0 && <div className="nota-milton"><Milton tamanho={36} seguir={false} petAntes="bia" /><p>Mostro a próxima aula no mapa, com a rota pronta.</p></div>}
       {editando && <EditarAula aula={editando} aoFechar={() => setEditando(null)} aoSalvar={salvar}
         aoApagar={grade.some((x) => x.id === editando.id) ? () => { setGrade(grade.filter((x) => x.id !== editando.id)); setEditando(null); } : undefined} />}

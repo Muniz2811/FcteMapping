@@ -546,59 +546,28 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
 .as-prato-ico svg { width:100%; height:100%; }
 .as-prato-btn { width:100%; }
 
-/* Seu dia (app/dia.ts): linha do tempo com aulas, trajetos, buracos e sugestões. Mesmos cartões e
-   tokens do prato do RU; cada linha é um toque só; tudo entra com a mola do app ao rolar (useRevelar). */
-.as-dia { margin:4px 0 10px; padding:12px 12px 8px; border-radius:var(--r-lg); background:var(--superficie-2); border:1px solid var(--linha); }
-.as-dia figcaption { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:8px; }
-.as-dia figcaption > span:first-child { display:flex; flex-direction:column; gap:1px; }
-.as-dia figcaption strong { font-size:var(--t-md); }
-.as-dia figcaption small { color:var(--suave); font-size:var(--t-xs); font-weight:var(--peso-forte); }
-.as-dia-data { color:var(--suave); font-size:var(--t-xs); text-transform:capitalize; }
-.as-dia-linha { list-style:none; margin:0; padding:0; position:relative; }
-.as-dia-linha::before { content:''; position:absolute; left:46px; top:10px; bottom:10px; width:2px; border-radius:2px; background:var(--linha);
-  transform:scaleY(0); transform-origin:top; transition:transform 1.2s var(--curva, ease-out); }
-.as-dia-linha.revelado::before { transform:none; }
-.as-dia-linha > li { position:relative; display:grid; grid-template-columns:40px minmax(0,1fr); gap:0 14px; align-items:center; padding:4px 0; }
-.as-dia-linha > li::before { content:''; position:absolute; left:42px; top:50%; width:10px; height:10px; margin-top:-5px; border-radius:50%;
-  background:var(--superficie); border:2px solid var(--linha); box-sizing:border-box; }
-.as-dia-linha > li.as-dia-aula::before { background:var(--azul-700); border-color:var(--azul-700); }
-.as-dia-linha > li.as-dia-buraco::before { border-style:dashed; border-color:var(--verde-700); }
-.as-dia-linha > li.as-dia-trajeto::before { width:6px; height:6px; margin-top:-3px; left:44px; background:var(--linha); border:0; }
-.as-dia-linha > li.as-dia-ponta::before { display:none; }
-.as-dia-hora { display:flex; flex-direction:column; align-items:flex-end; font-size:var(--t-sm); font-weight:var(--peso-forte); font-variant-numeric:tabular-nums; line-height:1.1; }
-.as-dia-hora small { color:var(--suave); font-size:10px; font-weight:var(--peso-medio); }
-.as-dia-ponta .as-dia-hora { align-items:center; font-size:18px; }
-.as-dia-txt { display:flex; flex-direction:column; min-width:0; gap:1px; flex:1; }
-.as-dia-txt strong { font-size:var(--t-sm); line-height:1.25; }
-.as-dia-txt small { color:var(--suave); font-size:var(--t-xs); line-height:1.3; }
-.as-dia-seta { flex:none; color:var(--suave); font-size:18px; line-height:1; transition:transform .25s var(--mola); }
-/* cartão de uma linha (aula, chegada, saída): toque único, sem botões ao lado */
-.as-dia-cartao, .as-dia-sug { display:flex; align-items:center; gap:10px; min-width:0; padding:8px 10px; border-radius:var(--r-md, 12px);
-  color:inherit; text-decoration:none; transition:background-color .2s, box-shadow .2s; }
-.as-dia-cartao { background:var(--superficie); border:1px solid var(--linha); }
-.as-dia-cartao--leve { background:transparent; border-color:transparent; padding-left:4px; }
-a.as-dia-cartao:hover, a.as-dia-sug:hover { background:var(--superficie); box-shadow:var(--sombra-1, 0 1px 3px rgba(0,0,0,.08)); }
-a.as-dia-cartao:hover .as-dia-seta, a.as-dia-sug:hover .as-dia-seta, a.as-dia-caminho:hover .as-dia-seta { transform:translateX(3px); }
-.as-dia-caminho { display:inline-flex; align-items:center; gap:6px; padding:2px 0; color:var(--suave); font-size:var(--t-xs); font-weight:var(--peso-medio); text-decoration:none; }
-.as-dia-caminho .as-dia-seta { font-size:14px; }
-.as-dia-linha > li.as-dia-trajeto { padding:0; }
-/* buraco: um cartão tracejado com as ideias, cada uma tocável */
-.as-dia-livre { padding:8px 6px 4px; border-radius:var(--r-md, 12px); border:1.5px dashed color-mix(in srgb, var(--verde-700) 40%, transparent);
-  background:color-mix(in srgb, var(--verde-700) 5%, var(--superficie)); }
-.as-dia-livre > strong { display:block; padding:0 6px 4px; color:var(--verde-700); font-size:var(--t-sm); }
-.as-dia-livre > small { display:block; padding:0 6px 4px; color:var(--suave); font-size:var(--t-xs); }
-.as-dia-livre ul, .as-dia-extras { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
-.as-dia-extras { margin:4px 0 8px; }
-.as-dia-sug { padding:6px; }
-.as-dia-sug-ico { flex:none; width:24px; font-size:17px; text-align:center; }
-/* entrada ao rolar: sobe com a mola, em cascata; o ponto da linha surge com a mola das etiquetas */
-.as-dia [data-revela] { opacity:0; }
-.as-dia [data-revela].revelado { animation:dia-entra .55s var(--mola) both; animation-delay:calc(var(--k, 0) * 70ms); }
-.as-dia ol[data-revela].revelado { animation:none; opacity:1; }
-.as-dia-linha > li.revelado::before { animation:etiqueta-entra .45s var(--mola) both; animation-delay:calc(var(--k, 0) * 70ms + .12s); }
-.as-dia-clima { display:flex; align-items:center; gap:8px; margin:-2px 0 10px; padding:6px 10px; border-radius:var(--r-pill); background:var(--superficie); border:1px solid var(--linha); font-size:var(--t-xs); color:var(--suave); }
-.as-dia-clima > span:first-child { font-size:16px; }
-.as-dia-clima strong { color:var(--tinta, inherit); font-weight:var(--peso-forte); }
-.as-dia-chuva { display:block; color:var(--azul-700) !important; font-weight:var(--peso-medio); }
+/* Seu dia: bilhete compacto no chat (o dia completo vai para a Ilha do Dia, app/ilha). Papel em
+   camadas como a ilha: a folha de baixo aparece deslocada. */
 .as-dia-fala { margin-bottom:8px; animation:conteudo-entra .4s var(--mola) both; }
-@keyframes dia-entra { from { opacity:0; transform:translateY(14px) scale(.98); } to { opacity:1; transform:none; } }
+.as-bilhete {
+  position:relative; display:flex; align-items:center; gap:12px; margin:4px 0 14px; padding:10px 10px 10px 12px;
+  border-radius:20px; background:var(--superficie-2); border:1px solid var(--linha); animation:conteudo-entra .45s var(--mola) both;
+  box-shadow:0 5px 0 var(--p-ipe-sombra, #e0c479);
+}
+.as-bilhete-data {
+  flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; width:52px; height:58px; border-radius:14px;
+  background:var(--p-ipe-luz, #f6e3a6); color:var(--tinta, #3a2a1c); line-height:1;
+}
+.as-bilhete-data strong { font:800 24px/1 var(--fonte-titulo); }
+.as-bilhete-data small { font:700 10px/1.3 var(--fonte-titulo); text-transform:uppercase; letter-spacing:.04em; }
+.as-bilhete figcaption { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+.as-bilhete figcaption strong { font:700 14px/18px var(--fonte-titulo); }
+.as-bilhete figcaption small { font-size:12px; color:var(--suave); }
+.as-bilhete-regua { position:relative; height:8px; border-radius:4px; background:var(--linha); overflow:hidden; }
+.as-bilhete-faixa { position:absolute; top:0; bottom:0; border-radius:4px; }
+.as-bilhete-faixa--aula { background:var(--acao-mapa); }
+.as-bilhete-faixa--buraco { background:repeating-linear-gradient(-45deg, var(--acao-eventos) 0 2px, transparent 2px 5px); opacity:.6; }
+.as-bilhete-acao {
+  flex:none; height:36px; padding:0 12px; border-radius:12px; border:0; background:var(--tinta, #2b2118); color:var(--superficie, #fff);
+  font:700 12px/36px var(--fonte-titulo); text-decoration:none; cursor:pointer;
+}

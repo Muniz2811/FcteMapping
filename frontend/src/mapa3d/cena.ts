@@ -622,6 +622,11 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
         if (r.height && r.bottom > topo && r.bottom < h * .5) topo = r.bottom;
       }
     }
+    // Maquete do dia (maquete.ts): a busca do topo some e a ilha aberta é o que cobre o mapa embaixo.
+    if (document.body.classList.contains('maquete')) {
+      const ilha = document.querySelector('.ilha')?.getBoundingClientRect();
+      return {topo: 8, base: Math.max(200, Math.min(h, (ilha?.top ?? h - 160) - 8))};
+    }
     const folha = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--folha')) || h * .25;
     const barra = document.querySelector('.barra-abas')?.getBoundingClientRect().top ?? h - 76;
     const base = Math.max(topo + 120, Math.min(h, barra - 4 - folha));
@@ -904,7 +909,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
      Com "movimento reduzido", não acontece. */
   const OCIOSO_MS = 20000;
   let ultimoToque = performance.now(), passeando = false;
-  const mapaLivre = () => !['buscando', 'folha-aberta', 'interior-aberto', 'navegando', 'app-tela-aberta'].some((c) => document.body.classList.contains(c))
+  const mapaLivre = () => !['buscando', 'folha-aberta', 'interior-aberto', 'navegando', 'app-tela-aberta', 'maquete'].some((c) => document.body.classList.contains(c))
     && !document.body.hasAttribute('data-mapa-encoberto') && !document.hidden;
   const pararPasseio = () => {
     ultimoToque = performance.now();

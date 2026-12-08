@@ -30,7 +30,7 @@ export const ONIBUS_SAIDA = 'https://www.google.com/maps/dir/?api=1&origin=-15.9
 export interface ClimaDia {rotulo: string; tipo: string; min: number; max: number; chuva: number; horas: {hora: number; chuva: number; temp: number}[]}
 export interface ClimaPlano {rotulo: string; icone: string; min: number; max: number; chuva: number}
 
-export type TipoSugestao = 'ru' | 'estudo' | 'lanche' | 'descanso' | 'evento';
+export type TipoSugestao = 'ru' | 'estudo' | 'sala' | 'lanche' | 'descanso' | 'evento';
 export interface Sugestao {tipo: TipoSugestao; titulo: string; detalhe: string; lugar?: Lugar; url?: string; minutos?: number | null}
 export type Bloco =
   | {tipo: 'chegada'; hora: string; minutos?: number | null; parada?: string; onibus: string; chuva?: number}
@@ -42,6 +42,8 @@ export interface PlanoDia {
   data: string; rotulo: string; diaSemana: string; aulas: number; buracos: number; maiorBuraco: number;
   semGrade: boolean; livre: boolean; blocos: Bloco[]; extrasLivre: Sugestao[]; fala: string; falaIa?: boolean;
   clima?: ClimaPlano;
+  /** Chance de chuva hora a hora (0–23), para a maquete do dia mostrar a chuva na hora certa. */
+  chuvaHoras?: number[];
 }
 
 const ICONE_CLIMA: Record<string, string> = {limpo: '☀️', poucas_nuvens: '🌤️', parcial: '⛅', nublado: '☁️', neblina: '🌫️',
@@ -57,6 +59,7 @@ export function chuvaEntre(clima: ClimaDia, ini: number, fim: number): number {
 export function aplicarClima(plano: PlanoDia, clima: ClimaDia | null | undefined): PlanoDia {
   if (!clima) return plano;
   plano.clima = {rotulo: clima.rotulo, icone: ICONE_CLIMA[clima.tipo] || '🌡️', min: Math.round(clima.min), max: Math.round(clima.max), chuva: Math.round(clima.chuva)};
+  if (clima.horas.length) plano.chuvaHoras = Array.from({length: 24}, (_, h) => Math.round(clima.horas.find((x) => x.hora === h)?.chuva ?? 0));
   for (const b of plano.blocos) {
     if (b.tipo === 'buraco') {
       b.chuva = chuvaEntre(clima, min(b.inicio), min(b.fim));
@@ -164,6 +167,21 @@ export function montarDia(opcoes: {grade: AulaDia[]; pedido: {data: string; rotu
   return plano;
 }
 
+/** Salas de aula vazias (oferta do SIGAA) nos buracos de 50 min ou mais: entra depois da
+    biblioteca. `livres(ini, fim)` devolve as salas sem aula no intervalo, a melhor primeiro. */
+export function sugerirSalas(plano: PlanoDia, livres: (ini: number, fim: number) => {nome: string; lugar?: Lugar; ate: number | null}[]): PlanoDia {
+  for (const b of plano.blocos) {
+    if (b.tipo !== 'buraco' || b.minutos < 50) continue;
+    const l = livres(min(b.inicio), min(b.fim))[0];
+    if (!l) continue;
+    const s: Sugestao = {tipo: 'sala', titulo: `Sala ${l.nome} vazia`, detalhe: `Sem aula no SIGAA ${l.ate === null ? 'até o fim do dia' : `até ${hm(l.ate)}`}`, lugar: l.lugar};
+    const i = b.sugestoes.findIndex((x) => x.tipo === 'estudo');
+    b.sugestoes.splice(i >= 0 ? i + 1 : b.sugestoes.length, 0, s);
+    b.sugestoes = b.sugestoes.slice(0, 5);
+  }
+  return plano;
+}
+
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Texto do guia por regras: vale sozinho e é o plano B se o Gemini não responder. */
@@ -172,7 +190,7 @@ export function falaRegras(plano: PlanoDia, aulas: {inicio: string; fim: string;
   let t = `${cap(plano.rotulo)} (${plano.diaSemana}) você tem ${n} aula${n > 1 ? 's' : ''}, das ${horaFala(aulas[0].inicio)} às ${horaFala(aulas[n - 1].fim)}.`;
   const b = plano.blocos.find((x): x is Extract<Bloco, {tipo: 'buraco'}> => x.tipo === 'buraco' && x.minutos === plano.maiorBuraco);
   if (b) {
-    const ideias = [...new Set(b.sugestoes.filter((s) => s.tipo !== 'evento').map((s) => ({ru: 'almoçar no RU', estudo: 'estudar na biblioteca', lanche: 'fazer um lanche', descanso: 'descansar no jardim'}[s.tipo as 'ru'])))].slice(0, 2);
+    const ideias = [...new Set(b.sugestoes.filter((s) => s.tipo !== 'evento').map((s) => ({ru: 'almoçar no RU', estudo: 'estudar na biblioteca', sala: 'estudar numa sala vazia', lanche: 'fazer um lanche', descanso: 'descansar no jardim'}[s.tipo as 'ru'])))].slice(0, 2);
     t += ` Tem um buraco de ${duracao(b.minutos)} a partir das ${horaFala(b.inicio)}${ideias.length ? `: dá pra ${ideias.join(' e ')}` : ''}.`;
   } else if (n > 1) t += ' Sem buracos grandes: é aula atrás de aula, então leva um lanchinho!';
   return t;

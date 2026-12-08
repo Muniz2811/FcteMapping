@@ -750,3 +750,8 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
   color:var(--cor-texto-primario);
 }
 :root[data-theme=dark] .perfil-pet small { color:var(--cor-texto-secundario); opacity:1; }
+
+/* contador de faltas na "Sua semana" (app/faltas.ts) */
+.faltas-linha { font-weight:600; }
+.faltas-linha--atencao { color:var(--alerta-600) !important; }
+.faltas-linha--risco, .faltas-linha--estourou { color:var(--erro-600) !important; }

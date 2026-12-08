@@ -5,19 +5,24 @@
 import {contem} from './plantas.ts';
 import {paraLocal, paraLngLat, type LngLat} from './geo.ts';
 
-export const CONTORNO: LngLat[] = [
-  [-48.043463, -15.986956], [-48.0430986, -15.9890026], [-48.0430592, -15.9900623], [-48.0431392, -15.9902508],
-  [-48.0439741, -15.9911324], [-48.0446053, -15.9911944],
-  // (07/12) a oeste a borda não corta mais no canteiro: vai pelas duas pistas da rodovia e pelo
-  // corredor do BRT até depois da rotatória sudoeste do terminal do BRT Gama (satélite).
-  [-48.0518, -15.9952], [-48.0527, -15.9936],
-  [-48.0435825, -15.9865899],
-];
+/* (08/12) A borda virou um círculo em volta do campus: o contorno de antes esticava uma ponta até
+   o terminal do BRT, a sudoeste, e a névoa ficava com um formato esquisito. O terminal fica
+   sob as nuvens. O círculo cobre do portão norte ao estacionamento sul com folga. */
+export const CENTRO_BORDA: LngLat = [-48.0451, -15.9892];
+export const RAIO_BORDA = 360;
+export const CONTORNO: LngLat[] = (() => {
+  const [cx, cz] = paraLocal(CENTRO_BORDA);
+  return Array.from({length: 96}, (_, i) => {
+    const a = (i / 96) * Math.PI * 2;
+    return paraLngLat(cx + Math.cos(a) * RAIO_BORDA, cz + Math.sin(a) * RAIO_BORDA);
+  });
+})();
+/** Ponto de referência do relevo (relevo.ts). */
 export const CENTRO: LngLat = [-48.0450185, -15.9895291];
 
 /** Contorno empurrado `folga` metros para fora, a partir do centro. */
 function expandido(folga: number): LngLat[] {
-  const [cx, cz] = paraLocal(CENTRO);
+  const [cx, cz] = paraLocal(CENTRO_BORDA);
   return CONTORNO.map((p) => {
     const [x, z] = paraLocal(p), dx = x - cx, dz = z - cz, r = Math.hypot(dx, dz) || 1;
     return paraLngLat(x + dx / r * folga, z + dz / r * folga);

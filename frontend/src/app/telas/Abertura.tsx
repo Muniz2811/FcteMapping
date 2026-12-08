@@ -1,22 +1,78 @@
 /* 01 · Primeira abertura (Figma 38:878): Baixe o app (só protótipo: ainda não há app nas
    lojas), Boas-vindas e Localização. A permissão de localização é real (o mapa usa o GPS). */
-import {useEffect, useState} from 'react';
+import {Fragment, useEffect, useState, type CSSProperties} from 'react';
+import {flushSync} from 'react-dom';
 import {MODO_LEVE, definirModoLeve} from '../../shared/modo.ts';
 import {Botao, Milton} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
 import {irDepoisDaIntro, irPara} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
 import {CHAVES, gravar} from '../armazem.ts';
+import {estourarConfete} from '../confete.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 
 /* O topo mostra o mapa 3D de verdade (a tela é transparente em cima, main.tsx: sobreOMapa) e a
    câmera passeia devagar em volta do campus enquanto a pessoa lê (cena.ts: "mapa-passeio"). */
-function CabecaMapa() {
+function CabecaMapa({radar = false}: {radar?: boolean}) {
   useEffect(() => {
     dispatchEvent(new CustomEvent('mapa-passeio', {detail: true}));
     return () => { dispatchEvent(new CustomEvent('mapa-passeio', {detail: false})); };
   }, []);
-  return <div className="abertura-mapa abertura-mapa--vivo" aria-hidden="true"><span className="pilula-ao-vivo">FCTE · Gama · ao vivo</span></div>;
+  return (
+    <div className="abertura-mapa abertura-mapa--vivo" aria-hidden="true">
+      <span className="pilula-ao-vivo"><i className="ao-vivo-ponto" />FCTE · Gama · ao vivo</span>
+      {radar && <span className="ab-radar"><i /><i /><i /><b /></span>}
+    </div>
+  );
+}
+
+/* Entrada da introdução (08/12): cada tela entra em cascata (--i em app.css, .ab-*), o título
+   sobe palavra por palavra e o bichinho chega com halo e brilhos. Só transform e opacity, e
+   nada disso roda com prefers-reduced-motion. */
+function Titulo({texto}: {texto: string}) {
+  const palavras = texto.split(' ');
+  return (
+    <h1 className="t-h1 abertura-titulo ab-titulo" aria-label={texto}>
+      {palavras.map((p, i) => <Fragment key={i}>{i ? " " : ""}<span className="ab-palavra" aria-hidden="true" style={{"--p": i} as CSSProperties}>{p}</span></Fragment>)}
+    </h1>
+  );
+}
+
+function Estrela({tamanho, humor, pet}: {tamanho: number; humor: string; pet: Parameters<typeof Milton>[0]['petAntes']}) {
+  return (
+    <span className="ab-estrela" style={{'--t': `${tamanho}px`} as CSSProperties}>
+      <span className="ab-halo" aria-hidden="true" />
+      <Milton tamanho={tamanho} humor={humor} petAntes={pet} />
+      <span className="ab-brilhos" aria-hidden="true"><i /><i /><i /><i /></span>
+    </span>
+  );
+}
+
+/* Progresso da introdução: boas-vindas, local, tema, leve e o histórico. */
+function Passos({atual}: {atual: number}) {
+  return (
+    <div className="ab-passos" role="progressbar" aria-valuemin={1} aria-valuemax={5} aria-valuenow={atual + 1} aria-label={`Passo ${atual + 1} de 5`}>
+      {[0, 1, 2, 3, 4].map((i) => <i key={i} className={i < atual ? 'feito' : i === atual ? 'agora' : ''} />)}
+    </div>
+  );
+}
+
+/* Clareia ou escurece em círculo a partir do toque (View Transitions); sem suporte, troca direto. */
+function trocarTemaDe(el: HTMLElement | null, aplicar: () => void) {
+  const doc = document as Document & {startViewTransition?: (f: () => void) => {ready: Promise<void>; finished: Promise<void>}};
+  if (!el || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { aplicar(); return; }
+  const r = el.getBoundingClientRect();
+  const x = r.left + 30, y = r.top + r.height / 2;
+  const raio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const raiz = document.documentElement;
+  raiz.dataset.vt = 'tema';
+  raiz.style.setProperty('--vt-x', `${x}px`); raiz.style.setProperty('--vt-y', `${y}px`); raiz.style.setProperty('--vt-r', `${raio}px`);
+  const limpar = () => { delete raiz.dataset.vt; };
+  try {
+    const t = doc.startViewTransition(aplicar);
+    t.ready.catch(() => {});
+    t.finished.then(limpar, limpar);
+  } catch { limpar(); aplicar(); }
 }
 
 // Sair da introdução direto pro mapa ainda passa pelo pacotinho (o fim do cadastro).
@@ -60,17 +116,22 @@ function BoasVindas() {
   ];
   const g = useGuia();
   return (
-    <div className="abertura">
+    <div className="abertura bv-intro bv-intro--primeira">
       <CabecaMapa />
       <div className="abertura-corpo">
-        <Milton tamanho={110} humor="feliz" petAntes="bia" />
-        <h1 className="t-h1 abertura-titulo">Oi, eu sou {g.o}</h1>
+        <Passos atual={0} />
+        <Estrela tamanho={110} humor="feliz" pet="bia" />
+        <Titulo texto={`Oi, eu sou ${g.o}`} />
         <p className="t-pequeno centro">Te ajudo a achar salas, comer bem no RU e não perder nada do campus.</p>
         <ul className="tiles">
-          {tiles.map((t) => <li key={t.texto}><Icone nome={t.icone} tamanho={40} /><span style={{whiteSpace: 'pre-line'}}>{t.texto}</span></li>)}
+          {tiles.map((t, i) => <li key={t.texto} style={{'--i': i} as CSSProperties}><span className="ab-tile-icone"><Icone nome={t.icone} tamanho={40} /></span><span style={{whiteSpace: 'pre-line'}}>{t.texto}</span></li>)}
         </ul>
         <div className="abertura-rodape">
-          <Botao bloco onClick={() => irPara('boas-vindas/local', {substituir: true})}>Vamos lá</Botao>
+          <Botao bloco className="ab-brilha" onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            estourarConfete(r.left + r.width / 2, r.top + r.height / 2);
+            irPara('boas-vindas/local', {substituir: true});
+          }}>Vamos lá</Botao>
           <Botao tipo="texto" onClick={() => terminar()}>Já conheço, ir pro mapa</Botao>
         </div>
       </div>
@@ -91,11 +152,12 @@ function Localizacao() {
     );
   };
   return (
-    <div className="abertura">
-      <CabecaMapa />
+    <div className="abertura bv-intro">
+      <CabecaMapa radar />
       <div className="abertura-corpo">
-        <Milton tamanho={72} humor="apontando" petAntes="guara" />
-        <h1 className="t-h1 abertura-titulo">Posso usar sua localização?</h1>
+        <Passos atual={1} />
+        <Estrela tamanho={72} humor="apontando" pet="guara" />
+        <Titulo texto="Posso usar sua localização?" />
         <p className="t-pequeno centro">Pra te guiar no campus e avisar quando sua aula estiver perto.</p>
         <div className="aviso-privacidade"><Icone nome="sistema/privacidade" tamanho={26} /><p>Fica só no seu celular. Dá pra desligar no Perfil.</p></div>
         <div className="abertura-rodape">
@@ -110,17 +172,22 @@ function Localizacao() {
 /* Tema na primeira abertura (28/11): segue o celular por padrão, troca na hora. */
 function Tema() {
   const [pref, setPref] = useState(() => window.temaFcte?.preferencia() || 'auto');
-  const escolher = (p: string) => { try { localStorage.setItem('tema', p); } catch { /* ok */ } window.temaFcte?.aplicar(p); setPref(p); };
+  const escolher = (p: string, el: HTMLElement | null) => {
+    if (p === pref) return;
+    try { localStorage.setItem('tema', p); } catch { /* ok */ }
+    trocarTemaDe(el, () => { window.temaFcte?.aplicar(p); flushSync(() => setPref(p)); });
+  };
   const OPCOES = [['auto', 'Igual ao celular', 'Muda sozinho com o sistema'], ['claro', 'Claro', 'Papel creme, bom no sol'], ['escuro', 'Escuro', 'Azul profundo, bom à noite']];
   return (
-    <div className="abertura">
+    <div className="abertura bv-intro">
       <CabecaMapa />
       <div className="abertura-corpo">
-        <Milton tamanho={64} humor="feliz" petAntes="tami" />
-        <h1 className="t-h1 abertura-titulo">Claro ou escuro?</h1>
+        <Passos atual={2} />
+        <Estrela tamanho={64} humor="feliz" pet="tami" />
+        <Titulo texto="Claro ou escuro?" />
         <div className="lista-opcoes abertura-opcoes" role="radiogroup" aria-label="Tema">
-          {OPCOES.map(([id, titulo, texto]) => (
-            <button key={id} type="button" role="radio" aria-checked={pref === id} className={`opcao ${pref === id ? 'opcao--ativa' : ''}`} onClick={() => escolher(id)}>
+          {OPCOES.map(([id, titulo, texto], i) => (
+            <button key={id} type="button" role="radio" aria-checked={pref === id} style={{'--i': i} as CSSProperties} className={`opcao ${pref === id ? 'opcao--ativa' : ''}`} onClick={(e) => escolher(id, e.currentTarget)}>
               <span className={`amostra-tema amostra-tema--${id}`} aria-hidden="true" />
               <span className="opcao-texto"><strong>{titulo}</strong><small>{texto}</small></span>
             </button>
@@ -143,17 +210,20 @@ function Leve() {
     irPara('grade', {substituir: true});
   };
   return (
-    <div className="abertura">
+    <div className="abertura bv-intro">
       <CabecaMapa />
       <div className="abertura-corpo">
-        <Milton tamanho={64} humor="pensando" petAntes="bolinha" />
-        <h1 className="t-h1 abertura-titulo">O mapa tá rodando liso?</h1>
+        <Passos atual={3} />
+        <Estrela tamanho={64} humor="pensando" pet="bolinha" />
+        <Titulo texto="O mapa tá rodando liso?" />
         <p className="t-pequeno centro">Se o celular estiver travando, o modo leve tira sombras e detalhes do 3D.</p>
         <div className="lista-opcoes abertura-opcoes" role="radiogroup" aria-label="Modo do mapa">
-          <button type="button" role="radio" aria-checked={!leve} className={`opcao ${!leve ? 'opcao--ativa' : ''}`} onClick={() => setLeve(false)}>
+          <button type="button" role="radio" aria-checked={!leve} style={{'--i': 0} as CSSProperties} className={`opcao ${!leve ? 'opcao--ativa' : ''}`} onClick={() => setLeve(false)}>
+            <span className="ab-velocimetro ab-velocimetro--rapido" aria-hidden="true"><i /></span>
             <span className="opcao-texto"><strong>Tá liso, deixa completo</strong><small>Sombras, luzes e o mapa inteiro animado</small></span>
           </button>
-          <button type="button" role="radio" aria-checked={leve} className={`opcao ${leve ? 'opcao--ativa' : ''}`} onClick={() => setLeve(true)}>
+          <button type="button" role="radio" aria-checked={leve} style={{'--i': 1} as CSSProperties} className={`opcao ${leve ? 'opcao--ativa' : ''}`} onClick={() => setLeve(true)}>
+            <span className="ab-velocimetro" aria-hidden="true"><i /></span>
             <span className="opcao-texto"><strong>Tá travando, usa o leve</strong><small>Menos detalhe, mais rápido</small></span>
           </button>
         </div>

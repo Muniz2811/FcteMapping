@@ -116,7 +116,7 @@ function PerfilInicio() {
       <header className="perfil-cab">
         <span className="avatar" aria-hidden="true">{usuario ? usuario.inicial : PROTOTIPO && !contaDisponivel ? 'M' : <Icone nome="abas/perfil-inativo" tamanho={30} />}</span>
         <div className="topo-texto"><h1>{usuario ? `Oi, ${usuario.nome}` : 'Seu perfil'}</h1><p>{cursoCurto}</p></div>
-        <BotaoRedondo icone="acoes/editar" rotulo="Editar curso e semestre" tamanho={40} className="redondo--limpo" onClick={() => irPara('grade')} />
+        <BotaoRedondo icone="acoes/editar" rotulo="Editar curso e semestre" tamanho={40} className="redondo--limpo" onClick={() => irPara('grade/curso')} />
       </header>
       {PROTOTIPO && <div className="dica dica--legenda"><Milton tamanho={28} seguir={false} /><p>Essa semana aprendi: você prefere a UED e almoça às 12h. Certo?</p></div>}
 

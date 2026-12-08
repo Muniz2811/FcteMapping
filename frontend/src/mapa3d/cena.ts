@@ -12,12 +12,14 @@
 import {MODO_LEVE} from '../shared/modo.ts';
 import {alturaEm, chaoEmCamadas, relevarAndar, relevarGeometria, relevarLinhas} from './relevo.ts';
 import {nevoaDaBorda} from './nevoa.ts';
+import {criarCeuVivo} from './ceu_vivo.ts';
+import {CENTRO_BORDA} from './borda.ts';
 import * as THREE from 'three';
 import {MapControls} from 'three/examples/jsm/controls/MapControls.js';
 import {interiores} from './interiores.ts';
 import {criarBichos, criarFlores} from './bichos.ts';
 import {criarTransito} from './transito.ts';
-import {geometriaCarro} from './carro.ts';
+import {CORES_CARRO, geometriaCarro} from './carro.ts';
 import {criarFordKa, type FordKa} from './fordka.ts';
 import {montarPet, type PetMontado} from '../pets/mascote.ts';
 import type {Edificio, Faixa} from './plantas.ts';
@@ -239,7 +241,8 @@ function carros(dados: Float32Array, pular: number): THREE.InstancedMesh | null 
   const ocupadas: number[] = [];
   for (let i = 0; i < n; i++) if (i !== pular && (i * 7 + 3) % 5 > 1) ocupadas.push(i);
   const im = new THREE.InstancedMesh(geometriaCarro(), toon({vertexColors: true}, {escala: .03, forca: .08, tracos: .02}), Math.max(1, ocupadas.length));
-  const cores = ['#f3d27a', '#eda9a6', '#9ccbe3', '#f4efe6', '#b9aedc', '#e79a76', '#a9c98f', '#7d8794', '#d9dde2', '#c4ccd6'].map((c) => new THREE.Color(c));
+  // Cores da frota de verdade (branco, prata, cinza e preto são quase tudo; uma ou outra cor).
+  const cores = CORES_CARRO.map((c) => new THREE.Color(c));
   const o = new THREE.Object3D();
   ocupadas.forEach((i, k) => {
     o.position.set(dados[i * 3], alturaEm(dados[i * 3], dados[i * 3 + 1]), dados[i * 3 + 1]);
@@ -414,6 +417,14 @@ export interface Mapa3D {
   /** Lâmpadas com defeito (≈5% dos postes): opacidade atual do pisca. */
   pisca(valor: number): void;
   info(): Record<string, number>;
+  /** Navegação: a câmera acompanha o ponto (lng, lat, altura) sem trancos; `rumo` (graus) gira a
+      vista para a direção da caminhada. A primeira chamada voa até lá com `zoom`/`inclinacao`.
+      null para de seguir. */
+  seguir(o: {ponto: [number, number, number]; rumo?: number | null; zoom?: number; inclinacao?: number} | null): void;
+  /** A pessoa arrastou o mapa enquanto seguia: o seguir pausa e isto avisa (botão "Recentralizar"). */
+  aoPausarSeguir(f: (() => void) | null): void;
+  /** Volta a seguir depois de uma pausa (recentraliza e devolve o rumo automático). */
+  retomarSeguir(): void;
   aoClicarPredio(f: (p: {id: string; nome: string} | null, lngLat: LngLat | null) => void): void;
   destruir(): void;
 }
@@ -545,6 +556,14 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   const transito = LEVE ? null : criarTransito(cena, geo.rotas, geo.corredor, GRADIENTE, geo.carros);
   let ultimoTransito = 0;
   let ultimoBicho = 0;
+  // Céu vivo (ceu_vivo.ts): nuvenzinhas sobre o mapa e, de vez em quando, avião, helicóptero e pássaros.
+  const tintado = (cor: string) => {
+    const m = new THREE.MeshToonMaterial({color: cor, gradientMap: GRADIENTE});
+    m.onBeforeCompile = (s) => comTinta(s);
+    return m;
+  };
+  const ceuVivo = criarCeuVivo(cena, paraLocal(CENTRO_BORDA), tintado, {reduzido: REDUZIDO, leve: LEVE});
+  let ultimoCeu = 0;
   const noite = luzesDaNoite(geo.luzes || new Float32Array());
   cena.add(noite.grupo);
 
@@ -558,6 +577,11 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   controles.maxDistance = 1800;
   controles.maxPolarAngle = 1.32;
   controles.zoomToCursor = true;
+  // Dois dedos ficam com o gesto próprio (girar torcendo, pinça, inclinar arrastando para cima),
+  // como nos apps de mapa: o DOLLY_ROTATE do MapControls só girava deslizando os dois dedos de lado.
+  controles.touches.TWO = -1 as unknown as THREE.TOUCH;
+  // Botão direito (ou Ctrl/Shift + arrastar) gira: um pouco mais devagar fica mais controlável.
+  controles.rotateSpeed = .75;
 
   /* Zoom da roda suave (29/11): o MapControls pula de degrau em degrau; aqui a roda só
      acumula quanto falta e o laço de desenho chega lá aos poucos, em direção ao ponto sob o
@@ -592,7 +616,8 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     const nova = THREE.MathUtils.clamp(dist * Math.exp(passo), controles.minDistance, controles.maxDistance);
     const f = nova / dist;
     if (Math.abs(f - 1) < 1e-5) { zoomPendente = 0; return false; }
-    // escala a câmera e o alvo em volta do ponto sob o cursor
+    // escala a câmera e o alvo em volta do ponto sob o cursor (seguindo: em volta da posição)
+    if (seguindo && !seguindo.pausado) zoomPonto.copy(controles.target);
     controles.target.sub(zoomPonto).multiplyScalar(f).add(zoomPonto);
     controles.target.y = alturaEm(controles.target.x, controles.target.z);
     camera.position.sub(zoomPonto).multiplyScalar(f).add(zoomPonto);
@@ -605,14 +630,164 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     irPara({centro: paraLngLat(p.x, p.z), zoom: zoomDaDistancia(Math.max(controles.minDistance, dist * .5), container.clientHeight), duracao: 650});
   });
 
+  /* ---- movimentos de câmera em volta de um ponto do chão (gesto de dois dedos e seguir) ---- */
+  const eixoY = new THREE.Vector3(0, 1, 0);
+  /** Gira a vista em volta do pivô: rumo aumenta `graus` (sentido horário visto de cima). */
+  function girarEm(p: THREE.Vector3, graus: number) {
+    const pivo = p.clone();   // o pivô pode ser o próprio alvo, que muda aqui embaixo
+    const a = -THREE.MathUtils.degToRad(graus);
+    camera.position.sub(pivo).applyAxisAngle(eixoY, a).add(pivo);
+    controles.target.sub(pivo).applyAxisAngle(eixoY, a).add(pivo);
+  }
+  /** Aproxima (f < 1) ou afasta (f > 1) em volta do pivô, respeitando os limites de distância. */
+  function escalarEm(p: THREE.Vector3, f: number) {
+    const pivo = p.clone();
+    const dist = camera.position.distanceTo(controles.target);
+    const nova = THREE.MathUtils.clamp(dist * f, controles.minDistance, controles.maxDistance);
+    const k = nova / dist;
+    if (Math.abs(k - 1) < 1e-6) return;
+    controles.target.sub(pivo).multiplyScalar(k).add(pivo);
+    camera.position.sub(pivo).multiplyScalar(k).add(pivo);
+  }
+  /** Inclina (graus a mais de ângulo polar) em volta do alvo. */
+  function inclinarEm(graus: number) {
+    const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controles.target));
+    s.phi = THREE.MathUtils.clamp(s.phi + THREE.MathUtils.degToRad(graus), .02, controles.maxPolarAngle);
+    camera.position.copy(controles.target).add(new THREE.Vector3().setFromSpherical(s));
+  }
+
+  /* ---- gesto de dois dedos (celular), no jeito dos apps de mapa:
+     - torcer os dedos gira o mapa em volta do meio dos dedos (depois de ~7°, para não girar sem querer);
+     - pinça aproxima e afasta em direção ao meio dos dedos;
+     - arrastar os dois dedos juntos move o mapa;
+     - arrastar os dois para cima ou para baixo, em paralelo, inclina (só isso, travado).
+     Seguindo a navegação, o pivô é a própria posição: zoom, giro e inclinação não tiram ela do lugar. */
+  const dedos = new Map<number, {x: number; y: number}>();
+  let gesto: {modo: 'livre' | 'inclinar' | null; giroLivre: boolean; acumulado: number; x0: number[]; y0: number[]; d0: number; a0: number} | null = null;
+  const meio = () => { const [a, b] = [...dedos.values()]; return {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(b.x - a.x, b.y - a.y), a: Math.atan2(b.y - a.y, b.x - a.x)}; };
+  let ultimoMeio = {x: 0, y: 0, d: 1, a: 0};
+  const pivoGesto = new THREE.Vector3(), pivoAntes = new THREE.Vector3();
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    dedos.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (dedos.size === 2) {
+      voo = null; zoomPendente = 0;
+      const [a, b] = [...dedos.values()];
+      ultimoMeio = meio();
+      gesto = {modo: null, giroLivre: false, acumulado: 0, x0: [a.x, b.x], y0: [a.y, b.y], d0: ultimoMeio.d, a0: ultimoMeio.a};
+      controles.autoRotate = false;
+    }
+  });
+  const soltarDedo = (e: PointerEvent) => {
+    if (!dedos.delete(e.pointerId)) return;
+    if (dedos.size < 2) gesto = null;
+  };
+  renderer.domElement.addEventListener('pointerup', soltarDedo);
+  renderer.domElement.addEventListener('pointercancel', soltarDedo);
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'touch' || !dedos.has(e.pointerId)) return;
+    dedos.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (dedos.size !== 2 || !gesto) return;
+    const m = meio();
+    const [a, b] = [...dedos.values()];
+    if (!gesto.modo) {
+      // decide o gesto nos primeiros ~10 px: dois dedos subindo/descendo juntos é inclinar
+      const dy = [a.y - gesto.y0[0], b.y - gesto.y0[1]], dx = [a.x - gesto.x0[0], b.x - gesto.x0[1]];
+      const andou = Math.max(Math.abs(dy[0]), Math.abs(dy[1]), Math.abs(dx[0]), Math.abs(dx[1]));
+      if (andou < 10) return;
+      const paralelo = dy[0] * dy[1] > 0 && Math.abs(dy[0]) > 2 * Math.abs(dx[0]) && Math.abs(dy[1]) > 2 * Math.abs(dx[1])
+        && Math.abs(m.d / gesto.d0 - 1) < .08 && Math.abs(m.a - gesto.a0) < .1;
+      gesto.modo = paralelo ? 'inclinar' : 'livre';
+      ultimoMeio = m;
+      return;
+    }
+    const rodando = seguindo && !seguindo.pausado;
+    if (gesto.modo === 'inclinar') {
+      inclinarEm(-(m.y - ultimoMeio.y) * .3);   // para cima: mais deitado (3D); para baixo: de cima
+    } else {
+      // pivô: o chão sob o meio dos dedos (seguindo: a própria posição seguida)
+      if (rodando) pivoGesto.copy(controles.target);
+      else if (pontoNoChao(ultimoMeio.x, ultimoMeio.y, pivoAntes)) {
+        // move: o ponto que estava sob os dedos continua sob os dedos
+        if (pontoNoChao(m.x, m.y, pivoGesto)) {
+          const delta = pivoAntes.clone().sub(pivoGesto);
+          delta.y = 0;
+          camera.position.add(delta); controles.target.add(delta);
+        }
+        pivoGesto.copy(pivoAntes);
+      } else pivoGesto.copy(controles.target);
+      escalarEm(pivoGesto, ultimoMeio.d / Math.max(1, m.d));
+      let da = m.a - ultimoMeio.a;
+      if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
+      if (!gesto.giroLivre) {
+        gesto.acumulado += da;
+        if (Math.abs(gesto.acumulado) > .12) { gesto.giroLivre = true; da = gesto.acumulado - Math.sign(gesto.acumulado) * .12; } else da = 0;
+      }
+      if (da) {
+        girarEm(pivoGesto, -THREE.MathUtils.radToDeg(da));
+        if (seguindo) seguindo.manual = true;   // quem gira com a mão manda no rumo até recentralizar
+      }
+    }
+    controles.target.y = alturaEm(controles.target.x, controles.target.z);
+    ultimoMeio = m;
+    controles.update();
+    acordar();
+  });
+
+  /* ---- seguir (navegação): a câmera acompanha um ponto que anda, sem trancos.
+     O alvo e a câmera deslizam juntos até o ponto (amortecimento exponencial, sem reiniciar a
+     cada leitura como os voos), e o rumo gira devagar para a direção da caminhada. Zoom e
+     inclinação ficam como a pessoa deixou. Arrastar o mapa pausa; `retomar` volta. */
+  let seguindo: {alvo: THREE.Vector3; rumo: number | null; manual: boolean; pausado: boolean} | null = null;
+  let aoPausarSeguir: (() => void) | null = null;
+  controles.addEventListener('start', () => {
+    if (!seguindo || seguindo.pausado) return;
+    seguindo.pausado = true;
+    centroOptico();
+    aoPausarSeguir?.();
+  });
+  function passoSeguir(dt: number): boolean {
+    if (!seguindo || seguindo.pausado) return false;
+    const k = 1 - Math.exp(-dt / 260);
+    const delta = seguindo.alvo.clone().sub(controles.target).multiplyScalar(k);
+    let mexeu = delta.lengthSq() > 1e-6;
+    if (voo) {
+      // ainda chegando (voo de entrada): o destino do voo anda junto com o ponto
+      const d = seguindo.alvo.clone().sub(voo.para);
+      voo.para.add(d); voo.camPara.add(d);
+      return true;
+    }
+    if (mexeu) { camera.position.add(delta); controles.target.add(delta); }
+    if (seguindo.rumo !== null && !seguindo.manual) {
+      let dr = seguindo.rumo - rumoAtualGraus();
+      dr = ((dr + 540) % 360) - 180;
+      if (Math.abs(dr) > .05) { girarEm(controles.target, dr * (1 - Math.exp(-dt / 650))); mexeu = true; }
+    }
+    return mexeu;
+  }
+  function rumoAtualGraus() { return THREE.MathUtils.radToDeg(Math.atan2(-(camera.position.x - controles.target.x), (camera.position.z - controles.target.z))); }
+
   /* Centro óptico na parte livre da tela: no computador, à direita do painel (424 px);
      no celular, acima da folha. O alvo da câmera continua o mesmo; só a projeção desloca. */
   /* (29/11) No celular, o centro é o meio da parte do mapa que está à vista: entre a busca
      (ou o cartão do prédio) em cima e a folha embaixo, que muda de altura. Quando a folha sobe
      ou desce, o centro desliza junto (laço de desenho), e o lugar escolhido fica no meio. */
   let dyAlvo = 0, dyAtual = Number.NaN;
+  /** Computador: o centro fica à direita do painel (424 px), se ele estiver à vista (navegando, some). */
+  const dxPainel = () => (container.clientWidth >= 900 && (document.getElementById('painel')?.getBoundingClientRect().width ?? 0) > 0 ? -212 : 0);
   function areaLivre(): {topo: number; base: number} {
     const h = container.clientHeight;
+    /* Navegando, a busca, a folha e as abas somem (mapa.css): o que cobre o mapa é a faixa da
+       instrução em cima e o rodapé ("Chega 14:30") embaixo. Antes valia a --folha da rota
+       (que ficou com a altura antiga) e a posição seguida ia parar no alto da tela. */
+    if (document.body.classList.contains('navegando')) {
+      const faixa = document.querySelector('.nav-faixa')?.getBoundingClientRect();
+      const rodape = document.querySelector('.nav-rodape')?.getBoundingClientRect();
+      const topo = faixa?.height ? Math.min(h * .35, faixa.bottom) + 8 : 8;
+      const base = rodape?.height ? Math.max(topo + 160, rodape.top - 8) : h;
+      return {topo, base};
+    }
+    // computador: o painel fica à esquerda (deslocamento lateral, em centroOptico)
     if (container.clientWidth >= 900) return {topo: 0, base: h};
     const topoEl = document.querySelector('.cp-top');
     let topo = 0;
@@ -636,9 +811,12 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   function centroOptico() {
     const w = container.clientWidth, h = container.clientHeight;
     const a = areaLivre();
-    dyAlvo = w >= 900 ? 0 : Math.round(h / 2 - (a.topo + a.base) / 2);
+    // Seguindo com o rumo da caminhada (como no Waze): a posição fica abaixo do meio da parte
+    // livre, para sobrar mais mapa à frente. Sem rumo automático, fica no meio.
+    const frente = seguindo && !seguindo.pausado && seguindo.rumo !== null && !seguindo.manual ? .64 : .5;
+    dyAlvo = Math.round(h / 2 - (a.topo + (a.base - a.topo) * frente));
     if (Number.isNaN(dyAtual) || REDUZIDO) dyAtual = dyAlvo;
-    camera.setViewOffset(w, h, w >= 900 ? -212 : 0, dyAtual, w, h);
+    camera.setViewOffset(w, h, dxPainel(), dyAtual, w, h);
     camera.updateProjectionMatrix();
   }
   centroOptico();
@@ -801,10 +979,11 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       mexendo = agora;
     }
     if (aplicarZoom(ultimoQuadro ? Math.min(50, agora - ultimoQuadro) : 16)) mexendo = agora;
+    if (passoSeguir(ultimoQuadro ? Math.min(50, agora - ultimoQuadro) : 16)) mexendo = agora;
     if (Math.abs(dyAlvo - dyAtual) > .5) {
       dyAtual += (dyAlvo - dyAtual) * (1 - Math.exp(-(ultimoQuadro ? Math.min(50, agora - ultimoQuadro) : 16) / 90));
       const w = container.clientWidth, h = container.clientHeight;
-      camera.setViewOffset(w, h, w >= 900 ? -212 : 0, dyAtual, w, h);
+      camera.setViewOffset(w, h, dxPainel(), dyAtual, w, h);
       camera.updateProjectionMatrix();
       mexendo = agora;
     }
@@ -821,6 +1000,8 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       bichos.atualizar(ultimoBicho ? (agora - ultimoBicho) / 1000 : 0, camera.position.distanceTo(controles.target), REDUZIDO || encoberto());
       ultimoBicho = agora;
     }
+    ceuVivo.atualizar(ultimoCeu ? (agora - ultimoCeu) / 1000 : 0, agora, encoberto());
+    ultimoCeu = agora;
     const ativo = agora - mexendo < 600;
     // ocioso: vento e nuvens a ~24 fps (se a GPU aguenta); com movimento reduzido: nada
     const vivo = vidaAtiva();
@@ -951,7 +1132,9 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     petRota.pet.gesto(gesto || 'andar');
     acordar();
   }
-  const vidaAtiva = () => !REDUZIDO && !encoberto() && (Boolean(bichos?.ativos()) || Boolean(transito?.ativos()) || pino3d.visible || Boolean(halo) || cometa.visible || controles.autoRotate || Boolean(petRota && !petRota.el.hidden) || Boolean(ka?.perto));
+  const vidaAtiva = () => !REDUZIDO && !encoberto() && (Boolean(bichos?.ativos()) || Boolean(transito?.ativos()) || pino3d.visible || Boolean(halo) || cometa.visible || controles.autoRotate || Boolean(petRota && !petRota.el.hidden) || Boolean(ka?.perto) || ceuVivo.ativo());
+  // mapa parado: de tempos em tempos vê se é hora de alguém passar voando (aí acorda o desenho)
+  setInterval(() => { if (!encoberto() && ceuVivo.quer(performance.now())) acordar(); }, 4000);
   function atualizarVida(agora: number) {
     if (petRota && !petRota.el.hidden) {
       if (miltonAlvo) petRota.pos.lerp(miltonAlvo, .25);
@@ -1078,6 +1261,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     sol.color.set(c.corSol); sol.intensity = c.sol;
     grupoNuvens.visible = !escuro;
     nevoa.tema(escuro);
+    ceuVivo.tema(escuro);
     acordar();
   };
   aplicarTema(document.documentElement.dataset.theme === 'dark');
@@ -1172,6 +1356,31 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       acordar();
     },
     info: () => ({...renderer.info.render, dpr: renderer.getPixelRatio()}),
+    seguir(o) {
+      if (!o) { seguindo = null; centroOptico(); acordar(); return; }
+      const [x, z] = paraLocal([o.ponto[0], o.ponto[1]]);
+      const alvo = new THREE.Vector3(x, o.ponto[2] + alturaEm(x, z), z);
+      const rumo = o.rumo === undefined ? seguindo?.rumo ?? null : o.rumo;
+      if (!seguindo) {
+        seguindo = {alvo, rumo, manual: false, pausado: false};
+        centroOptico();
+        irPara({centro: [o.ponto[0], o.ponto[1]], zoom: o.zoom ?? 19, inclinacao: o.inclinacao ?? 56, rumo: rumo ?? undefined, duracao: 1000});
+        return;
+      }
+      seguindo.alvo.copy(alvo);
+      if (rumo !== null) seguindo.rumo = rumo;
+      acordar();
+    },
+    aoPausarSeguir(f) { aoPausarSeguir = f; },
+    retomarSeguir() {
+      if (!seguindo) return;
+      seguindo.pausado = false;
+      seguindo.manual = false;
+      seguindo.rumo = seguindo.rumo ?? rumoAtualGraus();
+      centroOptico();
+      const p = paraLngLat(seguindo.alvo.x, seguindo.alvo.z);
+      irPara({centro: p, zoom: Math.max(18.4, zoomDaDistancia(camera.position.distanceTo(controles.target), container.clientHeight)), inclinacao: 56, rumo: seguindo.rumo, duracao: 700});
+    },
     aoClicarPredio(f) { aoClicar = f; },
     destruir() {
       interno.destruir(); piso?.geometry.dispose(); matPiso.dispose();

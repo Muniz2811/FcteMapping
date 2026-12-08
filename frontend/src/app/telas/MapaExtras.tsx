@@ -328,9 +328,14 @@ function NavegacaoAtiva() {
     const passos = el('r-passos');
     const obs = new MutationObserver(() => setTique((t) => t + 1));
     if (passos) obs.observe(passos, {subtree: true, attributes: true, childList: true});
+    // "Centralizar" (navegar.ts mostra #r-seguir quando a pessoa arrasta o mapa): o painel some
+    // navegando, então o botão aparece aqui, flutuando sobre o mapa.
+    const seguir = el('r-seguir');
+    if (seguir) obs.observe(seguir, {attributes: true, attributeFilter: ['hidden']});
     const t = setInterval(() => setTique((x) => x + 1), 15000);
     return () => { obs.disconnect(); clearInterval(t); };
   }, []);
+  const centralizar = el('r-seguir') ? !el('r-seguir')!.hidden : false;
   const passo = (el('r-passos')?.querySelector('.cp-step.atual') || el('r-passos')?.querySelector('.cp-step'));
   const texto = passo?.querySelector('.txt')?.firstChild?.textContent || 'Siga a linha no mapa';
   const metros = passo?.querySelector('.txt small')?.textContent || '';
@@ -349,6 +354,12 @@ function NavegacaoAtiva() {
         <Milton tamanho={40} humor="ouvindo" seguir={false} />
         <span><strong>Pode falar</strong><small>“Tem banheiro no caminho?”</small></span>
       </button>
+      {centralizar && (
+        <button type="button" className="nav-centralizar" onClick={() => el('r-seguir')?.click()}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 4L4 11l7 2 2 7z" /></svg>
+          Centralizar
+        </button>
+      )}
       <div className="nav-rodape">
         <span><strong className="t-h1">Chega {chega}</strong><small>{el('r-tempo')?.textContent} · {el('r-distancia')?.textContent?.replace(' a pé', '')}{destino ? ` · ${destino}` : ''}</small></span>
         <Botao tipo="secundario" onClick={() => el('r-parar')?.click()}>Encerrar</Botao>

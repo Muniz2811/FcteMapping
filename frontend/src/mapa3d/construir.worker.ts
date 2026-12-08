@@ -405,6 +405,20 @@ self.onmessage = async ({data}) => {
   const obstaculos: number[] = [];
   const guardarBloqueio = (anel: Anel) => { const pts = anel.map(paraLocal); obstaculos.push(pts.length, 0, ...pts.flat()); };
   const arvores: number[] = [], carros: number[] = [], postes: number[] = [];
+  /* Contorno do chão (2.5D, como nos prédios): a borda de calçadas, vias, canteiros, praças e
+     estacionamentos ganha o traço marrom do desenho. Grama e lote ficam sem (são o fundo). */
+  const linhasChao: number[] = [];
+  const CONTORNA = new Set(['calcada', 'asfalto', 'canteiro', 'canteiro_ponta', 'brita', 'area_obra', 'barro']);
+  const contornarChao = (poligono: Anel[], y: number) => {
+    for (const anel of poligono) {
+      if (anel.length < 3) continue;
+      for (let i = 1; i < anel.length; i++) {
+        const [x1, z1] = paraLocal(anel[i - 1]), [x2, z2] = paraLocal(anel[i]);
+        if (Math.hypot(x2 - x1, z2 - z1) < .05) continue;
+        linhasChao.push(x1, y, z1, x2, y, z2);
+      }
+    }
+  };
   const nomesPredios: {id: string; nome: string}[] = [{id: '', nome: ''}];
   const idDoPredio = new Map<string, number>();
   const idPredio = (chave: string, nome: string) => {
@@ -439,14 +453,19 @@ self.onmessage = async ({data}) => {
     for (const pol of aneis(f.geometry)) {
       if ((tipo === 'grama' || tipo === 'lote') && pol[0]?.length > 3) guardarPasseio(pol[0], NIVEL_CHAO[tipo]);
       else if (BLOQUEIA_BICHO.has(tipo) && pol[0]?.length > 3) guardarBloqueio(pol[0]);
-      if ((tipo === 'canteiro' || tipo === 'canteiro_ponta') && p.altura_m) prisma(solo, [], pol, 0, Number(p.altura_m), rgb('#b9a98a'), rgb(cor), 0, false);
-      else plano(solo, pol, NIVEL_CHAO[tipo] ?? .05, rgb(cor));
+      if ((tipo === 'canteiro' || tipo === 'canteiro_ponta') && p.altura_m) {
+        prisma(solo, [], pol, 0, Number(p.altura_m), rgb('#b9a98a'), rgb(cor), 0, false);
+        contornarChao(pol, Number(p.altura_m) + .02);
+      } else {
+        plano(solo, pol, NIVEL_CHAO[tipo] ?? .05, rgb(cor));
+        if (CONTORNA.has(tipo)) contornarChao(pol, (NIVEL_CHAO[tipo] ?? .05) + .03);
+      }
     }
   }
   // vias e praças do campus.geojson (onde o chão detalhado não cobre)
   for (const f of campus?.features || []) {
     const t = String(f.properties.tipo);
-    if (t === 'estacionamento' || t === 'praca') for (const pol of aneis(f.geometry)) plano(solo, pol, .03, rgb(t === 'praca' ? '#e4d6bb' : '#8a8f98'));
+    if (t === 'estacionamento' || t === 'praca') for (const pol of aneis(f.geometry)) { plano(solo, pol, .03, rgb(t === 'praca' ? '#e4d6bb' : '#8a8f98')); contornarChao(pol, .06); }
   }
 
   // prédios: o modelo detalhado (exteriores) onde existe; o bloco simples nos outros
@@ -578,7 +597,8 @@ self.onmessage = async ({data}) => {
   }
   const lz = new Float32Array(luzes), pa = new Float32Array(passeios), ob = new Float32Array(obstaculos);
   const ro = new Float32Array(transito.rotas), co = new Float32Array([transito.terminal, ...transito.corredor.flat()]);
-  const transferir = [s, m, pr].flatMap((x) => [x.pos.buffer, x.nor.buffer, x.cor.buffer, x.idx.buffer, x.id.buffer, x.luz.buffer]).concat([ln.buffer, ar.buffer, ca.buffer, po.buffer, lz.buffer, pa.buffer, ob.buffer, ro.buffer, co.buffer]);
-  (self as unknown as Worker).postMessage({solo: s, marcas: m, predios: pr, linhas: ln, arvores: ar, carros: ca, postes: po, luzes: lz, passeios: pa, obstaculos: ob, rotas: ro, corredor: co, nomesPredios, caixa, edificios, faixas,
+  const lc = new Float32Array(linhasChao);
+  const transferir = [s, m, pr].flatMap((x) => [x.pos.buffer, x.nor.buffer, x.cor.buffer, x.idx.buffer, x.id.buffer, x.luz.buffer]).concat([ln.buffer, ar.buffer, ca.buffer, po.buffer, lz.buffer, pa.buffer, ob.buffer, ro.buffer, co.buffer, lc.buffer]);
+  (self as unknown as Worker).postMessage({solo: s, marcas: m, predios: pr, linhas: ln, linhasChao: lc, arvores: ar, carros: ca, postes: po, luzes: lz, passeios: pa, obstaculos: ob, rotas: ro, corredor: co, nomesPredios, caixa, edificios, faixas,
     tempos: {baixar: Math.round(t1 - t0), montar: Math.round(t2 - t1)}}, transferir as Transferable[]);
 };

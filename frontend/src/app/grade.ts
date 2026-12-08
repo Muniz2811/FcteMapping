@@ -68,7 +68,7 @@ export const horaDe = (min: number) => `${String(Math.floor(min / 60)).padStart(
 
 type Dia = 'seg' | 'ter' | 'qua' | 'qui' | 'sex' | 'sab';
 interface TurmaImportada {
-  codigoComponente: string; nomeComponente?: string | null; turma?: string | null;
+  codigoComponente: string; nomeComponente?: string | null; turma?: string | null; situacaoOriginal?: string | null;
   encontros: {dia: Dia; inicio: string; fim: string}[];
   localTextoOriginal?: string | null;
   locaisDeclarados: {textoOriginal: string; situacao?: string; codigo?: string | null}[];

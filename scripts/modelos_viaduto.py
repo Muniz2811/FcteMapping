@@ -77,6 +77,72 @@ def faixa(a, b, largura, deM, desloc=0.0):
     return [anel + [anel[0]]]
 
 
+def suavizar(m, hs, voltas=3, passo=5.0):
+    """Arredonda a linha (x, y) e a altura junto (Chaikin, pontas fixas) e refaz a cada `passo` m."""
+    pts = [(x, y, h) for (x, y), h in zip(m, hs)]
+    for _ in range(voltas):
+        if len(pts) < 3:
+            break
+        novo = [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            novo.append(tuple(a[j] * .75 + b[j] * .25 for j in range(3)))
+            novo.append(tuple(a[j] * .25 + b[j] * .75 for j in range(3)))
+        novo.append(pts[-1])
+        pts = novo
+    # Refaz por comprimento (não por trecho): o Chaikin deixa muitos trechos curtos.
+    acum = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        acum.append(acum[-1] + math.dist(a[:2], b[:2]))
+    total = acum[-1]
+    n = max(1, math.ceil(total / passo))
+    saida, j = [], 0
+    for k in range(n + 1):
+        s = total * k / n
+        while j < len(pts) - 2 and acum[j + 1] < s:
+            j += 1
+        t = (s - acum[j]) / ((acum[j + 1] - acum[j]) or 1)
+        saida.append(tuple(pts[j][i] + (pts[j + 1][i] - pts[j][i]) * t for i in range(3)))
+    return [(p[0], p[1]) for p in saida], [p[2] for p in saida]
+
+
+def normais(m):
+    """Normal à esquerda em cada vértice, média dos dois trechos e esticada na dobra (meia-esquadria)."""
+    seg = []
+    for a, b in zip(m, m[1:]):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy) or 1
+        seg.append((-dy / L, dx / L))
+    ns = []
+    for i in range(len(m)):
+        n1, n2 = seg[max(0, i - 1)], seg[min(len(seg) - 1, i)]
+        nx, ny = n1[0] + n2[0], n1[1] + n2[1]
+        L = math.hypot(nx, ny) or 1
+        nx, ny = nx / L, ny / L
+        k = 1 / max(.5, nx * n1[0] + ny * n1[1])
+        ns.append((nx * k, ny * k))
+    return ns
+
+
+def faixa_curva(na, nb, deM):
+    """Como faixa(), mas com a normal de cada ponta: peças seguidas dividem a aresta."""
+    def f(a, b, largura, _deM=None, desloc=0.0):
+        w = largura / 2
+        cantos = [(a[0] + na[0] * (desloc - w), a[1] + na[1] * (desloc - w)), (b[0] + nb[0] * (desloc - w), b[1] + nb[1] * (desloc - w)),
+                  (b[0] + nb[0] * (desloc + w), b[1] + nb[1] * (desloc + w)), (a[0] + na[0] * (desloc + w), a[1] + na[1] * (desloc + w))]
+        anel = [deM(*c) for c in cantos]
+        return [anel + [anel[0]]]
+    return f
+
+
+def quad_curvo(na, nb, deM):
+    def f(a, b, off_a, off_b, off_a2, off_b2):
+        cantos = [(a[0] + na[0] * off_a, a[1] + na[1] * off_a), (b[0] + nb[0] * off_b, b[1] + nb[1] * off_b),
+                  (b[0] + nb[0] * off_b2, b[1] + nb[1] * off_b2), (a[0] + na[0] * off_a2, a[1] + na[1] * off_a2)]
+        anel = [deM(*c) for c in cantos]
+        return [anel + [anel[0]]]
+    return f
+
+
 def gerar(cfg):
     vias = cfg['vias']
     todos = [c for v in vias for c in v['coords']]
@@ -130,33 +196,33 @@ def gerar(cfg):
         hs = alt[v['osm']]
         if max(hs) <= 0.05:
             continue
-        m = [paraM(*c) for c in v['coords']]
-        # Fatia em pedaços de ~5 m; cada peça vai da altura do começo (ha) à do fim (hb) do trecho,
-        # então a subida é uma rampa contínua (antes: um degrau por pedaço).
+        m0 = [paraM(*c) for c in v['coords']]
+        # Curva suave (08/12): o OSM dá a alça em poucos vértices, e cada trecho reto virava uma
+        # caixa; nas curvas sobravam cunhas abertas por fora e caixas sobrepostas por dentro. Agora
+        # a linha (com a altura junto) é arredondada (Chaikin), refeita a cada ~5 m, e cada peça usa
+        # a normal média do vértice: peças vizinhas dividem a mesma aresta, sem fresta nem dobra.
+        m, hs = suavizar(m0, hs)
+        ns = normais(m)
         for i in range(1, len(m)):
-            a, b = m[i - 1], m[i]
-            L = math.dist(a, b)
-            n = max(1, math.ceil(L / 5))
-            for k in range(n):
-                p = (a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)
-                q = (a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n)
-                ha = hs[i - 1] + (hs[i] - hs[i - 1]) * k / n
-                hb = hs[i - 1] + (hs[i] - hs[i - 1]) * (k + 1) / n
+            for k in (i,):  # um pedaço por trecho (a linha já vem refeita a cada ~5 m)
+                p, q = m[i - 1], m[i]
+                fx, qd = faixa_curva(ns[i - 1], ns[i], deM), quad_curvo(ns[i - 1], ns[i], deM)
+                ha, hb = hs[i - 1], hs[i]
                 h = (ha + hb) / 2
                 if max(ha, hb) <= 0.05:
                     continue
                 ponte = bool(v['tags'].get('bridge'))
                 if ponte:
                     # Tabuleiro: pavimento escuro em cima, viga de concreto clara embaixo (a face que se vê da rodovia).
-                    peca('viga', faixa(p, q, larg + 0.3, deM), h - esp, h - 0.12, (ab(ha - esp, hb - esp), ab(ha - 0.12, hb - 0.12)), osm=v['osm'])
-                    peca('tabuleiro', faixa(p, q, larg, deM), h - 0.12, h, (ab(ha - 0.12, hb - 0.12), ab(ha, hb)), osm=v['osm'])
+                    peca('viga', fx(p, q, larg + 0.3, deM), h - esp, h - 0.12, (ab(ha - esp, hb - esp), ab(ha - 0.12, hb - 0.12)), osm=v['osm'])
+                    peca('tabuleiro', fx(p, q, larg, deM), h - 0.12, h, (ab(ha - 0.12, hb - 0.12), ab(ha, hb)), osm=v['osm'])
                 else:
                     # Rampa em aterro: pavimento por cima de um núcleo de terra e, dos dois lados, um
                     # talude de grama inclinado (~1:1,5) do pé da pista até o chão.
-                    peca('tabuleiro', faixa(p, q, larg, deM), max(0.0, h - 0.25), h, (ab(max(0.0, ha - 0.25), max(0.0, hb - 0.25)), ab(ha, hb)), osm=v['osm'])
+                    peca('tabuleiro', fx(p, q, larg, deM), max(0.0, h - 0.25), h, (ab(max(0.0, ha - 0.25), max(0.0, hb - 0.25)), ab(ha, hb)), osm=v['osm'])
                     ta, tb = max(0.0, ha - 0.25), max(0.0, hb - 0.25)
                     if max(ta, tb) > 0.05:
-                        peca('aterro', faixa(p, q, larg, deM), 0, h - 0.25, ([0, 0, 0, 0], ab(ta, tb)))
+                        peca('aterro', fx(p, q, larg, deM), 0, h - 0.25, ([0, 0, 0, 0], ab(ta, tb)))
                         aba_a, aba_b = 1.5 * ta + 0.3, 1.5 * tb + 0.3
                         for lado in (-1, 1):
                             # talude do lado em que outra alça encosta: ficaria por cima da pista dela
@@ -165,7 +231,7 @@ def gerar(cfg):
                             LL = math.hypot(ddx, ddy) or 1
                             if sobre_outra_pista(v['osm'], (mx - ddy / LL * lado * (larg / 2 + 1.0), my + ddx / LL * lado * (larg / 2 + 1.0))):
                                 continue
-                            peca('aterro', quad(p, q, lado * larg / 2, lado * larg / 2, lado * (larg / 2 + aba_a), lado * (larg / 2 + aba_b)),
+                            peca('aterro', qd(p, q, lado * larg / 2, lado * larg / 2, lado * (larg / 2 + aba_a), lado * (larg / 2 + aba_b)),
                                  0, h - 0.25, ([0, 0, 0, 0], [ta, tb, 0, 0]))
                 dx_, dy_ = q[0] - p[0], q[1] - p[1]
                 L_ = math.hypot(dx_, dy_) or 1
@@ -173,13 +239,13 @@ def gerar(cfg):
                     meio = ((p[0] + q[0]) / 2 - dy_ / L_ * lado * (larg / 2 - 0.2), (p[1] + q[1]) / 2 + dx_ / L_ * lado * (larg / 2 - 0.2))
                     if sobre_outra_pista(v['osm'], meio):
                         continue
-                    peca('defensa', faixa(p, q, 0.4, deM, lado * (larg / 2 - 0.2)), h, h + 0.9, (ab(ha, hb), ab(ha + 0.9, hb + 0.9)))
+                    peca('defensa', fx(p, q, 0.4, deM, lado * (larg / 2 - 0.2)), h, h + 0.9, (ab(ha, hb), ab(ha + 0.9, hb + 0.9)))
                     # Nas alças em aterro alto, guard-rail metálico sobre a mureta (vídeo 3, 7:24).
                     if not ponte and h > 2.0:
-                        peca('guarda', faixa(p, q, 0.12, deM, lado * (larg / 2 - 0.2)), h + 0.9, h + 1.25, (ab(ha + 0.9, hb + 0.9), ab(ha + 1.25, hb + 1.25)))
+                        peca('guarda', fx(p, q, 0.12, deM, lado * (larg / 2 - 0.2)), h + 0.9, h + 1.25, (ab(ha + 0.9, hb + 0.9), ab(ha + 1.25, hb + 1.25)))
                 # Faixa pintada no meio (tracejada): só um pedaço sim, outro não.
                 if k % 2 == 0:
-                    peca('faixa', faixa(p, q, 0.15, deM), h, h + 0.02, (ab(ha, hb), ab(ha + 0.02, hb + 0.02)))
+                    peca('faixa', fx(p, q, 0.15, deM), h, h + 0.02, (ab(ha, hb), ab(ha + 0.02, hb + 0.02)))
         if v['tags'].get('bridge'):
             from shapely.geometry import LineString
             linha = LineString(m)

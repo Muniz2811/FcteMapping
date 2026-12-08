@@ -223,11 +223,44 @@ export function pecasDoChao(chao: Colecao): Colecao {
       add(retangulo(c, p.largura_m || 1.8, p.profundidade_m || .45, r + 90),
         0, p.altura_m || .45, p.cor || '#cfcac0', 'banco');
     } else if (p.tipo === 'ponto_onibus') {
-      add(retangulo(c, 4.5, 1.6), 2.4, 2.55, '#7c8a96', 'abrigo');
-      add(retangulo(c, 0.12, 0.12, 0, -2.1, 0.6), 0, 2.4, '#5f6467', 'abrigo');
-      add(retangulo(c, 0.12, 0.12, 0, 2.1, 0.6), 0, 2.4, '#5f6467', 'abrigo');
-      add(retangulo(c, 4.4, 0.06, 0, 0, 0.75), 0.3, 2.3, '#a9c3d0', 'abrigo');
-      add(retangulo(c, 3.6, 0.45, 0, 0, 0.4), 0.42, 0.5, '#8a6a4a', 'abrigo');
+      // Abrigo de frente para a pista (rumo: scripts/cerca_e_abrigos.py; x segue a rua, +y é o
+      // fundo): laje de concreto, pilares no fundo, cobertura em balanço com beiral, vidro no
+      // fundo e numa lateral, banco e a placa azul de parada no poste da ponta.
+      const r = p.rumo || 0;
+      const b = (larg: number, comp: number, dx: number, dy: number, base: number, topo: number, cor: string) => add(retangulo(c, larg, comp, r, dx, dy), base, topo, cor, 'abrigo');
+      b(6.2, 3.0, 0, 0.2, 0, 0.12, '#cfcac0');
+      for (const x of [-2.1, 2.1]) b(0.14, 0.14, x, 0.75, 0.12, 2.55, '#4f5a63');
+      b(4.9, 2.1, 0, 0.35, 2.55, 2.72, '#e9e6de');
+      b(4.95, 2.15, 0, 0.35, 2.72, 2.78, '#2f6690');
+      b(4.3, 0.06, 0, 0.8, 0.35, 2.45, '#a9c9d8');
+      b(0.06, 1.0, -2.1, 0.3, 0.35, 2.45, '#a9c9d8');
+      b(3.4, 0.42, 0.2, 0.5, 0.45, 0.53, '#8a6a4a');
+      for (const x of [-1.2, 1.6]) b(0.1, 0.36, x, 0.5, 0.12, 0.45, '#4f5a63');
+      b(0.08, 0.08, 2.9, -0.9, 0.12, 2.9, '#4f5a63');
+      b(0.5, 0.05, 2.9, -0.9, 2.3, 2.9, '#1f4e9c');
+    } else if (p.tipo === 'cerca_lote' && f.geometry.type === 'LineString') {
+      // Cerca verde da divisa do campus (scripts/cerca_e_abrigos.py): mourão a cada ~3 m, tela
+      // e travessa de cima em panos de até ~12 m (seguem o relevo e pesam pouco: ~1/3 de peças
+      // a menos que o alambrado da quadra, a divisa tem 2,7 km).
+      const h = p.altura_m || 1.9;
+      const kx = 111320 * Math.cos(c[0][1] * Math.PI / 180), ky = 110574;
+      for (let i = 1; i < c.length; i++) {
+        const a = c[i - 1], b = c[i];
+        const L = Math.hypot((b[0] - a[0]) * kx, (b[1] - a[1]) * ky);
+        if (L < 0.5) continue;
+        const rumo = Math.atan2((b[1] - a[1]) * ky, (b[0] - a[0]) * kx) * 180 / Math.PI;
+        const panos = Math.max(1, Math.round(L / 12)), postes = Math.max(1, Math.round(L / 3));
+        for (let k = 0; k < panos; k++) {
+          const pm: LngLat = [a[0] + (b[0] - a[0]) * (k + .5) / panos, a[1] + (b[1] - a[1]) * (k + .5) / panos];
+          add(retangulo(pm, L / panos, 0.03, rumo), 0.08, h - 0.1, '#4f8f5c', 'cerca');
+          add(retangulo(pm, L / panos, 0.07, rumo), h - 0.12, h, '#356f44', 'cerca');
+        }
+        for (let k = 0; k < postes; k++) {
+          const p0: LngLat = [a[0] + (b[0] - a[0]) * k / postes, a[1] + (b[1] - a[1]) * k / postes];
+          add(retangulo(p0, 0.1, 0.1, rumo), 0, h + 0.05, '#2f5f3b', 'cerca');
+        }
+      }
+      if (c.length) add(retangulo(c[c.length - 1] as LngLat, 0.1, 0.1), 0, h + 0.05, '#2f5f3b', 'cerca');
     }
   }
   // Pergolados solares: pilares nos cantos, vigas e módulos inclinados em faixas.

@@ -229,6 +229,15 @@ body.navegando .cp-fabs { bottom:calc(112px + env(safe-area-inset-bottom, 0px));
 }
 .nav-rodape > span { display:grid; }
 .nav-rodape small { font:400 14px/20px var(--fonte); color:var(--cor-texto-secundario); }
+/* Arrastou o mapa navegando: volta a seguir a posição (cena.ts: retomarSeguir). */
+.nav-centralizar {
+  position:fixed; z-index:21; left:50%; bottom:calc(172px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
+  display:flex; align-items:center; gap:8px; padding:10px 18px; border-radius:999px; border:0; cursor:pointer;
+  background:var(--aba-mapa); color:var(--cor-acao-texto); font:600 15px/20px var(--fonte-titulo); box-shadow:var(--sombra-flutuante);
+  animation:nav-centralizar-entra .28s var(--curva) both;
+}
+@keyframes nav-centralizar-entra { from { opacity:0; transform:translate(-50%, 12px) scale(.94); } }
+@media (prefers-reduced-motion: reduce) { .nav-centralizar { animation:none; } }
 /* navegando, o aviso sai de baixo da faixa da instrução */
 body.navegando .cp-toast { top:calc(104px + env(safe-area-inset-top, 0px)) !important; bottom:auto !important; }
 

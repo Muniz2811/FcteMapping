@@ -755,3 +755,86 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
 .faltas-linha { font-weight:600; }
 .faltas-linha--atencao { color:var(--alerta-600) !important; }
 .faltas-linha--risco, .faltas-linha--estourou { color:var(--erro-600) !important; }
+
+/* ---------------------------------------------------------------- introdução animada (08/12)
+   Telas de boas-vindas (Abertura.tsx, classe .bv-intro): a folha entra em cascata, o título sobe
+   palavra por palavra, o bichinho chega pulando com halo e brilhos, o mapa ganha "ao vivo"
+   pulsando e, no pedido de localização, um radar. Tudo é transform/opacity (fica no compositor,
+   leve no celular) e só roda sem prefers-reduced-motion; sem movimento fica tudo parado e visível. */
+.ao-vivo-ponto { position:relative; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%; background:#d9473a; vertical-align:1px; }
+.ao-vivo-ponto::after { content:""; position:absolute; inset:0; border-radius:50%; background:#d9473a; opacity:0; }
+.ab-passos { display:flex; gap:6px; justify-content:center; margin:0 0 2px; }
+.ab-passos i { width:8px; height:6px; border-radius:3px; background:var(--cor-borda-suave); }
+.ab-passos i.feito { background:color-mix(in srgb, var(--cor-acao-fundo) 50%, var(--cor-borda-suave)); }
+.ab-passos i.agora { width:26px; background:var(--cor-acao-fundo); }
+.ab-estrela { position:relative; display:grid; place-items:center; width:var(--t); height:var(--t); }
+.ab-halo { position:absolute; inset:-22%; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle, color-mix(in srgb, #f3c64e 34%, transparent) 0 38%, transparent 70%); }
+.ab-brilhos { position:absolute; inset:-20%; pointer-events:none; }
+.ab-brilhos i { position:absolute; width:12px; height:12px; background:#f3c64e; opacity:.0;
+  clip-path:polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+.ab-brilhos i:nth-child(1) { left:4%; top:20%; }
+.ab-brilhos i:nth-child(2) { right:2%; top:6%; width:9px; height:9px; background:#7ccdbd; }
+.ab-brilhos i:nth-child(3) { left:12%; bottom:8%; width:8px; height:8px; background:#d3827f; }
+.ab-brilhos i:nth-child(4) { right:8%; bottom:24%; }
+.ab-tile-icone { display:inline-grid; }
+/* radar sobre o mapa: onde você está, no meio do campus */
+.ab-radar { position:absolute; z-index:1; left:50%; top:56%; width:0; height:0; }
+.ab-radar i { position:absolute; left:-60px; top:-60px; width:120px; height:120px; border-radius:50%;
+  border:2px solid rgb(47 102 144 / .7); background:rgb(47 102 144 / .12); opacity:0; }
+.ab-radar b { position:absolute; left:-10px; top:-10px; width:20px; height:20px; border-radius:50%; background:#2f6690; border:3px solid #fff; box-shadow:0 2px 8px rgb(0 0 0 / .3); }
+/* velocímetro do modo leve */
+.ab-velocimetro { position:relative; flex:none; width:40px; height:24px; overflow:hidden; }
+.ab-velocimetro::before { content:""; position:absolute; left:0; top:0; width:40px; height:40px; box-sizing:border-box; border-radius:50%;
+  border:5px solid transparent; border-top-color:#7ccdbd; border-left-color:#f3c64e; border-right-color:#d9473a; rotate:-45deg; }
+.ab-velocimetro i { position:absolute; left:19px; bottom:0; width:2px; height:17px; border-radius:1px; background:var(--cor-texto-primario); transform-origin:50% 100%; rotate:-50deg; }
+.ab-velocimetro i::after { content:""; position:absolute; left:-3px; bottom:-3px; width:8px; height:8px; border-radius:50%; background:var(--cor-texto-primario); }
+.ab-velocimetro--rapido i { rotate:55deg; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bv-intro .abertura-corpo > * { animation:ab-entra .62s var(--mola) both; animation-delay:calc(var(--n, 0) * 75ms + 140ms); }
+  .bv-intro .abertura-corpo > :nth-child(2) { --n:1; } .bv-intro .abertura-corpo > :nth-child(3) { --n:2; }
+  .bv-intro .abertura-corpo > :nth-child(4) { --n:3; } .bv-intro .abertura-corpo > :nth-child(5) { --n:4; }
+  .bv-intro .abertura-corpo > :nth-child(6) { --n:5; } .bv-intro .abertura-corpo > :nth-child(7) { --n:6; }
+  .bv-intro .abertura-corpo > .ab-titulo { animation:none; }
+  .bv-intro .ab-palavra { display:inline-block; animation:ab-palavra .6s var(--mola) both; animation-delay:calc(260ms + var(--p) * 75ms); }
+  .bv-intro .abertura-corpo > .ab-estrela { animation:ab-chega .9s var(--mola) both .12s; }
+  .ab-halo { animation:ab-halo 3.4s ease-in-out infinite; }
+  .ab-brilhos i { animation:ab-brilho 2.8s ease-in-out infinite; }
+  .ab-brilhos i:nth-child(2) { animation-delay:.7s; } .ab-brilhos i:nth-child(3) { animation-delay:1.4s; } .ab-brilhos i:nth-child(4) { animation-delay:2.1s; }
+  .bv-intro .tiles li { animation:ab-tile .7s var(--mola) both; animation-delay:calc(480ms + var(--i) * 110ms); }
+  .bv-intro .ab-tile-icone { animation:ab-flutua 3.6s ease-in-out infinite; animation-delay:calc(var(--i, 0) * -1.2s); }
+  .bv-intro .tiles li:nth-child(2) .ab-tile-icone { animation-delay:-1.2s; } .bv-intro .tiles li:nth-child(3) .ab-tile-icone { animation-delay:-2.4s; }
+  .ab-passos i { transition:width .45s var(--mola), background-color .3s; }
+  .ab-passos i.agora { animation:ab-passo .7s var(--mola) both .2s; }
+  .ao-vivo-ponto::after { animation:ab-aovivo 1.8s ease-out infinite; }
+  .ab-radar i { animation:ab-radar 2.7s cubic-bezier(.2,.6,.4,1) infinite; }
+  .ab-radar i:nth-child(2) { animation-delay:.9s; } .ab-radar i:nth-child(3) { animation-delay:1.8s; }
+  .ab-radar b { animation:ab-chega .7s var(--mola) both .3s; }
+  .ab-velocimetro i { animation:ab-agulha-lenta 2.4s ease-in-out infinite; }
+  .ab-velocimetro--rapido i { animation:ab-agulha-rapida 1.6s var(--mola) infinite; }
+  /* "Vamos lá": um brilho atravessa o botão de vez em quando */
+  .ab-brilha { position:relative; overflow:hidden; isolation:isolate; }
+  .ab-brilha::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .38) 50%, transparent 65%); translate:-110% 0; animation:ab-varre 4.2s ease-in-out 1.4s infinite; }
+  .bv-intro--primeira .ab-brilha { animation:ab-cutuca 4.2s ease-in-out 1.4s infinite; }
+}
+@keyframes ab-entra { from { opacity:0; translate:0 22px; scale:.97; } }
+@keyframes ab-palavra { from { opacity:0; translate:0 .55em; rotate:4deg; } }
+@keyframes ab-chega { 0% { opacity:0; scale:.3; translate:0 30px; } 60% { opacity:1; } }
+@keyframes ab-halo { 50% { scale:1.14; opacity:.7; } }
+@keyframes ab-brilho { 0%, 100% { opacity:0; scale:.2; rotate:0deg; } 18% { opacity:1; scale:1; } 40% { opacity:0; scale:.4; rotate:90deg; } }
+@keyframes ab-tile { from { opacity:0; translate:0 26px; scale:.85; } }
+@keyframes ab-flutua { 50% { translate:0 -5px; rotate:-4deg; } }
+@keyframes ab-passo { from { width:8px; } }
+@keyframes ab-aovivo { from { opacity:.7; scale:1; } to { opacity:0; scale:3; } }
+@keyframes ab-radar { 0% { opacity:.9; scale:.15; } 100% { opacity:0; scale:1.6; } }
+@keyframes ab-agulha-lenta { 50% { rotate:-30deg; } }
+@keyframes ab-agulha-rapida { 0%, 100% { rotate:40deg; } 50% { rotate:68deg; } }
+@keyframes ab-varre { 0% { translate:-110% 0; } 30%, 100% { translate:110% 0; } }
+@keyframes ab-cutuca { 0%, 8%, 100% { scale:1; } 4% { scale:1.035; } }
+/* trocar o tema na introdução: o novo tema se abre em círculo a partir da opção tocada */
+html[data-vt=tema] .app-tela, html[data-vt=tema] .barra-abas { view-transition-name:none; }
+html[data-vt=tema]::view-transition-old(root) { animation:none; }
+html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-bezier(.45,0,.2,1); }
+@keyframes ab-revela { from { clip-path:circle(0 at var(--vt-x) var(--vt-y)); } to { clip-path:circle(var(--vt-r) at var(--vt-x) var(--vt-y)); } }

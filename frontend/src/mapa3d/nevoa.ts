@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import {relevarGeometria} from './relevo.ts';
 import {paraLocal} from './geo.ts';
-import {CENTRO, CONTORNO} from './borda.ts';
+import {CENTRO_BORDA as CENTRO, CONTORNO} from './borda.ts';
 
 const limitar = (v: number) => Math.max(0, Math.min(1, v));
 
@@ -49,7 +49,7 @@ function geometria(): THREE.BufferGeometry {
       const x = bx + bx / raio * d, z = bz + bz / raio * d;
       // nuvens fofas: puffs grandes e redondos, com poucos menores por cima (antes os puffs
       // pequenos e altos faziam uma serra de ondinhas)
-      const volume = domos(x, z, 72) * 15 + domos(x + 7, z - 11, 34) * 4;
+      const volume = domos(x, z, 64) * 17 + domos(x + 7, z - 11, 28) * 5;
       // borda interna recortada (não é uma linha reta): a névoa "morde" o mapa em ondas
       const recorte = 5 + 5 * Math.sin(bx * 0.15 + bz * 0.08) + 4 * Math.cos(bz * 0.19 - bx * 0.05);
       const t = limitar((d - Math.max(0, recorte)) / 19);
@@ -58,7 +58,8 @@ function geometria(): THREE.BufferGeometry {
       // Um rolo de nuvens um pouco mais alto logo na borda (até ~14 m), como a névoa de guerra
       // dos jogos, e depois um mar de nuvens baixo (~6 m). Antes ia a 30 m e parecia serra.
       // (O que fica fora da borda nem é desenhado: borda.ts, visivelNaBorda.)
-      const parede = (1 - limitar((d - 10) / 60)) * (1.5 + domos(x - 3, z + 5, 17) * 4);
+      // (08/12) rolo de cúmulos de desenho animado na beirada: bolhas grandes e redondas
+      const parede = (1 - limitar((d - 8) / 56)) * (2.5 + domos(x - 3, z + 5, 21) * 9);
       pos.push(x + cx, a * (6 + detalhe * (volume * 0.4 - 3.5) + parede), z + cz);
       alfa.push(a);
     }
@@ -121,15 +122,18 @@ export function nevoaDaBorda(tempo: {value: number}, tinta: {uTintaCor: {value: 
         vec3 n = normalize(vNormal);
         vec3 l = normalize((viewMatrix * vec4(luzDir, 0.0)).xyz);
         float luz = dot(n, l) * 0.5 + 0.5;
-        // luz macia em degradê (nuvem de algodão): as faixas chapadas e o contorno escuro
-        // deixavam a névoa com cara de onda suja
-        float faixa = smoothstep(0.25, 0.95, luz);
-        vec3 sombra = mix(vec3(0.74, 0.82, 0.92), vec3(0.34, 0.41, 0.56), escuro);
-        vec3 topo = mix(vec3(1.0, 0.99, 0.97), vec3(0.80, 0.85, 0.93), escuro);
-        vec3 cor = mix(sombra, topo, faixa);
-        // borda iluminada por trás (rim light) onde a nuvem vira de lado: fofa, não riscada
+        // (08/12) 2.5D como o resto do mapa: três faixas de luz chapadas (sombra azulada, meio,
+        // topo creme), com a passagem entre elas só um pouco suavizada, e o traço do desenho onde
+        // a nuvem vira de lado (azul-acinzentado: nuvem de desenho, não fumaça suja).
+        float w = fwidth(luz) * 1.5 + 0.01;
+        float faixa = 0.5 * smoothstep(0.42 - w, 0.42 + w, luz) + 0.5 * smoothstep(0.7 - w, 0.7 + w, luz);
+        vec3 sombra = mix(vec3(0.70, 0.79, 0.91), vec3(0.32, 0.39, 0.55), escuro);
+        vec3 meio = mix(vec3(0.90, 0.93, 0.97), vec3(0.58, 0.65, 0.78), escuro);
+        vec3 topo = mix(vec3(1.0, 0.99, 0.96), vec3(0.80, 0.85, 0.93), escuro);
+        vec3 cor = faixa < 0.5 ? mix(sombra, meio, faixa * 2.0) : mix(meio, topo, faixa * 2.0 - 1.0);
         float lado = 1.0 - abs(dot(n, normalize(vVista)));
-        cor += smoothstep(0.55, 0.95, lado) * vAlfa * mix(0.10, 0.06, escuro);
+        float traco = smoothstep(0.8, 0.88, lado) * vAlfa * (1.0 - smoothstep(380.0, 900.0, vLonge));
+        cor = mix(cor, mix(vec3(0.38, 0.45, 0.6), vec3(0.16, 0.2, 0.32), escuro), traco * 0.85);
         // mesma tinta do clima que o resto do mapa, bem mais leve: de noite a névoa fica
         // azulada, iluminada pela lua, sem virar uma mancha escura
         cor *= mix(vec3(1.0), uTintaCor, uTintaForca * 0.3);

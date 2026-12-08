@@ -6,7 +6,8 @@
    Com "movimento reduzido" ficam parados onde estão. */
 import * as THREE from 'three';
 import {alturaEm} from './relevo.ts';
-import {geometriaCarro} from './carro.ts';
+import {CORES_CARRO, geometriaCarro} from './carro.ts';
+import {contornar} from './contorno.ts';
 import {TIPO_ROTA} from './transito-rotas.ts';
 
 type V3 = THREE.Vector3;
@@ -14,7 +15,7 @@ interface Rota {pts: V3[]; s: number[]; total: number}
 interface Veiculo {rota: Rota; faixa: number; s: number; vel: number; ida: boolean; ping: boolean; cor: number}
 interface Onibus {rota: Rota; faixa: number; s: number; ida: boolean; espera: number; parou: boolean}
 
-const CORES = ['#f3d27a', '#eda9a6', '#9ccbe3', '#f4efe6', '#b9aedc', '#e79a76', '#a9c98f', '#5e6a7a', '#e8e4da', '#c94f45', '#3f5d7d'];
+const CORES = CORES_CARRO;
 const AMARELO_BRT = '#f2b705';
 const COMP_FRENTE = 12, COMP_TRAS = 6.6, JUNTA = 1.2;   // BRT articulado: ~18,6 m
 const VEL_ONIBUS = 12, ESPERA_TERMINAL = 8, FAIXA_BRT = 5;
@@ -93,7 +94,7 @@ export function criarTransito(cena: THREE.Scene, rotasF?: Float32Array, corredor
       const n = Math.max(1, Math.round(r.total / f.gap));
       const passo = r.total / n, inicio = Math.random() * passo;
       for (let k = 0; k < n; k++) {
-        carros.push({rota: r, faixa: f.lado, s: (inicio + k * passo) % r.total, vel: f.vel, ida: f.ida, ping: tipo !== TIPO_ROTA.rodovia, cor: cor++ % CORES.length});
+        carros.push({rota: r, faixa: f.lado, s: (inicio + k * passo) % r.total, vel: f.vel, ida: f.ida, ping: tipo !== TIPO_ROTA.rodovia, cor: (cor++ * 7) % CORES.length});
       }
     }
   }
@@ -134,6 +135,9 @@ export function criarTransito(cena: THREE.Scene, rotasF?: Float32Array, corredor
   }
   for (const m of [mFrente, mTras, mSanfona]) { m.count = onibus.length; m.castShadow = true; }
   cena.add(mCarros, mFrente, mTras, mSanfona);
+  // contorno 2.5D, como nos prédios e nos estacionados
+  contornar(mCarros, {px: 1.2, maximo: .18});
+  for (const m of [mFrente, mTras]) contornar(m, {px: 1.2, maximo: .25});
 
   const o = new THREE.Object3D(), p = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Vector3(), alvo = new THREE.Vector3();
   const pousar = (m: THREE.InstancedMesh, i: number, pos: V3, dir: V3, escala = 1) => {

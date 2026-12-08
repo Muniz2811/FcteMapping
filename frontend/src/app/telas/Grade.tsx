@@ -14,6 +14,7 @@ import {rumoPost} from '../../shared/rumo.ts';
 import {turmasDoPerfil} from '../proativo.ts';
 import {CHAVE_FALTAS, situacao, textoSituacao, type RegistroFaltas} from '../faltas.ts';
 import {carregarOferta} from '../salas_livres.ts';
+import {deduzirCurso} from '../curso_do_documento.ts';
 
 /* Alertas da semana pelo RUmo (Grupo 04, #64, POST /minha-semana): feriado e recesso do calendário
    oficial, intervalo apertado entre aulas e janela para o RU. Vai só código e turma de cada
@@ -65,12 +66,20 @@ function Passo({passo, titulo, subtitulo, children, rodape}: {passo: number; tit
   );
 }
 
+/* (08/12) Ordem nova: primeiro o documento (histórico ou comprovante), que já diz curso e
+   semestre; esta tela vem depois, preenchida com o que foi lido, só para conferir. Quem prefere
+   digitar chega aqui vazio. Semestre vai até o 20º (quem está mais à frente no curso). */
+let lidoDoDocumento: {nome: string; semestre: number; disciplinas: number} | null = null;
+
 function Curso() {
   const [curso, setCurso] = useGuardado<{nome: string; semestre: number} | null>(CHAVES.curso, null);
   const atual = curso || {nome: '', semestre: 1};
+  const lido = lidoDoDocumento && curso?.nome === lidoDoDocumento.nome ? lidoDoDocumento : null;
   return (
-    <Passo passo={0} titulo="Qual seu curso?" subtitulo="Pra eu achar suas salas e os eventos do seu curso."
-      rodape={<><Botao bloco disabled={!atual.nome} onClick={() => irPara('grade/como')}>Continuar</Botao><Botao tipo="texto" onClick={() => irPara('grade/como')}>Pular</Botao></>}>
+    <Passo passo={1} titulo={lido ? 'Confere seu curso?' : 'Qual seu curso?'}
+      subtitulo={lido ? `Li ${lido.disciplinas} disciplinas do seu documento. Se algo estiver errado, é só trocar.` : 'Pra eu achar suas salas e os eventos do seu curso.'}
+      rodape={<><Botao bloco disabled={!atual.nome} onClick={() => irPara('grade/semana')}>Continuar</Botao><Botao tipo="texto" onClick={() => irPara('grade/semana')}>Pular</Botao></>}>
+      {lido && <p className="nota-sutil nota-lida" role="status">{`Pelo documento: ${lido.nome}, ${lido.semestre}º semestre.`}</p>}
       <div className="lista-opcoes" role="radiogroup" aria-label="Curso">
         {CURSOS.map((c) => (
           <button key={c} type="button" role="radio" aria-checked={atual.nome === c} className={`opcao opcao--simples ${atual.nome === c ? 'opcao--ativa' : ''}`}
@@ -79,7 +88,7 @@ function Curso() {
           </button>
         ))}
       </div>
-      <Contador rotulo="Semestre" valor={atual.semestre} min={1} max={12} sufixo="º" aoMudar={(v) => setCurso({...atual, semestre: v})} />
+      <Contador rotulo="Semestre" valor={atual.semestre} min={1} max={20} sufixo="º" aoMudar={(v) => setCurso({...atual, semestre: v})} />
     </Passo>
   );
 }
@@ -105,7 +114,7 @@ async function emJpegSePreciso(f: File): Promise<File> {
 function ComoTrazer() {
   // Quem volta com grade já lida quer reenviar o comprovante: já começa em "Foto ou print".
   const jaLida = lerGrade().some((a) => a.codigo);
-  const [modo, setModo] = useState<'digitar' | 'foto' | 'doc'>(jaLida ? 'foto' : 'digitar');
+  const [modo, setModo] = useState<'digitar' | 'foto' | 'doc'>('doc');
   const [lendo, setLendo] = useState(false);
   const [erro, setErro] = useState('');
   const entrada = useRef<HTMLInputElement>(null);
@@ -120,18 +129,25 @@ function ComoTrazer() {
     cancelar.current = new AbortController();
     try {
       const grade = await lerComprovante(await emJpegSePreciso(arquivo), cancelar.current.signal);
+      const codigos = grade.turmas.map((t) => t.codigoComponente).filter(Boolean);
+      if (!codigos.length) { setErro('Não achei nenhuma disciplina nesse arquivo. Confira se é o histórico ou o comprovante de matrícula do SIGAA, ou preencha à mão.'); return; }
       const aulas = await aulasDoComprovante(grade);
-      if (!aulas.length) { setErro('Não achei nenhuma aula com horário nesse arquivo. Confira se é o comprovante de matrícula ou digite a grade.'); return; }
+      // Do histórico, as turmas de agora são as "matriculado"; do comprovante, todas.
+      const agora = grade.turmas.filter((t) => t.encontros.length || /matric|cursando/i.test(t.situacaoOriginal || '')).map((t) => t.codigoComponente);
+      const deduzido = await deduzirCurso(codigos, agora).catch(() => null);
+      lidoDoDocumento = deduzido;
+      if (deduzido) gravar(CHAVES.curso, {nome: deduzido.nome, semestre: deduzido.semestre});
       if (grade.semestre) gravar(CHAVE_SEMESTRE_GRADE, grade.semestre);
-      gravarGrade(juntarGrade(lerGrade(), aulas));
+      if (aulas.length) gravarGrade(juntarGrade(lerGrade(), aulas));
       const semHora = turmasSemHorario(grade);
       const semSala = aulas.filter((a) => !a.sala).map((a) => a.nome);
-      avisosDaLeitura = [
-        `Li ${aulas.length === 1 ? '1 aula' : `${aulas.length} aulas`} do comprovante${grade.semestre ? ` de ${grade.semestre}` : ''}. Confira os horários e as salas.`,
-        ...(semHora.length ? [`Sem horário no comprovante: ${semHora.join(', ')}.`] : []),
+      avisosDaLeitura = aulas.length ? [
+        `Li ${aulas.length === 1 ? '1 aula' : `${aulas.length} aulas`} do documento${grade.semestre ? ` de ${grade.semestre}` : ''}. Confira os horários e as salas.`,
+        ...(semHora.length && semHora.length < 12 ? [`Sem horário no documento: ${semHora.join(', ')}.`] : []),
         ...(semSala.length ? [`Não achei no mapa a sala de ${[...new Set(semSala)].join(', ')}. Toque na aula para escolher.`] : []),
-      ];
-      irPara('grade/semana');
+      ] : ['O documento não traz os horários das aulas (o histórico não tem). Adicione as aulas deste semestre aqui, ou mande também o comprovante de matrícula.'];
+      // Quem só reenviou o comprovante pela "Sua semana" volta direto para ela.
+      irPara(jaLida && !deduzido ? 'grade/semana' : 'grade/curso');
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setErro((e as Error).message);
     } finally {
@@ -141,20 +157,20 @@ function ComoTrazer() {
   }
 
   const continuar = () => {
-    if (modo === 'digitar') { avisosDaLeitura = []; irPara('grade/semana'); return; }
+    if (modo === 'digitar') { avisosDaLeitura = []; lidoDoDocumento = null; irPara('grade/curso'); return; }
     entrada.current?.click();
   };
   return (
-    <Passo passo={1} titulo="Como trago sua grade?" subtitulo="Com ela eu aviso da próxima aula e já deixo a rota pronta."
-           rodape={<><Botao bloco disabled={lendo} onClick={continuar}>{lendo ? 'Lendo o comprovante…' : modo === 'digitar' ? 'Continuar' : modo === 'foto' ? 'Escolher imagem' : 'Escolher PDF'}</Botao>
+    <Passo passo={0} titulo="Manda seu histórico?" subtitulo="O histórico (ou o comprovante de matrícula) do SIGAA já me diz seu curso, seu semestre e suas aulas. Você só confere."
+           rodape={<><Botao bloco disabled={lendo} onClick={continuar}>{lendo ? 'Lendo o documento…' : modo === 'digitar' ? 'Preencher à mão' : modo === 'foto' ? 'Escolher imagem' : 'Escolher PDF'}</Botao>
              <Botao tipo="texto" onClick={() => { cancelar.current?.abort(); if (jaLida) voltar('grade/semana'); else irDepoisDaIntro(); }}>{jaLida ? 'Voltar' : 'Agora não'}</Botao></>}>
       {/* LGPD: o que acontece com o arquivo aparece antes de escolher, não depois (#132). */}
       {jaLida && modo !== 'digitar' && <p className="nota-sutil" role="note">As aulas do comprovante anterior serão trocadas pelas do novo. As que você digitou ficam.</p>}
-      {modo !== 'digitar' && <p className="nota-sutil aviso-privacidade" role="note"><strong>Antes de escolher o arquivo: </strong>prefira o comprovante de matrícula, não o histórico. Ele é lido e descartado na hora, sem ficar guardado no servidor. Fico só com disciplina, turma, horário e sala; nome, matrícula, CPF e notas são ignorados.</p>}
+      {modo !== 'digitar' && <p className="nota-sutil aviso-privacidade" role="note"><strong>Antes de escolher o arquivo: </strong>ele é lido e descartado na hora, sem ficar guardado no servidor. Fico só com os códigos das disciplinas, turma, horário e sala; nome, matrícula, CPF e notas são ignorados.</p>}
       <div className="lista-opcoes">
-        <Opcao figura="grade/digitar" titulo="Digitar disciplinas" texto="Nome, dias, horário e sala. Eu acho a sala no mapa." ativo={modo === 'digitar'} onClick={() => setModo('digitar')} />
-        <Opcao figura="grade/foto" titulo="Foto ou print" texto="Print do comprovante de matrícula do SIGAA." ativo={modo === 'foto'} onClick={() => setModo('foto')} />
-        <Opcao figura="grade/documento" titulo="Enviar documento" texto="Comprovante de matrícula em PDF, baixado do SIGAA." ativo={modo === 'doc'} onClick={() => setModo('doc')} />
+        <Opcao figura="grade/documento" titulo="Histórico ou comprovante (PDF)" texto="Baixado do SIGAA. Curso, semestre e aulas de uma vez." ativo={modo === 'doc'} onClick={() => setModo('doc')} />
+        <Opcao figura="grade/foto" titulo="Foto ou print" texto="Print do histórico ou do comprovante de matrícula." ativo={modo === 'foto'} onClick={() => setModo('foto')} />
+        <Opcao figura="grade/digitar" titulo="Prefiro preencher à mão" texto="Curso, semestre (até o 20º) e as aulas." ativo={modo === 'digitar'} onClick={() => setModo('digitar')} />
       </div>
       <input ref={entrada} type="file" hidden accept={modo === 'doc' ? 'application/pdf,.pdf' : 'image/*'}
              onChange={(e) => { void enviar(e.target.files?.[0]); }} />
@@ -266,7 +282,8 @@ function Semana() {
 }
 
 export function Grade({tela}: {tela: string}) {
-  if (tela === 'grade/como') return <ComoTrazer />;
+  if (tela === 'grade/curso') return <Curso />;
   if (tela === 'grade/semana' || tela === 'grade/confere') return <Semana />;
-  return <Curso />;
+  // 'grade' e 'grade/como': o documento vem primeiro
+  return <ComoTrazer />;
 }

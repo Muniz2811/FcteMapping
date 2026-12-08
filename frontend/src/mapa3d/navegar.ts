@@ -728,6 +728,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     void pedirRota(rota.origem, rota.destino!, rota.acessivel).then((res) => {
       if (!rota || vez0 !== vez || !res || 'erro' in res || !res.linhas?.length) return;
       rota.resultado = res;
+      if (navegando) prepararCaminho(res);
       const {trechos} = trechosDa(res);
       mapa.rota(trechos);
       $('r-tempo').textContent = `${res.minutos} min`;
@@ -976,7 +977,50 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
 
   /* ---- seguir a rota ---- */
   let seguirGps = false, previa = 0;
-  function seguirPosicao(p: LngLat) { mapa.irPara({centro: p, zoom: 19.2, inclinacao: 58, duracao: 600}); }
+  /* Câmera da navegação (cena.ts: seguir): acompanha a posição sem trancos e vira para onde a
+     rota vai, olhando ~12 m à frente (as curvas giram a vista antes, sem chicotear). */
+  let caminhoNav: {pts: [number, number][]; acum: number[]} | null = null;
+  function prepararCaminho(r: Rota) {
+    const pts = trechosDa(r).pontos.map((p) => paraLocal([p[0], p[1]]) as [number, number]);
+    const acum = [0];
+    for (let i = 1; i < pts.length; i++) acum.push(acum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    caminhoNav = {pts, acum};
+  }
+  function pontoEm(s: number): [number, number] {
+    const c = caminhoNav!;
+    let i = c.acum.findIndex((v) => v >= s);
+    if (i === 0) i = 1; else if (i < 0) i = c.pts.length - 1;
+    const k = Math.max(0, Math.min(1, (s - c.acum[i - 1]) / ((c.acum[i] - c.acum[i - 1]) || 1)));
+    return [c.pts[i - 1][0] + (c.pts[i][0] - c.pts[i - 1][0]) * k, c.pts[i - 1][1] + (c.pts[i][1] - c.pts[i - 1][1]) * k];
+  }
+  /** Quanto da rota já foi andado até o ponto da rota mais perto de (x, z) locais. */
+  function distanciaNaRota(px: number, pz: number): number {
+    const c = caminhoNav!;
+    let melhor = 0, min = Infinity;
+    for (let i = 1; i < c.pts.length; i++) {
+      const [ax, az] = c.pts[i - 1], [bx, bz] = c.pts[i], dx = bx - ax, dz = bz - az;
+      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / ((dx * dx + dz * dz) || 1)));
+      const d = Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
+      if (d < min) { min = d; melhor = c.acum[i - 1] + t * (c.acum[i] - c.acum[i - 1]); }
+    }
+    return melhor;
+  }
+  /** Rumo (graus, 0 = norte, sentido horário) da rota a partir de s, olhando adiante. */
+  function rumoNaRota(s: number): number | null {
+    if (!caminhoNav || caminhoNav.pts.length < 2) return null;
+    const total = caminhoNav.acum[caminhoNav.acum.length - 1];
+    const a = pontoEm(Math.min(s, Math.max(0, total - 1))), b = pontoEm(Math.min(total, s + 12));
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    if (Math.hypot(dx, dz) < .8) return null;
+    return Math.atan2(dx, -dz) * 180 / Math.PI;   // local: x para leste, z para o sul
+  }
+  function seguirPosicao(p: LngLat, altura = .3, s?: number) {
+    let rumo: number | null = null;
+    if (caminhoNav) { const [x, z] = paraLocal(p); rumo = rumoNaRota(s ?? distanciaNaRota(x, z)); }
+    mapa.seguir({ponto: [p[0], p[1], altura], rumo, zoom: 19, inclinacao: 56});
+  }
+  mapa.aoPausarSeguir(() => { if (navegando) $('r-seguir').hidden = false; });
+  $('r-seguir').addEventListener('click', () => { $('r-seguir').hidden = true; mapa.retomarSeguir(); });
   function marcarPasso(percorrido: number) {
     const r = rota?.resultado;
     if (!r) return;
@@ -1012,6 +1056,9 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     navegando = false;
     seguirGps = false;
     cancelAnimationFrame(previa);
+    mapa.seguir(null);
+    caminhoNav = null;
+    $('r-seguir').hidden = true;
     document.body.classList.remove('navegando');
     mapa.marcador('previa', null);
     $('r-iniciar').hidden = false;
@@ -1025,6 +1072,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     $('r-iniciar').hidden = true;
     $('r-parar').hidden = false;
     marcarPasso(0);
+    prepararCaminho(r);
     if (rota!.origem?.nome === 'Sua localização' && navigator.geolocation) {
       seguirGps = true;
       vigiar();
@@ -1039,7 +1087,6 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     for (let i = 1; i < pontos.length; i++) acum.push(acum[i - 1] + metros([pontos[i - 1][0], pontos[i - 1][1]], [pontos[i][0], pontos[i][1]]));
     const total = acum[acum.length - 1] || 1;
     const t0 = performance.now();
-    let ultimaCamera = 0;
     const passo = (agora: number) => {
       if (!navegando) return;
       const s = Math.min(total, ((agora - t0) / 1000) * 1.3 * 6);
@@ -1052,7 +1099,8 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       mapa.marcador('previa', p, miltonDaRota());
       marcarPasso(s);
       acompanharAndar(onde[k < .5 ? i - 1 : i]);
-      if (agora - ultimaCamera > 650) { ultimaCamera = agora; seguirPosicao([p[0], p[1]]); }
+      // a câmera desliza junto a cada quadro (cena.ts amortece): sem o tranco de um voo novo a cada 650 ms
+      seguirPosicao([p[0], p[1]], p[2], s);
       if (s >= total) { chegou(); return; }
       previa = requestAnimationFrame(passo);
     };

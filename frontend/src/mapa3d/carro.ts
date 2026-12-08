@@ -52,6 +52,11 @@ export function juntarCoresNormais(gs: THREE.BufferGeometry[]): THREE.BufferGeom
 let cache: THREE.BufferGeometry | null = null;
 
 /** Geometria do carro genérico (~4,2 m), compartilhada pelos estacionados e pelo trânsito. */
+/** Cores de carro realistas (frota brasileira: branco, prata, cinza, preto, um pouco de vermelho e azul). */
+export const CORES_CARRO: string[] = [
+  ...Array(9).fill("#efede7"), ...Array(6).fill("#b8bcc1"), ...Array(5).fill("#80868e"), ...Array(3).fill("#4b5057"),
+  ...Array(4).fill("#2c2e32"), "#9c332d", "#a8352f", "#2f4a6b", "#cbbd9d", "#5d6b58"];
+
 export function geometriaCarro(): THREE.BufferGeometry {
   if (cache) return cache;
   const BASE = .32, LATARIA = '#ffffff', VIDRO = '#3a4552', PRETO = '#26292d';

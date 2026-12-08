@@ -22,9 +22,9 @@ body.maquete .cp-top, body.maquete .cp-fabs, body.maquete #painel, body.maquete 
 .maq-plaq--rosa { --luz:var(--p-rosa-luz, #f7dde0); --sombra:var(--p-rosa-sombra, #d9a8b0); rotate:1.8deg; }
 .maq-plaq--lilas { --luz:var(--p-lilas-luz, #e7def3); --sombra:var(--p-lilas-sombra, #bfb0d6); }
 .maq-plaq--terracota { --luz:var(--p-terracota-luz, #f5d9c9); --sombra:var(--p-terracota-sombra, #c98a6c); rotate:-.8deg; }
-.maq-plaq--plantada { --luz:#fffaf0; --sombra:var(--p-salvia-sombra, #a9c2a6); border:2px solid var(--acao-eventos); }
+.maq-plaq--plantada { --luz:#fffaf0; --sombra:var(--p-inativo-sombra, #d9cfc2); }
 .maq-plaq--parada { --luz:#fffaf0; --sombra:var(--p-inativo-sombra, #d9cfc2); flex-direction:row; align-items:center; gap:6px; min-width:0; padding:6px 9px; rotate:0deg; }
-.maq-plaq--parada small { display:none; }
+.maq-plaq--parada > span { display:flex; flex-direction:column; }
 .maq-hora { font:700 10px/1.2 var(--fonte-titulo); letter-spacing:.03em; opacity:.7; font-variant-numeric:tabular-nums; }
 .maq-plaq strong { font:700 13px/16px var(--fonte-titulo); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .maq-plaq small { font-size:11px; line-height:14px; opacity:.75; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -44,7 +44,7 @@ body.maquete .cp-top, body.maquete .cp-fabs, body.maquete #painel, body.maquete 
 .maq-marca--semente { pointer-events:auto; }
 .maq-semente {
   translate:calc(-50% - var(--pilha, 0) * 18px) calc(-100% - 6px + var(--pilha, 0) * 40px); display:flex; align-items:center; gap:6px; height:34px; padding:0 10px 0 6px;
-  border-radius:17px; border:1.5px dashed color-mix(in srgb, var(--acao-eventos) 70%, transparent); background:rgb(255 250 240 / .92);
+  border-radius:17px; border:0; background:rgb(255 250 240 / .92);
   color:#2b2118; font:600 11px/1 var(--fonte-titulo); white-space:nowrap; cursor:pointer;
   box-shadow:0 6px 14px rgb(43 33 24 / .16); animation:maq-brota .6s var(--mola) both; animation-delay:calc(400ms + var(--i, 0) * 90ms);
 }
@@ -62,3 +62,7 @@ body.maquete .cp-top, body.maquete .cp-fabs, body.maquete #painel, body.maquete 
 @media (prefers-reduced-motion: reduce) {
   .maq-plaq, .maq-haste, .maq-semente { animation:none; transition:none; }
 }
+
+/* fora da janela de tempo dela, a marca some; ao voltar, a animação de entrada roda de novo */
+.maq-oculta > * { display:none !important; }
+.maq-marca--toque { pointer-events:auto; cursor:pointer; }

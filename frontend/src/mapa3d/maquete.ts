@@ -9,7 +9,7 @@
 import type {Mapa3D, TrechoRota} from './cena.ts';
 import {lerIlha, escolher, hojeIso, minutoAgora} from '../app/ilha/estado.ts';
 import {ondeEsta, roteiro, type Ponto, type Trecho} from '../app/ilha_agora.ts';
-import {PARADAS, hm, type Lugar, type PlanoDia, type Sugestao} from '../app/dia.ts';
+import {PARADAS, hm, min, type Lugar, type PlanoDia, type Sugestao} from '../app/dia.ts';
 import {imgFigma} from '../ui/figma-urls.ts';
 import './maquete.css';
 
@@ -44,7 +44,7 @@ export function instalarMaquete(mapa: Mapa3D): void {
   function sair() {
     ligada = false; vez++;
     limparMarcas();
-    mapa.rota(null);
+    mapa.rota(null); trechosDesenhados = ''; focoAtual = '';
     mapa.miltonNoMapa(null);
     mapa.destacarPredio(null);
     if (climaAplicado) { window.climaFcte?.simular(null, null); climaAplicado = ''; }
@@ -62,22 +62,22 @@ export function instalarMaquete(mapa: Mapa3D): void {
     const paradas = {chegada: parada(chegada), saida: parada(saida)};
     // Plaquinhas e câmera na hora (não dependem das rotas)...
     plaquinhas(plano, f.escolhas);
+    trechos = roteiro(plano, f.escolhas, (de, para) => rotas.get(`${de}>${para}`)?.minutos ?? 5, paradas);
+    janelas();
     if (voar) {
-      const pts = [...marcas.keys()].map((id) => posDe(id)).filter((p): p is Pos => Boolean(p));
+      const pts = [...posicoes.values()];
       if (pts.length) {
-        // Enquadramento próprio: o "enquadrar" da navegação afasta demais no celular em pé.
+        // Zoom para caber o dia inteiro; o centro depois acompanha o momento da régua.
         const lng = pts.map((p) => p[0]), lat = pts.map((p) => p[1]);
-        const centro: [number, number] = [(Math.min(...lng) + Math.max(...lng)) / 2, (Math.min(...lat) + Math.max(...lat)) / 2];
         const extensao = Math.max(80, metros([Math.min(...lng), Math.min(...lat), 0], [Math.max(...lng), Math.max(...lat), 0]));
-        const estreito = innerWidth < 600 ? .55 : 0;
-        const zoom = Math.max(16.2, Math.min(18.4, 18.7 - Math.log2(extensao / 110) - estreito));
-        mapa.irPara({centro, zoom, inclinacao: 58, rumo: mapa.rumo() + (REDUZIDO ? 0 : 28), duracao: REDUZIDO ? 0 : 1700});
+        const estreito = innerWidth < 600 ? .35 : 0;
+        zoomDoDia = Math.max(16.4, Math.min(18.4, 18.9 - Math.log2(extensao / 110) - estreito));
+        focoAtual = '';
+        mapa.irPara({zoom: zoomDoDia, inclinacao: 58, rumo: mapa.rumo() + (REDUZIDO ? 0 : 28), duracao: REDUZIDO ? 0 : 1200});
       }
     }
-    // ...e o fio do dia e o pet quando as rotas chegam (a primeira vez leva alguns segundos).
-    // A ordem dos lugares não depende dos minutos: primeiro os pares, depois as rotas reais.
-    trechos = roteiro(plano, f.escolhas, (de, para) => rotas.get(`${de}>${para}`)?.minutos ?? 5, paradas);
     aplicar();
+    // ...e as rotas reais quando chegam (a primeira vez leva alguns segundos).
     const pares = trechos.flatMap((t) => (t.tipo === 'andando' ? [`${t.de}>${t.para}`] : []));
     await Promise.all([...new Set(pares)].filter((k) => !rotas.has(k)).map(async (k) => {
       const [de, para] = k.split('>');
@@ -85,27 +85,51 @@ export function instalarMaquete(mapa: Mapa3D): void {
     }));
     if (v !== vez || !ligada) return;
     trechos = roteiro(plano, f.escolhas, (de, para) => rotas.get(`${de}>${para}`)?.minutos ?? 5, paradas);
-    mapa.rota(trechos.flatMap((t) => (t.tipo === 'andando' ? rotas.get(`${t.de}>${t.para}`)?.trechos || [] : [])));
+    janelas();
+    trechosDesenhados = '';
     aplicar();
   }
 
   const posicoes = new Map<string, Pos>();
-  const posDe = (id: string) => posicoes.get(id) || null;
+  let zoomDoDia = 17, focoAtual = '', trechosDesenhados = '';
+
+  /* Cada marca tem janelas de tempo [início, fim) em que aparece: a maquete conta o dia em ordem.
+     Chegada -> caminho até a sala -> a aula -> no tempo livre, só as opções daquele intervalo ->
+     próxima aula -> saída. As sementes já nascem com a janela do buraco (plaquinhas()). */
+  function janelas() {
+    const por = new Map<HTMLElement, [number, number][]>();
+    const add = (e: HTMLElement | undefined, a: number, b: number) => { if (e) por.set(e, [...(por.get(e) || []), [a, b]]); };
+    const achar = (onde: string, papeis: string[]) => [...marcas.values()].find((e) => e.dataset.ponto === onde && papeis.includes(e.dataset.papel || ''));
+    trechos.forEach((t, i) => {
+      if (t.tipo !== 'parado') return;
+      const antes = trechos[i - 1];
+      let desde = antes?.tipo === 'andando' && antes.para === t.onde ? antes.ini : t.ini;
+      // Intervalo curto entre aulas (não é buraco): a próxima aula já aparece desde o fim da anterior.
+      const pausa = trechos[desde === t.ini ? i - 1 : i - 2];
+      if (pausa?.tipo === 'parado' && pausa.rotulo === 'Intervalo' && pausa.fim - pausa.ini < 30) desde = pausa.ini;
+      if (t.onde.startsWith('parada:')) {
+        if (i === 0) add(marcas.get('dia-chegada'), 0, trechos[1]?.fim ?? t.fim);
+        else add(marcas.get('dia-saida'), desde, 24 * 60);
+      } else if (t.rotulo !== 'Intervalo') add(achar(t.onde, ['aula', 'plantada']), desde, t.fim);
+    });
+    for (const [e, j] of por) e.dataset.janelas = JSON.stringify(j);
+  }
 
   function plaquinhas(plano: PlanoDia, escolhas: Record<number, Lugar>) {
     limparMarcas(); posicoes.clear();
-    let i = 0, nAula = 0, nBuraco = -1;
-    const usado = new Set<string>();
-    const pilhas = new Map<string, number>();   // várias plaquinhas no mesmo prédio sobem em pilha
-    const por = (id: string, ponto: Ponto, e: HTMLElement) => {
+    let nAula = 0, nBuraco = -1;
+    const pilhas = new Map<string, number>();   // sementes do mesmo intervalo no mesmo prédio sobem em pilha
+    const por = (id: string, ponto: Ponto, e: HTMLElement, papel: string, grupo = '') => {
+      if (marcas.has(id)) return;
       const p = nav!.ponto(ponto);
       if (!p) return;
-      const predio = `${ponto.split('/')[0]}|${e.classList.contains('maq-marca--semente') ? 's' : 'p'}`;
-      const k = pilhas.get(predio) || 0;
-      pilhas.set(predio, k + 1);
+      const k = grupo ? pilhas.get(`${grupo}|${ponto.split('/')[0]}`) || 0 : 0;
+      if (grupo) pilhas.set(`${grupo}|${ponto.split('/')[0]}`, k + 1);
       e.style.setProperty('--pilha', String(k));
-      e.style.setProperty('--i', String(i++));
+      e.style.setProperty('--i', String(grupo ? k : 0));
       e.dataset.ponto = ponto;
+      e.dataset.papel = papel;
+      e.classList.add('maq-oculta');
       posicoes.set(id, p);
       marcas.set(id, e);
       mapa.marcador(id, p, e);
@@ -114,13 +138,9 @@ export function instalarMaquete(mapa: Mapa3D): void {
       if (b.tipo === 'aula' && b.predio) {
         const ponto = b.sala ? `${b.predio}/${b.sala}` : b.predio;
         const cor = COR[nAula++ % COR.length];
-        if (usado.has(ponto)) {   // mesma sala de novo: junta o horário na plaquinha que já existe
-          const ja = [...marcas.values()].find((m) => m.dataset.ponto === ponto)?.querySelector('.maq-hora');
-          if (ja) ja.textContent += ` · ${b.inicio}`;
-          continue;
-        }
-        usado.add(ponto);
-        por(`dia-aula-${ponto}`, ponto, el(`<div class="maq-plaq maq-plaq--${cor}"><span class="maq-hora">${b.inicio}</span><strong>${esc(b.nome)}</strong><small>${esc(b.local)}</small></div><i class="maq-haste"></i><i class="maq-sombra"></i>`, 'maq-marca'));
+        const ja = [...marcas.values()].find((m) => m.dataset.ponto === ponto && m.dataset.papel === 'aula');
+        if (ja) { const h = ja.querySelector('.maq-hora'); if (h) h.textContent += ` · ${b.inicio}`; continue; }   // mesma sala de novo
+        por(`dia-aula-${ponto}`, ponto, el(`<div class="maq-plaq maq-plaq--${cor}"><span class="maq-hora">${b.inicio}–${b.fim}</span><strong>${esc(b.nome)}</strong><small>${esc(b.local)}</small></div><i class="maq-haste"></i><i class="maq-sombra"></i>`, 'maq-marca'), 'aula');
       }
       if (b.tipo === 'buraco') {
         const n = ++nBuraco;
@@ -128,24 +148,22 @@ export function instalarMaquete(mapa: Mapa3D): void {
         for (const s of b.sugestoes) {
           if (!s.lugar) continue;
           const ponto = s.lugar.sala ? `${s.lugar.predio}/${s.lugar.sala}` : s.lugar.predio;
-          const id = `dia-semente-${n}-${ponto}`;
           const escolhida = Boolean(plantado && plantado.predio === s.lugar.predio && plantado.sala === s.lugar.sala);
-          if (usado.has(ponto) && !escolhida) continue;
-          usado.add(ponto);
           const e = escolhida
-            ? el(`<div class="maq-plaq maq-plaq--plantada"><span class="maq-hora">${b.inicio}–${b.fim}</span><strong>${esc(s.titulo)}</strong><small>escolhido</small></div><i class="maq-haste"></i><i class="maq-sombra"></i>`, 'maq-marca')
+            ? el(`<div class="maq-plaq maq-plaq--plantada"><span class="maq-hora">${b.inicio}–${b.fim}</span><strong>${esc(s.titulo)}</strong><small>tocar para trocar</small></div><i class="maq-haste"></i><i class="maq-sombra"></i>`, 'maq-marca maq-marca--toque')
             : el(`<button type="button" class="maq-semente" aria-label="${esc(`${s.titulo}, ${b.inicio}–${b.fim}. Tocar para escolher`)}">${imgFigma(ICONE[s.tipo], 22)}<span>${esc(s.titulo)}</span></button>`, 'maq-marca maq-marca--semente');
           e.addEventListener('click', () => { escolher(n, escolhida ? null : {...s.lugar!, nome: s.titulo}); navigator.vibrate?.(10); });
-          por(id, ponto, e);
+          // A semente aparece no intervalo inteiro; a escolhida ganha a janela do roteiro (janelas()).
+          if (!escolhida) e.dataset.janelas = JSON.stringify([[min(b.inicio), min(b.fim)]]);
+          por(`dia-semente-${n}-${ponto}`, ponto, e, escolhida ? 'plantada' : 'semente', `b${n}`);
         }
       }
     }
-    for (const [k, b] of [['chegada', plano.blocos.find((x) => x.tipo === 'chegada')], ['saida', plano.blocos.find((x) => x.tipo === 'saida')]] as const) {
+    for (const k of ['chegada', 'saida'] as const) {
+      const b = plano.blocos.find((x) => x.tipo === k);
       if (!b || (b.tipo !== 'chegada' && b.tipo !== 'saida')) continue;
       const idx = Math.max(0, PARADAS.findIndex((p) => p.nome === b.parada));
-      const id = `dia-parada-${idx}`;
-      if (marcas.has(id)) continue;
-      por(id, `parada:${idx}`, el(`<div class="maq-plaq maq-plaq--parada">${imgFigma('badges/onibus', 18)}<strong>${k === 'chegada' ? 'Chegada' : 'Saída'}</strong><small>${esc(b.parada || 'parada')}</small></div><i class="maq-haste"></i><i class="maq-sombra"></i>`, 'maq-marca'));
+      por(`dia-${k}`, `parada:${idx}`, el(`<div class="maq-plaq maq-plaq--parada">${imgFigma('badges/onibus', 18)}<span><span class="maq-hora">${b.hora}</span><strong>${k === 'chegada' ? 'Chegada' : 'Saída'}</strong></span></div><i class="maq-haste"></i><i class="maq-sombra"></i>`, 'maq-marca'), k);
     }
   }
 
@@ -175,8 +193,36 @@ export function instalarMaquete(mapa: Mapa3D): void {
     const p = posicaoNoTrecho(t, onde.frac);
     if (p) mapa.miltonNoMapa(p.pos, p.rumo, t.tipo === 'andando' ? 'andar' : 'parar');
     const aqui = t.tipo === 'parado' ? t.onde : '';
-    for (const e of marcas.values()) e.classList.toggle('maq-agora', e.dataset.ponto === aqui);
+
+    // Só o que vale naquele momento aparece.
+    const visiveis: string[] = [];
+    for (const [id, e] of marcas) {
+      const j = JSON.parse(e.dataset.janelas || '[]') as [number, number][];
+      const ve = j.some(([a, b]) => m >= a && m < b);
+      e.classList.toggle('maq-oculta', !ve);
+      e.classList.toggle('maq-agora', ve && e.dataset.ponto === aqui && e.dataset.papel !== 'semente');
+      if (ve) visiveis.push(id);
+    }
+    // O caminho aparece quando a pessoa sai e fica mais 10 min depois de chegar.
+    const vivos = trechos.filter((x): x is Extract<Trecho, {tipo: 'andando'}> => x.tipo === 'andando' && m >= x.ini && m < x.fim + 10);
+    const chaveRota = vivos.map((x) => `${x.de}>${x.para}`).join('|');
+    if (chaveRota !== trechosDesenhados) {
+      trechosDesenhados = chaveRota;
+      mapa.rota(vivos.length ? vivos.flatMap((x) => rotas.get(`${x.de}>${x.para}`)?.trechos || []) : null);
+    }
     mapa.destacarPredio(aqui && !aqui.startsWith('parada:') ? aqui.split('/')[0] : null);
+
+    // A câmera acompanha a cena: quando muda o que está à vista, centraliza nela (e no pet).
+    const foco = visiveis.sort().join('|');
+    if (foco !== focoAtual) {
+      focoAtual = foco;
+      const pts = [...visiveis.map((id) => posicoes.get(id)!), ...(p ? [p.pos] : [])];
+      if (pts.length) {
+        const centro: [number, number] = [pts.reduce((s, x) => s + x[0], 0) / pts.length, pts.reduce((s, x) => s + x[1], 0) / pts.length];
+        mapa.irPara({centro, zoom: zoomDoDia, duracao: REDUZIDO ? 0 : 900});
+      }
+    }
+
     // Sol, sombras e chuva daquela hora (a cada 10 min de régua, para não repintar o céu a cada quadro).
     const chuva = f.plano.chuvaHoras?.[Math.floor(m / 60)] ?? 0;
     const nome = chuva >= 60 ? 'chuva' : chuva >= 35 ? 'garoa' : 'poucas';

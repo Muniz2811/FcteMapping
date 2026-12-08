@@ -1,20 +1,18 @@
 /* Ilha do Dia: pílula acima da barra de abas e painel com a régua do dia.
-   Papel em camadas (2.5D): o corpo tem uma "folha de baixo" deslocada (::before), como as
-   plaquinhas da maquete. Cor por fase: sair = terracota (ação), aula = azul do mapa,
+   Cor por fase (anel do progresso): sair = terracota (ação), aula = azul do mapa,
    livre = verde-água dos eventos, resto neutro. */
 .ilha {
   --fase:var(--cor-texto-secundario);
-  --papel-baixo:var(--p-inativo-sombra, #d9cfc2);
   position:fixed; z-index:41; left:50%; bottom:calc(var(--abas-h) + 6px);
   width:min(380px, calc(100vw - 2 * var(--margem, 16px)));
   translate:-50% 0;
   transition:width .42s var(--mola), translate .35s var(--curva), opacity .25s var(--curva);
 }
-.ilha--sair { --fase:var(--acao-ru); --papel-baixo:var(--p-terracota-sombra, #c98a6c); }
-.ilha--aula { --fase:var(--acao-mapa); --papel-baixo:var(--p-ceu-sombra, #9fbad3); }
-.ilha--livre { --fase:var(--acao-eventos); --papel-baixo:var(--p-salvia-sombra, #a9c2a6); }
-.ilha--fim, .ilha--dia-livre { --fase:var(--acao-perfil); --papel-baixo:var(--p-lilas-sombra, #bfb0d6); }
-.ilha--amanha, .ilha--antes { --fase:var(--acao-milton); --papel-baixo:var(--p-ipe-sombra, #e0c479); }
+.ilha--sair { --fase:var(--acao-ru); }
+.ilha--aula { --fase:var(--acao-mapa); }
+.ilha--livre { --fase:var(--acao-eventos); }
+.ilha--fim, .ilha--dia-livre { --fase:var(--acao-perfil); }
+.ilha--amanha, .ilha--antes { --fase:var(--acao-milton); }
 .ilha[data-oculta], body.navegando .ilha, body.buscando .ilha, body.teclado-aberto .ilha,
 body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; translate:-50% 24px; pointer-events:none; }
 .ilha--aberta { width:min(460px, calc(100vw - 2 * var(--margem, 16px))); }
@@ -24,15 +22,18 @@ body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; tran
   /* os botões do mapa sobem para dar lugar à ilha */
   body:has(.ilha:not([data-oculta])) .cp-fabs { bottom:calc(var(--folha, 172px) + var(--abas-h) + 80px); }
 }
-@media (min-width:900px) { .ilha { bottom:calc(var(--abas-h) + 10px); } }
+/* No computador, a ilha mora na coluna da esquerda, logo acima da barra de abas (mesma largura). */
+@media (min-width:900px) {
+  .ilha, .ilha--aberta { left:12px; width:400px; translate:0 0; bottom:100px; }
+  .ilha[data-oculta], body.navegando .ilha, body.buscando .ilha { translate:0 24px; }
+  .ilha-painel, .ilha--maquete .ilha-painel { max-height:calc(100dvh - 130px); }
+}
 
 .ilha-corpo {
   position:relative; border-radius:24px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave);
   color:var(--cor-texto-primario);
-  /* a folha de baixo (papel em camadas), na cor da fase, e a sombra flutuante */
-  box-shadow:0 5px 0 var(--papel-baixo), var(--sombra-flutuante); transition:box-shadow .4s var(--curva);
+  box-shadow:var(--sombra-flutuante);
 }
-.ilha--aberta .ilha-corpo { box-shadow:0 7px 0 var(--papel-baixo), var(--sombra-flutuante); }
 
 /* ---------------------------------------------------------------- pílula */
 .ilha-topo { display:flex; align-items:center; gap:6px; padding:6px; }
@@ -123,7 +124,7 @@ body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; tran
   border:1px dashed var(--cor-borda-suave); background:none; color:var(--cor-texto-primario); font:500 12px/1 var(--fonte); cursor:pointer; text-decoration:none;
   transition:background var(--rapido), border-color var(--rapido), translate .3s var(--mola);
 }
-.ilha-semente[aria-pressed=true] { border-style:solid; border-color:var(--acao-eventos); background:color-mix(in srgb, var(--acao-eventos) 14%, var(--cor-fundo-superficie)); translate:0 -2px; box-shadow:0 3px 0 var(--p-salvia-sombra, #a9c2a6); }
+.ilha-semente[aria-pressed=true] { border-style:solid; border-color:transparent; background:var(--cor-texto-primario); color:var(--cor-fundo-superficie); }
 
 .ilha-salas { margin:12px 12px 4px; padding:10px 12px; border-radius:16px; background:var(--cor-fundo-sutil); }
 .ilha-salas h3 { margin:0 0 6px; font:600 13px/18px var(--fonte-titulo); }

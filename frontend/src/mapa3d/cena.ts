@@ -11,7 +11,7 @@
      vento a 30 quadros por segundo quando ninguém está mexendo. */
 import {MODO_LEVE} from '../shared/modo.ts';
 import {alturaEm, chaoEmCamadas, relevarAndar, relevarGeometria, relevarLinhas} from './relevo.ts';
-import {nevoaDaBorda} from './nevoa.ts';
+import {dentroDaForma, formaDoConteudo, lateralDaMaquete, planosDoRecorte, recortarCena} from './recorte.ts';
 import {criarCeuVivo} from './ceu_vivo.ts';
 import {CENTRO_BORDA} from './borda.ts';
 import * as THREE from 'three';
@@ -134,7 +134,9 @@ function ceu(): THREE.Mesh {
     uniforms: {cima: {value: new THREE.Color('#7fb8e0')}, meio: {value: new THREE.Color('#bfe0ef')}, horizonte: {value: new THREE.Color('#f8e6c6')}},
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform vec3 cima, meio, horizonte; varying vec3 vP;
-      void main(){ float h = max(vP.y, 0.0); vec3 c = mix(horizonte, meio, smoothstep(0.0, .18, h)); c = mix(c, cima, smoothstep(.18, .7, h)); gl_FragColor = vec4(c, 1.0); }`,
+      void main(){ float h = max(vP.y, 0.0); vec3 c = mix(horizonte, meio, smoothstep(0.0, .18, h)); c = mix(c, cima, smoothstep(.18, .7, h));
+        // (08/12) embaixo da maquete: o horizonte clareando, para o bloco de terra se destacar
+        c = mix(c, min(c * 1.3 + .1, vec3(1.0)), smoothstep(0.0, .3, -vP.y)); gl_FragColor = vec4(c, 1.0); }`,
   });
   return new THREE.Mesh(new THREE.SphereGeometry(5000, 24, 12), m);
 }
@@ -400,6 +402,8 @@ export interface Mapa3D {
   tema(escuro: boolean): void;
   /** Desenha a rota (faixa azul com borda clara, acompanhando o piso de cada andar); null apaga. */
   rota(trechos: TrechoRota[] | null): void;
+  /** Fecha o prédio aberto e volta à vista do campus inteiro. */
+  voltarAoCampus(): void;
   /** Elemento HTML preso a um ponto do mapa (pinos de origem, destino, você está aqui). null remove. */
   marcador(id: string, ponto: [number, number, number] | null, el?: HTMLElement): void;
   /** Abre a ficha de uma sala no interior (quando o prédio abrir). */
@@ -453,9 +457,26 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   cena.add(malhaCeu);
   const grupoNuvens = nuvens();
   cena.add(grupoNuvens);
-  // névoa cartoon em volta do que está mapeado (nevoa.ts): mostra até onde o mapa vai
-  const nevoa = nevoaDaBorda(uniformes.uTempo, TINTA);
-  cena.add(nevoa.malha);
+  // (08/12) o mapa é uma maquete: bloco de terra recortado (recorte.ts), no lugar do anel de nuvens
+  // A forma segue o conteúdo (prédios, estacionamentos com carros, entradas dos prédios), com
+  // 22 m de folga; árvores, carros, postes e luzes que ficariam cortados na beirada saem.
+  const conteudo: [number, number][] = [];
+  for (let i = 0; i < geo.predios.pos.length; i += 3 * 12) conteudo.push([geo.predios.pos[i], geo.predios.pos[i + 2]]);
+  for (let i = 0; i < geo.carros.length; i += 3) conteudo.push([geo.carros[i], geo.carros[i + 1]]);
+  for (const e of geo.edificios) for (const p of e.anel) conteudo.push(paraLocal(p));
+  // só o que é do campus (até ~260 m do centro, a entrada sul): o terminal e os carros lá longe esticavam o bloco
+  const [ccx, ccz] = paraLocal(CENTRO_BORDA);
+  const forma = formaDoConteudo(conteudo.filter(([x, z]) => Number.isFinite(x) && Number.isFinite(z) && Math.hypot(x - ccx, z - ccz) < 260), 22);
+  const filtrar = (dados: Float32Array, passo: number, folga: number) => {
+    const fica: number[] = [];
+    for (let i = 0; i < dados.length; i += passo) if (dentroDaForma(forma, dados[i], dados[i + 1], folga)) for (let k = 0; k < passo; k++) fica.push(dados[i + k]);
+    return new Float32Array(fica);
+  };
+  geo.arvores = filtrar(geo.arvores, 3, 2.5);
+  geo.postes = filtrar(geo.postes, 6, 1);
+  if (geo.luzes) geo.luzes = filtrar(geo.luzes, 10, 1);
+  const maquete = lateralDaMaquete(forma, GRADIENTE);
+  cena.add(maquete);
 
   // luz de fim de tarde (sol a oeste-noroeste, como a foto de referência do campus)
   const hemi = new THREE.HemisphereLight('#dcecf5', '#b89a6c', 1.05);
@@ -566,6 +587,9 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   let ultimoCeu = 0;
   const noite = luzesDaNoite(geo.luzes || new Float32Array());
   cena.add(noite.grupo);
+  // Corte da maquete em tudo que é do chão (o céu, as nuvens e o que voa ficam inteiros).
+  renderer.localClippingEnabled = true;
+  recortarCena(cena, planosDoRecorte(forma), [malhaCeu, grupoNuvens, maquete, cena.getObjectByName('ceu-vivo')!].filter(Boolean));
 
   // câmera e controles de mapa (arrastar move, dois dedos/botão direito giram e inclinam)
   const camera = new THREE.PerspectiveCamera(CAMPO_DE_VISAO, container.clientWidth / container.clientHeight, 2, 12000);
@@ -789,6 +813,9 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     }
     // computador: o painel fica à esquerda (deslocamento lateral, em centroOptico)
     if (container.clientWidth >= 900) return {topo: 0, base: h};
+    // Primeira abertura no celular: só a faixa de cima mostra o mapa (Abertura.tsx, CabecaMapa).
+    const faixaIntro = document.querySelector('.abertura-mapa--vivo')?.getBoundingClientRect();
+    if (faixaIntro?.height) return {topo: Math.max(0, faixaIntro.top), base: Math.max(160, faixaIntro.bottom - 24)};
     const topoEl = document.querySelector('.cp-top');
     let topo = 0;
     if (topoEl && !document.body.classList.contains('app-tela-aberta')) {
@@ -845,6 +872,8 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     posicionar(new THREE.Vector3((x0 + x1) / 2 + Math.sin(rumo) * avanco, 0, (z0 + z1) / 2 - Math.cos(rumo) * avanco), Math.min(dist, 1700), -32.3, 50);
   }
   controles.update();
+  // (08/12) A vista de abertura, guardada: sair do prédio volta exatamente para ela.
+  const vistaDeAbertura = {alvo: controles.target.clone(), dist: camera.position.distanceTo(controles.target)};
 
   /* ---- animação de câmera (irPara) ---- */
   let voo: {de: THREE.Vector3; para: THREE.Vector3; camDe: THREE.Vector3; camPara: THREE.Vector3; t0: number; dur: number; arco: number} | null = null;
@@ -942,7 +971,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       cena.add(piso);
     } else { coresOriginais = undefined; posicoesOriginais = undefined; }
     sombraPronta = false;
-  }, acordar, () => irPara({zoom: 17.3}), indice => {
+  }, acordar, () => voltarAoCampus(), indice => {
     if (!piso || !coresOriginais || !posicoesOriginais) return;
     const {color, position, idPredio} = piso.geometry.attributes;
     color.array.set(coresOriginais);
@@ -1000,7 +1029,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       bichos.atualizar(ultimoBicho ? (agora - ultimoBicho) / 1000 : 0, camera.position.distanceTo(controles.target), REDUZIDO || encoberto());
       ultimoBicho = agora;
     }
-    ceuVivo.atualizar(ultimoCeu ? (agora - ultimoCeu) / 1000 : 0, agora, encoberto());
+    ceuVivo.atualizar(ultimoCeu ? (agora - ultimoCeu) / 1000 : 0, agora, encoberto(), camera.position.distanceTo(controles.target) < 700);
     ultimoCeu = agora;
     const ativo = agora - mexendo < 600;
     // ocioso: vento e nuvens a ~24 fps (se a GPU aguenta); com movimento reduzido: nada
@@ -1077,11 +1106,22 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     const c = (e as CustomEvent<LngLat>).detail;
     if (c) irPara({centro: c, zoom: Math.max(19, zoomDaDistancia(camera.position.distanceTo(controles.target), container.clientHeight)), duracao: 650});
   });
+  /** (08/12) Saiu do prédio: fecha o interior e a câmera volta à vista do campus inteiro. */
+  function voltarAoCampus() {
+    interno.abrirInterior(null);
+    const {alvo, dist} = vistaDeAbertura;
+    irPara({centro: paraLngLat(alvo.x, alvo.z), zoom: zoomDaDistancia(dist, container.clientHeight), rumo: -32.3, inclinacao: 50, duracao: 1100});
+  }
   addEventListener('mapa-passeio', (e) => {
     const sim = Boolean((e as CustomEvent<boolean>).detail);
     controles.autoRotate = sim && !REDUZIDO;
     controles.autoRotateSpeed = .35;
-    if (sim) irPara({zoom: 16.4, inclinacao: 55, duracao: 1200});
+    // Gira em volta do meio do campus (antes: de onde a câmera estivesse, e a faixa do celular
+    // mostrava quase só a rodovia). centroOptico() já põe esse ponto no meio da parte à vista.
+    if (sim) {
+      centroOptico();
+      irPara({centro: CENTRO_BORDA, zoom: container.clientWidth >= 900 ? 16.6 : 16.2, inclinacao: 52, duracao: 1200});
+    }
     acordar();
   });
   /* Tela parada: depois de 20 s sem toque, rolagem ou tecla, e só no mapa livre (sem busca,
@@ -1200,9 +1240,10 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   const grupoRota = new THREE.Group();
   cena.add(grupoRota);
   // A rota fica por cima de tudo (como no Waze): dá para ver o trecho que passa dentro do prédio.
-  const matBorda = new THREE.MeshBasicMaterial({color: '#fbf6ec', side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, opacity: .95});
+  const matBorda = new THREE.MeshBasicMaterial({color: '#ffffff', side: THREE.DoubleSide, depthTest: false, depthWrite: false});
   // Verde-musgo da rota em andamento do Figma (39:1240), com borda creme.
-  const matFaixa = new THREE.MeshBasicMaterial({color: '#4f6b3e', side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true});
+  // (08/12) azul forte de app de mapa, com borda branca larga: a verde-musgo sumia na grama
+  const matFaixa = new THREE.MeshBasicMaterial({color: '#2f7be0', side: THREE.DoubleSide, depthTest: false, depthWrite: false});
   /** Faixa plana de largura `w` ao longo da linha, um pouco acima do piso de cada trecho. */
   function faixa(pts: TrechoRota, w: number, y: number): THREE.BufferGeometry {
     const pos: number[] = [], idx: number[] = [];
@@ -1241,11 +1282,14 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     const xs = pontos.map((p) => paraLocal([p[0], p[1]]));
     const x0 = Math.min(...xs.map((p) => p[0])), x1 = Math.max(...xs.map((p) => p[0]));
     const z0 = Math.min(...xs.map((p) => p[1])), z1 = Math.max(...xs.map((p) => p[1]));
-    const meia = Math.max(30, Math.max(x1 - x0, z1 - z0) / 2 * 1.25);
-    const aspecto = container.clientWidth / container.clientHeight;
-    const dist = Math.min(1700, meia / Math.tan(THREE.MathUtils.degToRad(CAMPO_DE_VISAO / 2)) / Math.min(1, aspecto * 1.1));
-    // cabe na parte do mapa que está à vista (acima da folha), não na tela inteira
-    irPara({centro: paraLngLat((x0 + x1) / 2, (z0 + z1) / 2), zoom: zoomDaDistancia(dist, alturaLivre()), rumo, inclinacao, duracao});
+    const meia = Math.max(30, Math.max(x1 - x0, z1 - z0) / 2 * 1.15);
+    // (08/12) Cabe na parte do mapa à vista: na altura, a faixa livre acima da folha (com a
+    // inclinação, o chão aparece encurtado, ~0,8); na largura, a tela inteira. Antes as duas
+    // contas se somavam (largura pela tela e depois tudo de novo pela faixa) e a rota ficava
+    // minúscula, com a câmera lá longe.
+    const h = container.clientHeight, w = container.clientWidth, t = Math.tan(THREE.MathUtils.degToRad(CAMPO_DE_VISAO / 2));
+    const dist = Math.min(1700, Math.max(meia * .8 / t * (h / alturaLivre()), meia / (t * (w / h))));
+    irPara({centro: paraLngLat((x0 + x1) / 2, (z0 + z1) / 2), zoom: zoomDaDistancia(dist, h), rumo, inclinacao, duracao});
   };
   const CORES_TEMA = {
     claro: {cima: '#7fb8e0', meio: '#bfe0ef', horizonte: '#f8e6c6', nevoa: '#dfe6c9', ceuLuz: '#dcecf5', chaoLuz: '#b89a6c', hemi: 1.05, sol: 2.1, corSol: '#ffe9c7'},
@@ -1260,7 +1304,6 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     hemi.color.set(c.ceuLuz); hemi.groundColor.set(c.chaoLuz); hemi.intensity = c.hemi;
     sol.color.set(c.corSol); sol.intensity = c.sol;
     grupoNuvens.visible = !escuro;
-    nevoa.tema(escuro);
     ceuVivo.tema(escuro);
     acordar();
   };
@@ -1327,16 +1370,18 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       acordar();
     },
     tema: aplicarTema,
+    voltarAoCampus() { voltarAoCampus(); acordar(); },
     rota(trechos) {
       for (const m of [...grupoRota.children] as THREE.Mesh[]) { grupoRota.remove(m); m.geometry.dispose(); }
-      caminho = (trechos || []).flat().map(([x, y, z]) => new THREE.Vector3(x, y + alturaEm(x, z), z));
+      // (08/12) os trechos já vêm com a altura do chão em cada ponto (navegar.ts, trechosDa)
+      caminho = (trechos || []).flat().map(([x, y, z]) => new THREE.Vector3(x, y, z));
       acum = [0];
       for (let i = 1; i < caminho.length; i++) acum.push(acum[i - 1] + caminho[i].distanceTo(caminho[i - 1]));
       cometa.visible = caminho.length > 1;
       cometaT0 = performance.now();
       for (const t of trechos || []) {
         if (t.length < 2) continue;
-        const borda = new THREE.Mesh(faixa(t, 2.6, .25), matBorda), meio = new THREE.Mesh(faixa(t, 1.6, .3), matFaixa);
+        const borda = new THREE.Mesh(faixa(t, 3.4, .25), matBorda), meio = new THREE.Mesh(faixa(t, 2.2, .3), matFaixa);
         borda.renderOrder = 5; meio.renderOrder = 6;
         grupoRota.add(borda, meio);
       }

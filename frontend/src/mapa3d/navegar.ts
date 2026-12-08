@@ -4,6 +4,7 @@
    Web Worker): a lógica do A* não muda de um motor para o outro, só o desenho.
    Links: #rota=origem|destino[|a], #predio, #predio/sala e #aqui=lat,lng. */
 import type {Mapa3D, TrechoRota} from './cena.ts';
+import {alturaEm} from './relevo.ts';
 import {paraLocal} from './geo.ts';
 import type {Alvo, Linha, ResultadoRota, Rota} from '../campus/rotas.ts';
 import {entenderFrase, lerHashRota, montarHashRota} from '../campus/rotavista.ts';
@@ -18,7 +19,7 @@ import type {Colecao, Feicao, LngLat, Planta} from '../shared/tipos.ts';
 import {alturaDoConteudo, alturaFolhaInicio} from '../shared/folha-inicio.ts';
 import {PROTOTIPO} from '../app/prototipo.ts';
 import {marcarSalaAberta} from '../shared/sala-aberta.ts';
-import {dicaDoPredio, preencherDestino} from '../shared/destino.ts';
+import {preencherDestino} from '../shared/destino.ts';
 import {MANOBRA} from '../shared/manobra.ts';
 import {guia} from '../pets/guia.ts';
 import {PARADAS} from '../app/dia.ts';
@@ -78,6 +79,9 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   let rota: {origem: Ponta | null; destino: Ponta | null; acessivel: boolean; resultado: Rota | null} | null = null;
   let historico: Vista[] = [];
   let navegando = false, vez = 0;
+  // prévia da rota na ficha do prédio (fichaDeLugar)
+  let previaFicha: {predio: string; vez: number} | null = null;
+  let vezPrevia = 0, ultimaPrevia: {res: Rota; origem: Ponta} | null = null;
 
   /* ---------------------------------------------------------------- folha (painel) */
   const VISTAS: Vista[] = ['v-inicio', 'v-lista', 'v-detalhe', 'v-rota', 'v-mira'];
@@ -106,6 +110,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     if ($('v-inicio').hidden || document.body.classList.contains('app-tela-aberta') || $('painel').classList.contains('arrastando')) return;
     const alt = $('painel').dataset.altura;
     const vazio = !document.querySelector('#v-inicio .milton-cartao, #v-inicio .ru-cartao, #v-inicio .proxima-aula');
+    document.body.classList.toggle('folha-vazia', vazio);
     if (alt === 'baixo' || (vazio && alt === 'meio')) altura('baixo');
   };
   addEventListener('folha-inicio-mudou', ajustarInicio);
@@ -173,16 +178,21 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   }).observe($('v-inicio'));
   /* Meia-tela do tamanho do que mostra (28/11: a da rota sobrava espaço vazio): destino, rota e
      lista ficam na altura do conteúdo, até 62% da tela; o mapa fica com o resto. */
+  /* (08/12) Ficha de prédio: no máximo ~44% da tela (o resto rola dentro da folha), para o
+     prédio caber inteiro no mapa acima dela. */
+  const alturaDaFolha = () => alturaDoConteudo(!$('v-detalhe').hidden && $('v-detalhe').dataset.tipo === 'predio' ? .44 : .62);
   const ajustar = () => {
     const painel = $('painel');
     if (LARGO.matches || painel.dataset.altura !== 'meio' || painel.classList.contains('arrastando') || document.body.classList.contains('buscando')) return;
-    document.documentElement.style.setProperty('--folha', `${alturaDoConteudo()}px`);
+    document.documentElement.style.setProperty('--folha', `${alturaDaFolha()}px`);
   };
   const vigiaAltura = new ResizeObserver(() => requestAnimationFrame(ajustar));
   for (const v of ['v-detalhe', 'v-rota', 'v-mira']) vigiaAltura.observe($(v));
   function mostrar(v: Vista, alt?: 'baixo' | 'meio' | 'alto', empilhar = true) {
     const atual = VISTAS.find((x) => !$(x).hidden);
     if (empilhar && atual && atual !== v && atual !== 'v-lista') historico.push(atual);
+    // saiu da ficha do prédio: a prévia da rota sai do mapa (indo para a rota, ela é refeita lá)
+    if (v !== 'v-detalhe') apagarPrevia();
     // Direção da entrada (movimento.css): para a frente vem da direita; voltando, da esquerda.
     $('painel').dataset.dir = empilhar && v !== 'v-inicio' ? 'frente' : 'tras';
     for (const x of VISTAS) $(x).hidden = x !== v;
@@ -298,7 +308,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     const aberto = predioNaFicha;
     if (aberto && plantas.has(aberto.predio) && !$('v-detalhe').hidden && $('d-nome').textContent === aberto.rotulo) {
       preencherPredio(indice.find((x) => x.alvo.tipo === 'predio' && x.predio === aberto.predio) || aberto);
-      if (!LARGO.matches) document.documentElement.style.setProperty('--folha', `${alturaDoConteudo()}px`);
+      if (!LARGO.matches) document.documentElement.style.setProperty('--folha', `${alturaDaFolha()}px`);
     }
     // motor de rotas num Worker (o A* não trava o mapa)
     try {
@@ -621,10 +631,14 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     mapa.abrirInterior(null);
     preencherPredio(it);
     mostrar('v-detalhe', 'meio');
-    if (!LARGO.matches) document.documentElement.style.setProperty('--folha', `${alturaDoConteudo()}px`);
+    if (!LARGO.matches) document.documentElement.style.setProperty('--folha', `${alturaDaFolha()}px`);
     mapa.destacarPredio(it.predio);
     const anel = f ? anelDe(f) : [it.centro];
-    mapa.enquadrar(anel.map(([x, y]) => [x, y, 0]), {duracao: 900});
+    // (08/12) Aproxima do prédio, pelo tamanho dele. Enquadrar o contorno inteiro na faixa de
+    // mapa que sobra acima da ficha (agora mais alta, com capa) afastava a câmera.
+    const raio = Math.max(15, ...anel.map((p) => metros(p as LngLat, it.centro)));
+    // Teto 17,9: mais perto que ~230 m o interior abre sozinho (interiores.ts, ABRE_INTERIOR_M).
+    mapa.irPara({centro: it.centro, zoom: Math.max(17.1, Math.min(17.6, 18.7 - Math.log2(raio / 25))), duracao: 900});
   }
   /** Ficha do prédio (nome, fatos, dica, botões). Separada do escolher() para poder ser refeita
       quando as plantas chegam: quem abre a ficha nos primeiros segundos ganha o "Ver por dentro"
@@ -647,21 +661,97 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     const nomeCurto = pl?.nome || it.rotulo.split(' · ')[0];
     preencherDestino({
       tipo: 'predio', rotuloTipo: tipo.rotulo, nome: it.rotulo, fatos: partes, badge: tipo.icone, cor: tipo.cor,
-      dica: pl ? dicaDoPredio(nomeCurto, new Set(nomeados.map((x) => String(x.properties.categoria))), pl.andares.length) : '',
-      principal: {rotulo: 'Me leva lá', ir: () => abrirRota(it.alvo)},
-      entrar: pl ? {ir: () => verPorDentro(it.predio, it.centro)} : undefined,
+      // (08/12) sem a fala do Milton: a ficha fica baixa e o prédio aparece inteiro no mapa
+      dica: '',
+      principal: {rotulo: 'Como chegar', ir: () => abrirRota(it.alvo, ultimaPrevia?.origem ?? null)},
+      // "Ver por dentro" virou o seletor Fora/andares no topo do mapa (interiores.ts)
       milton: {ir: () => perguntarMilton(`O que tem na ${nomeCurto}?`)},
       cardapio: it.predio === 'ru',
       enviar: {ir: () => compartilhar(`${it.rotulo} no mapa do campus`, `#${it.predio}`)},
     });
+    fichaDeLugar(it, tipo.rotulo, pl ? pl.andares.length : 0, nomeados.length, new Set(nomeados.map((x) => String(x.properties.categoria))));
   }
-  /** "Ver por dentro": a câmera entra e o interior abre (só sob pedido, decisão de 28/11). */
-  function verPorDentro(predio: string, centro: LngLat) {
-    mapa.abrirInterior(predio);
-    mapa.irPara({centro, zoom: 19.2, inclinacao: 52, duracao: 900});
-    inicio();
-    // A folha desce até a alça: o interior fica livre para tocar nas salas.
-    if (!LARGO.matches) altura('mini');
+
+  /* Ficha de lugar como num app de mapa (08/12, pedido com print do Google Maps): nota com
+     estrelas, ações redondas ("Como chegar" em destaque, mapa.css), a prévia da rota já
+     desenhada no mapa (de você, se o GPS está no campus; senão da portaria norte) e as
+     características do prédio em linhas com ícone. Só para prédio; a sala segue a ficha dela. */
+  const PORTARIA_NORTE: Ponta = {tipo: 'ponto', lngLat: [-48.043939, -15.9882964], nome: 'Portaria norte'};
+  const svg = (d: string) => `<svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+  const ICONE = {
+    local: svg('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/>'),
+    andares: svg('<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
+    itens: svg('<path d="M5 12.5l4 4L19 6.5"/>'),
+    ape: svg('<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2.2-6.5L15 17v4M9 11.5l3-3.5 3 3 2.5 1M12.2 14.5 11 9"/>'),
+    acesso: svg('<circle cx="12" cy="4.5" r="1.8"/><path d="M8 9.5h8M12 9.5v5h4l2 5M12 14.5a4.5 4.5 0 1 0 2.5 5.5"/>'),
+    seta: svg('<path d="M9 5l7 7-7 7"/>'),
+  };
+  function estrelas(nota: number): string {
+    return Array.from({length: 5}, (_, i) => {
+      const cheio = Math.max(0, Math.min(1, nota - i));
+      return `<i class="lugar-estrela" style="--cheio:${Math.round(cheio * 100)}%"></i>`;
+    }).join('');
+  }
+  function fichaDeLugar(it: Item, rotuloTipo: string, andares: number, ambientes: number, categorias: Set<string>) {
+    const caixa = $('d-lugar'), nota = $('d-lugar-nota');
+    // (08/12) Sem capa: o prédio aparece uma vez só, no próprio mapa acima da ficha.
+    const acessivel = categorias.has('elevador') || categorias.has('rampa') || andares <= 1;
+    // nota: avaliações de "local" com id do prédio (as mesmas views públicas das salas)
+    nota.hidden = false;
+    nota.innerHTML = `<span class="lugar-estrelas lugar-estrelas--vazio" aria-hidden="true">${estrelas(0)}</span><span class="lugar-nota-texto">Sem avaliações ainda</span>`
+      + `<span class="lugar-tipo">${rotuloTipo}${acessivel ? ` · <span class="lugar-acesso" title="Acessível" aria-label="Acessível">${ICONE.acesso}</span>` : ''}</span>`;
+    const predio = it.predio;
+    void import('../app/conta.ts').then(async ({resumoDe}) => {
+      const r = await resumoDe('local', `predio-${predio}`);
+      if (!r || !r.total || r.nota === null || predioNaFicha?.predio !== predio) return;
+      const n = r.nota.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+      nota.querySelector('.lugar-estrelas')!.outerHTML = `<strong class="lugar-nota-num">${n}</strong><span class="lugar-estrelas" role="img" aria-label="${n} de 5 estrelas">${estrelas(r.nota)}</span>`;
+      nota.querySelector('.lugar-nota-texto')!.textContent = `(${r.total})`;
+    }).catch(() => {});
+    // características do prédio, só o que a planta tem de verdade
+    const linhas: [string, string][] = [[ICONE.local, 'Campus Gama · FCTE (UnB)']];
+    if (andares) linhas.push([ICONE.andares, `${andares} ${andares === 1 ? 'andar' : 'andares'}${ambientes ? ` · ${ambientes} ambientes` : ''}`]);
+    const tem = [categorias.has('banheiro') && 'Banheiro', categorias.has('convivencia') && 'Cantina ou copa', categorias.has('elevador') && 'Elevador', !categorias.has('elevador') && categorias.has('rampa') && 'Rampa'].filter(Boolean) as string[];
+    if (tem.length) linhas.push([ICONE.itens, tem.join(' · ')]);
+    caixa.hidden = false;
+    caixa.innerHTML = `<button id="d-previa" class="lugar-rota" type="button" aria-busy="true">`
+      + `<span class="lugar-rota-ico">${ICONE.ape}</span><span class="lugar-rota-txt"><strong>Calculando a rota…</strong><small></small></span>${ICONE.seta}</button>`
+      + `<ul class="lugar-info">${linhas.map(([ic]) => `<li>${ic}<span></span></li>`).join('')}</ul>`;
+    caixa.querySelectorAll('.lugar-info li span').forEach((s, i) => { s.textContent = linhas[i][1]; });
+    // prévia da rota: uma vez por prédio aberto (a ficha é refeita quando a planta chega)
+    if (previaFicha?.predio === predio) { pintarPrevia(); return; }
+    const gpsNoCampus = meuPonto && metros(meuPonto, mapa.centro()) < 1500;
+    const origem: Ponta = gpsNoCampus ? {tipo: 'ponto', lngLat: meuPonto!, nome: 'Sua localização'} : PORTARIA_NORTE;
+    const minha = {predio, vez: ++vezPrevia};
+    previaFicha = minha;
+    ultimaPrevia = null;
+    void pedirRota(origem, it.alvo, false).then((res) => {
+      if (previaFicha !== minha || predioNaFicha?.predio !== predio || $('v-detalhe').hidden) return;
+      ultimaPrevia = res && !('erro' in res) && res.linhas?.length ? {res, origem} : null;
+      pintarPrevia();
+    });
+  }
+  function pintarPrevia() {
+    const b = document.getElementById('d-previa');
+    if (!b || !predioNaFicha) return;
+    b.removeAttribute('aria-busy');
+    const it = predioNaFicha;
+    if (!ultimaPrevia) {
+      b.querySelector('strong')!.textContent = 'Como chegar';
+      b.querySelector('small')!.textContent = 'Escolha de onde sair';
+      b.onclick = () => abrirRota(it.alvo);
+      return;
+    }
+    const {res, origem} = ultimaPrevia;
+    b.querySelector('strong')!.textContent = `${res.minutos} min a pé`;
+    b.querySelector('small')!.textContent = `${distTexto(res.metros)} · saindo ${origem.nome === 'Sua localização' ? 'de onde você está' : 'da portaria norte'}`;
+    b.onclick = () => abrirRota(it.alvo, origem);
+    // desenhada no mapa, como a prévia de um app de mapa; some ao sair da ficha (mostrar)
+    // (08/12) só o tempo e a distância: o traçado aparece no mapa depois de tocar em "Como chegar"
+  }
+  function apagarPrevia() {
+    if (!previaFicha) return;
+    previaFicha = null; ultimaPrevia = null;
   }
   /** Toque num prédio (no mapa ou no rótulo): abre o destino dele. */
   function abrirPredio(id: string): boolean {
@@ -671,8 +761,26 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     abrirDetalhe(it);
     return true;
   }
+  // Seletor do topo (interiores.ts): tocar num andar entra no prédio com a ficha aberta; "Fora" volta.
+  addEventListener('mapa3d-entrar', (e) => {
+    const {predio, nivel} = (e as CustomEvent<{predio: string; nivel: number}>).detail;
+    const centro = predioNaFicha?.predio === predio ? predioNaFicha.centro : indice.find((x) => x.predio === predio)?.centro;
+    mapa.andar(predio, nivel);
+    if (centro) mapa.irPara({centro, zoom: 18.7, duracao: 900});
+  });
+  addEventListener('mapa3d-fora', (e) => {
+    const {predio} = (e as CustomEvent<{predio: string}>).detail;
+    const centro = predioNaFicha?.predio === predio ? predioNaFicha.centro : indice.find((x) => x.predio === predio)?.centro;
+    if (centro) mapa.irPara({centro, zoom: 17.6, duracao: 800});
+  });
   $('detalhe-voltar').addEventListener('click', () => voltarVista());
-  $('detalhe-fechar').addEventListener('click', () => inicio());
+  // (08/12) Fechar a ficha do prédio ou sair dele ("<" do seletor) volta ao campus inteiro.
+  const fichaDePredio = () => !$('v-detalhe').hidden && $('v-detalhe').dataset.tipo === 'predio';
+  // (08/12) a ficha de sala também: o X sai do interior e volta à vista geral
+  // (a ficha de sala já pode ter sido escondida por interiores.ts, que ouve o mesmo X antes)
+  const fichaDeLugar3d = () => ['predio', 'sala'].includes($('v-detalhe').dataset.tipo || '');
+  $('detalhe-fechar').addEventListener('click', () => { const volta = fichaDeLugar3d(); inicio(); if (volta) mapa.voltarAoCampus(); });
+  $('sair').addEventListener('click', () => { if (fichaDePredio()) inicio(); });
   // Ficha de sala do interior (interiores.ts): "Me leva lá" chega aqui por evento.
   addEventListener('mapa3d-rota', (e) => abrirRota((e as CustomEvent<Ponta>).detail));
 
@@ -789,11 +897,18 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     $('r-para').classList.toggle('vazio', !rota.destino);
     $('r-rapidos').hidden = true;   // menu do "De": só abre ao tocar no campo
   }
+  /* (08/12) A busca do mapa é a caixa do Milton, como no RU e nos Eventos: o campo aceita
+     lugar e pergunta (entenderFrase), e o ícone é o rosto dele no lugar da lupa. */
+  function dicaDaBusca() { return `Pergunte algo ${guia().ao}…`; }
+  campo.placeholder = dicaDaBusca();
+  campo.setAttribute('aria-label', `Buscar um lugar ou perguntar ${guia().ao}`);
+  $('milton-busca').innerHTML = miltonSvg(26, 'neutro');
+  $('milton-busca').classList.add('cp-search-milton--rosto');
   function definirPonta(x: Ponta, qual: 'origem' | 'destino' | null = escolhendo) {
     const lado = qual || 'destino';
     escolhendo = null;
     sairDaBusca();
-    campo.placeholder = 'Para onde vamos?';
+    campo.placeholder = dicaDaBusca();
     if (!rota) rota = {origem: null, destino: null, acessivel: false, resultado: null};
     rota[lado] = x;
     mostrar('v-rota', 'meio', false);
@@ -822,19 +937,52 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     listaDeEscolha();
     if (LARGO.matches) campo.focus();   // no celular não abre o teclado sozinho: a lista já dá para tocar
   }
-  campo.addEventListener('blur', () => { setTimeout(() => { if (!escolhendo) campo.placeholder = 'Para onde vamos?'; }, 200); });
+  campo.addEventListener('blur', () => { setTimeout(() => { if (!escolhendo) campo.placeholder = dicaDaBusca(); }, 200); });
 
+  /* (08/12) A faixa da rota acompanha o terreno: fora dos prédios, um ponto a cada ~2 m na
+     altura do chão (antes ia reta de vértice a vértice e flutuava ou afundava no relevo); dentro,
+     na altura do piso, que sobe inteiro até o ponto mais alto do terreno sob o prédio (como
+     relevo.ts, relevarAndar). */
+  const topoDoPredio = new Map<string, number>();
+  function topoSob(predio: string): number {
+    let topo = topoDoPredio.get(predio);
+    if (topo !== undefined) return topo;
+    const it = indice.find((x) => x.alvo.tipo === 'predio' && x.predio === predio);
+    const anel = it && it.alvo.tipo === 'predio' ? anelDe(it.alvo.feicao).map((p) => paraLocal(p as LngLat)) : [];
+    topo = 0;
+    if (anel.length) {
+      const xs = anel.map((p) => p[0]), zs = anel.map((p) => p[1]);
+      const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+      topo = -Infinity;
+      for (let x = x0; x <= x1; x += 3) for (let z = z0; z <= z1; z += 3) topo = Math.max(topo, alturaEm(x, z));
+      for (const [x, z] of anel) topo = Math.max(topo, alturaEm(x, z));
+      topo += .03;
+    }
+    topoDoPredio.set(predio, topo);
+    return topo;
+  }
+  function noChao(pts: [number, number][], y: number, predio: string): TrechoRota {
+    if (predio && plantas.has(predio)) { const t = topoSob(predio); return pts.map(([x, z]) => [x, y + t, z]); }
+    const saida: TrechoRota = [];
+    for (let i = 0; i < pts.length; i++) {
+      const [x, z] = pts[i];
+      if (i) {
+        const [px, pz] = pts[i - 1], n = Math.floor(Math.hypot(x - px, z - pz) / 2);
+        for (let k = 1; k < n; k++) { const qx = px + (x - px) * k / n, qz = pz + (z - pz) * k / n; saida.push([qx, y + alturaEm(qx, qz), qz]); }
+      }
+      saida.push([x, y + alturaEm(x, z), z]);
+    }
+    return saida;
+  }
   function trechosDa(r: Rota): {trechos: TrechoRota[]; pontos: [number, number, number][]; onde: {predio: string; andar: number}[]} {
     const trechos: TrechoRota[] = [], pontos: [number, number, number][] = [], onde: {predio: string; andar: number}[] = [];
     for (const l of r.linhas as Linha[]) {
       const y = alturaPiso(l.properties.predio, l.properties.andar);
-      const t: TrechoRota = l.geometry.coordinates.map((c) => {
-        const [x, z] = paraLocal(c);
+      for (const c of l.geometry.coordinates) {
         pontos.push([c[0], c[1], y]);
         onde.push({predio: l.properties.predio, andar: l.properties.andar});
-        return [x, y, z];
-      });
-      trechos.push(t);
+      }
+      trechos.push(noChao(l.geometry.coordinates.map((c) => paraLocal(c)), y, l.properties.predio));
     }
     return {trechos, pontos, onde};
   }

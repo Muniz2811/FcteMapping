@@ -123,7 +123,8 @@ export function criarCeuVivo(cena: THREE.Scene, centro: [number, number], materi
   const matSombra = new THREE.MeshBasicMaterial({color: '#203018', transparent: true, opacity: .1, depthWrite: false});
   const discoSombra = new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2);
   const nuvens: {m: THREE.Mesh; sombra: THREE.Mesh; vel: number; y: number}[] = [];
-  const quantas = leve ? 4 : 7;
+  // (08/12) poucas: muitas passavam por cima dos prédios
+  const quantas = leve ? 2 : 3;
   for (let i = 0; i < quantas; i++) {
     const m = new THREE.Mesh(geometriaNuvem(i + 1), matNuvem);
     const esc = .75 + (i % 3) * .2;
@@ -231,7 +232,9 @@ export function criarCeuVivo(cena: THREE.Scene, centro: [number, number], materi
 
   return {
     /** Chamado a cada quadro desenhado. Devolve true enquanto algo atravessa (pede redesenho). */
-    atualizar(dt: number, agora: number, pausado: boolean): boolean {
+    atualizar(dt: number, agora: number, pausado: boolean, perto = false): boolean {
+      // de perto (vendo um prédio) as nuvenzinhas somem: ficavam na frente dele
+      for (const n of nuvens) { n.m.visible = !perto; n.sombra.visible = !perto; }
       moverNuvens(Math.min(dt, .1));
       if (reduzido || pausado) return false;
       if (!voo && agora > proximo) lancar(agora);

@@ -35,9 +35,12 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
   let focoSala: Sala | null = null, focoPredio = '';
   const detalhe = elId('v-detalhe');
   const semFoco = () => detalhe.hidden;
-  new MutationObserver(() => { if (detalhe.hidden) { focoSala = null; focoPredio = ''; } reposicionar = true; redesenhar(); })
+  new MutationObserver(() => { if (detalhe.hidden) { focoSala = null; focoPredio = ''; } pintarSeletor(); reposicionar = true; redesenhar(); })
     .observe(detalhe, {attributes: true, attributeFilter: ['hidden']});
-  addEventListener('mapa-foco', (e) => { focoPredio = String((e as CustomEvent<string>).detail || ''); preCarregar(focoPredio); focoSala = null; reposicionar = true; redesenhar(); }, eventos);
+  addEventListener('mapa-foco', (e) => {
+    focoPredio = String((e as CustomEvent<string>).detail || ''); bloqueio = '';
+    preCarregar(focoPredio); focoSala = null; pintarSeletor(); reposicionar = true; redesenhar();
+  }, eventos);
   // Só fecha a ficha de SALA (a do prédio, aberta pelo navegar.ts, continua).
   function fecharFicha() {
     if (elId('v-detalhe').hidden || !elId('v-detalhe').dataset.sala) return;
@@ -60,14 +63,19 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
       area: Number.isFinite(sala.area) ? Math.round(sala.area) : null, categoria: sala.categoria};
     marcarSalaAberta(aberta);
     const badge = (sala.icone && FIGMA_DE[sala.icone] && imgIlustracao(FIGMA_DE[sala.icone], 40)) || iconeHtml(sala.icone || 'sala', 40) || imgIlustracao('badges/aula', 40);
-    const aula = /aula|sala/i.test(sala.categoria + ' ' + sala.nome);
     preencherDestino({
       tipo: 'sala', rotuloTipo: `${sala.categoria} · ${nomePredio}`, nome: sala.nome, badge, cor: sala.cor,
       fatos: [atual?.nome || '', sala.codigo, Number.isFinite(sala.area) ? `${Math.round(sala.area)} m²` : ''],
-      dica: `Fica no ${atual?.nome?.toLowerCase() === 'térreo' ? 'térreo' : atual?.nome || 'prédio'} da ${nomePredio}.${aula ? ' Quer saber como ela é? Abra a ficha.' : ''}`,
-      principal: {rotulo: 'Rota até aqui', ir: () => dispatchEvent(new CustomEvent('mapa3d-rota', {detail: {tipo: 'sala', predio: ativo, id: sala.codigo, nome: `${sala.nome} (${nomePredio})`}}))},
+      // (08/12) mesma ficha do prédio: sem a fala do Milton, ações redondas (mapa.css)
+      dica: '',
+      principal: {rotulo: 'Como chegar', ir: () => dispatchEvent(new CustomEvent('mapa3d-rota', {detail: {tipo: 'sala', predio: ativo, id: sala.codigo, nome: `${sala.nome} (${nomePredio})`}}))},
       ficha: {ir: () => { lembrarSala(aberta); dispatchEvent(new CustomEvent('fcte-ir', {detail: `sala/${idDaSala(aberta)}`})); }},
       milton: {ir: () => { void import('../campus/chat.tsx').then(() => window.milton?.perguntar(`Sobre ${sala.nome} da ${nomePredio}: como ela é?`)); }},
+      enviar: {ir: () => {
+        const url = `${location.origin}/?motor=three#${ativo}/${encodeURIComponent(sala.codigo)}`;
+        if (navigator.share) void navigator.share({title: `${sala.nome} (${nomePredio})`, url}).catch(() => {});
+        else void navigator.clipboard?.writeText(url);
+      }},
     });
     for (const v of ['v-inicio', 'v-lista', 'v-rota', 'v-mira']) elId(v).hidden = true;
     elId('v-detalhe').hidden = false;
@@ -108,8 +116,7 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
   function trocar(piso: Piso) {
     fecharFicha();
     atual = piso;
-    for (const b of andares.querySelectorAll('button')) b.setAttribute('aria-pressed', String(Number(b.dataset.nivel) === piso.nivel));
-    elId('dentro-andar').textContent = piso.nome;
+    pintarSeletor();
     andares.classList.remove('trocou'); void andares.offsetWidth; andares.classList.add('trocou');
     limparSalas();
     salas = piso.salas.filter(r => r.nomeado).sort((a,b) => Number(!!b.icone) - Number(!!a.icone)).map(r => marca(r));
@@ -121,28 +128,14 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
     ativo = id; pisos = [];
     fecharFicha();
     atual = undefined;
-    limparSalas(); nav.hidden = true;
-    document.body.classList.remove('interior-aberto');
+    limparSalas();
+    pintarSeletor();
     mostrar('');
     if (!id) return;
     carregar(id).then((prontos) => {
       if (ativo !== id) return;
       if (!prontos.length) { semPlanta.add(id); redesenhar(); return; }
       pisos = prontos;
-      elId('dentro-nome').textContent = edificios.find(e => e.id === id)?.nome.split(' - ')[0] || id;
-      // Seletor de andar em pilha de lajes (o andar de cima no topo): a laje escolhida sobe e acende.
-      andares.replaceChildren(...[...pisos].sort((a, b) => b.nivel - a.nivel).map(p => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.dataset.nivel = String(p.nivel);
-        b.setAttribute('aria-label', p.nome);
-        b.innerHTML = '<span class="laje" aria-hidden="true"><i></i></span><span class="laje-nome"></span>';
-        b.querySelector('.laje-nome')!.textContent = p.nome.replace(/º andar$/, 'º');
-        b.onclick = () => trocar(p);
-        return b;
-      }));
-      andares.style.setProperty('--n', String(pisos.length));
-      nav.hidden = false;
-      document.body.classList.add('interior-aberto');
       // Veio da busca ou de um link (#predio/sala): abre o andar e a ficha daquela sala.
       const alvo = pendente && pendente.predio === id ? pendente.codigo : '';
       pendente = null;
@@ -154,21 +147,80 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
       if (alvo) abrirSala(piso.salas.findIndex((s) => s.codigo === alvo) + 1);
     });
   }
+  /* Seletor (08/12): com a ficha de um prédio aberta, o cartão do topo já mostra "Fora" e os
+     andares, no mesmo lugar em que fica com o prédio aberto: tocar num andar entra (a câmera
+     aproxima, navegar.ts, evento mapa3d-entrar) e "Fora" volta à vista de fora (mapa3d-fora).
+     Sem ficha, só aparece com o interior aberto, como antes. Pilha de lajes (o andar de cima no
+     topo): a laje escolhida sobe e acende. */
+  let bloqueio = '';   // saiu pelo "Fora": não reabre sozinho enquanto a ficha dele está aberta
+  let seletorDe = '';
+  function pintarSeletor() {
+    const dentro = ativo && pisos.length ? ativo : '';
+    const vitrine = !detalhe.hidden && !detalhe.dataset.sala && focoPredio && !semPlanta.has(focoPredio) ? focoPredio : '';
+    const id = dentro || vitrine;
+    const lista = dentro ? pisos : prontas.get(id);
+    if (!id || !lista?.length) {
+      nav.hidden = true; seletorDe = '';
+      document.body.classList.remove('interior-aberto');
+      if (id && !lista) void carregar(id).then(() => pintarSeletor());
+      return;
+    }
+    document.body.classList.toggle('interior-aberto', Boolean(dentro));
+    const chave = `${id}|${Boolean(vitrine)}`;
+    if (seletorDe !== chave) {
+      seletorDe = chave;
+      elId('dentro-nome').textContent = edificios.find(e => e.id === id)?.nome.split(' - ')[0] || id;
+      const botoes = [...lista].sort((a, b) => b.nivel - a.nivel).map(p => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.dataset.nivel = String(p.nivel);
+        b.setAttribute('aria-label', p.nome);
+        b.innerHTML = '<span class="laje" aria-hidden="true"><i></i></span><span class="laje-nome"></span>';
+        b.querySelector('.laje-nome')!.textContent = p.nome.replace(/º andar$/, 'º');
+        b.onclick = () => {
+          const aberto = ativo === id && pisos.length ? pisos.find((x) => x.nivel === p.nivel) : undefined;
+          if (aberto) { if (aberto !== atual) trocar(aberto); return; }
+          bloqueio = '';
+          dispatchEvent(new CustomEvent('mapa3d-entrar', {detail: {predio: id, nivel: p.nivel}}));
+        };
+        return b;
+      });
+      if (vitrine) {
+        const fora = document.createElement('button');
+        fora.type = 'button'; fora.dataset.nivel = 'fora';
+        fora.setAttribute('aria-label', 'Ver de fora');
+        fora.innerHTML = '<span class="laje laje--fora" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/><path d="M2 21h20"/></svg></span><span class="laje-nome">Fora</span>';
+        fora.onclick = () => {
+          if (!(ativo === id && pisos.length)) return;
+          bloqueio = id; pedido = ''; automatico = '';
+          selecionar('');
+          dispatchEvent(new CustomEvent('mapa3d-fora', {detail: {predio: id}}));
+        };
+        botoes.push(fora);
+      }
+      andares.replaceChildren(...botoes);
+      andares.style.setProperty('--n', String(botoes.length));
+    }
+    for (const b of andares.querySelectorAll('button')) {
+      b.setAttribute('aria-pressed', String(dentro ? Number(b.dataset.nivel) === atual?.nivel && b.dataset.nivel !== 'fora' : b.dataset.nivel === 'fora'));
+    }
+    elId('dentro-andar').textContent = dentro ? atual?.nome || '' : 'Por fora';
+    nav.hidden = false;
+  }
   /* Planta montada uma vez por prédio e guardada: reabrir é instantâneo. O pedido começa já
      quando a ficha do prédio abre (evento "mapa-foco") ou no toque em "Ver por dentro", em
      paralelo ao voo da câmera, e não só quando o zoom chega perto. */
-  const montadas = new Map<string, Promise<Piso[]>>();
+  const montadas = new Map<string, Promise<Piso[]>>(), prontas = new Map<string, Piso[]>();
   function carregar(id: string): Promise<Piso[]> {
     let pronto = montadas.get(id);
     if (pronto) return pronto;
     pronto = new Promise<Piso[]>((ok) => {
       const w = new PlantaWorker();
-      w.onmessage = ({data}) => { w.terminate(); ok(data.pisos || []); };
+      w.onmessage = ({data}) => { w.terminate(); prontas.set(id, data.pisos || []); ok(data.pisos || []); };
       w.onerror = () => { w.terminate(); ok([]); };
       w.postMessage({planta: id});
     });
     montadas.set(id, pronto);
-    pronto.then((p) => { if (!p.length) montadas.delete(id); });
+    pronto.then((p) => { if (!p.length) { montadas.delete(id); prontas.delete(id); semPlanta.add(id); } });
     return pronto;
   }
   const preCarregar = (id: string) => { if (id && !semPlanta.has(id) && edificios.some((e) => e.id === id)) void carregar(id); };
@@ -196,7 +248,7 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
       return;
     }
     andarPendente = {predio, nivel};
-    pedido = predio;
+    pedido = predio; pedidoEm = performance.now();
     reposicionar = true;
   }
   const PRINCIPAIS = new Set(['ued', 'uac', 'ru', 'ldtea']);
@@ -225,7 +277,7 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
     if (!permitirInterior || distancia > FECHA_INTERIOR_M) automatico = '';
     else if (podeAutomatico) {
       const sob = predioSob(alvo);
-      if (sob && distancia <= ABRE_INTERIOR_M) automatico = sob;
+      if (sob && distancia <= ABRE_INTERIOR_M && sob !== bloqueio) automatico = sob;
       else if (automatico && sob !== automatico) automatico = '';
     }
     // Pedido explícito abre já durante o voo da câmera (a planta vem pré-carregada); depois da
@@ -247,8 +299,12 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
       const eFoco = Boolean(comFoco) && (focoSala ? r.ref === focoSala : r.id === focoPredio);
       // De perto, só o lugar aberto fica com nome; afastando (zoom < 17,4), os prédios principais
       // voltam, com o aberto destacado.
-      const foraDoFoco = Boolean(comFoco) && !eFoco && (zoom >= 17.4 || !r.id);
-      const oculto = foraDoFoco || (!eFoco && pequeno) || (r.id === ativo && pisos.length > 0) || Math.abs(v.z) > 1 || x < 0 || x > w || y < 0 || y > h ||
+      // (08/12) com a ficha do prédio aberta e ele por dentro, as salas dele ficam (dá para tocar nelas)
+      const salaDoAberto = !r.id && !focoSala && Boolean(focoPredio) && focoPredio === ativo;
+      const foraDoFoco = Boolean(comFoco) && !eFoco && !salaDoAberto && (zoom >= 17.4 || !r.id);
+      // (08/12) o prédio ou a sala da ficha aberta fica sem o nome no mapa: a ficha já mostra, e ele está no centro
+      const daFicha = ((Boolean(r.id) && r.id === focoPredio) || (Boolean(focoSala) && r.ref === focoSala)) && !semFoco();
+      const oculto = daFicha || foraDoFoco || (!eFoco && pequeno) || (r.id === ativo && pisos.length > 0) || Math.abs(v.z) > 1 || x < 0 || x > w || y < 0 || y > h ||
         (!eFoco && caixas.some(c => caixa[0] < c[2] && caixa[2] > c[0] && caixa[1] < c[3] && caixa[3] > c[1]));
       r.el.hidden = oculto;
       r.el.classList.toggle('foco', eFoco);

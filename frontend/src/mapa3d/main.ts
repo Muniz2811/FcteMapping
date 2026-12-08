@@ -99,6 +99,9 @@ async function iniciar() {
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const ab = document.getElementById('abertura');
     ab?.classList.add('saindo');
+    // (08/12) a introdução (Abertura.tsx) só entra com o mapa já desenhado atrás dela
+    document.documentElement.classList.add('mapa-pronto');
+    dispatchEvent(new Event('mapa-pronto'));
     setTimeout(() => ab?.remove(), 700);
     const total = Math.round(performance.now() - t0);
     console.info(`[mapa3d] pronto em ${total} ms (baixar ${geo.tempos.baixar} ms, montar ${geo.tempos.montar} ms)`);

@@ -48,6 +48,8 @@ export const CHAVES = {
   eventosVou: 'fcte-eventos-vou',
   localizacao: 'fcte-localizacao',
   pet: 'fcte-pet',
+  /** Quem usa (08/12, introdução): 'aluno', 'professor' ou 'externo' (visitante: sem grade). */
+  publico: 'fcte-publico',
 } as const;
 
 /** "Agora não" no pacotinho: não abre de novo nesta sessão (sessionStorage; volta na próxima, até escolher). */

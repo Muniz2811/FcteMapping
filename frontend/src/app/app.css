@@ -888,9 +888,11 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 .loja-selo:active { transform:scale(.98); }
 @media (prefers-reduced-motion: no-preference) { .bv-app-vantagens li { animation:ab-entra .45s calc(.25s + var(--i, 0) * .07s) var(--curva) both; } }
 
-/* Mascotes no tema escuro (08/12): contorno branco, como figurinha, para o pet não se perder no
-   fundo azul-escuro (o lobo-guará laranja e marrom quase sumia). */
-:root[data-theme=dark] .milton {
-  filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
-         drop-shadow(0 3px 6px rgb(0 0 0 / .35));
+/* Mascotes no tema escuro (08/12): um halo claro e suave atrás do pet (luz de palco), em vez de
+   contorno. O contorno feito com sombras virava borrão branco no Safari e nos ícones pequenos; o
+   halo não mexe no desenho e só aparece nos pets grandes (abertura, folhas, cartões), não nos
+   ícones da barra e da busca. */
+:root[data-theme=dark] .milton--grande {
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 56%, rgb(255 244 226 / .30) 0 34%, rgb(255 244 226 / .12) 52%, rgb(255 244 226 / 0) 70%);
 }

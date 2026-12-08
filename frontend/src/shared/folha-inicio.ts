@@ -7,8 +7,11 @@ export function alturaFolhaInicio(minimo = 178): number {
   const inicio = document.getElementById('v-inicio');
   const fim = inicio && !inicio.hidden ? inicio.querySelector<HTMLElement>('.inicio-trilho') : null;
   if (!painel || !corpo || !fim) return Math.max(minimo, Math.min(300, innerHeight * .38));
-  // Sem recado do Milton na vez (28/11): a folha desce até ficar só a alça.
-  if (!fim.querySelector('.milton-cartao, .ru-cartao, .proxima-aula')) return 44;
+  // Sem recado do Milton na vez: a folha some (08/12; antes ficava só a alça, uma meia folha
+  // vazia atrás das abas). mapa.css esconde a folha com body.folha-vazia enquanto o início está à vista.
+  const vazia = !fim.querySelector('.milton-cartao, .ru-cartao, .proxima-aula');
+  document.body.classList.toggle('folha-vazia', vazia);
+  if (vazia) return 0;
   const topoCorpo = corpo.getBoundingClientRect().top - corpo.scrollTop;
   const ateFim = fim.getBoundingClientRect().bottom - topoCorpo;
   const cabeca = corpo.getBoundingClientRect().top - painel.getBoundingClientRect().top;

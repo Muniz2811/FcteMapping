@@ -40,18 +40,66 @@ function ponto(r: Rota, d: number, lado: number, ida: boolean, saida: V3, dir: V
   saida.x += (nx / l) * lado; saida.z += (nz / l) * lado;
 }
 
-function caixa(l: number, a: number, c: number, y: number, z = 0) {
-  return new THREE.BoxGeometry(l, a, c).translate(0, y, z).toNonIndexed();
-}
-function juntar(gs: THREE.BufferGeometry[]) {
+/* (08/12) Ônibus do BRT com mais detalhe (antes eram duas caixas amarelas): saia escura,
+   faixa azul, janelas com colunas, para-brisa, letreiro aceso, faróis e lanternas, portas do
+   lado direito, teto claro com o ar-condicionado e rodas com calota. Uma geometria por parte do
+   articulado, com a cor em cada vértice: continua uma chamada de desenho por parte. */
+type Peca = [THREE.BufferGeometry, string];
+function pintada(partes: Peca[]): THREE.BufferGeometry {
+  const pos: number[] = [], nor: number[] = [], cor: number[] = [];
+  const c = new THREE.Color();
+  for (const [g0, hex] of partes) {
+    const g = g0.index ? g0.toNonIndexed() : g0;
+    c.set(hex);
+    pos.push(...g.getAttribute('position').array); nor.push(...g.getAttribute('normal').array);
+    for (let i = 0; i < g.getAttribute('position').count; i++) cor.push(c.r, c.g, c.b);
+  }
   const g = new THREE.BufferGeometry();
-  const pos: number[] = [], nor: number[] = [];
-  for (const x of gs) { pos.push(...x.getAttribute('position').array); nor.push(...x.getAttribute('normal').array); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3));
   return g;
 }
-
+const bx = (l: number, a: number, c: number, x: number, y: number, z: number) => new THREE.BoxGeometry(l, a, c).translate(x, y, z);
+function roda(x: number, z: number): Peca[] {
+  // caixa de roda escura rente à lateral, pneu e calota saltando um pouco para fora: lidos de longe
+  const lado = Math.sign(x), r = .5;
+  const arco = new THREE.BoxGeometry(.04, 1.0, 1.3).translate(lado * 1.295, .62, z);
+  const pneu = new THREE.CylinderGeometry(r, r, .2, 16).rotateZ(Math.PI / 2).translate(lado * 1.25, r, z);
+  const calota = new THREE.CylinderGeometry(.24, .24, .04, 10).rotateZ(Math.PI / 2).translate(lado * 1.36, r, z);
+  return [[arco, '#16171a'], [pneu, '#222326'], [calota, '#b9bec4']];
+}
+/** Um vagão do BRT, frente para +z. `cabine`: tem para-brisa, letreiro e faróis; senão, a traseira. */
+function geometriaOnibus(L: number, cabine: boolean): THREE.BufferGeometry {
+  const W = 2.55, meio = L / 2;
+  const p: Peca[] = [
+    [bx(W, .55, L, 0, .62, 0), '#3b4047'],                    // saia
+    [bx(W, 2.15, L, 0, 1.97, 0), AMARELO_BRT],                // carroceria
+    [bx(W + .03, .26, L - .2, 0, 1.08, 0), '#1e5aa8'],        // faixa azul
+    [bx(W + .05, .95, L - 1.4, 0, 2.28, cabine ? -.4 : .1), '#22303c'],   // janelas (os dois lados)
+    [bx(W - .15, .14, L - .3, 0, 3.1, 0), '#ece8de'],         // teto
+  ];
+  // colunas entre as janelas
+  for (let z = -meio + 1.3; z < meio - (cabine ? 1.6 : .9); z += 1.55) p.push([bx(W + .08, .95, .14, 0, 2.28, z), AMARELO_BRT]);
+  // portas do lado direito (x+), vidro escuro com moldura
+  const portas = cabine ? [meio - 1.6, -1.2] : [0];
+  for (const z of portas) { p.push([bx(.06, 2.1, 1.25, W / 2 + .02, 1.65, z), '#55606b']); p.push([bx(.08, 1.5, .5, W / 2 + .03, 1.9, z - .3), '#22303c'], [bx(.08, 1.5, .5, W / 2 + .03, 1.9, z + .3), '#22303c']); }
+  if (cabine) {
+    p.push([bx(2.0, .45, 2.4, 0, 3.38, 1.2), '#c9c6bd']);          // ar-condicionado
+    p.push([bx(W - .2, 1.55, .08, 0, 2.05, meio + .02), '#2b3d4e']);   // para-brisa
+    p.push([bx(1.9, .34, .08, 0, 2.95, meio + .04), '#141414'], [bx(1.5, .16, .1, 0, 2.95, meio + .05), '#ffb21a']);   // letreiro aceso
+    p.push([bx(W + .04, .34, .16, 0, .7, meio + .04), '#2a2d31']);     // para-choque
+    for (const x of [-.85, .85]) p.push([bx(.42, .2, .08, x, 1.02, meio + .04), '#fff2bf']);   // faróis
+    for (const x of [-1.34, 1.34]) p.push([bx(.08, .5, .3, x, 2.35, meio - .1), '#2a2d31']);  // retrovisores
+    p.push(...roda(-1.12, meio - 2.3), ...roda(1.12, meio - 2.3), ...roda(-1.12, -meio + 2.4), ...roda(1.12, -meio + 2.4));
+  } else {
+    p.push([bx(W - .3, 1.0, .08, 0, 2.3, -meio - .02), '#22303c']);   // vidro de trás
+    p.push([bx(W + .04, .34, .16, 0, .7, -meio - .04), '#2a2d31']);
+    for (const x of [-.95, .95]) p.push([bx(.32, .42, .08, x, 1.2, -meio - .04), '#c8302c']);   // lanternas
+    p.push(...roda(-1.12, -meio + 1.7), ...roda(1.12, -meio + 1.7));
+  }
+  return pintada(p);
+}
 export function criarTransito(cena: THREE.Scene, rotasF?: Float32Array, corredorF?: Float32Array, gradiente?: THREE.Texture, estacionados?: Float32Array) {
   // Carros parados na beira das vias (chao.geojson): uma faixa que passa por cima de algum fica sem trânsito.
   const parados: [number, number][] = [];
@@ -120,19 +168,14 @@ export function criarTransito(cena: THREE.Scene, rotasF?: Float32Array, corredor
   carros.forEach((c, i) => mCarros.setColorAt(i, new THREE.Color(CORES[c.cor])));
   mCarros.count = carros.length;
   mCarros.castShadow = true;
-  // BRT: carroceria amarela, faixa de vidro escura, teto claro; o de trás menor; a sanfona escura.
-  const frente = juntar([caixa(2.55, 2.7, COMP_FRENTE, 1.65), caixa(2.6, .85, COMP_FRENTE - 1.4, 2.25, -.3), caixa(2.62, 1.2, .2, 2.0, COMP_FRENTE / 2)]);
-  const tras = juntar([caixa(2.55, 2.7, COMP_TRAS, 1.65), caixa(2.6, .85, COMP_TRAS - .8, 2.25)]);
+  // BRT articulado: vagão da frente com cabine, vagão de trás e a sanfona (geometriaOnibus)
   const nO = Math.max(1, onibus.length);
-  const mFrente = new THREE.InstancedMesh(frente, toon('#ffffff'), nO), mTras = new THREE.InstancedMesh(tras, toon('#ffffff'), nO);
-  const mSanfona = new THREE.InstancedMesh(caixa(2.3, 2.4, JUNTA, 1.55), toon('#3a3d42'), nO);
-  // as três partes de cada geometria têm o mesmo número de vértices por caixa: pinta por vértice
-  for (const [m, partes] of [[mFrente, [AMARELO_BRT, '#26313d', '#26313d']], [mTras, [AMARELO_BRT, '#26313d']]] as const) {
-    const g = m.geometry, n = g.getAttribute('position').count, porCaixa = 36, cores: number[] = [];
-    for (let v = 0; v < n; v++) { const c = new THREE.Color(partes[Math.min(partes.length - 1, Math.floor(v / porCaixa))]); cores.push(c.r, c.g, c.b); }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
-    (m.material as THREE.MeshToonMaterial).vertexColors = true;
-  }
+  const matOnibus = toon('#ffffff');
+  matOnibus.vertexColors = true;
+  const mFrente = new THREE.InstancedMesh(geometriaOnibus(COMP_FRENTE, true), matOnibus, nO), mTras = new THREE.InstancedMesh(geometriaOnibus(COMP_TRAS, false), matOnibus, nO);
+  const sanfona: Peca[] = [];
+  for (let k = 0; k < 5; k++) sanfona.push([bx(2.3 - (k % 2) * .12, 2.5, JUNTA / 5, 0, 1.75, -JUNTA / 2 + (k + .5) * JUNTA / 5), k % 2 ? '#2b2e33' : '#3a3d42']);
+  const mSanfona = new THREE.InstancedMesh(pintada(sanfona), matOnibus, nO);
   for (const m of [mFrente, mTras, mSanfona]) { m.count = onibus.length; m.castShadow = true; }
   cena.add(mCarros, mFrente, mTras, mSanfona);
   // contorno 2.5D, como nos prédios e nos estacionados

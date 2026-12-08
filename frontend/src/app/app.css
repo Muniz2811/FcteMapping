@@ -146,7 +146,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .abertura-mapa { position:relative; height:214px; overflow:hidden; flex:none; }
 .abertura-mapa > img:first-child { width:100%; height:100%; object-fit:cover; object-position:50% 12%; }
 .abertura-mapa::after { content:""; position:absolute; left:0; right:0; bottom:0; height:120px; background:linear-gradient(to bottom, transparent, var(--cor-fundo-pagina)); }
-.pilula-ao-vivo { position:absolute; z-index:1; top:calc(14px + env(safe-area-inset-top, 0px)); left:14px; padding:6px 12px; border-radius:var(--raio-pill); background:var(--cor-fundo-superficie); font:600 12px/normal var(--fonte-titulo); color:var(--cor-texto-primario); box-shadow:0 2px 8px rgb(0 0 0 / .14); }
 .abertura-pino { position:absolute; z-index:1; }
 .abertura-pino.p1 { left:54%; top:64px; width:38px; height:38px; } .abertura-pino.p2 { left:26%; top:104px; width:34px; height:34px; } .abertura-pino.p3 { left:75%; top:132px; width:30px; height:30px; }
 .abertura-corpo { flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; padding:0 var(--margem) calc(26px + env(safe-area-inset-bottom, 0px)); margin-top:0; position:relative; z-index:1; }
@@ -588,12 +587,26 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
    Em cima, o mapa de verdade passeando; embaixo, o papel com o Milton e as perguntas. */
 .app-tela[data-tela^="boas-vindas"] { background:transparent; }
 .app-tela[data-tela^="boas-vindas"] .abertura { min-height:100dvh; }
-.abertura-mapa--vivo { height:34dvh; min-height:180px; background:none; }
-.abertura-mapa--vivo::after { height:70px; }
-.abertura-mapa--vivo .pilula-ao-vivo { position:absolute; top:calc(14px + env(safe-area-inset-top, 0px)); left:16px; }
+/* 08/12: faixa do mapa maior e limpa (sem pílula nem degradê lavando o mapa); a câmera gira em
+   volta do campus no meio dela (cena.ts: areaLivre). A folha encosta com uma alça e sombra curta. */
+.abertura-mapa--vivo { height:42dvh; min-height:200px; background:none; }
+.abertura-mapa--vivo::after { display:none; }
 .app-tela[data-tela^="boas-vindas"] .abertura-corpo {
-  background:var(--cor-fundo-pagina); border-radius:28px 28px 0 0; padding-top:18px; margin-top:-28px;
-  box-shadow:0 -10px 30px rgb(0 0 0 / .18); animation:abertura-sobe .45s var(--curva);
+  background:var(--cor-fundo-pagina); border-radius:26px 26px 0 0; padding-top:14px; margin-top:-26px; gap:8px;
+  box-shadow:0 -4px 16px rgb(0 0 0 / .14); animation:abertura-sobe .45s var(--curva);
+}
+.app-tela[data-tela^="boas-vindas"] .abertura-corpo::before {
+  content:""; position:absolute; top:7px; left:50%; width:38px; height:4px; margin-left:-19px; border-radius:2px; background:var(--cor-borda-suave);
+}
+.app-tela[data-tela^="boas-vindas"] .abertura-titulo { font-size:25px; line-height:31px; }
+.app-tela[data-tela^="boas-vindas"] .abertura-corpo > .t-pequeno { font-size:15px; line-height:22px; }
+.app-tela[data-tela^="boas-vindas"] .tiles { padding-top:6px; gap:8px; }
+.app-tela[data-tela^="boas-vindas"] .tiles li { padding:10px 4px 9px; gap:6px; border-radius:16px; font-size:12px; line-height:15px; }
+.app-tela[data-tela^="boas-vindas"] .abertura-rodape { padding-top:10px; }
+.app-tela[data-tela^="boas-vindas"] .ab-passos { margin-top:6px; }
+/* computador: a introdução fica na coluna e o mapa inteiro aparece ao lado, sem faixa */
+@media (min-width:900px) {
+  .abertura-mapa--vivo { height:24dvh; }
 }
 @keyframes abertura-sobe { from { translate:0 24px; opacity:.4; } }
 .abertura-opcoes { width:100%; }
@@ -758,18 +771,14 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
 
 /* ---------------------------------------------------------------- introdução animada (08/12)
    Telas de boas-vindas (Abertura.tsx, classe .bv-intro): a folha entra em cascata, o título sobe
-   palavra por palavra, o bichinho chega pulando com halo e brilhos, o mapa ganha "ao vivo"
-   pulsando e, no pedido de localização, um radar. Tudo é transform/opacity (fica no compositor,
+   palavra por palavra, o bichinho chega pulando com brilhos, o mapa gira
+   em volta do campus e, no pedido de localização, mostra um radar. Tudo é transform/opacity (fica no compositor,
    leve no celular) e só roda sem prefers-reduced-motion; sem movimento fica tudo parado e visível. */
-.ao-vivo-ponto { position:relative; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%; background:#d9473a; vertical-align:1px; }
-.ao-vivo-ponto::after { content:""; position:absolute; inset:0; border-radius:50%; background:#d9473a; opacity:0; }
 .ab-passos { display:flex; gap:6px; justify-content:center; margin:0 0 2px; }
 .ab-passos i { width:8px; height:6px; border-radius:3px; background:var(--cor-borda-suave); }
 .ab-passos i.feito { background:color-mix(in srgb, var(--cor-acao-fundo) 50%, var(--cor-borda-suave)); }
 .ab-passos i.agora { width:26px; background:var(--cor-acao-fundo); }
 .ab-estrela { position:relative; display:grid; place-items:center; width:var(--t); height:var(--t); }
-.ab-halo { position:absolute; inset:-22%; border-radius:50%; pointer-events:none;
-  background:radial-gradient(circle, color-mix(in srgb, #f3c64e 34%, transparent) 0 38%, transparent 70%); }
 .ab-brilhos { position:absolute; inset:-20%; pointer-events:none; }
 .ab-brilhos i { position:absolute; width:12px; height:12px; background:#f3c64e; opacity:.0;
   clip-path:polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
@@ -799,7 +808,6 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
   .bv-intro .abertura-corpo > .ab-titulo { animation:none; }
   .bv-intro .ab-palavra { display:inline-block; animation:ab-palavra .6s var(--mola) both; animation-delay:calc(260ms + var(--p) * 75ms); }
   .bv-intro .abertura-corpo > .ab-estrela { animation:ab-chega .9s var(--mola) both .12s; }
-  .ab-halo { animation:ab-halo 3.4s ease-in-out infinite; }
   .ab-brilhos i { animation:ab-brilho 2.8s ease-in-out infinite; }
   .ab-brilhos i:nth-child(2) { animation-delay:.7s; } .ab-brilhos i:nth-child(3) { animation-delay:1.4s; } .ab-brilhos i:nth-child(4) { animation-delay:2.1s; }
   .bv-intro .tiles li { animation:ab-tile .7s var(--mola) both; animation-delay:calc(480ms + var(--i) * 110ms); }
@@ -807,7 +815,6 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
   .bv-intro .tiles li:nth-child(2) .ab-tile-icone { animation-delay:-1.2s; } .bv-intro .tiles li:nth-child(3) .ab-tile-icone { animation-delay:-2.4s; }
   .ab-passos i { transition:width .45s var(--mola), background-color .3s; }
   .ab-passos i.agora { animation:ab-passo .7s var(--mola) both .2s; }
-  .ao-vivo-ponto::after { animation:ab-aovivo 1.8s ease-out infinite; }
   .ab-radar i { animation:ab-radar 2.7s cubic-bezier(.2,.6,.4,1) infinite; }
   .ab-radar i:nth-child(2) { animation-delay:.9s; } .ab-radar i:nth-child(3) { animation-delay:1.8s; }
   .ab-radar b { animation:ab-chega .7s var(--mola) both .3s; }
@@ -822,12 +829,10 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
 @keyframes ab-entra { from { opacity:0; translate:0 22px; scale:.97; } }
 @keyframes ab-palavra { from { opacity:0; translate:0 .55em; rotate:4deg; } }
 @keyframes ab-chega { 0% { opacity:0; scale:.3; translate:0 30px; } 60% { opacity:1; } }
-@keyframes ab-halo { 50% { scale:1.14; opacity:.7; } }
 @keyframes ab-brilho { 0%, 100% { opacity:0; scale:.2; rotate:0deg; } 18% { opacity:1; scale:1; } 40% { opacity:0; scale:.4; rotate:90deg; } }
 @keyframes ab-tile { from { opacity:0; translate:0 26px; scale:.85; } }
 @keyframes ab-flutua { 50% { translate:0 -5px; rotate:-4deg; } }
 @keyframes ab-passo { from { width:8px; } }
-@keyframes ab-aovivo { from { opacity:.7; scale:1; } to { opacity:0; scale:3; } }
 @keyframes ab-radar { 0% { opacity:.9; scale:.15; } 100% { opacity:0; scale:1.6; } }
 @keyframes ab-agulha-lenta { 50% { rotate:-30deg; } }
 @keyframes ab-agulha-rapida { 0%, 100% { rotate:40deg; } 50% { rotate:68deg; } }
@@ -838,3 +843,20 @@ html[data-vt=tema] .app-tela, html[data-vt=tema] .barra-abas { view-transition-n
 html[data-vt=tema]::view-transition-old(root) { animation:none; }
 html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-bezier(.45,0,.2,1); }
 @keyframes ab-revela { from { clip-path:circle(0 at var(--vt-x) var(--vt-y)); } to { clip-path:circle(var(--vt-r) at var(--vt-x) var(--vt-y)); } }
+
+/* (08/12) Baixar o app: selos das lojas no desenho oficial e vantagens enxutas */
+.bv-app .abertura-corpo { gap:10px; }
+.bv-app-icone { display:grid; place-items:center; }
+.bv-app-vantagens { list-style:none; margin:4px 0 0; padding:0; width:100%; display:grid; gap:8px; }
+.bv-app-vantagens li { display:flex; align-items:center; gap:12px; padding:2px 4px; }
+.bv-app-vantagens strong { display:block; font:600 15px/20px var(--fonte-titulo); color:var(--cor-texto-primario); }
+.bv-app-vantagens small { display:block; font:400 13px/17px var(--fonte); color:var(--cor-texto-secundario); }
+.bv-app-check { flex:none; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:color-mix(in srgb, var(--aba-mapa) 16%, transparent); color:var(--aba-mapa); }
+.bv-app-check svg { width:14px; height:14px; }
+.lojas--oficial { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; padding:0; }
+.loja-selo { display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px; padding:8px 16px; border-radius:12px; cursor:pointer;
+  background:#000; color:#fff; border:1px solid #a6a6a6; text-align:left; font:600 19px/22px -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing:-.2px; }
+.loja-selo small { display:block; font:500 10px/12px -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing:.3px; opacity:.95; }
+.loja-selo .loja-logo { width:24px; height:26px; flex:none; }
+.loja-selo:active { transform:scale(.98); }
+@media (prefers-reduced-motion: no-preference) { .bv-app-vantagens li { animation:ab-entra .45s calc(.25s + var(--i, 0) * .07s) var(--curva) both; } }

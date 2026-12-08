@@ -12,11 +12,12 @@ import {createPortal} from 'react-dom';
 import {Botao, Folha, Milton} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
 import {EVENTOS} from '../dados.ts';
-import {useGuardado} from '../armazem.ts';
+import {CHAVES, ler, useGuardado} from '../armazem.ts';
+import {comoInstalar, instalado, instalarPeloNavegador, usePodeInstalar, LOJA_APPLE, LOJA_PLAY, ehIos} from '../instalar.ts';
 import {CHAVE_GRADE, DIAS_LONGOS, proximaAula, textoFalta, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
-import {detalhesDe, listarEventos, resumoDe, type Resumo} from '../conta.ts';
+import {contaDisponivel, entrarComGoogle, listarEventos, resumoDe, useConta, type Resumo} from '../conta.ts';
 import {cardapioAgora} from '../../shared/cardapio.ts';
 import {idDaSala, lembrarSala, salaDoDetalhe, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {tipoDoLugar} from './AvaliarLugar.tsx';
@@ -48,22 +49,12 @@ function useAgora(ms = 30000): Date {
    desce até a alça. Visto uma vez, não volta na
    mesma sessão; "Agora não" na instalação guarda por 7 dias. */
 
-interface PedidoInstalar extends Event { prompt(): Promise<void>; userChoice: Promise<{outcome: string}> }
-let pedidoInstalar: PedidoInstalar | null = null;
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedidoInstalar = e as PedidoInstalar; dispatchEvent(new Event('fcte-instalavel')); });
-addEventListener('appinstalled', () => { pedidoInstalar = null; dispatchEvent(new Event('fcte-instalavel')); });
-const instalado = () => matchMedia('(display-mode: standalone)').matches || (navigator as {standalone?: boolean}).standalone === true;
-const ehIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
-const CHAVE_INSTALAR = 'fcte-instalar-adiado';
-
+/* (08/12) O convite para instalar volta toda sessão até o app estar instalado (antes, "Agora
+   não" calava por 7 dias). Junto vêm: entrar com o Google (sem conta), o perfil do RU e os
+   eventos que a pessoa curte (se ainda não fez), e a grade só para aluno e professor. */
 function useInstalavel(): boolean {
-  const [pode, setPode] = useState(() => Boolean(pedidoInstalar));
-  useEffect(() => { const f = () => setPode(Boolean(pedidoInstalar)); addEventListener('fcte-instalavel', f); return () => removeEventListener('fcte-instalavel', f); }, []);
-  if (instalado()) return false;
-  let adiado = 0;
-  try { adiado = Number(localStorage.getItem(CHAVE_INSTALAR)) || 0; } catch { /* ok */ }
-  if (Date.now() - adiado < 7 * 864e5) return false;
-  return pode || ehIos();
+  usePodeInstalar();   // re-renderiza quando o navegador libera a instalação
+  return !instalado();
 }
 
 const visto = (id: string) => { try { return sessionStorage.getItem(`fcte-recado-${id}`) === '1'; } catch { return false; } };
@@ -87,49 +78,75 @@ function resumoDoCartao(t: string): string {
   return frase.length <= 110 ? frase : `${frase.slice(0, 107).replace(/\s+\S*$/, '')}…`;
 }
 
+/* (08/12) A recomendação varia: junta o que há de real agora (cartão proativo, eventos dos
+   próximos dias, RU aberto ou abrindo) e mostra um por visita, em rodízio. Antes vinha sempre o
+   primeiro que existisse, e quase sempre era o RU. */
+const CHAVE_RODIZIO = 'fcte-recomenda-vez';
 function useRecomendacao(): Recomendacao {
-  const [rec, setRec] = useState<Recomendacao | null>(null);
+  const [opcoesProntas, setOpcoes] = useState<Recomendacao[]>([]);
+  const [vezAgora, setVez] = useState(0);
   useEffect(() => {
     let vivo = true;
     (async () => {
       const agora = new Date();
-      // 1º) o cartão proativo do RUmo (hora + dia + perfil, com fonte; #65). Dispensado, só amanhã.
-      const cartao = await cartaoProativo();
-      if (cartao && vivo) {
+      const rotulo = `Recomendação ${guia().do}`;
+      const opcoes: Recomendacao[] = [];
+      const [cartao, evs, d] = await Promise.all([
+        cartaoProativo().catch(() => null),
+        listarEventos().catch(() => []),
+        cardapioAgora<{data: string; refeicao: {nome: string; inicio: string; fim: string}; situacao?: {estado: string}; cardapio?: {itens?: {nome: string; categoria?: string}[]}}>().catch(() => null),
+      ]);
+      if (cartao) {
         const tela = telaDaAcao(cartao.acao_sugerida?.rota);
         // No cartão vai só a primeira frase (a fonte e o resto ficam na conversa): o cartão não pode cobrir o mapa.
-        setRec({rotulo: `Recomendação ${guia().do}`, titulo: cartao.titulo, texto: resumoDoCartao(semCitacoes(cartao.mensagem)),
+        opcoes.push({rotulo, titulo: cartao.titulo, texto: resumoDoCartao(semCitacoes(cartao.mensagem)),
           ir: tela && cartao.acao_sugerida ? {rotulo: cartao.acao_sugerida.rotulo, tela} : undefined, chave: cartao.chave_dispensa});
-        return;
       }
+      // eventos dos próximos 7 dias (os que batem com os interesses primeiro), até dois
+      const interesses = ler<string[]>(CHAVES.interesses, []);
+      const hoje = diaLocal(agora), amanha = diaLocal(new Date(Date.now() + 864e5));
+      const proximos = evs.filter((x) => new Date(x.fim || x.inicio) > agora && new Date(x.inicio).getTime() - agora.getTime() < 7 * 864e5)
+        .sort((x, y) => Number(!x.temas?.some((t) => interesses.includes(t))) - Number(!y.temas?.some((t) => interesses.includes(t))) || x.inicio.localeCompare(y.inicio))
+        .slice(0, 2);
+      for (const e of proximos) {
+        const dia = diaLocal(new Date(e.inicio));
+        const qual = dia === hoje ? 'Hoje' : dia === amanha ? 'Amanhã' : new Date(e.inicio).toLocaleDateString('pt-BR', {timeZone: ZONA, weekday: 'long'}).replace(/^./, (c) => c.toUpperCase());
+        opcoes.push({rotulo, titulo: e.titulo, texto: `${qual}${'sigaa' in e && e.sigaa?.semHora ? '' : `, ${horaLocal(e.inicio)}`}${e.local ? ` · ${e.local}` : ''}`, ir: {rotulo: 'Ver evento', tela: `eventos/${e.id}`}});
+      }
+      if (d) {
+        const m = agora.getHours() * 60 + agora.getMinutes();
+        const prato = d.cardapio?.itens?.find((i) => /prote|principal/i.test(i.categoria || ''))?.nome;
+        const aberto = d.situacao?.estado === 'aberto';
+        const logo = d.data === diaLocal(agora) && minDoDia(d.refeicao.inicio) - m > 0 && minDoDia(d.refeicao.inicio) - m <= 75;
+        if (aberto || logo) opcoes.push({rotulo, titulo: aberto ? `${d.refeicao.nome} no RU até ${d.refeicao.fim}` : `${d.refeicao.nome} no RU às ${d.refeicao.inicio}`,
+          texto: prato ? `Hoje tem ${prato}.` : 'Quer ver o cardápio?', ir: {rotulo: 'Ver cardápio', tela: 'ru'}});
+      }
+      // dicas do que o app faz e o que falta personalizar entram no rodízio junto
+      {
+        if (!ler<{feito?: boolean} | null>(CHAVES.ru, null)?.feito) opcoes.push({rotulo, titulo: 'Monte seu prato do RU', texto: 'Aviso quando o cardápio for a sua cara.', ir: {rotulo: 'Montar meu prato', tela: 'ru/entrevista'}});
+        if (!ler<string[]>(CHAVES.interesses, []).length) opcoes.push({rotulo, titulo: 'Eventos do seu jeito', texto: 'Escolha os temas que você curte.', ir: {rotulo: 'Escolher temas', tela: 'eventos/interesses'}});
+        opcoes.push(
+          {rotulo, titulo: 'Sala livre perto de você', texto: 'É só me perguntar.', ir: {rotulo: 'Perguntar', tela: 'milton'}},
+          {rotulo, titulo: 'Eventos da semana', texto: 'Palestras, editais e festas.', ir: {rotulo: 'Ver eventos', tela: 'eventos'}},
+          {rotulo, titulo: 'Avalie um lugar', texto: 'Sua nota ajuda a turma.', ir: {rotulo: 'Avaliar', tela: 'avaliar'}},
+        );
+      }
+      let vez = 0;
+      try { vez = Number(sessionStorage.getItem(CHAVE_RODIZIO) ?? localStorage.getItem(CHAVE_RODIZIO)) || 0; } catch { /* ok */ }
       try {
-        const evs = await listarEventos();
-        const hoje = diaLocal(agora), amanha = diaLocal(new Date(Date.now() + 864e5));
-        const e = evs.find((x) => new Date(x.fim || x.inicio) > agora && [hoje, amanha].includes(diaLocal(new Date(x.inicio))));
-        if (e && vivo) {
-          const qual = diaLocal(new Date(e.inicio)) === hoje ? 'Hoje' : 'Amanhã';
-          setRec({rotulo: `Recomendação ${guia().do}`, titulo: e.titulo, texto: `${qual}${'sigaa' in e && e.sigaa?.semHora ? '' : `, ${horaLocal(e.inicio)}`}${e.local ? ` · ${e.local}` : ''}`, ir: {rotulo: 'Ver evento', tela: `eventos/${e.id}`}});
-          return;
-        }
-      } catch { /* sem eventos (offline ou sem Supabase): segue */ }
-      try {
-        const d = await cardapioAgora<{data: string; refeicao: {nome: string; inicio: string; fim: string}; situacao?: {estado: string}; cardapio?: {itens?: {nome: string; categoria?: string}[]}}>();
-        if (d) {
-          const m = agora.getHours() * 60 + agora.getMinutes();
-          const prato = d.cardapio?.itens?.find((i) => /prote|principal/i.test(i.categoria || ''))?.nome;
-          const aberto = d.situacao?.estado === 'aberto';
-          const logo = d.data === diaLocal(agora) && minDoDia(d.refeicao.inicio) - m > 0 && minDoDia(d.refeicao.inicio) - m <= 75;
-          if ((aberto || logo) && vivo) {
-            setRec({rotulo: `Recomendação ${guia().do}`, titulo: aberto ? `${d.refeicao.nome} no RU até ${d.refeicao.fim}` : `${d.refeicao.nome} no RU às ${d.refeicao.inicio}`,
-              texto: prato ? `Hoje tem ${prato}.` : 'Quer ver o cardápio?', ir: {rotulo: 'Ver cardápio', tela: 'ru'}});
-            return;
-          }
-        }
-      } catch { /* offline */ }
-      if (vivo) setRec(null);
+        if (sessionStorage.getItem(CHAVE_RODIZIO) === null) { vez = (Number(localStorage.getItem(CHAVE_RODIZIO)) || 0) + 1; localStorage.setItem(CHAVE_RODIZIO, String(vez)); sessionStorage.setItem(CHAVE_RODIZIO, String(vez)); }
+      } catch { /* ok */ }
+      if (vivo) { setOpcoes(opcoes); setVez(vez); }
     })();
     return () => { vivo = false; };
   }, []);
+  // (08/12) troca sozinha a cada 12 s (a mesma recomendação parada parecia que só havia o RU)
+  useEffect(() => {
+    if (opcoesProntas.length < 2) return;
+    const t = setInterval(() => setVez((v) => v + 1), 12000);
+    return () => clearInterval(t);
+  }, [opcoesProntas.length]);
+  const rec = opcoesProntas.length ? opcoesProntas[vezAgora % opcoesProntas.length] : null;
   const h = new Date().getHours();
   return rec || {rotulo: h < 5 ? 'Boa noite!' : h < 12 ? 'Bom dia!' : h < 18 ? 'Boa tarde!' : 'Boa noite!', titulo: 'Pode me perguntar qualquer coisa', texto: 'Lugares, cardápio do RU, eventos, disciplinas e ônibus.'};
 }
@@ -139,6 +156,11 @@ function MiltonRecados() {
   const agora = useAgora();
   const [grade] = useGuardado<AulaGrade[]>(CHAVE_GRADE, []);
   const instalavel = useInstalavel();
+  const podeInstalar = usePodeInstalar();
+  const {usuario, carregando} = useConta();
+  const publico = ler<string>(CHAVES.publico, '');
+  const ruFeito = Boolean(ler<{feito?: boolean} | null>(CHAVES.ru, null)?.feito);
+  const [interesses] = useGuardado<string[]>(CHAVES.interesses, []);
   const rec = useRecomendacao();
   const [saiu, setSaiu] = useState<Set<string>>(() => new Set());
   const [saindo, setSaindo] = useState(false);
@@ -158,16 +180,29 @@ function MiltonRecados() {
   } else if (prox) {
     recados.push({id: 'aula-depois', rotulo: `${oi}!`, titulo: `${prox.aula.nome} ${prox.hoje ? 'mais tarde' : `na ${DIAS_LONGOS[prox.dia]}`}`, texto: `Às ${prox.aula.inicio}${prox.aula.local ? `, ${prox.aula.local}` : ''}. Eu te lembro aqui.`});
   }
-  if (!grade.length) {
+  if (!grade.length && publico !== 'externo') {
     recados.push({id: 'grade', rotulo: `${oi}! Sou ${g.o}`, titulo: 'Me conta sua grade?', texto: 'Eu mostro a próxima aula aqui, com a rota pronta.',
       acoes: <Botao onClick={() => irPara('grade')}>Contar a grade</Botao>});
   }
+  if (contaDisponivel && !usuario && !carregando) {
+    recados.push({id: 'conta', rotulo: `Dica ${g.do}`, titulo: 'Entra com o Google?', texto: 'Salva sua grade e avaliações em qualquer aparelho.',
+      acoes: <Botao onClick={() => { void entrarComGoogle().catch(() => {}); }}>Entrar com o Google</Botao>, humor: 'feliz'});
+  }
   if (instalavel) {
-    const adiar = () => { try { localStorage.setItem(CHAVE_INSTALAR, String(Date.now())); } catch { /* ok */ } };
-    recados.push({id: 'instalar', rotulo: `Dica ${g.do}`, titulo: 'Me leva no seu celular?',
-      texto: pedidoInstalar ? 'Instala o app: abre direto no mapa, mais rápido e até sem internet.' : 'No Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".',
-      acoes: pedidoInstalar ? <Botao onClick={async () => { const p = pedidoInstalar; if (!p) return; await p.prompt(); const r = await p.userChoice; if (r.outcome !== 'accepted') adiar(); pedidoInstalar = null; dispatchEvent(new Event('fcte-instalavel')); }}>Instalar o app</Botao> : undefined,
+    const loja = ehIos() ? LOJA_APPLE : LOJA_PLAY;
+    recados.push({id: 'instalar', rotulo: `Dica ${g.do}`, titulo: 'Baixa o app?',
+      texto: loja || podeInstalar ? 'Abre direto no mapa e funciona sem internet.' : comoInstalar(),
+      acoes: loja ? <Botao onClick={() => { location.href = loja; }}>{ehIos() ? 'Abrir na App Store' : 'Abrir na Play Store'}</Botao>
+        : podeInstalar ? <Botao onClick={() => { void instalarPeloNavegador(); }}>Instalar o app</Botao> : undefined,
       humor: 'feliz'});
+  }
+  if (!ruFeito) {
+    recados.push({id: 'ru-perfil', rotulo: `Dica ${g.do}`, titulo: 'Monte seu prato do RU', texto: 'Aviso quando o cardápio for a sua cara.',
+      acoes: <Botao onClick={() => irPara('ru/entrevista')}>Montar meu prato</Botao>});
+  }
+  if (!interesses.length) {
+    recados.push({id: 'eventos-interesses', rotulo: `Dica ${g.do}`, titulo: 'Que eventos você curte?', texto: 'Escolha os temas e eu separo pra você.',
+      acoes: <Botao onClick={() => irPara('eventos/interesses')}>Escolher temas</Botao>});
   }
   // Por último, a recomendação, que fica (o X tira até a próxima visita).
   recados.push({id: 'recomenda', fixo: true, fechavel: true, rotulo: rec.rotulo, titulo: rec.titulo, texto: rec.texto,
@@ -178,8 +213,7 @@ function MiltonRecados() {
   // A folha acompanha: entra um recado, sai um recado.
   useEffect(() => { folhaMudou(); }, [atual?.id]);
 
-  const tirar = (id: string, adiarInstalar = false) => {
-    if (adiarInstalar) { try { localStorage.setItem(CHAVE_INSTALAR, String(Date.now())); } catch { /* ok */ } }
+  const tirar = (id: string) => {
     setSaindo(true);
     if (id === 'recomenda' && rec.chave) dispensarCartao(rec.chave);
     setTimeout(() => { marcarVisto(id); setSaiu((s) => new Set(s).add(id)); setSaindo(false); }, 420);
@@ -195,10 +229,10 @@ function MiltonRecados() {
 
   if (!atual) return null;
   return (
-    <section key={atual.id} className={`milton-cartao milton-cartao--${atual.id} ${saindo ? 'saindo' : ''} ${segurando ? 'segurando' : ''}`} aria-label={`Recado ${g.do}`} aria-live="polite"
+    <section key={atual.id === 'recomenda' ? `recomenda-${atual.titulo}` : atual.id} className={`milton-cartao milton-cartao--${atual.id} ${saindo ? 'saindo' : ''} ${segurando ? 'segurando' : ''}`} aria-label={`Recado ${g.do}`} aria-live="polite"
       onPointerEnter={() => setSegurando(true)} onPointerLeave={() => setSegurando(false)} onFocus={() => setSegurando(true)} onBlur={() => setSegurando(false)}>
       <button type="button" className="milton-cartao-corpo" aria-label={`Conversar ${g.com}`} onClick={() => irPara('milton')}>
-        <Milton tamanho={96} humor={atual.humor || 'neutro'} gesto="acenar" global />
+        <Milton tamanho={72} humor={atual.humor || 'neutro'} gesto="acenar" global />
       </button>
       <div className="milton-cartao-balao">
         <small className="milton-cartao-rotulo">{atual.rotulo}</small>
@@ -213,7 +247,7 @@ function MiltonRecados() {
           </div>
         )}
       </div>
-      {(!atual.fixo || atual.fechavel) && <button type="button" className="milton-cartao-fechar" aria-label="Fechar recado" onClick={() => tirar(atual.id, atual.id === 'instalar')}>
+      {(!atual.fixo || atual.fechavel) && <button type="button" className="milton-cartao-fechar" aria-label="Fechar recado" onClick={() => tirar(atual.id)}>
         <Icone nome="acoes/fechar" tamanho={18} />
       </button>}
       {!atual.fixo && <span className="milton-cartao-tempo" style={{animationDuration: `${DURA}ms`}} aria-hidden="true" />}
@@ -267,45 +301,38 @@ function DetalheExtra({sala}: {sala: SalaAberta}) {
   const id = idDaSala(sala);
   const tipo = tipoDoLugar(sala);
   const [resumo, setResumo] = useState<Resumo | null>(null);
-  const [marcas, setMarcas] = useState<{marca: string; vezes: number}[]>([]);
-  const [comentario, setComentario] = useState('');
   const [fotos, setFotos] = useState<FotoSala[]>([]);
   const [pronto, setPronto] = useState(false);
   useEffect(() => {
     let vivo = true;
-    setResumo(null); setMarcas([]); setComentario(''); setFotos([]); setPronto(false);
-    void Promise.all([resumoDe(tipo.alvo, id), detalhesDe(tipo.alvo, id).catch(() => ({marcas: [], recentes: []})), fotosDaSala(sala)]).then(([r, d, f]) => {
+    setResumo(null); setFotos([]); setPronto(false);
+    void Promise.all([resumoDe(tipo.alvo, id), fotosDaSala(sala)]).then(([r, f]) => {
       if (!vivo) return;
-      setResumo(r); setMarcas(d.marcas.slice(0, 3)); setComentario(d.recentes.find((x) => x.comentario?.trim())?.comentario.trim() || ''); setFotos(f); setPronto(true);
+      setResumo(r); setFotos(f); setPronto(true);
     });
     return () => { vivo = false; };
   }, [tipo.alvo, id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const ir = (tela: string) => { lembrarSala(sala); irPara(tela); };
   const todas = () => ir(tipo.alvo === 'sala' ? `sala/${id}` : `local/${id}`);
   const tem = Boolean(resumo && resumo.total > 0 && resumo.nota !== null);
-  if (!pronto) return <div className="sala-resumo sala-resumo--carregando" aria-busy="true"><i /><i /></div>;
+  // (08/12) Uma linha, como a nota da ficha do prédio: estrelas, total, "Avaliar" e "Foto";
+  // as fotos (se houver) numa fileira logo abaixo.
+  const nota = tem ? resumo!.nota! : 0;
+  const n = nota.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
   return (
-    <section className="sala-resumo" aria-label="Avaliações e fotos">
-      {tem ? (
-        <button type="button" className="sala-resumo-topo" onClick={todas}>
-          <span className="sala-resumo-nota"><Icone nome="acoes/estrela" tamanho={18} /><strong>{resumo!.nota!.toLocaleString('pt-BR', {maximumFractionDigits: 1})}</strong></span>
-          <span className="sala-resumo-total">{resumo!.total} {resumo!.total === 1 ? 'avaliação' : 'avaliações'}{fotos.length ? ` · ${fotos.length} ${fotos.length === 1 ? 'foto' : 'fotos'}` : ''}</span>
-          <span className="sala-resumo-ver">Ver todas<Icone nome="acoes/avancar" tamanho={16} /></span>
-        </button>
-      ) : (
-        <p className="sala-resumo-vazio"><Icone nome="acoes/estrela" tamanho={18} />Ninguém avaliou {tipo.alvo === 'sala' ? 'esta sala' : 'este lugar'} ainda.{fotos.length ? ` ${fotos.length} ${fotos.length === 1 ? 'foto' : 'fotos'}.` : ''}</p>
-      )}
-      {marcas.length > 0 && <div className="sala-resumo-marcas">{marcas.map((m) => <span key={m.marca} className="etiqueta etiqueta--sutil">{m.marca}</span>)}</div>}
-      {comentario && <q className="sala-resumo-comentario">{comentario.length > 120 ? `${comentario.slice(0, 118)}…` : comentario}</q>}
+    <section className="sala-nota" aria-label="Avaliações e fotos" aria-busy={!pronto}>
+      {tem && <strong className="lugar-nota-num">{n}</strong>}
+      <span className="lugar-estrelas" role="img" aria-label={tem ? `${n} de 5 estrelas` : 'Sem avaliações'}>
+        {Array.from({length: 5}, (_, i) => <i key={i} className="lugar-estrela" style={{'--cheio': `${Math.round(Math.max(0, Math.min(1, nota - i)) * 100)}%`} as React.CSSProperties} />)}
+      </span>
+      {tem ? <button type="button" className="sala-nota-acao sala-nota-acao--total" onClick={todas}>({resumo!.total})</button> : <span>{pronto ? 'Sem avaliações ainda' : 'Carregando…'}</span>}
+      <button type="button" className="sala-nota-acao" onClick={() => ir(`avaliar/lugar/${id}`)}>Avaliar</button>
+      <button type="button" className="sala-nota-acao" onClick={() => ir(`avaliar/foto-sala/${id}`)}>Foto</button>
       {fotos.length > 0 && (
-        <div className="sala-resumo-fotos">
-          {fotos.map((f, i) => <button key={f.url} type="button" className="sala-resumo-foto" style={{animationDelay: `${i * 40}ms`}} onClick={todas} aria-label={`Foto ${i + 1}`}><img src={f.url} alt="" loading="lazy" /></button>)}
+        <div className="sala-nota-fotos">
+          {fotos.map((f, i) => <button key={f.url} type="button" onClick={todas} aria-label={`Foto ${i + 1}`}><img src={f.url} alt="" loading="lazy" /></button>)}
         </div>
       )}
-      <div className="sala-resumo-acoes">
-        <Botao tipo="secundario" onClick={() => ir(`avaliar/lugar/${id}`)}><Icone nome="acoes/estrela" tamanho={18} />{tem ? 'Avaliar também' : 'Avaliar primeiro'}</Botao>
-        <Botao tipo="secundario" onClick={() => ir(`avaliar/foto-sala/${id}`)}><Icone nome="acoes/camera" tamanho={18} />Tirar foto</Botao>
-      </div>
     </section>
   );
 }

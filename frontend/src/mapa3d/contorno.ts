@@ -50,13 +50,14 @@ interface Opcoes {
 
 function materialContorno({px = 1.4, maximo = .5, tempo, cor = COR_CONTORNO}: Opcoes): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    side: THREE.BackSide, fog: true,
+    side: THREE.BackSide, fog: true, clipping: true,   // corte da maquete (recorte.ts)
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {uCor: {value: new THREE.Color(cor)}, uPx: {value: px}, uMax: {value: maximo}, uTempo: {value: 0}}]),
     // uniformes compartilhados entram depois do merge (o merge clona os valores)
     vertexShader: `
       attribute vec3 normalContorno;
       uniform float uPx; uniform float uMax; uniform float uPixel; uniform float uTempo;
       #include <fog_pars_vertex>
+      #include <clipping_planes_pars_vertex>
       void main() {
         vec3 p = position;
         ${tempo ? '#ifdef USE_INSTANCING' + VENTO + '\n#endif' : ''}
@@ -71,12 +72,15 @@ function materialContorno({px = 1.4, maximo = .5, tempo, cor = COR_CONTORNO}: Op
         mundo.xyz += n * min(uMax, d * uPixel * uPx);
         vec4 mvPosition = viewMatrix * mundo;
         gl_Position = projectionMatrix * mvPosition;
+        #include <clipping_planes_vertex>
         #include <fog_vertex>
       }`,
     fragmentShader: `
       uniform vec3 uCor;
       #include <fog_pars_fragment>
+      #include <clipping_planes_pars_fragment>
       void main() {
+        #include <clipping_planes_fragment>
         gl_FragColor = vec4(uCor, 1.0);
         #include <colorspace_fragment>
         #include <fog_fragment>

@@ -95,7 +95,8 @@ const CLASSES = [
   {cod: 45, custo: 4.0},    // mata
   {cod: 60, custo: 1.5},    // brita
   {cod: 80, custo: 1.6},    // estacionamento, praça
-  {cod: 110, custo: 2.0},   // rua (atravessar é permitido, andar por ela não compensa)
+  {cod: 110, custo: 3.2},   // rua: atravessar pode; andar por ela, não (08/12: com 2,0 a rota seguia
+                            // a rua em vez da calçada ou do gramado ao lado)
   {cod: 130, custo: 3.5},   // rodovia: só se não houver outro jeito
   {cod: 150, custo: 1.0},   // calçada, caminho de pedestre
   {cod: 200, custo: 1.0},   // dentro do prédio: corredor, hall, pátio, escada

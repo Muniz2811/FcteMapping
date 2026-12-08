@@ -358,6 +358,9 @@ body.app-tela-aberta .cl-chip, body.navegando .cl-chip { visibility:hidden; }
   .cp-grip:focus-visible { outline:none; }
   .cp-grip:focus-visible span { box-shadow:var(--foco); }
   body.folha-recolhida .cp-sheet-body { visibility:hidden; }
+  /* início sem nada a mostrar (shared/folha-inicio.ts): a folha some atrás das abas */
+  body.folha-vazia .cp-sheet:has(#v-inicio:not([hidden])) { background:transparent; border-color:transparent; box-shadow:none; pointer-events:none; }
+  body.folha-vazia .cp-sheet:has(#v-inicio:not([hidden])) > * { visibility:hidden; }
 }
 
 /* ---------------------------------------------------------------- fora da vista do aluno (28/11)
@@ -369,6 +372,9 @@ html:not([data-dev]) .cp-ferramentas:has(> #config:only-child) { display:none !i
 /* Interior aberto ("Ver por dentro"): os atalhos e o chip do tempo saem para os nomes das salas
    e o seletor de andar ficarem livres. */
 body.interior-aberto .cp-quick, body.interior-aberto .cl-chip { display:none !important; }
+/* (08/12) seletor do prédio na tela (também com a ficha aberta, antes de entrar): nada entre a
+   busca e ele, para não pular de lugar ao trocar de andar */
+body:has(#dentro:not([hidden])) :is(.cp-quick, .cl-chip, .hoje-cartao) { display:none !important; }
 
 /* ---------------------------------------------------------------- prédio aberto (28/11)
    Cabeçalho discreto (voltar, nome e andar) e o seletor de andar como uma pilha de lajes em
@@ -413,6 +419,10 @@ body.interior-aberto .cp-quick, body.interior-aberto .cl-chip { display:none !im
 .cp-floors.trocou button[aria-pressed=true] .laje i { animation:laje-pula .5s cubic-bezier(.3,1.6,.5,1); }
 @keyframes laje-pula { 0% { transform:translateY(4px) rotateX(58deg) rotateZ(45deg); } 100% { transform:translateY(-5px) rotateX(58deg) rotateZ(45deg); } }
 .cp-floors button:active .laje i { transform:translateY(1px) rotateX(58deg) rotateZ(45deg); }
+.laje--fora { color:var(--cor-texto-secundario); }
+.laje--fora svg { transition:transform .35s cubic-bezier(.3,1.5,.5,1), color .25s; }
+.cp-floors button[aria-pressed=true] .laje--fora { color:var(--aba-mapa); }
+.cp-floors button[aria-pressed=true] .laje--fora svg { transform:translateY(-3px) scale(1.08); }
 @media (min-width:900px) { .cp-floors { left:428px; top:76px; } }
 @media (prefers-reduced-motion: reduce) { .laje i, .cp-floors, .cp-inside { transition:none; animation:none !important; } }
 .cp-ver-passos { justify-self:start; align-self:flex-start; padding:6px 0; border:0; background:none; color:var(--cor-texto-link, var(--aba-mapa)); font:600 14px/20px var(--fonte-titulo); cursor:pointer; }
@@ -443,6 +453,9 @@ body.interior-aberto .cp-quick, body.interior-aberto .cl-chip { display:none !im
 .gibi, .hoje-cartao, .cp-search {
   border:1px solid var(--gibi-borda) !important; box-shadow:var(--gibi-sombra) !important;
 }
+/* (08/12) busca e cartão do dia: sem a sombra dura de baixo (lia como uma borda cinza), só a suave */
+.hoje-cartao, .cp-search { box-shadow:0 6px 18px rgb(74 51 38 / .1) !important; }
+:root[data-theme=dark] .hoje-cartao, :root[data-theme=dark] .cp-search { box-shadow:0 6px 18px rgb(0 0 0 / .35) !important; }
 
 /* tempo e RU num cartão só, logo abaixo da busca */
 .hoje-cartao {
@@ -659,3 +672,95 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 @media (prefers-reduced-motion: reduce) { .hoje-cartao .ru-cartao.hoje-troca { animation:none; } }
 .hoje-cartao .evento-cartao .ru-cartao-prato img { width:30px; height:30px; }
 .hoje-cartao .ru-cartao[hidden] { display:none; }
+
+/* ---------------------------------------------------------------- ficha de prédio (08/12)
+   Como num app de mapa: nome, estrelas e tipo; uma fileira de ações redondas com o rótulo
+   embaixo ("Como chegar" cheio, as outras claras); a fala do Milton; a prévia da rota já
+   desenhada no mapa; e as características em linhas com ícone (navegar.ts, fichaDeLugar).
+   (08/12) A ficha de sala usa o mesmo desenho (data-tipo=sala). */
+#v-detalhe:not([data-tipo=predio]) :is(#d-lugar, #d-lugar-nota) { display:none !important; }
+.cp-destino-acoes #d-rota .ic-rota { display:none; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]):not([hidden]) { display:flex; flex-direction:row; flex-wrap:wrap; align-items:flex-start; column-gap:4px; row-gap:12px; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > * { flex:0 0 100%; min-width:0; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > .cp-view-head { order:0; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > .cp-destino { order:1; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > #d-lugar-nota { order:2; margin-top:-8px; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > :is(.cp-destino-acoes, #d-mais) { display:contents; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > #d-dica { order:4; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > #d-lugar { order:5; }
+#v-detalhe[data-tipo=predio] > #detalhe-extra { order:6; }
+/* (08/12) sala: a nota (estrelas, Avaliar, Foto) logo abaixo do nome, como no prédio */
+#v-detalhe[data-tipo=sala] > #detalhe-extra { order:2; margin-top:-8px; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar) {
+  order:3; flex:1 1 0; min-width:56px; max-width:88px; display:flex; flex-direction:column; align-items:center; gap:6px;
+  min-height:0; padding:0; border:0 !important; background:none !important; box-shadow:none; color:var(--aba-mapa);
+  font:600 12px/15px var(--fonte); text-align:center; white-space:normal;
+}
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar)[hidden] { display:none; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar) > :is(svg, img) {
+  box-sizing:border-box; width:48px; height:48px; padding:12px; border-radius:50%;
+  background:color-mix(in srgb, var(--aba-mapa) 14%, var(--cor-fundo-superficie)); color:var(--aba-mapa);
+}
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota .ic-rota { display:block; background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota { color:var(--cor-acao-fundo); }
+:root[data-theme=dark] #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar) { color:var(--cor-texto-primario); }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-compartilhar .rotulo::after { content:''; }
+
+.lugar-nota { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; font:400 14px/20px var(--fonte); color:var(--cor-texto-secundario); }
+.lugar-nota-num { font:600 14px/20px var(--fonte); color:var(--cor-texto-primario); }
+.lugar-estrelas { display:inline-flex; gap:1px; }
+.lugar-estrela { position:relative; width:14px; height:14px; background:color-mix(in srgb, var(--cor-texto-secundario) 30%, transparent);
+  clip-path:polygon(50% 0, 61.5% 35%, 98% 35.5%, 68.5% 57.5%, 79.5% 92%, 50% 71%, 20.5% 92%, 31.5% 57.5%, 2% 35.5%, 38.5% 35%); }
+.lugar-estrela::after { content:''; position:absolute; inset:0 auto 0 0; width:var(--cheio, 0%); background:#f2b430; }
+.lugar-tipo { display:inline-flex; align-items:center; gap:4px; }
+.lugar-tipo::before { content:'·'; margin-right:4px; }
+.lugar-acesso { display:inline-flex; color:#2f6fb5; }
+.lugar-acesso svg { width:16px; height:16px; }
+
+.lugar { display:grid; gap:10px; }
+.lugar-rota { display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; border-radius:16px; cursor:pointer; text-align:left;
+  border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
+.lugar-rota-ico { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:50%; background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
+.lugar-rota-ico svg { width:20px; height:20px; }
+.lugar-rota-txt { flex:1; display:grid; min-width:0; }
+.lugar-rota-txt strong { font:600 16px/21px var(--fonte-titulo); }
+.lugar-rota-txt small { font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
+.lugar-rota > svg:last-child { flex:none; width:18px; height:18px; color:var(--cor-texto-secundario); }
+.lugar-rota[aria-busy=true] .lugar-rota-ico { animation:respira 1.2s ease-in-out infinite; }
+.lugar-info { list-style:none; margin:0; padding:4px 0 0; border-top:1px solid var(--cor-borda-suave); display:grid; }
+.lugar-info li { display:flex; align-items:center; gap:14px; padding:10px 2px; font:400 15px/21px var(--fonte); color:var(--cor-texto-primario); }
+.lugar-info li + li { border-top:1px solid color-mix(in srgb, var(--cor-borda-suave) 60%, transparent); }
+.lugar-info li > svg { flex:none; width:22px; height:22px; color:var(--aba-mapa); }
+@media (prefers-reduced-motion: reduce) { .lugar-rota[aria-busy=true] .lugar-rota-ico { animation:none; } }
+/* rótulos das ações redondas inteiros, em até duas linhas */
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar) .rotulo { white-space:normal; overflow:visible; text-overflow:clip; max-width:100%; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar) { overflow:visible; max-width:none; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar) .rotulo { overflow-wrap:normal; word-break:normal; line-height:15px; }
+/* (08/12) Seletor do prédio compacto no celular: uma pílula só, numa linha, com texto
+   (voltar · nome · Fora/Térreo/Superior). As lajes em 3D ocupavam meia tela de altura. */
+@media (max-width:899px) {
+  .cp-inside { gap:4px; padding:3px; border-radius:999px; min-width:0; }
+  .cp-inside-back { width:30px; height:30px; }
+  .cp-inside-back svg { width:18px; height:18px; }
+  .cp-inside-name { font-size:14px; line-height:16px; }
+  .cp-floors { gap:0; padding:2px; border-radius:999px; }
+  .cp-floors button { width:auto; padding:5px 10px; border-radius:999px; display:block; font:600 12px/16px var(--fonte-titulo); transition:background .2s, color .2s; }
+  .cp-floors .laje { display:none; }
+  .cp-floors button[aria-pressed=true] { background:var(--aba-mapa); color:var(--cor-acao-texto, #fff); }
+}
+
+/* (08/12) nota da sala numa linha, como a do prédio: estrelas, total e os links Avaliar e Foto */
+.sala-nota { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; font:400 14px/20px var(--fonte); color:var(--cor-texto-secundario); }
+.sala-nota-acao { border:0; background:none; padding:0; font:600 14px/20px var(--fonte); color:var(--aba-mapa); cursor:pointer; }
+.sala-nota-acao::before { content:'·'; margin-right:8px; color:var(--cor-texto-secundario); font-weight:400; }
+.sala-nota-fotos { display:flex; gap:6px; flex:0 0 100%; overflow-x:auto; padding-top:4px; }
+.sala-nota-fotos img { width:96px; height:72px; object-fit:cover; border-radius:12px; display:block; }
+.sala-nota-fotos button { border:0; padding:0; background:none; flex:none; }
+
+/* (08/12) a busca com o rosto do Milton no lugar da lupa (navegar.ts, dicaDaBusca) */
+.cp-search-milton--rosto { display:grid; place-items:center; }
+.cp-search-milton--rosto svg { width:26px; height:26px; }
+
+/* (08/12) recado do Milton baixo: título em uma linha, texto em até duas */
+.milton-cartao-balao > strong { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+.milton-cartao-texto { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }

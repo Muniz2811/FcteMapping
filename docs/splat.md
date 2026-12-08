@@ -70,6 +70,20 @@ A passada foi feita em tiles de 70 m a 7 cm/px, splat e modelo lado a lado, mais
 - **Cerrado ao sul e a oeste (T09, T10, T14, T15, T18–T20):** só vegetação e estradas de terra. Ali o splat é esparso.
 - **Transitórios, que não entram no modelo:** carros e a cor de copas floridas (amarelas).
 
+## Quadra: cobertura
+
+A quadra em obras já tem cobertura no splat. É uma abóbada clara, de telha metálica, com cerca de 37,5 × 40 m e eixo norte-sul. O beiral fica a ~7,3 m nas laterais leste e oeste e a cumeeira a ~11,2 m no meio, pelo perfil em faixas de 3 m. Quase nenhum ponto chega ao piso por baixo, então a cobertura está fechada.
+
+Ela entrou em `config/exteriores/quadra.json`: a `abobada` em 16 faixas e 18 pilares estimados a cada ~5 m (os pilares ficam sob o beiral e não aparecem no splat). O piso de jogo continua sendo o contorno da quadra no `campus.geojson`, e o canteiro de obras (`config/campus_obras.json`) continua como estava. Os tapumes que o splat mostra em volta batem com ele.
+
+## Estacionamentos, caminhos e bancos
+
+Comparei com o splat a 4–7 cm/px, desenhando cada gaussiana no tamanho dela e com um mapa de altura sobre o chão.
+
+- **Vagas e fileiras** dos estacionamentos norte, leste, da UAC e da UED: batem com as fileiras de carros do splat. As faixas pintadas (10 cm) não aparecem: no asfalto o splat fica com poucas gaussianas grandes.
+- **Caminhos de concreto** do pátio entre os contêineres e o LDTEA, e o pergolado da Praça Solar: batem a menos de ~1 m. Nada foi mexido.
+- **Bancos:** os 3 bancos da plataforma do pátio solar têm uma mancha baixa (0,3–0,9 m) a ~1 m de cada um. Os 4 de concreto sob o pergolado, a 2–5 m. Os 6 do largo do RU estão sob copas e o voo não vê embaixo delas. Os candidatos novos estão perto dos contêineres e das oficinas, mas não dá para separar banco de caixa, entulho ou vaso numa vista de cima. Nenhum banco foi criado ou movido.
+
 ## Pendências
 
 - **`osm-w1509170614`:** o telhado branco no splat fica 2 a 3 m a noroeste do contorno do OSM, e sobre o contorno a altura dá só 1,4 m. É coerente com um contorno deslocado. A estimativa automática de deslocamento (melhor sobreposição) não é confiável para prédios pequenos sob árvores, por isso nada foi movido. Conferir no local.

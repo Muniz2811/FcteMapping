@@ -1,0 +1,264 @@
+{
+  "_comentario": "Cobertura da Quadra Poliesportiva, vista no splat do voo de drone (scripts/splat_campus.py). Sem planta interna: o piso de jogo continua sendo o contorno da quadra no campus.geojson.",
+  "ancora": {
+    "lat": -15.98965,
+    "lon": -48.0443,
+    "rotacao_graus": 0
+  },
+  "_ancora": "Canto noroeste da caixa medida no splat; x para leste, y para o sul, em metros.",
+  "exterior": {
+    "observacao": "Splat: abóbada clara (telha metálica) de ~37,5 x 40 m sobre a quadra, eixo norte-sul; beiral a ~7,3 m nas laterais leste e oeste e cumeeira a ~11,2 m no meio (perfil por faixas de 3 m). Quase nenhum ponto chega ao piso por baixo: a cobertura está fechada. Os pilares não aparecem no splat (ficam sob o beiral); posições estimadas a cada ~5 m.",
+    "elementos": [
+      {
+        "tipo": "abobada",
+        "perfil": "arco",
+        "retangulo": [
+          10.5,
+          12.0,
+          48.0,
+          52.0
+        ],
+        "eixo": "x",
+        "base": 7.3,
+        "flecha": 3.9,
+        "partes": 16,
+        "espessura": 0.2,
+        "cor": "#d9dcdf"
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          10.5,
+          12.0,
+          10.9,
+          12.4
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          10.5,
+          16.95,
+          10.9,
+          17.35
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          10.5,
+          21.9,
+          10.9,
+          22.3
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          10.5,
+          26.85,
+          10.9,
+          27.25
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          10.5,
+          31.8,
+          10.9,
+          32.2
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          10.5,
+          36.75,
+          10.9,
+          37.15
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          10.5,
+          41.7,
+          10.9,
+          42.1
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          10.5,
+          46.65,
+          10.9,
+          47.05
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          10.5,
+          51.6,
+          10.9,
+          52.0
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          47.6,
+          12.0,
+          48.0,
+          12.4
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          47.6,
+          16.95,
+          48.0,
+          17.35
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          47.6,
+          21.9,
+          48.0,
+          22.3
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          47.6,
+          26.85,
+          48.0,
+          27.25
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          47.6,
+          31.8,
+          48.0,
+          32.2
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          47.6,
+          36.75,
+          48.0,
+          37.15
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          47.6,
+          41.7,
+          48.0,
+          42.1
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          47.6,
+          46.65,
+          48.0,
+          47.05
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      },
+      {
+        "tipo": "volume",
+        "parte": "pilar",
+        "retangulo": [
+          47.6,
+          51.6,
+          48.0,
+          52.0
+        ],
+        "topo": 7.3,
+        "cor": "#c9c6be",
+        "janelas": false
+      }
+    ]
+  }
+}

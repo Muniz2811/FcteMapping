@@ -17,6 +17,11 @@ interno (config/plantas/predios.json), o id dele em "predio".
   sai do mapa; o nome passa para o de fora quando ele não tem.
 - Prédio com exterior modelado (exteriores.geojson) fica com a altura do modelo
   (telhado principal), para o painel mostrar a mesma altura que se vê no 3D.
+- config/predios_splat.json acrescenta os volumes vistos só no splat do voo de drone
+  (contêineres, coberturas e galpões que faltam no OSM), com id "splat-...".
+
+Com --so-splat, só reaplica o config/predios_splat.json e as alturas fixadas no
+config/exteriores/anexos.json no --saida já gerado, sem baixar o OSM.
 """
 import argparse
 import json
@@ -38,6 +43,7 @@ POLIGONAL = RAIZ / 'config' / 'campus_poligonal.json'
 
 IDENTIFICADOS = RAIZ / 'config' / 'predios_identificados.json'
 EXTERIORES = RAIZ / 'frontend' / 'public' / 'assets' / 'data' / 'exteriores.geojson'
+PREDIOS_SPLAT = RAIZ / 'config' / 'predios_splat.json'
 # Partes do exterior que formam o volume principal (sem torres, caixas d'água e painéis).
 PARTES_CORPO = ('corpo', 'cobertura', 'laje', 'nave', 'balanco', 'auditorio', 'base')
 
@@ -216,6 +222,20 @@ def aplicar_identificados(feicoes, identificados):
     return usados
 
 
+def predios_do_splat(feicoes, caminho=PREDIOS_SPLAT):
+    """Prédios vistos só no splat do drone (scripts/splat_campus.py): entram com o retângulo
+    medido e a altura do splat. Idempotente: os "splat-..." anteriores saem antes."""
+    feicoes = [f for f in feicoes if not str(f['properties'].get('id', '')).startswith('splat-')]
+    if not caminho.exists():
+        return feicoes
+    for p in json.loads(caminho.read_text(encoding='utf-8'))['predios']:
+        feicoes.append({'type': 'Feature',
+                        'properties': {'tipo': 'predio', 'id': p['id'], 'nome': p['nome'], 'altura': p['altura'],
+                                       'andares': 1, 'fonte': 'splat do voo de drone'},
+                        'geometry': {'type': 'Polygon', 'coordinates': [p['contorno']]}})
+    return feicoes
+
+
 def alturas_dos_modelos(feicoes, caminho=EXTERIORES):
     """Altura do prédio = topo do volume principal do exterior modelado, quando há."""
     if not caminho.exists():
@@ -341,7 +361,7 @@ def gerar(dados):
                     feicoes.append({'type': 'Feature', 'properties': {'tipo': tipo, 'nome': nome},
                                     'geometry': {'type': 'LineString', 'coordinates': trecho}})
                 trecho = []
-    feicoes = recortar_caminhos_desativados(tirar_contidos(feicoes))
+    feicoes = recortar_caminhos_desativados(tirar_contidos(predios_do_splat(feicoes)))
     aplicar_identificados(feicoes, _ler_identificados())
     alturas_dos_modelos(feicoes)
     return {
@@ -360,7 +380,20 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--saida', required=True)
     ap.add_argument('--entrada', help='JSON da API do OSM já baixado (map.json)')
+    ap.add_argument('--so-splat', action='store_true', help='só reaplica config/predios_splat.json no --saida')
     args = ap.parse_args()
+    if args.so_splat:
+        geo = json.loads(Path(args.saida).read_text(encoding='utf-8'))
+        geo['features'] = predios_do_splat(geo['features'])
+        # Só as alturas fixadas no anexos.json (medidas no splat); as demais ficam como estão.
+        fixas = {a['osm']: a['altura'] for a in json.loads((RAIZ / 'config/exteriores/anexos.json').read_text(
+            encoding='utf-8'))['anexos'] if 'altura' in a}
+        for f in geo['features']:
+            if f['properties'].get('id') in fixas:
+                f['properties']['altura'] = fixas[f['properties']['id']]
+        Path(args.saida).write_text(json.dumps(geo, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        print(sum(1 for f in geo['features'] if str(f['properties'].get('id', '')).startswith('splat-')), 'prédios do splat')
+        return
     dados = json.loads(Path(args.entrada).read_text(encoding='utf-8')) if args.entrada else baixar()
     geo = gerar(dados)
     cont = {}

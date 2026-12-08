@@ -1156,6 +1156,13 @@ def gerar(osm, poligonal, base_satelite=None, conferencia=None):
         return (0 <= c < q.w and 0 <= r < q.h and desativado[r, c]
                 and not m_calcada[r, c] and not grama_manual[r, c])
 
+    # Copas medidas no splat do voo de drone (config/splat_campus.json, scripts/splat_campus.py):
+    # dentro da área que o voo cobre, valem mais que as adivinhadas pela cor do satélite.
+    splat = RAIZ / 'config' / 'splat_campus.json'
+    if splat.exists():
+        from scripts.splat_campus import conferir_arvores
+        feicoes, resumo = conferir_arvores(feicoes, json.loads(splat.read_text(encoding='utf-8')))
+        print('Árvores conferidas com o splat:', resumo)
     feicoes = limpar_arvores([f for f in feicoes if not objeto_descartado(f)])
     documento = {'type': 'FeatureCollection', 'properties': {
         'fonte': 'scripts/campus_chao.py: lote oficial (CONPLAN 2023), vias e mobiliário do OpenStreetMap, '

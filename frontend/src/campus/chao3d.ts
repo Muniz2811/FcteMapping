@@ -140,11 +140,15 @@ export function pecasDoChao(chao: Colecao): Colecao {
     if (p.tipo === 'arvore') {
       const r = Math.max(1.2, p.raio_m);
       const s = semente(c[0], c[1]);
-      const h = 2.6 + r * 1.15 + s * 1.5;     // cerrado: árvores baixas e copa larga
+      // Altura medida no splat do drone (scripts/splat_campus.py) quando há; senão, estimada
+      // pelo raio (cerrado: árvores baixas e copa larga).
+      const h = p.altura_m ? Math.max(2.2, p.altura_m) : 2.6 + r * 1.15 + s * 1.5;
       const cor = COPAS[Math.floor(s * COPAS.length)];
+      // Copa ocupa a metade de cima (até 2,2 × o raio em árvore alta), tronco até ela.
+      const baseCopa = Math.max(h * 0.45, h - 2.2 * r);
       // Tronco e uma copa (a copa de cima à parte somava mais 1.100 peças no campus).
-      add(circulo(c, 0.12 + r * 0.03, 5), 0, h * 0.5, '#6b5844', 'tronco');
-      add(circulo(c, r, 8, s), h * 0.45, h, cor, 'copa');
+      add(circulo(c, 0.12 + r * 0.03, 5), 0, baseCopa + 0.3, '#6b5844', 'tronco');
+      add(circulo(c, r, 8, s), baseCopa, h, cor, 'copa');
     } else if (p.tipo === 'carro') {
       // Carroceria, cabine e vidros; rumo = direção da frente da vaga.
       const r = p.rumo || 0;

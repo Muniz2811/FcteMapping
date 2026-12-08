@@ -1,0 +1,18 @@
+{
+ "_comentario": "Georreferência do splat do voo de drone. (x, z) do splat -> metros locais (leste, norte) a partir de 'origem': [E, N] = escala * R(rotacao) * [x, espelho * z] + deslocamento. O 'para cima' é -y, na mesma escala. Lido por scripts/splat_campus.py.",
+ "fonte": "LabLivre/FCTE, voo de drone sobre o campus, Gaussian Splatting (lablivre_voo-drone-campus_splat-completo_v2.ply, 2.983.808 gaussianas, harmônicos esféricos de grau 3), recebido em 12/2026",
+ "origem": [-48.0455, -15.9895],
+ "transformacao": {
+  "escala_m": 302.8899,
+  "rotacao_graus": -51.2551,
+  "deslocamento_m": [100.2141, -104.1595],
+  "espelho": 1
+ },
+ "metodo": "1) Três pares (centroide do contorno no campus.geojson x centro do telhado no splat): UED, UAC e LDTEA; ajuste de similaridade com resíduos de 1,1, 1,2 e 0,8 m. 2) Refinamento (Nelder-Mead) maximizando a sobreposição de todos os contornos de prédio com os telhados do splat (altura sobre o chão > 2,2 m e cor não verde): a escala mudou 1,1% e o centro andou cerca de 1 m.",
+ "pares_de_controle": [
+  {"predio": "ued", "splat_xz": [-0.442, -0.109]},
+  {"predio": "uac", "splat_xz": [-0.409, 0.261]},
+  {"predio": "ldtea", "splat_xz": [0.082, 0.082]}
+ ],
+ "erro_estimado_m": 1.5
+}

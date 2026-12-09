@@ -10,6 +10,7 @@ import type {Session, SupabaseClient} from '@supabase/supabase-js';
 import {CHAVES, gravar, ler} from './armazem.ts';
 import {CHAVE_GRADE, CHAVE_SEMESTRE_GRADE, lerGrade, type AulaGrade} from './grade.ts';
 import {eventosDoSigaa, type EventoComSigaa} from './eventos-sigaa.ts';
+import {MODO_DEMO, detalhesDemo, resumoDemo} from './demo.ts';
 
 const URL_BRUTA = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
 const CHAVE_PUBLICA = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() || '';
@@ -326,6 +327,7 @@ export async function entrarEFazer(p: Pendente): Promise<void> { await entrarCom
 export interface Resumo {total: number; nota: number | null; ultima: string | null}
 /** Resumo público (view avaliacoes_resumo): contagem, nota e data, sem autor. */
 export async function resumoDe(alvo_tipo: AlvoTipo, alvo_id: string): Promise<Resumo | null> {
+  if (MODO_DEMO) return resumoDemo(alvo_tipo, alvo_id);   // demonstração: notas de exemplo
   if (!contaDisponivel) return null;
   const c = await obterCliente();
   const {data, error} = await c.from('avaliacoes_resumo').select('total, nota, ultima').eq('alvo_tipo', alvo_tipo).eq('alvo_id', alvo_id).maybeSingle();
@@ -336,6 +338,7 @@ export async function resumoDe(alvo_tipo: AlvoTipo, alvo_id: string): Promise<Re
 export interface Recente {id: string; nota: number; comentario: string; criado_em: string}
 /** Marcas mais citadas nos últimos 30 dias e comentários recentes (views públicas, sem autor). */
 export async function detalhesDe(alvo_tipo: AlvoTipo, alvo_id: string): Promise<{marcas: {marca: string; vezes: number}[]; recentes: Recente[]}> {
+  if (MODO_DEMO) return detalhesDemo(alvo_tipo, alvo_id);
   if (!contaDisponivel) return {marcas: [], recentes: []};
   const c = await obterCliente();
   const [m, r] = await Promise.all([

@@ -604,6 +604,10 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   // Dois dedos ficam com o gesto próprio (girar torcendo, pinça, inclinar arrastando para cima),
   // como nos apps de mapa: o DOLLY_ROTATE do MapControls só girava deslizando os dois dedos de lado.
   controles.touches.TWO = -1 as unknown as THREE.TOUCH;
+  // Um dedo também é nosso (08/12, "arrastar com o dedo tá estranho"): o pan do MapControls anda
+  // numa velocidade só, e com a câmera inclinada o chão escorregava sob o dedo (rápido perto,
+  // lento longe). Agora o ponto do chão que o dedo pegou fica sob o dedo, e solta com inércia.
+  controles.touches.ONE = -1 as unknown as THREE.TOUCH;
   // Botão direito (ou Ctrl/Shift + arrastar) gira: um pouco mais devagar fica mais controlável.
   controles.rotateSpeed = .75;
 
@@ -702,10 +706,64 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       controles.autoRotate = false;
     }
   });
+  /* ---- um dedo: arrasta preso ao chão, com inércia ao soltar ---- */
+  let arrasto: {id: number; pego: THREE.Vector3; plano: THREE.Plane; t: number} | null = null;
+  const inercia = new THREE.Vector3();   // m/ms no chão
+  let inerciaT = 0;
+  const pontoNoPlano = (x: number, y: number, plano: THREE.Plane, alvo: THREE.Vector3) => {
+    const r = renderer.domElement.getBoundingClientRect();
+    raioZoom.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera);
+    const ok = raioZoom.ray.intersectPlane(plano, alvo);
+    // perto do horizonte o ponto vai para o infinito: limita o alcance
+    if (ok && alvo.distanceTo(camera.position) > controles.maxDistance * 2.2) return false;
+    return Boolean(ok);
+  };
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    inercia.set(0, 0, 0);
+    if (dedos.size === 1) {
+      const plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), -controles.target.y);
+      const pego = new THREE.Vector3();
+      if (pontoNoPlano(e.clientX, e.clientY, plano, pego)) arrasto = {id: e.pointerId, pego, plano, t: performance.now()};
+    } else arrasto = null;   // segundo dedo: o gesto de dois dedos assume
+  });
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (!arrasto || e.pointerId !== arrasto.id || dedos.size !== 1) return;
+    const agora = new THREE.Vector3();
+    if (!pontoNoPlano(e.clientX, e.clientY, arrasto.plano, agora)) return;
+    const delta = arrasto.pego.clone().sub(agora);
+    delta.y = 0;
+    if (delta.lengthSq() < 1e-6) return;
+    if (seguindo && !seguindo.pausado) { seguindo.pausado = true; centroOptico(); aoPausarSeguir?.(); }
+    voo = null; zoomPendente = 0; controles.autoRotate = false;
+    camera.position.add(delta); controles.target.add(delta);
+    controles.target.y = alturaEm(controles.target.x, controles.target.z);
+    const t = performance.now(), dt = Math.max(8, t - arrasto.t);
+    inercia.lerp(delta.clone().divideScalar(dt), .5);   // média curta da velocidade
+    arrasto.t = t;
+    controles.update();
+    acordar();
+  });
   const soltarDedo = (e: PointerEvent) => {
     if (!dedos.delete(e.pointerId)) return;
     if (dedos.size < 2) gesto = null;
+    if (arrasto && arrasto.id === e.pointerId) {
+      // parou o dedo antes de soltar: sem inércia
+      if (performance.now() - arrasto.t > 80 || REDUZIDO) inercia.set(0, 0, 0);
+      inerciaT = performance.now();
+      arrasto = null;
+      acordar();
+    }
   };
+  function aplicarInercia(dt: number): boolean {
+    if (arrasto || inercia.lengthSq() < 1e-8) return false;
+    const passo = inercia.clone().multiplyScalar(dt);
+    camera.position.add(passo); controles.target.add(passo);
+    controles.target.y = alturaEm(controles.target.x, controles.target.z);
+    inercia.multiplyScalar(Math.exp(-dt / 260));
+    if (performance.now() - inerciaT > 1500) inercia.set(0, 0, 0);
+    return true;
+  }
   renderer.domElement.addEventListener('pointerup', soltarDedo);
   renderer.domElement.addEventListener('pointercancel', soltarDedo);
   renderer.domElement.addEventListener('pointermove', (e) => {
@@ -1008,6 +1066,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       mexendo = agora;
     }
     if (aplicarZoom(ultimoQuadro ? Math.min(50, agora - ultimoQuadro) : 16)) mexendo = agora;
+    if (aplicarInercia(ultimoQuadro ? Math.min(50, agora - ultimoQuadro) : 16)) mexendo = agora;
     if (passoSeguir(ultimoQuadro ? Math.min(50, agora - ultimoQuadro) : 16)) mexendo = agora;
     if (Math.abs(dyAlvo - dyAtual) > .5) {
       dyAtual += (dyAlvo - dyAtual) * (1 - Math.exp(-(ultimoQuadro ? Math.min(50, agora - ultimoQuadro) : 16) / 90));
@@ -1112,6 +1171,16 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     const {alvo, dist} = vistaDeAbertura;
     irPara({centro: paraLngLat(alvo.x, alvo.z), zoom: zoomDaDistancia(dist, container.clientHeight), rumo: -32.3, inclinacao: 50, duracao: 1100});
   }
+  /* (08/12) Primeira tela: tocar num atalho ("acho sua sala", "RU", "eventos") mostra o prédio
+     no mapa lá em cima: para o passeio, voa até ele e acende o contorno. */
+  addEventListener('mapa-mostrar', (e) => {
+    const id = (e as CustomEvent<string>).detail;
+    const ed = id ? geo.edificios.find((x) => x.id === id) : null;
+    if (!ed) return;
+    controles.autoRotate = false;
+    irPara({centro: ed.centro, zoom: container.clientWidth >= 900 ? 17.6 : 17.2, inclinacao: 55, duracao: 1300});
+    destacarPredio(id);
+  });
   addEventListener('mapa-passeio', (e) => {
     const sim = Boolean((e as CustomEvent<boolean>).detail);
     controles.autoRotate = sim && !REDUZIDO;

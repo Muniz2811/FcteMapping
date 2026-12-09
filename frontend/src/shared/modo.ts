@@ -43,3 +43,18 @@ function aplicarAvancado(): void {
   if (typeof document !== 'undefined') document.documentElement.toggleAttribute('data-avancado', modoAvancado());
 }
 aplicarAvancado();
+
+/* (08/12) Acessibilidade, no Perfil: alto contraste (texto e bordas fortes, sem cinza claro, foco
+   bem visível) e texto maior. Os dois mudam na hora: tokens.css lê data-contraste e data-texto
+   no <html>. O alto contraste também liga sozinho se o celular pede (prefers-contrast: more). */
+const CHAVE_CONTRASTE = 'fcte-contraste', CHAVE_TEXTO = 'fcte-texto-maior';
+export const altoContraste = (): boolean => ler(CHAVE_CONTRASTE) === '1';
+export const textoMaior = (): boolean => ler(CHAVE_TEXTO) === '1';
+function aplicarAcessibilidade(): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.toggleAttribute('data-contraste', altoContraste());
+  document.documentElement.toggleAttribute('data-texto-maior', textoMaior());
+}
+export function definirAltoContraste(sim: boolean): void { gravar(CHAVE_CONTRASTE, sim ? '1' : null); aplicarAcessibilidade(); dispatchEvent(new Event('fcte-acessibilidade')); }
+export function definirTextoMaior(sim: boolean): void { gravar(CHAVE_TEXTO, sim ? '1' : null); aplicarAcessibilidade(); dispatchEvent(new Event('fcte-acessibilidade')); }
+aplicarAcessibilidade();

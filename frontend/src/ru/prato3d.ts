@@ -324,13 +324,31 @@ function pao(nome: string, r: number, rnd: () => number): THREE.Group {
     }
     return g;
   }
+  // (08/12) Pão francês: pãozinho alongado, dourado embaixo e mais escuro em cima, com a
+  // "pestana" (o corte que abre no forno) em relevo claro. Maior: no café ele é o prato.
   for (let i = 0; i < 2; i++) {
-    const p = malha(new THREE.SphereGeometry(1, 24, 14).scale(r * .5, r * .28, r * .32), mat('#d38f3e', .7));
-    const corte = malha(new THREE.BoxGeometry(r * .7, .015, .03), mat('#f2d7a4', .9));
-    corte.position.y = r * .28;
-    p.add(corte);
-    p.position.set((i - .5) * r * .55, r * .2, (i - .5) * r * .3);
-    p.rotation.y = .4 + i;
+    const L = r * .78, W = r * .44, H = r * .36;
+    const geo = new THREE.SphereGeometry(1, 32, 18);
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const cores: number[] = [];
+    const base = new THREE.Color('#e2a85a'), topo = new THREE.Color('#b8692a'), c = new THREE.Color();
+    for (let k = 0; k < pos.count; k++) {
+      const x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k);
+      // pontas afinadas e base achatada
+      const afina = 1 - .35 * x * x;
+      pos.setXYZ(k, x * L, (y < 0 ? y * .35 : y) * H * afina, z * W * afina);
+      c.copy(base).lerp(topo, Math.max(0, y) ** .8);
+      cores.push(c.r, c.g, c.b);
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
+    geo.computeVertexNormals();
+    const p = malha(geo, new THREE.MeshStandardMaterial({vertexColors: true, roughness: .78}));
+    const pestana = malha(new THREE.CapsuleGeometry(W * .1, L * .95, 4, 10).rotateZ(Math.PI / 2).scale(1, .5, 1), mat('#e6bf83', .9));
+    pestana.position.y = H * .92;
+    pestana.rotation.y = .12;
+    p.add(pestana);
+    p.position.set((i - .5) * r * .5, H * .36, (i - .5) * r * .55);
+    p.rotation.y = .5 + i * .7;
     g.add(p);
   }
   return g;
@@ -351,9 +369,16 @@ function complemento(nome: string, r: number, rnd: () => number): THREE.Group {
   }
   if (tem(nome, /ovo/)) return proteina({categoria: 'principal', nome}, r, rnd);
   if (!g.children.length) {
-    const m = malha(new THREE.BoxGeometry(.22, .09, .14), mat('#fbe7a1', .5));
-    m.position.y = .045;
-    g.add(m);
+    // manteiga/margarina: tablete com a quina chanfrada num pires, e a faquinha
+    const pires = malha(new THREE.CylinderGeometry(r * .62, r * .5, .035, 32), mat('#ffffff', .3));
+    pires.position.y = .018;
+    const tab = malha(new THREE.BoxGeometry(r * .62, r * .26, r * .42, 2, 2, 2), mat('#fbe08a', .35));
+    tab.position.set(-r * .05, .035 + r * .13, 0);
+    tab.rotation.y = .3;
+    const faca = malha(new THREE.BoxGeometry(r * 1.1, .012, .05), mat('#c9ced4', .25, {metalness: .6}));
+    faca.position.set(r * .12, .05 + r * .26, r * .05);
+    faca.rotation.set(0, -.5, .12);
+    g.add(pires, tab, faca);
   }
   return g;
 }
@@ -361,8 +386,28 @@ function complemento(nome: string, r: number, rnd: () => number): THREE.Group {
 function fruta(nome: string, r: number): THREE.Group {
   const g = new THREE.Group();
   if (tem(nome, /banana/)) {
-    const curva = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.28, .05, 0), new THREE.Vector3(0, .05, .24), new THREE.Vector3(.28, .05, 0));
-    g.add(malha(new THREE.TubeGeometry(curva, 20, .055, 10), mat('#f7d34a', .5)));
+    // (08/12) banana de verdade: curva, mais grossa no meio, cinco faces suaves, pontas marrons
+    const L = Math.max(.42, r * 1.05);
+    const curva = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-L, .1, 0), new THREE.Vector3(0, .06, L * .75), new THREE.Vector3(L, .14, 0));
+    const tubo = new THREE.TubeGeometry(curva, 32, 1, 5);
+    const pos = tubo.attributes.position as THREE.BufferAttribute;
+    const cores: number[] = [];
+    const amarela = new THREE.Color('#f6cf3c'), ponta = new THREE.Color('#6b4a22'), c = new THREE.Color();
+    const centro = new THREE.Vector3();
+    for (let k = 0; k < pos.count; k++) {
+      const t = Math.floor(k / 6) / 32;                    // 6 vértices por anel (5 lados + costura)
+      curva.getPoint(t, centro);
+      const grossura = .095 * Math.sin(Math.PI * Math.min(1, Math.max(0, t))) ** .55 + .012;
+      const v = new THREE.Vector3(pos.getX(k), pos.getY(k), pos.getZ(k)).sub(centro).normalize().multiplyScalar(grossura);
+      pos.setXYZ(k, centro.x + v.x, centro.y + v.y * .9, centro.z + v.z);
+      c.copy(amarela).lerp(ponta, Math.max(0, Math.abs(t - .5) * 2 - .82) / .18);
+      cores.push(c.r, c.g, c.b);
+    }
+    tubo.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
+    tubo.computeVertexNormals();
+    const b = malha(tubo, new THREE.MeshStandardMaterial({vertexColors: true, roughness: .55, flatShading: false}));
+    b.position.z = -L * .3;
+    g.add(b);
     return g;
   }
   if (tem(nome, /melancia/)) {
@@ -470,6 +515,10 @@ function pratoBranco(): THREE.Mesh {
   const p = new THREE.Mesh(new THREE.LatheGeometry(perfil, 96), new THREE.MeshStandardMaterial({color: '#fbfcfd', roughness: .28, metalness: 0, side: THREE.DoubleSide}));
   p.receiveShadow = true;
   p.castShadow = true;
+  // (08/12) filete azul na aba, como a louça do RU: o prato deixa de ser um disco branco liso
+  const filete = new THREE.Mesh(new THREE.TorusGeometry(1.235, .007, 6, 120).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({color: '#7fa3c9', roughness: .4}));
+  filete.position.y = .083;
+  p.add(filete);
   return p;
 }
 
@@ -522,7 +571,30 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
   const mesaExtras = new THREE.Group();
   cena.add(mesaExtras);
 
-  let porcoes: {grupo: string; obj: THREE.Group; nasce: number; base: number}[] = [];
+  let porcoes: {grupo: string; obj: THREE.Group; nasce: number; base: number; toque?: number}[] = [];
+  /* (08/12) Vapor saindo da comida quente (arroz, feijão, proteína, legumes cozidos, café):
+     fiapos claros que sobem, balançam e somem. Sprites leves, um punhado por porção. */
+  const texVapor = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d')!;
+    const gr = x.createRadialGradient(32, 32, 2, 32, 32, 30);
+    gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  })();
+  const vapor = new THREE.Group();
+  giro.add(vapor);
+  const QUENTES = new Set(['arroz', 'feijao', 'proteina', 'legume', 'guarnicao']);
+  function soltarVapor(): void {
+    vapor.clear();
+    const fontes = porcoes.filter((p) => QUENTES.has(p.grupo));
+    for (const p of fontes) for (let k = 0; k < 3; k++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: texVapor, transparent: true, opacity: 0, depthWrite: false}));
+      sp.userData = {x: p.obj.position.x + (k - 1) * .09, z: p.obj.position.z + (k % 2 ? .05 : -.04), fase: k / 3 + Math.random() * .2, vel: .18 + Math.random() * .08};
+      sp.scale.setScalar(.16);
+      vapor.add(sp);
+    }
+  }
   let ultima = '', destaque: string | null = null, sobre: string | null = null;
   let impulso = 0;
   let angulo = -.35, velocidade = reduzir.matches ? 0 : .12, arrastando = false, xAntes = 0, moveu = 0;
@@ -556,6 +628,7 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
       comida.add(obj);
       porcoes.push({grupo: p.grupo, obj, nasce: agora + i * 140, base: 0});
     });
+    soltarVapor();
     o.extras.slice(0, LUGARES_EXTRAS.length).forEach((item, i) => {
       const e = extra3D(item);
       e.position.set(LUGARES_EXTRAS[i][0], -.03, LUGARES_EXTRAS[i][1]);
@@ -581,7 +654,10 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
   addEventListener('pointerup', (ev) => {
     if (!arrastando) return;
     arrastando = false;
-    if (moveu < 6 && ev.target === tela) { const g = grupoEm(ev); if (g) onTocar(g); }
+    if (moveu < 6 && ev.target === tela) {
+      const g = grupoEm(ev);
+      if (g) { const p = porcoes.find((x) => x.grupo === g); if (p) p.toque = performance.now(); onTocar(g); acordar(); }
+    }
   });
   tela.addEventListener('pointermove', (ev) => {
     if (arrastando) {
@@ -646,10 +722,24 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
       if (agora < p.nasce) { p.obj.visible = false; animando = true; continue; }
       p.obj.visible = true;
       const atual = t < 1 ? .55 + .45 * Math.min(1, t * 2.2) : p.obj.scale.x + (alvo - p.obj.scale.x) * .2;
-      p.obj.scale.setScalar(atual);
+      // amassa ao bater no prato e volta (squash & stretch), e balança quando tocada
+      const bate = t > .36 && t < 1 && !reduzir.matches ? Math.sin((t - .36) * 15) * Math.exp(-(t - .36) * 4.5) * .22 : 0;
+      p.obj.scale.set(atual * (1 + bate * .5), atual * (1 - bate), atual * (1 + bate * .5));
+      const dtq = p.toque ? (agora - p.toque) / 1000 : 9;
+      p.obj.rotation.z = dtq < .8 ? Math.sin(dtq * 22) * .09 * (1 - dtq / .8) : 0;
+      if (dtq < .8) animando = true;
       p.obj.position.y = t < 1 ? (1 - quique(t)) * 1.1
         : p.grupo === destaque || p.grupo === sobre ? p.obj.position.y + (.06 - p.obj.position.y) * .2 : p.obj.position.y * .8;
       if (t < 1 || Math.abs(atual - alvo) > .002 || Math.abs(p.obj.position.y) > .002 && p.grupo !== destaque && p.grupo !== sobre) animando = true;
+    }
+    // vapor: sobe ~.5 de altura, abre e some; recomeça (só com o prato já servido)
+    if (!reduzir.matches) for (const v of vapor.children as THREE.Sprite[]) {
+      const u = v.userData as {x: number; z: number; fase: number; vel: number};
+      const ciclo = ((agora / 1000) * u.vel + u.fase) % 1;
+      const servido = porcoes.every((p) => agora > p.nasce + 760);
+      v.position.set(u.x + Math.sin(ciclo * 6 + u.fase * 9) * .04, .18 + ciclo * .55, u.z);
+      v.scale.setScalar(.12 + ciclo * .22);
+      (v.material as THREE.SpriteMaterial).opacity = servido ? Math.sin(Math.PI * ciclo) * .32 : 0;
     }
     for (const e of mesaExtras.children) {
       const t = Math.min(1, Math.max(0, (agora - (e.userData.nasce as number)) / 520));

@@ -13,6 +13,7 @@ import {contaDisponivel, entrarComGoogle, useConta} from '../conta.ts';
 import {comoInstalar, ehIos, instalado, instalarPeloNavegador, usePodeInstalar, LOJA_APPLE, LOJA_PLAY} from '../instalar.ts';
 import {estourarConfete} from '../confete.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
+import {ligarDemo} from '../demo.ts';
 
 /* O topo mostra o mapa 3D de verdade (a tela é transparente em cima, main.tsx: sobreOMapa) e a
    câmera passeia devagar em volta do campus enquanto a pessoa lê (cena.ts: "mapa-passeio"). */
@@ -142,6 +143,7 @@ function Conta() {
                 {indo ? 'Abrindo o Google…' : 'Entrar com o Google'}
               </Botao>
               <Botao tipo="texto" onClick={seguir}>Pular por agora</Botao>
+              <p className="t-legenda centro ab-lgpd">Seus dados seguem a LGPD (Lei 13.709/2018): dá pra ver e apagar tudo no Perfil.</p>
             </>
           )}
         </div>
@@ -209,13 +211,28 @@ function BaixeOApp() {
   );
 }
 
+/* (08/12) Primeira tela interativa: cada atalho é um botão; tocar faz o bichinho reagir, falar
+   o que aquilo faz (balão) e o mapa lá em cima mostrar (a câmera vai até o prédio). Tocar no
+   bichinho também responde. */
+const FALAS_PET = ['Oi! Toca em mim de novo 😄', 'Eu conheço cada canto da FCTE.', 'Bora achar sua próxima aula?', 'Prometo não te deixar perder o RU.'];
 function BoasVindas() {
   const tiles = [
-    {icone: 'badges/aula', texto: 'Acho sua\nsala'},
-    {icone: 'badges/ru', texto: 'Monto seu\nprato'},
-    {icone: 'badges/evento', texto: 'Te aviso de\neventos'},
+    {icone: 'badges/aula', texto: 'Acho sua\nsala', fala: 'Digita "I2" ou "lab de hardware" e eu traço o caminho até a porta.', humor: 'apontando', alvo: 'uac'},
+    {icone: 'badges/ru', texto: 'Monto seu\nprato', fala: 'Vejo o cardápio do dia e monto um prato do seu jeito: vegano, sem lactose…', humor: 'feliz', alvo: 'ru'},
+    {icone: 'badges/evento', texto: 'Te aviso de\neventos', fala: 'Palestra, hackathon, festa: aviso o que combina com você.', humor: 'comemorando', alvo: 'ldtea'},
   ];
   const g = useGuia();
+  const [fala, setFala] = useState('');
+  const [humor, setHumor] = useState('feliz');
+  const [escolhido, setEscolhido] = useState(-1);
+  const [toques, setToques] = useState(0);
+  const tocar = (i: number) => {
+    const t = tiles[i];
+    setEscolhido(i); setFala(t.fala); setHumor(t.humor);
+    try { navigator.vibrate?.(12); } catch { /* ok */ }
+    dispatchEvent(new CustomEvent('mapa-mostrar', {detail: t.alvo}));   // o mapa voa até o prédio (cena.ts)
+  };
+  const cutucar = () => { setToques((n) => n + 1); setFala(FALAS_PET[toques % FALAS_PET.length]); setHumor(toques % 2 ? 'feliz' : 'comemorando'); setEscolhido(-1); try { navigator.vibrate?.(8); } catch { /* ok */ } };
   // Quem começa a introdução de novo termina escolhendo o agente (o "agora não" do pacotinho
   // vale pela sessão e escondia a escolha de quem refazia o cadastro).
   useEffect(() => { try { sessionStorage.removeItem(CHAVE_PACOTINHO_DEPOIS); } catch { /* ok */ } }, []);
@@ -224,11 +241,21 @@ function BoasVindas() {
       <CabecaMapa />
       <div className="abertura-corpo">
         <Passos atual={0} />
-        <Estrela tamanho={92} humor="feliz" pet="bia" />
+        <button type="button" className="ab-pet-toque" onClick={cutucar} aria-label={`Cutucar ${g.o}`}>
+          <Estrela key={toques} tamanho={92} humor={humor} pet="bia" />
+        </button>
         <Titulo texto={`Oi, eu sou ${g.o}`} />
-        <p className="t-pequeno centro">Te ajudo a achar salas, comer bem no RU e não perder nada do campus.</p>
+        {fala
+          ? <p key={fala} className="ab-balao" role="status">{fala}</p>
+          : <p className="t-pequeno centro">Te ajudo a achar salas, comer bem no RU e não perder nada do campus. Toca num desses:</p>}
         <ul className="tiles">
-          {tiles.map((t, i) => <li key={t.texto} style={{'--i': i} as CSSProperties}><span className="ab-tile-icone"><Icone nome={t.icone} tamanho={34} /></span><span style={{whiteSpace: 'pre-line'}}>{t.texto}</span></li>)}
+          {tiles.map((t, i) => (
+            <li key={t.texto} style={{'--i': i} as CSSProperties}>
+              <button type="button" className={`ab-tile ${escolhido === i ? 'ab-tile--ativo' : ''}`} aria-pressed={escolhido === i} onClick={() => tocar(i)}>
+                <span className="ab-tile-icone"><Icone nome={t.icone} tamanho={34} /></span><span style={{whiteSpace: 'pre-line'}}>{t.texto}</span>
+              </button>
+            </li>
+          ))}
         </ul>
         <div className="abertura-rodape">
           <Botao bloco className="ab-brilha" onClick={(e) => {
@@ -237,6 +264,7 @@ function BoasVindas() {
             irPara('boas-vindas/quem', {substituir: true});
           }}>Vamos lá</Botao>
           <Botao tipo="texto" onClick={() => terminar()}>Já conheço, ir pro mapa</Botao>
+          <button type="button" className="link-acao ab-demo" onClick={() => ligarDemo('/')}>Só quero ver: abrir a demonstração</button>
         </div>
       </div>
     </div>
@@ -263,7 +291,7 @@ function Localizacao() {
         <Estrela tamanho={72} humor="apontando" pet="guara" />
         <Titulo texto="Posso usar sua localização?" />
         <p className="t-pequeno centro">Pra te guiar no campus e avisar quando sua aula estiver perto.</p>
-        <div className="aviso-privacidade"><Icone nome="sistema/privacidade" tamanho={26} /><p>Fica só no seu celular. Dá pra desligar no Perfil.</p></div>
+        <div className="aviso-privacidade"><Icone nome="sistema/privacidade" tamanho={26} /><p>Fica só no seu celular e não é guardada (LGPD). Dá pra desligar no Perfil.</p></div>
         <div className="abertura-rodape">
           <Botao bloco onClick={permitir} disabled={pedindo}>{pedindo ? 'Esperando o celular…' : 'Permitir'}</Botao>
           <Botao tipo="texto" onClick={depois}>Agora não</Botao>

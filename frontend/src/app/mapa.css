@@ -691,19 +691,19 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 #v-detalhe[data-tipo=predio] > #detalhe-extra { order:6; }
 /* (08/12) sala: a nota (estrelas, Avaliar, Foto) logo abaixo do nome, como no prédio */
 #v-detalhe[data-tipo=sala] > #detalhe-extra { order:2; margin-top:-8px; }
-#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar) {
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) {
   order:3; flex:1 1 0; min-width:56px; max-width:88px; display:flex; flex-direction:column; align-items:center; gap:6px;
   min-height:0; padding:0; border:0 !important; background:none !important; box-shadow:none; color:var(--aba-mapa);
   font:600 12px/15px var(--fonte); text-align:center; white-space:normal;
 }
-#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar)[hidden] { display:none; }
-#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar) > :is(svg, img) {
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar)[hidden] { display:none; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) > :is(svg, img) {
   box-sizing:border-box; width:48px; height:48px; padding:12px; border-radius:50%;
   background:color-mix(in srgb, var(--aba-mapa) 14%, var(--cor-fundo-superficie)); color:var(--aba-mapa);
 }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota .ic-rota { display:block; background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota { color:var(--cor-acao-fundo); }
-:root[data-theme=dark] #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar) { color:var(--cor-texto-primario); }
+:root[data-theme=dark] #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) { color:var(--cor-texto-primario); }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-compartilhar .rotulo::after { content:''; }
 
 .lugar-nota { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; font:400 14px/20px var(--fonte); color:var(--cor-texto-secundario); }
@@ -733,9 +733,9 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 .lugar-info li > svg { flex:none; width:22px; height:22px; color:var(--aba-mapa); }
 @media (prefers-reduced-motion: reduce) { .lugar-rota[aria-busy=true] .lugar-rota-ico { animation:none; } }
 /* rótulos das ações redondas inteiros, em até duas linhas */
-#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar) .rotulo { white-space:normal; overflow:visible; text-overflow:clip; max-width:100%; }
-#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar) { overflow:visible; max-width:none; }
-#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-compartilhar) .rotulo { overflow-wrap:normal; word-break:normal; line-height:15px; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) .rotulo { white-space:normal; overflow:visible; text-overflow:clip; max-width:100%; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) { overflow:visible; max-width:none; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) .rotulo { overflow-wrap:normal; word-break:normal; line-height:15px; }
 /* (08/12) Seletor do prédio compacto no celular: uma pílula só, numa linha, com texto
    (voltar · nome · Fora/Térreo/Superior). As lajes em 3D ocupavam meia tela de altura. */
 @media (max-width:899px) {
@@ -764,3 +764,11 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 /* (08/12) recado do Milton baixo: título em uma linha, texto em até duas */
 .milton-cartao-balao > strong { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
 .milton-cartao-texto { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+/* (08/12) Cartão abaixo da busca: só o tempo, pequeno (RU e eventos já aparecem na folha de baixo,
+   repetir em cima confundia). */
+.hoje-cartao { display:inline-flex !important; width:auto; max-width:min(240px, 70vw); min-height:44px; justify-self:start; align-self:flex-start; border-radius:14px; }
+.hoje-cartao > :is(.hoje-cartao-div, .ru-cartao, .evento-cartao) { display:none !important; }
+.hoje-cartao .inicio-dia { padding:6px 14px 6px 10px; }
+body.buscando .hoje-cartao, body.folha-aberta .hoje-cartao, body.interior-aberto .hoje-cartao, body.navegando .hoje-cartao,
+body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cartao, body:has(#v-inicio[hidden]) .hoje-cartao { display:none !important; }

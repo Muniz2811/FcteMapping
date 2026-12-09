@@ -23,7 +23,7 @@ export function modeloDe(grupo: string, nome: string, categoria = ''): Modelo | 
   const n = nome;
   switch (grupo) {
     case 'pao':
-      if (tem(n, /cuscuz/)) return null;
+      if (tem(n, /cuscuz/)) return {arquivo: 'real/cuscuz', tamanho: .75};
       if (tem(n, /croissant/)) return {arquivo: 'croissant', quantos: 2};
       if (tem(n, /forma|integral|torrada|fatia/)) return {arquivo: 'real/torrada', quantos: 2, tamanho: .55, cor: tem(n, /integral/) ? ESCURO : undefined};
       if (tem(n, /sanduiche|misto/)) return {arquivo: 'sandwich'};
@@ -44,19 +44,23 @@ export function modeloDe(grupo: string, nome: string, categoria = ''): Modelo | 
     case 'complemento':
       if (tem(n, /queijo|mussarela|minas/)) return {arquivo: 'real/queijo', tamanho: .8};
       if (tem(n, /presunto|peito de peru|mortadela|bacon/)) return {arquivo: 'real/presunto', tamanho: .8};
-      if (tem(n, /ovo mexido|ovos mexidos/)) return {arquivo: 'real/omelete', tamanho: .75};
+      if (tem(n, /ovo mexido|ovos mexidos/)) return {arquivo: 'real/ovos-mexidos', tamanho: .8};
+      if (tem(n, /manteiga|margarina/)) return {arquivo: 'real/manteiga', tamanho: .8};
+      if (tem(n, /pasta|pate|requeijao|homus|hummus/)) return {arquivo: 'real/pasta', tamanho: .6, cor: tem(n, /cenoura|abobora/) ? 0xf0a050 : tem(n, /beterraba/) ? BETERRABA : tem(n, /ervas|verde|abacate/) ? 0xa8d080 : undefined};
       if (tem(n, /ovo cozido/)) return {arquivo: 'egg-half', quantos: 2, tamanho: .5};
       if (tem(n, /ovo/)) return {arquivo: 'egg-cooked'};
-      return null;   // manteiga: o tablete no pires feito à mão
+      return null;
     case 'proteina':
-      if (tem(n, /ovo mexido|ovos mexidos|omelete|fritada/)) return {arquivo: 'real/omelete', tamanho: .85};
+      if (tem(n, /ovo mexido|ovos mexidos/)) return {arquivo: 'real/ovos-mexidos', tamanho: .9};
+      if (tem(n, /omelete|fritada/)) return {arquivo: 'real/omelete', tamanho: .85};
+      if (tem(n, /sopa|caldo|canja/)) return {arquivo: 'real/sopa', tamanho: .95};
       if (tem(n, /ovo cozido/)) return {arquivo: 'egg-half', quantos: 2, tamanho: .5};
       if (tem(n, /ovo/)) return {arquivo: 'egg-cooked'};
       if (tem(n, /lasanha|gratinad|escondidinho|torta|panqueca|nhoque|canelone/)) return {arquivo: 'real/lasanha', tamanho: .9};
       if (tem(n, /risot/)) return {arquivo: 'real/risoto', tamanho: .95};
       if (tem(n, /recheada|recheado/)) return {arquivo: 'real/abobrinha-recheada', tamanho: .95};
       if (tem(n, /macarr|espaguete|yakisoba|talharim|penne|parafuso|massa/)) return {arquivo: 'real/macarrao', tamanho: .95};
-      if (tem(n, /peixe|tilapia|merluza|pescada|sardinha|atum|cacao/)) return {arquivo: 'real/peixe', tamanho: .95};
+      if (tem(n, /peixe|tilapia|merluza|pescada|sardinha|atum|cacao/)) return {arquivo: tem(n, /empanad|frito|milanesa|crocante/) ? 'real/peixe-empanado' : 'real/peixe', tamanho: .95};
       if (tem(n, /desfiad/)) return {arquivo: 'real/desfiado', tamanho: .95, cor: tem(n, /carne/) ? ESCURO : undefined};
       if (tem(n, /linguica|salsicha|calabresa/)) return {arquivo: 'meat-sausage', quantos: 2};
       if (tem(n, /suin|porco|lombo|pernil|costelinha/)) return {arquivo: 'real/suino', tamanho: .95};
@@ -71,6 +75,8 @@ export function modeloDe(grupo: string, nome: string, categoria = ''): Modelo | 
       return null;
     case 'legume':
     case 'guarnicao':
+      if (tem(n, /sopa|caldo|canja/)) return {arquivo: 'real/sopa', tamanho: .95};
+      if (tem(n, /cuscuz/)) return {arquivo: 'real/cuscuz', tamanho: .75};
       if (tem(n, /batata doce/)) return {arquivo: 'real/batata-doce', tamanho: .8};
       if (tem(n, /batata frita|fritas/)) return {arquivo: 'fries'};
       if (tem(n, /batata/) && !tem(n, /pure/)) return {arquivo: 'real/batatas', tamanho: .9};
@@ -91,9 +97,13 @@ export function modeloDe(grupo: string, nome: string, categoria = ''): Modelo | 
       if (tem(n, /cebola/)) return {arquivo: 'onion-half', quantos: 2, tamanho: .4};
       return {arquivo: 'real/folhas', tamanho: .95, cor: tem(n, /roxa/) ? ROXO : undefined};
     case 'extra':
+      if (categoria === 'bebida' && tem(n, /cafe/) && !tem(n, /leite/)) return {arquivo: 'real/xicara-cafe', tamanho: .62};
       if (categoria === 'bebida' && tem(n, /cafe|leite|achocolatado/)) return {arquivo: 'cup-coffee', tamanho: .58};
       if (categoria === 'bebida' && tem(n, /\bcha\b|mate/)) return {arquivo: 'cup-tea', tamanho: .58};
       if (categoria === 'bebida') return null;   // copo de suco: o copo de vidro feito à mão
+      if (tem(n, /salada de fruta/)) return {arquivo: 'real/salada-frutas', tamanho: .5};
+      if (tem(n, /brigadeiro|docinho|beijinho|cajuzinho|bombom/)) return {arquivo: 'real/docinho', quantos: 3, tamanho: .22};
+      if (tem(n, /sopa|caldo|canja/)) return {arquivo: 'real/sopa', tamanho: .55};
       if (tem(n, /pudim|flan/)) return {arquivo: 'pudding', tamanho: .42};
       if (tem(n, /bolo/)) return {arquivo: 'cake', tamanho: .45};
       if (tem(n, /biscoito|cookie|bolacha/)) return {arquivo: 'cookie', quantos: 2, tamanho: .3};
@@ -151,13 +161,22 @@ function carregar(arquivo: string): Promise<THREE.Object3D | null> {
 }
 
 /**
- * Porção com o modelo do kit. `diametro` é o tamanho da porção no prato (unidades da cena);
+ * Porção com o modelo do kit (ou `reserva`, se o arquivo não existir). `diametro` é o tamanho da porção no prato (unidades da cena);
  * o modelo é escalado para caber nele, assentado no prato e, se forem vários, arrumados juntos.
  */
-export function porcaoModelo(m: Modelo, diametro: number, rnd: () => number, pronto: () => void): THREE.Group {
+export function porcaoModelo(m: Modelo, diametro: number, rnd: () => number, pronto: () => void, reserva?: () => THREE.Object3D): THREE.Group {
   const g = new THREE.Group();
   void carregar(m.arquivo).then((modelo) => {
-    if (!modelo) return;
+    if (!modelo) {
+      // modelo ainda não gerado (a fila de geração põe os arquivos aos poucos): o desenho feito à mão
+      if (reserva) {
+        g.add(reserva());
+        const grupo = g.userData.grupo as string | undefined;
+        if (grupo) g.traverse((o) => { o.userData.grupo = grupo; });
+        pronto();
+      }
+      return;
+    }
     const quantos = m.quantos || 1;
     const alvo = diametro * (m.tamanho ?? .85);
     const caixa = new THREE.Box3().setFromObject(modelo);

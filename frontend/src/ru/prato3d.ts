@@ -561,7 +561,7 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
       const r = p.r * ESCALA * 1.05;
       // (08/12) comida do Food Kit (Kenney) quando o item tem modelo; senão, o montinho feito aqui
       const modelo = modeloDe(p.grupo, item.nome, item.categoria);
-      const obj = modelo ? porcaoModelo(modelo, r * 2, sorteio(`kit:${p.grupo}:${semAcento(item.nome)}`), acordar) : grupo3D(p.grupo, item, r);
+      const obj = modelo ? porcaoModelo(modelo, r * 2, sorteio(`kit:${p.grupo}:${semAcento(item.nome)}`), acordar, () => grupo3D(p.grupo, item, r)) : grupo3D(p.grupo, item, r);
       obj.position.set((p.cx - 200) * ESCALA, .0, (p.cy - 200) * ESCALA);
       obj.userData.grupo = p.grupo;
       obj.traverse((x) => { x.userData.grupo = p.grupo; });
@@ -572,7 +572,7 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
     soltarVapor();
     o.extras.slice(0, LUGARES_EXTRAS.length).forEach((item, i) => {
       const modeloExtra = modeloDe('extra', item.nome, item.categoria);
-      const e = modeloExtra ? porcaoModelo(modeloExtra, 1, sorteio(`kit:extra:${semAcento(item.nome)}`), acordar) : extra3D(item);
+      const e = modeloExtra ? porcaoModelo(modeloExtra, 1, sorteio(`kit:extra:${semAcento(item.nome)}`), acordar, () => extra3D(item)) : extra3D(item);
       e.position.set(LUGARES_EXTRAS[i][0], -.03, LUGARES_EXTRAS[i][1]);
       e.scale.setScalar(.001);
       e.userData.nasce = agora + (porcoes.length + i) * 90;

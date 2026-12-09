@@ -122,6 +122,19 @@ class Settings(BaseSettings):
     # Desligado por padrão: ligado, quem abre a tela vê pratos que o RU pode não servir.
     ru_simular_sem_rumo: bool = False
 
+    # --- importar do SIGAA com matrícula e senha (plano login sigaa.md) ---
+    # Desligado por padrão. A senha só passa pela memória; nada é gravado.
+    sigaa_importacao: bool = False
+    # "Manter conectado" (como no Followw): matrícula e senha num cookie cifrado (AES-256-GCM, chave
+    # por HKDF deste segredo). Vazio: chave nova a cada início do servidor (a pessoa entra de novo).
+    sigaa_cookie_secret: SecretStr = SecretStr('')
+    # Cloudflare Turnstile (anti-robô), opcional: com as duas chaves, o login pede o desafio.
+    turnstile_site_key: str = Field(default='', pattern=r'^[A-Za-z0-9_-]{0,100}$')
+    turnstile_secret_key: SecretStr = SecretStr('')
+    # Tentativas a cada 10 min: por IP e no servidor todo (o limite por matrícula é fixo, 10).
+    sigaa_limite_ip: int = Field(default=12, ge=1, le=1000)
+    sigaa_limite_global: int = Field(default=60, ge=1, le=10000)
+
     def tiles_url(self) -> str:
         """URL que o navegador usa. Com cache próprio, aponta para o backend."""
         return '/tiles/{z}/{x}/{y}.png' if self.tile_cache_enabled else (self.map_tile_url or self.tile_upstream_url)
@@ -140,6 +153,9 @@ class Settings(BaseSettings):
             raise ValueError('TILE_BBOX deve ser "oeste,sul,leste,norte" em graus.') from None
         if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
             raise ValueError('TILE_BBOX fora de faixa ou com cantos invertidos.')
+        segredo = self.sigaa_cookie_secret.get_secret_value().strip()
+        if segredo and len(segredo) < 32:
+            raise ValueError('SIGAA_COOKIE_SECRET precisa de pelo menos 32 caracteres.')
         if self.storage_provider == 'supabase':
             url = urlsplit(self.supabase_url)
             if url.scheme != 'https' or not url.hostname or url.username or url.password or url.query or url.fragment or url.path not in ('', '/'):

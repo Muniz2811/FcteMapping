@@ -13,3 +13,6 @@ openpyxl>=3.1,<4
 opencv-python-headless>=4.10,<5
 # Saneamento das geometrias geradas para o mapa 3D (scripts/geometria.py).
 shapely>=2.0,<3
+# Importação do SIGAA com login (backend/sigaa): HTML das telas e o PDF do histórico.
+beautifulsoup4>=4.13,<5
+pypdf>=6,<8

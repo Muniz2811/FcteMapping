@@ -13,7 +13,7 @@ import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
 import {resumoPerfil, type PerfilRu} from './Ru.tsx';
 import {MODO_DEV, MODO_LEVE, definirModoLeve, definirModoAvancado, modoAvancado} from '../../shared/modo.ts';
 import {avaliacoesLocais} from '../avaliar.tsx';
-import {CHAVE_GRADE, lerGrade} from '../grade.ts';
+import {CHAVE_GRADE, estadoImportacaoSigaa, lerGrade, sairDoSigaa} from '../grade.ts';
 import {petPorId, type PetId} from '../../pets/index.ts';
 import {PetVivo} from '../../pets/PetVivo.tsx';
 import {apagarPreferenciasDaConta, contaDisponivel, entrarComGoogle, minhasAvaliacoes, sair, useConta, type MinhaAvaliacao} from '../conta.ts';
@@ -76,6 +76,15 @@ function Item({icone, titulo, texto, onClick, href, valor, chave}: {icone: strin
 
 /* ---------- o pet do pacotinho (Pacotinho.tsx): escolhido uma vez, sem troca ---------- */
 
+/** Conectado ao SIGAA (cookie de sessão com a senha cifrada, no máximo 24 h): mostra e deixa desconectar. */
+function ConexaoSigaa() {
+  const [conectado, setConectado] = useState(false);
+  useEffect(() => { void estadoImportacaoSigaa().then((e) => setConectado(Boolean(e.ativo && e.conectado))); }, []);
+  if (!conectado) return null;
+  return <Item icone="sistema/grade" titulo="Conectado ao SIGAA" texto="Toque para desconectar e apagar a senha guardada neste navegador"
+               onClick={() => { void sairDoSigaa().then(() => setConectado(false)); }} />;
+}
+
 function SeuPet() {
   const [id] = useGuardado<PetId | null>(CHAVES.pet, null);
   const pet = petPorId(id);
@@ -106,14 +115,14 @@ function PerfilInicio() {
   const g = useGuia();
   const [tema, mudarTema] = useTema();
   const [escolherTema, setEscolherTema] = useState(false);
-  const [curso] = useGuardado<{nome: string; semestre: number} | null>(CHAVES.curso, null);
+  const [curso] = useGuardado<{nome: string; semestre: number; integralizacao?: number} | null>(CHAVES.curso, null);
   const [ru] = useGuardado<PerfilRu | null>(CHAVES.ru, null);
   const [interesses] = useGuardado<string[] | null>(CHAVES.interesses, null);
   const [avisos, setAvisos] = useGuardado(CHAVES.avisos, true);
   const [voz, setVoz] = useGuardado(CHAVES.voz, true);
   const [leve, setLeve] = useState(MODO_LEVE);
   const locais = avaliacoesLocais();
-  const cursoCurto = curso ? `${curso.nome.replace('Engenharia', 'Eng.')} · ${curso.semestre}º semestre` : `Conta seu curso ${g.pro}`;
+  const cursoCurto = curso ? `${curso.nome.replace('Engenharia', 'Eng.')} · ${curso.semestre}º semestre${typeof curso.integralizacao === 'number' ? ` · ${curso.integralizacao}% concluído` : ''}` : `Conta seu curso ${g.pro}`;
   const {usuario, carregando} = useConta();
   const [erroLogin, setErroLogin] = useState('');
   return (
@@ -129,6 +138,7 @@ function PerfilInicio() {
 
       <Grupo titulo="Sobre você">
         <Item icone="sistema/grade" titulo="Aulas e grade" texto={lerGrade().length ? `${lerGrade().length} ${lerGrade().length === 1 ? 'disciplina' : 'disciplinas'} na semana` : 'Me conta suas aulas'} onClick={() => irPara('grade/semana')} />
+        <ConexaoSigaa />
         <Item icone="sistema/grade" titulo="Fluxograma do curso" texto="Pré-requisitos, o que já libera e turmas 2026.2" onClick={() => irPara('fluxo')} />
         <Item icone="badges/ru" titulo="Comida no RU" texto={ru?.feito ? (resumoPerfil(ru) || 'Perfil montado') : 'Me conta como você come'} onClick={() => irPara('ru/entrevista')} />
         {PROTOTIPO && <Item icone="sistema/interesses" titulo="Interesses" texto={(interesses || ['Tecnologia', 'Bolsas e editais', 'Esporte']).map((i) => i.toLowerCase()).join(' · ').replace(/^./, (c) => c.toUpperCase())} onClick={() => irPara('eventos/interesses')} />}
@@ -269,6 +279,7 @@ function OQueSei() {
     // O pet fica: escolheu, é dele (não vira um jeito de trocar).
     for (const k of Object.values(CHAVES)) if (k !== CHAVES.pet) gravar(k, null);
     void apagarPreferenciasDaConta();
+    void sairDoSigaa();      // apaga também o cookie com a senha cifrada do SIGAA
     setAprendidos([]);
     setConfirmar(false);
     atualizar();

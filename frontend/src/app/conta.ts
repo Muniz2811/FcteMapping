@@ -8,7 +8,8 @@
 import {useSyncExternalStore} from 'react';
 import type {Session, SupabaseClient} from '@supabase/supabase-js';
 import {CHAVES, gravar, ler} from './armazem.ts';
-import {CHAVE_GRADE, CHAVE_SEMESTRE_GRADE, lerGrade, type AulaGrade} from './grade.ts';
+import {CHAVE_GRADE, CHAVE_ORIGEM_GRADE, CHAVE_SEMESTRE_GRADE, lerGrade, type AulaGrade} from './grade.ts';
+import {CHAVE_FALTAS} from './faltas.ts';
 import {eventosDoSigaa, type EventoComSigaa} from './eventos-sigaa.ts';
 
 const URL_BRUTA = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
@@ -115,7 +116,10 @@ export async function sair(): Promise<void> {
 /* ---------- preferências: aparelho <-> conta ---------- */
 
 // O pet do pacotinho (Pacotinho.tsx) vai junto: entrar em outro aparelho traz o mesmo pet.
-const CHAVES_SINCRONIZADAS = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.avisos, CHAVES.voz, CHAVES.pet, 'tema'] as const;
+// Faltas (datas de falta/presença por disciplina) e o fluxo (códigos aprovados) também, no mesmo
+// jsonb: vêm da Ilha, da tela Fluxo ou da importação do SIGAA. Sem nota, nome nem matrícula.
+const CHAVE_FLUXO = 'fcte-fluxo';   // o mesmo de telas/Fluxo.tsx (importar daqui criaria ciclo)
+const CHAVES_SINCRONIZADAS = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.avisos, CHAVES.voz, CHAVES.pet, 'tema', CHAVE_FALTAS, CHAVE_FLUXO] as const;
 
 function preferenciasLocais(): Record<string, unknown> {
   const dados: Record<string, unknown> = {};
@@ -191,10 +195,11 @@ async function subirGrade(): Promise<void> {
   const aulas = (lerGrade() || []).slice(0, 60).map(aulaLimpa);
   if (!aulas.length) { await c.from('grades').delete().eq('user_id', usuario.id); return; }
   const semestre = ler<string | null>(CHAVE_SEMESTRE_GRADE, null);
-  await c.from('grades').upsert({
-    user_id: usuario.id, aulas, origem: aulas.some((a) => a.codigo) ? 'comprovante' : 'digitada',
-    semestre: semestre && /^\d{4}\.[1-3]$/.test(semestre) ? semestre : null, atualizado_em: new Date().toISOString(),
-  });
+  const origem = !aulas.some((a) => a.codigo) ? 'digitada' : ler<string | null>(CHAVE_ORIGEM_GRADE, null) === 'sigaa' ? 'sigaa' : 'comprovante';
+  const linha = {user_id: usuario.id, aulas, origem, semestre: semestre && /^\d{4}\.[1-3]$/.test(semestre) ? semestre : null, atualizado_em: new Date().toISOString()};
+  const {error} = await c.from('grades').upsert(linha);
+  // Banco sem a migration 20261209 (check de origem sem 'sigaa'): guarda como comprovante.
+  if (error?.code === '23514' && origem === 'sigaa') await c.from('grades').upsert({...linha, origem: 'comprovante'});
 }
 
 /** Ao entrar: aparelho sem grade recebe a da conta; aparelho com grade manda a sua. */

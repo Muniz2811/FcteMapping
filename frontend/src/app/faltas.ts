@@ -1,5 +1,7 @@
 /* Contador de faltas: um toque depois da aula ("fui" ou "faltei") e o app conta quantas ainda
-   cabem nos 25% de faltas da UnB. Tudo fica no aparelho (localStorage); nada vai para o servidor.
+   cabem nos 25% de faltas da UnB. Fica no aparelho (localStorage) e, com conta, em
+   preferencias.dados (app/conta.ts). Quem importou do SIGAA recebe as faltas lançadas pelos
+   professores (juntarFrequenciaSigaa); o "Fui / Faltei" continua valendo para os dias depois.
    O total de encontros vem do período letivo e dos dias da aula na grade, sem descontar feriados:
    é uma estimativa, e a tela diz isso. Lógica pura, testada em tests/test_ilha.py. */
 
@@ -51,4 +53,20 @@ export function textoSituacao(s: Situacao): string {
   if (s.nivel === 'estourou') return `${s.faltas} faltas: passou do limite de ${s.limite}`;
   if (s.restam === 0) return `${s.faltas} de ${s.limite} faltas: nenhuma sobrando`;
   return `${s.faltas} de ${s.limite} faltas · ainda cabem ${s.restam}`;
+}
+
+/** Frequência lançada no SIGAA substitui as marcações manuais até o último dia lançado; marcações
+    depois dele (aulas que o professor ainda não lançou) continuam. */
+export function juntarFrequenciaSigaa(reg: RegistroFaltas, turmas: {codigo: string; faltas: string[]; presencas: string[]}[]): RegistroFaltas {
+  const novo = {...reg};
+  for (const t of turmas) {
+    const k = chaveDaAula({codigo: t.codigo, nome: t.codigo});
+    const ultimo = [...t.faltas, ...t.presencas].sort().pop() || '';
+    const antes = novo[k] || {faltas: [], presencas: []};
+    const depois = (l: string[]) => l.filter((d) => d > ultimo);
+    const faltas = [...new Set([...t.faltas, ...depois(antes.faltas)])].sort();
+    const presencas = [...new Set([...t.presencas, ...depois(antes.presencas)])].filter((d) => !faltas.includes(d)).sort();
+    novo[k] = {faltas, presencas};
+  }
+  return novo;
 }

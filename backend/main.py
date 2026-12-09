@@ -33,6 +33,7 @@ from .ru import registrar as registrar_ru
 from .rumo import registrar as registrar_rumo
 from .eventos_sigaa import registrar as registrar_sigaa
 from .grade_sigaa import registrar as registrar_grade
+from .sigaa.rota import registrar as registrar_importacao_sigaa
 from .transporte import registrar as registrar_transporte
 from .propostas import get_proposta_store, registrar as registrar_propostas
 from .web import cache_control, mount_frontend
@@ -80,6 +81,8 @@ def content_security_policy(settings: Settings) -> str:
     # Conta opcional (login com Google): o navegador fala com o Auth/REST do próprio projeto Supabase.
     projeto = urlsplit(settings.supabase_url or '')
     supabase = f'https://{projeto.hostname}' if projeto.scheme == 'https' and (projeto.hostname or '').endswith('.supabase.co') else ''
+    # Turnstile (anti-robô da importação do SIGAA): o único script de terceiros, só se configurado.
+    turnstile = ' https://challenges.cloudflare.com' if settings.sigaa_importacao and settings.turnstile_site_key else ''
     return '; '.join([
         "default-src 'self'",
         "base-uri 'none'",
@@ -88,16 +91,16 @@ def content_security_policy(settings: Settings) -> str:
         "form-action 'self'",
         # 'wasm-unsafe-eval' só libera WebAssembly (o Milton em Rive roda num .wasm servido daqui);
         # continua sem eval de JavaScript.
-        "script-src 'self' 'wasm-unsafe-eval'",
+        f"script-src 'self' 'wasm-unsafe-eval'{turnstile}",
         # O Leaflet escreve estilos diretamente nos elementos do mapa.
         "style-src 'self' 'unsafe-inline'",
         f"img-src 'self' data: blob: {host}".strip(),
         "media-src 'self' blob:",
         # Previsão do tempo do mapa do campus (clima.js), direto do Open-Meteo, sem chave.
-        f"connect-src 'self' {host} {supabase} https://api.open-meteo.com".replace('  ', ' ').replace('  ', ' '),
+        f"connect-src 'self' {host} {supabase} https://api.open-meteo.com{turnstile}".replace('  ', ' ').replace('  ', ' '),
         "worker-src 'self'",
         "manifest-src 'self'",
-    ])
+    ] + ([f"frame-src{turnstile}"] if turnstile else []))
 
 
 # Documentação da API (/docs, link "API ↗" da coleta): o FastAPI carrega o Swagger de um CDN
@@ -113,7 +116,7 @@ DOCS_POLICY = '; '.join([
 ])
 
 
-def create_app(settings: Settings | None = None, *, tile_transport=None, chat_transport=None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, tile_transport=None, chat_transport=None, sigaa_transport=None) -> FastAPI:
     settings = settings or Settings()
     store = get_store(settings)
     form = load_form(settings.form_config_path)
@@ -328,6 +331,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
     registrar_sigaa(app, settings, throttle, chat_transport)
     # Grade do SIGAA por print/PDF, lida pelo RAG do Grupo 09 (túnel) e devolvida em JSON.
     registrar_grade(app, settings, throttle, chat_transport)
+    registrar_importacao_sigaa(app, settings, sigaa_transport, chat_transport)
     registrar_transporte(app, throttle)
     registrar_propostas(app, get_proposta_store(settings, store), autor=author, throttle=throttle)
 

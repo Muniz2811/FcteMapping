@@ -19,6 +19,8 @@ export interface AulaGrade {
 
 export const CHAVE_GRADE = 'fcte-grade';
 export const CHAVE_SEMESTRE_GRADE = 'fcte-grade-semestre';   // "2025.1", do último comprovante lido
+/** 'sigaa' quando a última grade veio do login no SIGAA; senão, comprovante ou digitada. */
+export const CHAVE_ORIGEM_GRADE = 'fcte-grade-origem';
 export const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 export const DIAS_LONGOS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
@@ -74,6 +76,8 @@ interface TurmaImportada {
   locaisDeclarados: {textoOriginal: string; situacao?: string; codigo?: string | null}[];
   localizacoes: {textoOriginal: string; predio: string; andar?: string | null; ambienteId?: string | null; precisao: 'ambiente' | 'predio'}[];
   pendencias: {codigo: string; mensagem: string}[];
+  /** só na importação pelo SIGAA com "trazer faltas": datas ISO */
+  frequencia?: {faltas: string[]; presencas: string[]; horasFalta: number} | null;
 }
 export interface GradeImportada {semestre?: string | null; origem: string; turmas: TurmaImportada[]; pendencias: {codigo: string; mensagem: string}[]; reserva?: boolean}
 
@@ -108,6 +112,12 @@ export async function aulasDoComprovante(g: GradeImportada): Promise<AulaGrade[]
       const candidatas = salas.filter((s) => s.codigo === loc.ambienteId);
       sala = candidatas.find((s) => normal(s.predioNome) === normal(loc.predio) || normal(s.predio) === normal(loc.predio)) || (candidatas.length === 1 ? candidatas[0] : undefined);
     }
+    // Do SIGAA vem só o código declarado ("I1", "S9", "MOCAP"): procura a sala com esse nome.
+    const declaradoCodigo = !sala && !loc ? t.locaisDeclarados.find((l) => l.codigo)?.codigo : null;
+    if (declaradoCodigo) {
+      const iguais = salas.filter((s) => normal(s.nome) === normal(declaradoCodigo) || normal(s.codigo) === normal(declaradoCodigo));
+      sala = iguais.find((s) => /sala|aula|lab/.test(s.categoria)) || iguais[0];
+    }
     const predio = sala?.predio || (loc ? salas.find((s) => normal(s.predioNome) === normal(loc.predio))?.predio || '' : '');
     const declarado = t.locaisDeclarados[0]?.textoOriginal || t.localTextoOriginal || '';
     const local = sala ? `${sala.predioNome} · ${sala.nome}` : loc ? `${loc.predio} · ${loc.textoOriginal}` : declarado.replace(/^FCTE\s*-\s*/i, '');
@@ -133,3 +143,50 @@ export const turmasSemHorario = (g: GradeImportada) => g.turmas.filter((t) => !t
 
 /** Nova leitura troca as aulas que vieram de comprovante e mantém as digitadas à mão. */
 export const juntarGrade = (atual: AulaGrade[], importadas: AulaGrade[]) => [...atual.filter((a) => !a.codigo), ...importadas];
+
+/* ---------- login no SIGAA (POST /api/sigaa/importar, plano login sigaa.md) ---------- */
+
+export interface ImportacaoSigaa {
+  grade: GradeImportada;
+  perfil: {curso: string | null; semestre: number | null; integralizacao?: number | null};
+  /** códigos do histórico: aprovadas (fluxo "já cursei") e matriculadas agora */
+  fluxo: {aprovadas: string[]; cursando: string[]} | null;
+  /** true: o servidor deixou a senha cifrada no cookie (manter conectado) */
+  conectado?: boolean;
+}
+
+export async function estadoImportacaoSigaa(): Promise<{ativo: boolean; turnstile: string | null; conectado?: boolean}> {
+  try {
+    const r = await fetch('/api/sigaa/importacao', {cache: 'no-store'});
+    return r.ok ? await r.json() : {ativo: false, turnstile: null};
+  } catch { return {ativo: false, turnstile: null}; }
+}
+
+/** A senha vai só no corpo deste POST (HTTPS) e não é guardada em lugar nenhum, nem aqui. */
+export async function importarDoSigaa(corpo: {matricula: string; senha: string; faltas: boolean; lembrar: boolean; turnstile: string}, sinal?: AbortSignal): Promise<ImportacaoSigaa> {
+  return pedirSigaa('/api/sigaa/importar', {...corpo, consentimento: true, historico: true}, sinal);
+}
+
+/** Com "manter conectado": atualiza turmas e faltas usando o cookie cifrado, sem pedir a senha. */
+export const atualizarDoSigaa = (sinal?: AbortSignal) => pedirSigaa('/api/sigaa/atualizar', {faltas: true, historico: true}, sinal);
+
+/** Apaga o cookie com a senha cifrada (Perfil, "Apagar tudo"). */
+export const sairDoSigaa = () => fetch('/api/sigaa/sair', {method: 'POST', credentials: 'same-origin'}).then(() => undefined, () => undefined);
+
+async function pedirSigaa(url: string, corpo: unknown, sinal?: AbortSignal): Promise<ImportacaoSigaa> {
+  let r: Response;
+  try {
+    r = await fetch(url, {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: sinal,
+      headers: {'Content-Type': 'application/json'}, body: JSON.stringify(corpo),
+    });
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e;
+    throw new Error('Sem conexão com o servidor. Tente de novo.');
+  }
+  const dados = await r.json().catch(() => null) as (ImportacaoSigaa & {detail?: unknown}) | null;
+  if (!r.ok || !dados?.grade) {
+    throw new Error(typeof dados?.detail === 'string' ? dados.detail : r.status === 422 ? 'Confira a matrícula (9 números) e a senha.' : 'Não consegui importar agora. Tente mais tarde.');
+  }
+  return dados;
+}

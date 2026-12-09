@@ -959,3 +959,12 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
   border-radius:50%;
   background:radial-gradient(circle at 50% 56%, rgb(255 244 226 / .30) 0 34%, rgb(255 244 226 / .12) 52%, rgb(255 244 226 / 0) 70%);
 }
+
+/* Entrar com o SIGAA (telas/Grade.tsx): o form não muda o layout do passo. */
+.fluxo-form { display: contents; }
+.campos-sigaa { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 12px; }
+.campos-sigaa:disabled { opacity: .55; }
+.aviso-sigaa { font-size: 13px; line-height: 1.45; color: var(--texto-suave, inherit); }
+.aviso-sigaa summary { cursor: pointer; font-weight: 600; color: var(--tinta); padding: 4px 0; }
+.aviso-sigaa ul { margin: 8px 0 0; padding: 12px 14px 12px 30px; display: grid; gap: 6px; border-radius: 14px; background: color-mix(in srgb, var(--tinta) 5%, transparent); }
+.turnstile { min-height: 65px; display: flex; justify-content: center; }

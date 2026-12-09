@@ -237,9 +237,12 @@ const cursoDoApp = (nome: string | null) => nome ? CURSOS.find((c) => normalCurs
 async function aplicarImportacao(r: ImportacaoSigaa): Promise<string | null> {
   const aulas = await aulasDoComprovante(r.grade);
   const curso = cursoDoApp(r.perfil.curso);
-  const semestre = r.perfil.semestre || ler<{semestre?: number} | null>(CHAVES.curso, null)?.semestre || 1;
+  const anterior = ler<{semestre?: number} | null>(CHAVES.curso, null)?.semestre;
+  const formado = Boolean(r.perfil.formado);
+  // Sem semestre do SIGAA (e sem um já escolhido), a tela de curso pergunta: nada de "1º" inventado.
+  const semestre = r.perfil.semestre || anterior || 0;
   const pct = r.perfil.integralizacao;
-  if (curso) gravar(CHAVES.curso, {nome: curso, semestre, ...(typeof pct === 'number' ? {integralizacao: pct} : {})});
+  if (curso) gravar(CHAVES.curso, {nome: curso, semestre: semestre || 1, ...(typeof pct === 'number' ? {integralizacao: pct} : {}), ...(formado ? {formado} : {})});
   lidoDoDocumento = curso ? {nome: curso, semestre, disciplinas: r.grade.turmas.length} : null;
   if (r.grade.semestre) gravar(CHAVE_SEMESTRE_GRADE, r.grade.semestre);
   gravar(CHAVE_ORIGEM_GRADE, 'sigaa');
@@ -252,12 +255,12 @@ async function aplicarImportacao(r: ImportacaoSigaa): Promise<string | null> {
   }
   const semSala = aulas.filter((a) => !a.sala).map((a) => a.nome);
   avisosDaLeitura = [
-    ...(curso ? [`${curso}, ${semestre}º semestre${typeof pct === 'number' ? `, ${pct}% do curso concluído` : ''}, pelo SIGAA. Dá pra corrigir no Perfil.`] : []),
+    ...(curso ? [formado ? `${curso}: curso concluído, pelo SIGAA.` : `${curso}, ${semestre ? `${semestre}º semestre` : 'semestre a confirmar'}${typeof pct === 'number' ? `, ${pct}% do curso concluído` : ''}, pelo SIGAA. Dá pra corrigir no Perfil.`] : []),
     `Trouxe do SIGAA ${aulas.length === 1 ? '1 aula' : `${aulas.length} aulas`}${r.grade.semestre ? ` de ${r.grade.semestre}` : ''}${r.fluxo?.aprovadas.length ? `, ${r.fluxo.aprovadas.length} disciplinas cursadas para o Fluxo` : ''}${freq.length ? ' e as faltas lançadas' : ''}.${r.conectado ? ' Fica conectado até você fechar o navegador (no máximo 24 h).' : ' Já saí do SIGAA e sua senha não ficou guardada.'}`,
     ...r.grade.pendencias.map((p) => p.mensagem),
     ...(semSala.length ? [`Não achei no mapa a sala de ${[...new Set(semSala)].join(', ')}. Toque na aula para escolher.`] : []),
   ];
-  return curso;
+  return curso && (formado || semestre) ? curso : null;
 }
 
 function EntrarSigaa() {

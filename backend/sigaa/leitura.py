@@ -93,7 +93,7 @@ def perfil(html: str) -> dict:
     """Curso, entrada e % integralizado do bloco de perfil. Nome, matrícula, IRA etc. são ignorados."""
     bloco = _sopa(html).select_one('#perfil-docente')
     if bloco is None:
-        return {'curso': None, 'entrada': None, 'integralizacao': None}
+        return {'curso': None, 'entrada': None, 'integralizacao': None, 'formado': False}
     campos: dict[str, str] = {}
     for linha in bloco.select('table tr'):
         celulas = linha.find_all('td', recursive=False)
@@ -102,8 +102,17 @@ def perfil(html: str) -> dict:
     curso = (campos.get('curso') or '').partition('/')[0].strip() or None
     entrada = campos.get('entrada') or ''
     pct = re.search(r'(\d{1,3})\s*%\s*Integralizado', limpo(bloco), re.IGNORECASE)
+    integralizacao = min(100, int(pct.group(1))) if pct else None
+    status = chave(campos.get('status') or campos.get('situação') or campos.get('situacao') or '')
+    formado = integralizacao == 100 or any(p in status for p in ('formado', 'concluido', 'graduado', 'egresso'))
     return {'curso': curso[:120] if curso else None, 'entrada': entrada if re.fullmatch(r'\d{4}\.[1-4]', entrada) else None,
-            'integralizacao': min(100, int(pct.group(1))) if pct else None}
+            'integralizacao': integralizacao, 'formado': formado}
+
+
+def periodo_de_hoje(hoje: date | None = None) -> str:
+    """Semestre letivo pela data: janeiro a julho = .1, agosto a dezembro = .2."""
+    hoje = hoje or date.today()
+    return f'{hoje.year}.{1 if hoje.month <= 7 else 2}'
 
 
 def semestre_do_curso(entrada: str | None, atual: str | None) -> int | None:

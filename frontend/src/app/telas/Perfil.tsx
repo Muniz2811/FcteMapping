@@ -117,14 +117,14 @@ function PerfilInicio() {
   const g = useGuia();
   const [tema, mudarTema] = useTema();
   const [escolherTema, setEscolherTema] = useState(false);
-  const [curso] = useGuardado<{nome: string; semestre: number; integralizacao?: number} | null>(CHAVES.curso, null);
+  const [curso] = useGuardado<{nome: string; semestre: number; integralizacao?: number; formado?: boolean} | null>(CHAVES.curso, null);
   const [ru] = useGuardado<PerfilRu | null>(CHAVES.ru, null);
   const [interesses] = useGuardado<string[] | null>(CHAVES.interesses, null);
   const [avisos, setAvisos] = useGuardado(CHAVES.avisos, true);
   const [voz, setVoz] = useGuardado(CHAVES.voz, true);
   const [leve, setLeve] = useState(MODO_LEVE);
   const locais = avaliacoesLocais();
-  const cursoCurto = curso ? `${curso.nome.replace('Engenharia', 'Eng.')} · ${curso.semestre}º semestre${typeof curso.integralizacao === 'number' ? ` · ${curso.integralizacao}% concluído` : ''}` : `Conta seu curso ${g.pro}`;
+  const cursoCurto = curso ? `${curso.nome.replace('Engenharia', 'Eng.')} · ${curso.formado || curso.integralizacao === 100 ? 'formado' : `${curso.semestre}º semestre${typeof curso.integralizacao === 'number' ? ` · ${curso.integralizacao}% concluído` : ''}`}` : `Conta seu curso ${g.pro}`;
   const {usuario, carregando} = useConta();
   const [erroLogin, setErroLogin] = useState('');
   return (

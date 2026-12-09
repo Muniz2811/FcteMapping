@@ -77,8 +77,9 @@ async def _ler(sessao: Sessao, matricula: str, senha: SecretStr, com_faltas: boo
         avisos.append({'codigo': 'faltas_indisponiveis', 'mensagem': 'Os professores ainda não lançaram frequência, ou não consegui ler.'})
     return {
         'grade': {'semestre': semestre, 'origem': 'sigaa', 'turmas': turmas, 'pendencias': avisos},
-        'perfil': {'curso': perfil['curso'], 'semestre': L.semestre_do_curso(perfil['entrada'], semestre),
-                   'integralizacao': perfil['integralizacao']},
+        # Formado não tem semestre; sem turma agora (trancou, só TCC), conta pela data de hoje.
+        'perfil': {'curso': perfil['curso'], 'formado': perfil['formado'], 'integralizacao': perfil['integralizacao'],
+                   'semestre': None if perfil['formado'] else L.semestre_do_curso(perfil['entrada'], semestre or L.periodo_de_hoje())},
         'fluxo': fluxo,
     }
 

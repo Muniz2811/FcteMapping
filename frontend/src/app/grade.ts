@@ -148,7 +148,7 @@ export const juntarGrade = (atual: AulaGrade[], importadas: AulaGrade[]) => [...
 
 export interface ImportacaoSigaa {
   grade: GradeImportada;
-  perfil: {curso: string | null; semestre: number | null; integralizacao?: number | null};
+  perfil: {curso: string | null; semestre: number | null; integralizacao?: number | null; formado?: boolean};
   /** códigos do histórico: aprovadas (fluxo "já cursei") e matriculadas agora */
   fluxo: {aprovadas: string[]; cursando: string[]} | null;
   /** true: o servidor deixou a senha cifrada no cookie (manter conectado) */

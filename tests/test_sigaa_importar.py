@@ -178,7 +178,7 @@ def test_importa_grade_curso_fluxo_e_faltas_e_sai_do_sigaa(criar, caplog, tmp_pa
     assert r.status_code == 200, r.text
     assert r.headers['cache-control'] == 'no-store'
     d = r.json()
-    assert d['perfil'] == {'curso': 'ENGENHARIA DE SOFTWARE', 'semestre': 8, 'integralizacao': 72}
+    assert d['perfil'] == {'curso': 'ENGENHARIA DE SOFTWARE', 'semestre': 8, 'integralizacao': 72, 'formado': False}
     assert d['fluxo'] == {'aprovadas': ['FGA0001', 'FGA0158', 'MAT0025'], 'cursando': ['FGA0146']}
     g = d['grade']
     assert g['semestre'] == '2026.2' and g['origem'] == 'sigaa'
@@ -314,6 +314,19 @@ def test_sem_lembrar_nao_cria_cookie(criar):
     with c:
         r = c.post('/api/sigaa/importar', json=pedido())
         assert r.status_code == 200 and not c.cookies.get('coleta_sigaa')
+
+
+def test_formado_nao_tem_semestre():
+    html = PORTAL.replace('72% Integralizado', '100% Integralizado')
+    assert L.perfil(html)['formado'] is True
+    status = PORTAL.replace('<tr><td>Entrada:</td>', '<tr><td>Status:</td><td>FORMADO</td></tr><tr><td>Entrada:</td>')
+    assert L.perfil(status)['formado'] is True and L.perfil(PORTAL)['formado'] is False
+
+
+def test_semestre_sem_turma_usa_a_data():
+    from datetime import date
+    assert L.periodo_de_hoje(date(2026, 3, 1)) == '2026.1' and L.periodo_de_hoje(date(2026, 9, 1)) == '2026.2'
+    assert L.semestre_do_curso('2023.1', L.periodo_de_hoje(date(2026, 9, 1))) == 8
 
 
 def test_service_worker_nao_guarda_sigaa():

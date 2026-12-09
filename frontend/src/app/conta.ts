@@ -155,9 +155,9 @@ async function aoEntrar(): Promise<void> {
 /** Curso e semestre vão para colunas de `perfis` (dá pra consultar, ex.: eventos por curso). */
 async function subirPerfil(): Promise<void> {
   if (!usuario || !cliente) return;
-  const curso = ler<{nome?: string; semestre?: number} | null>(CHAVES.curso, null);
+  const curso = ler<{nome?: string; semestre?: number; formado?: boolean} | null>(CHAVES.curso, null);
   if (!curso?.nome) return;
-  const semestre = Number(curso.semestre);
+  const semestre = curso.formado ? 0 : Number(curso.semestre);   // formado: perfis.semestre fica nulo
   const c = await cliente;
   await c.from('perfis').upsert({id: usuario.id, curso: curso.nome.slice(0, 80), semestre: semestre >= 1 && semestre <= 20 ? Math.round(semestre) : null});
 }

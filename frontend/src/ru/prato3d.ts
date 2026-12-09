@@ -10,6 +10,7 @@
    montarPrato3D devolve null e a tela fica com o desenho em SVG (prato.ts). */
 import * as THREE from 'three';
 import {pilhas, sorteio, tem, semAcento, type Item, type Pilha} from './prato.ts';
+import {modeloDe, porcaoModelo} from './comida3d.ts';
 
 export interface Opcoes3D {grupos: string[]; escolha: Record<string, Item | null>; extras: Item[]}
 export interface Prato3D {atualizar(o: Opcoes3D): void; destacar(grupo: string | null): void; apresentar(atraso?: number): void; destruir(): void}
@@ -601,7 +602,7 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
 
   function limpar(g: THREE.Object3D): void {
     const compartilhadas: THREE.BufferGeometry[] = [grao, caroco, bolinha, cubinho, folha, tirinha, rodela];
-    g.traverse((o) => { const geo = (o as THREE.Mesh).geometry; if (geo && !compartilhadas.includes(geo)) geo.dispose(); });
+    g.traverse((o) => { const geo = (o as THREE.Mesh).geometry; if (geo && !compartilhadas.includes(geo) && !o.userData.compartilhada) geo.dispose(); });
     g.removeFromParent();
   }
 
@@ -620,7 +621,9 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
       const item = o.escolha[p.grupo];
       if (!item) return;
       const r = p.r * ESCALA * 1.05;
-      const obj = grupo3D(p.grupo, item, r);
+      // (08/12) comida do Food Kit (Kenney) quando o item tem modelo; senão, o montinho feito aqui
+      const modelo = modeloDe(p.grupo, item.nome, item.categoria);
+      const obj = modelo ? porcaoModelo(modelo, r * 2, sorteio(`kit:${p.grupo}:${semAcento(item.nome)}`), acordar) : grupo3D(p.grupo, item, r);
       obj.position.set((p.cx - 200) * ESCALA, .0, (p.cy - 200) * ESCALA);
       obj.userData.grupo = p.grupo;
       obj.traverse((x) => { x.userData.grupo = p.grupo; });
@@ -630,7 +633,8 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
     });
     soltarVapor();
     o.extras.slice(0, LUGARES_EXTRAS.length).forEach((item, i) => {
-      const e = extra3D(item);
+      const modeloExtra = modeloDe('extra', item.nome, item.categoria);
+      const e = modeloExtra ? porcaoModelo(modeloExtra, 1, sorteio(`kit:extra:${semAcento(item.nome)}`), acordar) : extra3D(item);
       e.position.set(LUGARES_EXTRAS[i][0], -.03, LUGARES_EXTRAS[i][1]);
       e.scale.setScalar(.001);
       e.userData.nasce = agora + (porcoes.length + i) * 90;

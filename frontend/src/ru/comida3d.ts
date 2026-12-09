@@ -147,9 +147,16 @@ function carregar(arquivo: string): Promise<THREE.Object3D | null> {
         m.castShadow = true; m.receiveShadow = true;
         // modelos gerados (real/): sem normais no arquivo e material com brilho de metal
         if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+        const mat = m.material as THREE.MeshStandardMaterial;
         if (arquivo.startsWith('real/')) {
-          const mat = m.material as THREE.MeshStandardMaterial;
           mat.metalness = 0; mat.roughness = Math.max(mat.roughness, .6);
+        } else if (mat.map) {
+          // Kenney: a cor vem de uma paleta (quadradinhos em colormap.png). Com mipmap, a comida
+          // pequena no cartão lê um nível reduzido em que a paleta vira um cinza só: tudo sai branco.
+          mat.map.minFilter = THREE.NearestFilter;
+          mat.map.magFilter = THREE.NearestFilter;
+          mat.map.generateMipmaps = false;
+          mat.map.needsUpdate = true;
         }
         m.userData.compartilhada = true;   // prato3d.ts não descarta geometria do cache
       });

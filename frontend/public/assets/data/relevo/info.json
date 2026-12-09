@@ -23,5 +23,10 @@
   "LDTEA": 1213.63,
   "rotatória": 1220.16,
   "cerrado sudoeste": 1199.67
+ },
+ "drone": {
+  "fonte": "config/relevo_drone.json (voo de drone de 13/11/2026)",
+  "dz_min_m": -3.0,
+  "dz_max_m": 0.6
  }
 }

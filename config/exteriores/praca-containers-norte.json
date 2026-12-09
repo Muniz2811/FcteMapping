@@ -1,0 +1,325 @@
+{
+ "_comentario": "Coberturas e peças soltas da Praça dos Containers (LabLivre), medidas no voo de drone de 13/11/2026 (ortofoto do splat georreferenciado em splatslab/_analise; quadros 0040_099, 0040_101, 0040_111). Mesma âncora e mesmo sistema das plantas praca-containers-norte/sul: x para o norte, y para o leste, em metros. Os containers em si vêm das plantas (scripts/ligar_plantas.py). Peças da Praça dos Containers Norte: mesmo id do prédio, para sumirem quando o interior abre.",
+ "ancora": {
+  "lat": -15.9909697,
+  "lon": -48.0447856,
+  "rotacao_graus": 90.0
+ },
+ "exterior": {
+  "elementos": [
+   {
+    "tipo": "volume",
+    "parte": "cobertura",
+    "retangulo": [
+     31.0,
+     30.1,
+     62.1,
+     38.7
+    ],
+    "base": 3.0,
+    "topo": 3.12,
+    "cor": "#b49a7a",
+    "janelas": false,
+    "_": "Fileira leste: telhado de chapa ondulada bege e ferrugem (quadros 0040_099 e 0040_101)."
+   },
+   {
+    "tipo": "volume",
+    "parte": "cobertura",
+    "retangulo": [
+     22.3,
+     30.1,
+     31.0,
+     38.7
+    ],
+    "base": 3.0,
+    "topo": 3.12,
+    "cor": "#d9dcdc",
+    "janelas": false,
+    "_": "Fileira leste, ponta sul: trecho de telhado branco."
+   },
+   {
+    "tipo": "abobada",
+    "parte": "cobertura",
+    "retangulo": [
+     17.9,
+     14.9,
+     39.75,
+     22.2
+    ],
+    "eixo": "y",
+    "base": 2.95,
+    "flecha": 0.9,
+    "partes": 8,
+    "espessura": 0.1,
+    "macica": true,
+    "cor": "#e3e5e3",
+    "_": "Fileira do meio, metade sul: galpão de cobertura em arco sobre os containers C09 a C12."
+   },
+   {
+    "tipo": "volume",
+    "parte": "cobertura",
+    "retangulo": [
+     39.879999999999995,
+     15.2,
+     45.190000000000005,
+     21.9
+    ],
+    "base": 2.95,
+    "topo": 3.07,
+    "cor": "#d3d6d7",
+    "janelas": false
+   },
+   {
+    "tipo": "volume",
+    "parte": "cobertura",
+    "retangulo": [
+     45.35,
+     15.2,
+     50.67,
+     21.9
+    ],
+    "base": 2.95,
+    "topo": 3.07,
+    "cor": "#c7cbcc",
+    "janelas": false
+   },
+   {
+    "tipo": "volume",
+    "parte": "cobertura",
+    "retangulo": [
+     50.83,
+     15.2,
+     56.15,
+     21.9
+    ],
+    "base": 2.95,
+    "topo": 3.07,
+    "cor": "#d3d6d7",
+    "janelas": false
+   },
+   {
+    "tipo": "volume",
+    "parte": "cobertura",
+    "retangulo": [
+     56.309999999999995,
+     15.2,
+     61.620000000000005,
+     21.9
+    ],
+    "base": 2.95,
+    "topo": 3.07,
+    "cor": "#c7cbcc",
+    "janelas": false
+   },
+   {
+    "tipo": "volume",
+    "parte": "cobertura",
+    "retangulo": [
+     61.9,
+     15.2,
+     69.4,
+     22.0
+    ],
+    "base": 2.9,
+    "topo": 3.02,
+    "cor": "#d5d8d8",
+    "janelas": false
+   },
+   {
+    "tipo": "volume",
+    "parte": "cobertura",
+    "retangulo": [
+     62.4,
+     31.0,
+     69.2,
+     37.4
+    ],
+    "base": 2.9,
+    "topo": 3.02,
+    "cor": "#e4e5e2",
+    "janelas": false
+   },
+   {
+    "tipo": "pele",
+    "parte": "mural",
+    "de": [
+     69.4,
+     15.25
+    ],
+    "ate": [
+     69.4,
+     16.1
+    ],
+    "fora": [
+     1,
+     0
+    ],
+    "base": 0.2,
+    "topo": 2.6,
+    "espessura": 0.05,
+    "cor": "#2f5f8f"
+   },
+   {
+    "tipo": "pele",
+    "parte": "mural",
+    "de": [
+     69.4,
+     16.1
+    ],
+    "ate": [
+     69.4,
+     16.9
+    ],
+    "fora": [
+     1,
+     0
+    ],
+    "base": 0.5,
+    "topo": 2.3,
+    "espessura": 0.05,
+    "cor": "#e36d7f"
+   },
+   {
+    "tipo": "pele",
+    "parte": "mural",
+    "de": [
+     69.4,
+     16.9
+    ],
+    "ate": [
+     69.4,
+     17.9
+    ],
+    "fora": [
+     1,
+     0
+    ],
+    "base": 0.2,
+    "topo": 1.8,
+    "espessura": 0.05,
+    "cor": "#f2c14e"
+   },
+   {
+    "tipo": "pele",
+    "parte": "mural",
+    "de": [
+     69.4,
+     17.9
+    ],
+    "ate": [
+     69.4,
+     18.7
+    ],
+    "fora": [
+     1,
+     0
+    ],
+    "base": 0.9,
+    "topo": 2.6,
+    "espessura": 0.05,
+    "cor": "#3aa6a0"
+   },
+   {
+    "tipo": "pele",
+    "parte": "mural",
+    "de": [
+     69.4,
+     18.7
+    ],
+    "ate": [
+     69.4,
+     19.6
+    ],
+    "fora": [
+     1,
+     0
+    ],
+    "base": 0.3,
+    "topo": 2.1,
+    "espessura": 0.05,
+    "cor": "#7b5ea7"
+   },
+   {
+    "tipo": "pele",
+    "parte": "mural",
+    "de": [
+     69.4,
+     19.6
+    ],
+    "ate": [
+     69.4,
+     20.4
+    ],
+    "fora": [
+     1,
+     0
+    ],
+    "base": 0.6,
+    "topo": 2.6,
+    "espessura": 0.05,
+    "cor": "#e98a3a"
+   },
+   {
+    "tipo": "pele",
+    "parte": "mural",
+    "de": [
+     69.4,
+     20.4
+    ],
+    "ate": [
+     69.4,
+     21.2
+    ],
+    "fora": [
+     1,
+     0
+    ],
+    "base": 0.2,
+    "topo": 2.4,
+    "espessura": 0.05,
+    "cor": "#2f5f8f"
+   },
+   {
+    "tipo": "pele",
+    "parte": "mural",
+    "de": [
+     69.4,
+     21.2
+    ],
+    "ate": [
+     69.4,
+     21.95
+    ],
+    "fora": [
+     1,
+     0
+    ],
+    "base": 0.8,
+    "topo": 2.2,
+    "espessura": 0.05,
+    "cor": "#d9558b"
+   },
+   {
+    "tipo": "pele",
+    "parte": "mural",
+    "de": [
+     69.4,
+     15.25
+    ],
+    "ate": [
+     69.4,
+     21.95
+    ],
+    "fora": [
+     1,
+     0
+    ],
+    "base": 0.05,
+    "topo": 2.65,
+    "espessura": 0.03,
+    "cor": "#f0ece4"
+   }
+  ]
+ },
+ "_georef": "Coordenadas medidas no splat e levadas para a georreferência de config/splat_georef.json (+1,65 m leste, -0,80 m norte na praça)."
+}

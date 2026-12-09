@@ -434,6 +434,15 @@ class Gerador:
             feats.append({'type': 'Feature', 'id': s['id'], 'properties': p, 'geometry': self.ll(b)})
         feats.extend(self.features)
         feats.extend(self.pecas_degraus())
+        # Mobiliário fixo visto de dentro (ex.: mesas do jardim da praça): peças 3D simples, com
+        # base e topo acima do piso do andar, no mesmo sistema local da planta.
+        for a in self.cfg['andares']:
+            for e in a.get('elementos_3d', []):
+                pts = e['poligono'] if 'poligono' in e else [(e['retangulo'][0], e['retangulo'][1]), (e['retangulo'][2], e['retangulo'][1]),
+                                                             (e['retangulo'][2], e['retangulo'][3]), (e['retangulo'][0], e['retangulo'][3])]
+                feats.append({'type': 'Feature', 'properties': {'tipo': 'elemento_3d', 'andar': a['nivel'], 'nome': e.get('nome', ''),
+                                                                'base_m': e['base_m'], 'altura_m': e['altura_m'], 'cor_hex': e['cor_hex']},
+                              'geometry': self.ll(Polygon(pts))})
         cfg = self.cfg
         geo = {'type': 'FeatureCollection', 'properties': {
             'predio': cfg['predio'],

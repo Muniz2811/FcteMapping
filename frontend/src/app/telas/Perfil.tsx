@@ -91,8 +91,13 @@ function SeuPet() {
   }
   return (
     <section className="perfil-pet" style={{'--fundo': pet.carta.fundo, '--fundo2': pet.carta.fundo2, '--tinta': pet.carta.tinta} as CSSProperties} aria-label="Seu pet">
+      {/* palco noturno do tema escuro (app.css): céu, holofote na cor do pet, chão e vaga-lumes */}
+      <span className="perfil-pet-cena" aria-hidden="true"><i className="ceu" /><i className="luz" /><i className="chao" /><b /><b /><b /><b /><b /><b /></span>
       <PetVivo key={pet.id} id={pet.id} className="perfil-pet-vivo" />
-      <span className="linha-texto"><small>Seu pet</small><strong>{pet.nome}</strong><small>{pet.especie}</small></span>
+      <span className="linha-texto">
+        <small className="perfil-pet-rotulo">Seu pet</small><strong>{pet.nome}</strong><small className="perfil-pet-especie">{pet.especie}</small>
+        <q className="perfil-pet-frase">{pet.frase}</q>
+      </span>
     </section>
   );
 }

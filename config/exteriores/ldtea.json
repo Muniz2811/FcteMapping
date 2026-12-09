@@ -8,6 +8,8 @@
   "_ancora": "Medida no contorno do OSM (osm-w850330735): x ao longo da fachada maior, torre de escada em x 55 a 60.",
   "exterior": {
     "observacao": "Fotos da inauguração (Raquel Aviani/Secom UnB, 19/09/2019) e aérea (UnB Imagens): caixa branca de painéis com nervuras verticais, torre de escada mais alta com frisos, telhado de duas águas com painéis solares. Cerca de 3 mil m² em três pavimentos (Andifes). Alturas estimadas (OSM: 16,3 m).",
+    "escala_altura": 0.95,
+    "_escala_altura": "Voo de drone de 13/11/2026 (splat georreferenciado em splatslab/_analise): telhado medido contra o chão em volta; fator = média das razões da mediana e do p90 entre drone e modelo.",
     "elementos": [
       {
         "tipo": "volume",

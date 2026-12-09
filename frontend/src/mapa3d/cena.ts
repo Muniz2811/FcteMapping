@@ -82,7 +82,7 @@ function comTinta(s: {uniforms: Record<string, unknown>; fragmentShader: string}
   s.fragmentShader = s.fragmentShader
     .replace('#include <common>', '#include <common>\nuniform vec3 uTintaCor;\nuniform float uTintaForca;\nuniform float uJanelas;\nuniform float uLampadas;' + (brilho ? '\nvarying float vBrilho;' : ''))
     .replace('#include <opaque_fragment>', `outgoingLight *= mix(vec3(1.0), uTintaCor, uTintaForca);
-      ${brilho ? `outgoingLight += diffuseColor.rgb * 0.0 + (step(.5, vBrilho) * step(vBrilho, 1.5) * uJanelas * vec3(1.0, .78, .42) + step(1.5, vBrilho) * step(vBrilho, 2.5) * uLampadas * vec3(1.0, .93, .74)) * 1.15;` : ''}
+      ${brilho ? `outgoingLight += diffuseColor.rgb * 0.0 + (step(.5, vBrilho) * step(vBrilho, 1.5) * uJanelas * .45 * vec3(1.0, .78, .42) + step(1.5, vBrilho) * step(vBrilho, 2.5) * uLampadas * vec3(1.0, .93, .74)) * 1.15;` : ''}
       #include <opaque_fragment>`);
 }
 
@@ -382,6 +382,9 @@ export type TrechoRota = [number, number, number][];
 
 export interface Mapa3D {
   canvas: HTMLCanvasElement;
+  /** Resolve quando o primeiro quadro do mapa já foi desenhado (shaders compilados): a tela de
+      carregamento só sai depois disso, senão sobrava tela preta no primeiro acesso. */
+  pronto(): Promise<void>;
   irPara(o: {centro?: LngLat; zoom?: number; rumo?: number; inclinacao?: number; duracao?: number}): void;
   zoom(): number;
   rumo(): number;
@@ -446,7 +449,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;   // cor chapada, como pintura
   renderer.shadowMap.enabled = !LEVE;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;   // borda da sombra suavizada (a PCF comum ficava em degraus)
   renderer.shadowMap.autoUpdate = false;
   container.replaceChildren(renderer.domElement);
   renderer.domElement.style.touchAction = 'none';
@@ -484,9 +487,15 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   const sol = new THREE.DirectionalLight('#ffe9c7', 2.1);
   sol.position.set(-380, 520, -240);
   sol.castShadow = true;
-  const tam = CELULAR ? 1024 : 2048;
+  // A sombra só precisa cobrir a maquete (forma do conteúdo), não 1,3 km: com o quadro justo em
+  // volta dela, cada texel da sombra fica ~4x menor e a sombra deixa de sair pixelizada.
+  const tam = CELULAR ? 2048 : 4096;
   sol.shadow.mapSize.set(tam, tam);
-  Object.assign(sol.shadow.camera, {left: -650, right: 650, top: 650, bottom: -650, near: 50, far: 1600});
+  const raioSombra = Math.max(...forma.cantos.map(([x, z]) => Math.hypot(x - forma.centro[0], z - forma.centro[1]))) + 25;
+  sol.target.position.set(forma.centro[0], 0, forma.centro[1]);
+  sol.position.set(forma.centro[0] - 380, 520, forma.centro[1] - 240);
+  cena.add(sol.target);
+  Object.assign(sol.shadow.camera, {left: -raioSombra, right: raioSombra, top: raioSombra, bottom: -raioSombra, near: 50, far: 1600});
   sol.shadow.bias = -.0006;
   sol.shadow.normalBias = .6;
   cena.add(sol);
@@ -507,8 +516,19 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   if (profundidadeDoChao) cena.add(profundidadeDoChao);
   solo.receiveShadow = true;
   cena.add(solo);
-  const matMarcas = new THREE.MeshBasicMaterial({vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
-  matMarcas.onBeforeCompile = (s) => comTinta(s);
+  // Faixas pintadas (vagas, eixo, travessias) têm 10 a 15 cm: de longe ficam mais finas que um pixel
+  // e serrilham mesmo com MSAA. Elas somem aos poucos com a distância da câmera (o asfalto fica liso
+  // de longe), em vez de virarem uma escadinha piscando.
+  const matMarcas = new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+  matMarcas.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDistCam;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvDistCam = -mvPosition.z;');
+    comTinta(s);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDistCam;')
+      .replace('#include <opaque_fragment>', `diffuseColor.a *= 1.0 - smoothstep(80.0, 190.0, vDistCam);
+      #include <opaque_fragment>`);
+  };
   const marcas = malha(geo.marcas, matMarcas);
   marcas.geometry = relevarGeometria(marcas.geometry, 6, true);
   chaoEmCamadas(marcas, -1, false);
@@ -520,7 +540,8 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBrilho = brilho;\nvPosP = (modelMatrix * vec4(position, 1.0)).xyz;\nvNorP = normal;');
     comTinta(s, true);
     // Janelas desenhadas nas fachadas lisas (brilho 3, construir.worker.ts): uma por andar
-    // (3,6 m) a cada 2,8 m. De dia, vidro um pouco mais escuro; à noite ~70% delas acendem.
+    // (3,6 m) a cada 2,8 m. De dia, vidro um pouco mais escuro; à noite só ~15% acendem: o campus
+    // à noite fica quase todo apagado (com 70% acesas tudo parecia um prédio comercial).
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPosP;\nvarying vec3 vNorP;')
       .replace('#include <opaque_fragment>', `
@@ -536,7 +557,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
           // longe demais a grade vira ruído: some aos poucos
           float nitida = 1.0 - smoothstep(.25, .5, max(w.x, w.y));
           float janela = jx * jy * nitida;
-          float acesa = step(fract(sin(dot(floor(cel), vec2(12.9898, 78.233))) * 43758.5453), .72);
+          float acesa = step(fract(sin(dot(floor(cel), vec2(12.9898, 78.233))) * 43758.5453), .15);
           outgoingLight = mix(outgoingLight, outgoingLight * vec3(.7, .78, .9), janela * .5 * (1.0 - uJanelas));
           outgoingLight += janela * acesa * uJanelas * vec3(1.0, .78, .42) * 1.1;
         }
@@ -959,9 +980,28 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   const raio = new THREE.Raycaster();
   let aoClicar: ((p: {id: string; nome: string} | null, lngLat: LngLat | null) => void) | null = null;
   let inicio: [number, number] | null = null;
+  // Nome de prédio ou sala sob o ponto: os rótulos não recebem toque (interiores.css), para a pinça
+  // e a roda em cima deles moverem o mapa em vez de ampliar a página; o toque curto vira clique.
+  const rotuloEm = (x: number, y: number): HTMLElement | null => {
+    const els = container.querySelectorAll<HTMLElement>('.tres-predio:not([hidden]), .tres-sala:not([hidden])');
+    for (let i = els.length - 1; i >= 0; i--) {
+      const r = els[i].getBoundingClientRect();
+      if (r.width && x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4) return els[i];
+    }
+    return null;
+  };
+  let cursorPendente = false;
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || cursorPendente) return;
+    cursorPendente = true;
+    requestAnimationFrame(() => { cursorPendente = false; renderer.domElement.style.cursor = rotuloEm(e.clientX, e.clientY) ? 'pointer' : ''; });
+  });
   renderer.domElement.addEventListener('pointerdown', (e) => { inicio = [e.clientX, e.clientY]; });
   renderer.domElement.addEventListener('pointerup', (e) => {
-    if (!inicio || Math.hypot(e.clientX - inicio[0], e.clientY - inicio[1]) > 6 || !aoClicar) return;
+    if (!inicio || Math.hypot(e.clientX - inicio[0], e.clientY - inicio[1]) > 6) return;
+    const rotulo = rotuloEm(e.clientX, e.clientY);
+    if (rotulo) { rotulo.click(); return; }
+    if (!aoClicar) return;
     const r = renderer.domElement.getBoundingClientRect();
     raio.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
     const [hit] = raio.intersectObjects(piso ? [piso, predios, fundo] : [predios, fundo], false);
@@ -1045,6 +1085,9 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     piso.geometry.computeBoundingSphere();
     acordar();
   });
+  // Primeiro quadro de verdade: só aí a tela de carregamento pode sair (main.ts).
+  let avisarPronto: (() => void) | null = null;
+  const primeiroQuadro = new Promise<void>((ok) => { avisarPronto = ok; });
   function desenhar(agora: number) {
     if (encoberto()) { quadro = 0; return; }
     if (animPiso && piso) {
@@ -1109,6 +1152,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       if (Math.abs(perto - camera.near) > camera.near * .08) { camera.near = perto; camera.updateProjectionMatrix(); }
       if (!sombraPronta) { renderer.shadowMap.needsUpdate = true; sombraPronta = true; }
       renderer.render(cena, camera);
+      if (avisarPronto) { const ok = avisarPronto; avisarPronto = null; requestAnimationFrame(() => ok()); }
       ultimo = agora;
     }
     quadro = ativo || ventoParado || vidaAtiva() ? requestAnimationFrame(desenhar) : 0;
@@ -1386,6 +1430,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
 
   return {
     canvas: renderer.domElement,
+    pronto: () => primeiroQuadro,
     irPara,
     zoom: () => zoomDaDistancia(camera.position.distanceTo(controles.target), container.clientHeight),
     rumo: rumoAtual,
@@ -1420,7 +1465,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       // Mesma convenção do MapLibre: azimute a partir do norte, no sentido horário; polar a partir do zênite.
       if (position && position.length >= 3) {
         const az = THREE.MathUtils.degToRad(position[1]), po = THREE.MathUtils.degToRad(Math.min(position[2], 88));
-        sol.position.set(Math.sin(po) * Math.sin(az) * 700, Math.cos(po) * 700 + 60, -Math.sin(po) * Math.cos(az) * 700);
+        sol.position.set(sol.target.position.x + Math.sin(po) * Math.sin(az) * 700, Math.cos(po) * 700 + 60, sol.target.position.z - Math.sin(po) * Math.cos(az) * 700);
       }
       if (color) sol.color.set(color);
       if (intensity !== undefined) {

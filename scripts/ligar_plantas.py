@@ -43,7 +43,9 @@ def contorno_da_planta(geo):
 
 
 EXTERIORES = RAIZ / 'frontend' / 'public' / 'assets' / 'data' / 'exteriores.geojson'
-CORES_CONTAINER = ['#d9dde1', '#3f7cc0', '#e3a33b', '#c9573f', '#5e9a68', '#eceae3', '#7a8794']
+# Voo de drone de 13/11/2026: os containers da praça são todos brancos (chapa ondulada), com variação
+# pequena de tom pelo desgaste; as cores fortes de antes não existem no local.
+CORES_CONTAINER = ['#eeede8', '#e6e5df', '#f2f1ec', '#e2e2dc']
 
 
 def escrever_containers(praças):
@@ -56,6 +58,9 @@ def escrever_containers(praças):
     ext['features'] = [f for f in ext['features'] if f['properties'].get('origem') != 'ligar_plantas']
     for pid, cfg, geo in praças:
         altura = float(cfg.get('pe_direito_m', 2.9))
+        # Praça com coberturas medidas (config/exteriores/<id>.json): as varandas não ganham a laje
+        # genérica, que atravessava os telhados de verdade.
+        sem_cobertura = (RAIZ / 'config' / 'exteriores' / f'{pid}.json').exists()
         k = 0
         for f in geo['features']:
             p = f['properties']
@@ -64,9 +69,9 @@ def escrever_containers(praças):
             if p.get('categoria') in ('sala', 'laboratorio', 'servico', 'banheiro'):
                 ext['features'].append({'type': 'Feature', 'geometry': f['geometry'], 'properties': {
                     'tipo': 'exterior', 'predio': pid, 'parte': 'container', 'base_m': 0.0, 'altura_m': altura,
-                    'cor_hex': CORES_CONTAINER[k % len(CORES_CONTAINER)], 'origem': 'ligar_plantas'}})
+                    'cor_hex': CORES_CONTAINER[k % len(CORES_CONTAINER)], 'janelas': False, 'origem': 'ligar_plantas'}})
                 k += 1
-            elif p.get('categoria') in ('circulacao', 'patio') and 'jardim' not in (p.get('nome') or '').lower() and 'sul' not in (p.get('nome') or '').lower() and 'norte' not in (p.get('nome') or '').lower():
+            elif not sem_cobertura and p.get('categoria') in ('circulacao', 'patio') and 'jardim' not in (p.get('nome') or '').lower() and 'sul' not in (p.get('nome') or '').lower() and 'norte' not in (p.get('nome') or '').lower():
                 # Cobertura metálica da varanda (laje fina no alto, aberta embaixo).
                 ext['features'].append({'type': 'Feature', 'geometry': f['geometry'], 'properties': {
                     'tipo': 'exterior', 'predio': pid, 'parte': 'cobertura', 'base_m': altura, 'altura_m': altura + 0.12,

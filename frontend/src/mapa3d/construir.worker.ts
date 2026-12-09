@@ -499,11 +499,11 @@ self.onmessage = async ({data}) => {
     const grande = topo - base >= 1.2;
     // Vidraças acendem à noite; as peças claras das luminárias dos pátios viram lâmpada.
     const parte = String(p.parte);
-    // 3: fachada lisa do corpo do prédio; o shader desenha as janelas (cena.ts), já que a maioria
-    // dos prédios não tem as vidraças modeladas e ficava um bloco preto à noite.
-    predios.brilho = ['janela', 'vidro', 'entrada-vidro', 'entrada-porta-vidro'].includes(parte) ? 1
-      : parte === 'detalhe' && (p.cor_hex === '#d9dcd8' || p.cor_hex === '#f6f3e8') ? 2
-      : ['corpo', 'conteiner', 'torre', 'parede'].includes(parte) && grande && p.janelas !== false ? 3 : 0;   // janelas: false = fachada cega
+    // Sem grade de janelas inventada (brilho 3): ela aparecia até na caixa d'água e não existe na
+    // UED nem na UAC. À noite só acendem as entradas envidraçadas modeladas (brilho 1) e as
+    // luminárias dos pátios (brilho 2).
+    predios.brilho = ['entrada-vidro', 'entrada-porta-vidro'].includes(parte) ? 1
+      : parte === 'detalhe' && (p.cor_hex === '#d9dcd8' || p.cor_hex === '#f6f3e8') ? 2 : 0;
     for (const pol of aneis(f.geometry)) prisma(predios, linhas, pol, base, topo, cor, [cor[0] * 1.04, cor[1] * 1.03, cor[2] * 1.0], id, grande);
     predios.brilho = 0;
   }
@@ -520,7 +520,7 @@ self.onmessage = async ({data}) => {
     if (contorno && pecasAltas.some((anel) => contem(anel, centroAnel(contorno)))) continue;
     registrar(chave);
     const id = idPredio(chave, String(p.nome || chave));
-    predios.brilho = 3;
+    predios.brilho = 0;
     for (const pol of aneis(f.geometry)) prisma(predios, linhas, pol, 0, Number(p.altura) || 6, pintado('#e3d5bb', .1), pintado('#c9b48f', .1), id, true);
     predios.brilho = 0;
   }

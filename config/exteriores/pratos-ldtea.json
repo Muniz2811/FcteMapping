@@ -1,0 +1,468 @@
+{
+ "_comentario": "Campo de antenas parabólicas brancas a leste do LDTEA (quadros 0040_072 e 0040_111 do voo de drone de 13/11/2026). Posições das 19 que o splat_campus mediu como 'copas brancas' (config/arvores_splat.json, _pratos). Uso a confirmar no local.",
+ "ancora": {
+  "lat": -15.9902113,
+  "lon": -48.0436688,
+  "rotacao_graus": 0
+ },
+ "exterior": {
+  "elementos": [
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     8.41,
+     0.0
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     8.41,
+     0.0
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     14.71,
+     0.0
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     14.71,
+     0.0
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     20.43,
+     0.0
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     20.43,
+     0.0
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     26.58,
+     0.0
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     26.58,
+     0.0
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     15.02,
+     4.95
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     15.02,
+     4.95
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     8.41,
+     12.61
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     8.41,
+     12.61
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     14.41,
+     12.61
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     14.41,
+     12.61
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     20.28,
+     12.61
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     20.28,
+     12.61
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     26.28,
+     12.61
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     26.28,
+     12.61
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     0.0,
+     18.6
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     0.0,
+     18.6
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     3.31,
+     20.4
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     3.31,
+     20.4
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     8.11,
+     25.06
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     8.11,
+     25.06
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     14.26,
+     25.06
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     14.26,
+     25.06
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     20.13,
+     25.06
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     20.13,
+     25.06
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     26.13,
+     25.06
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     26.13,
+     25.06
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     7.96,
+     37.81
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     7.96,
+     37.81
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     13.97,
+     37.81
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     13.97,
+     37.81
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     20.28,
+     37.81
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     20.28,
+     37.81
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "pilar",
+    "centro": [
+     25.98,
+     37.81
+    ],
+    "raio": 0.12,
+    "base": 0,
+    "topo": 1.3,
+    "cor": "#9c9d98"
+   },
+   {
+    "tipo": "cilindro",
+    "parte": "detalhe",
+    "centro": [
+     25.98,
+     37.81
+    ],
+    "raio": 1.1,
+    "base": 1.3,
+    "topo": 1.5,
+    "cor": "#f2f2ee"
+   }
+  ]
+ }
+}

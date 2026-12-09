@@ -500,6 +500,14 @@ def gerar_predio(pid, cfg, doc):
             ext.copiar_planta(e, doc, pe_direito)
         else:
             getattr(ext, tipo)(e)
+    # Altura medida no voo de drone (splat de 13/11/2026): o modelo foi desenhado com alturas
+    # estimadas por foto; "escala_altura" estica ou encolhe todas as cotas do prédio de uma vez,
+    # sem mexer nas proporções entre as peças.
+    k = cfg['exterior'].get('escala_altura', 1.0)
+    if k != 1.0:
+        for f in ext.features:
+            p = f['properties']
+            p['base_m'], p['altura_m'] = round(p['base_m'] * k, 3), round(p['altura_m'] * k, 3)
     return recortar_ocultos(ext.features)
 
 

@@ -324,11 +324,15 @@ button.tile-info { cursor:pointer; }
 
 /* ---------------------------------------------------------------- Avaliações */
 .folha-centro { display:grid; justify-items:center; gap:6px; text-align:center; }
+/* Botão do Google no padrão claro da marca (branco, borda cinza, texto quase preto) nos dois
+   temas: no azul do app o "G" colorido perdia contraste. */
 .botao-google {
-  display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:44px; cursor:pointer;
-  border-radius:var(--raio-pill); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave);
-  color:var(--cor-texto-primario); font:600 15px/20px var(--fonte-titulo);
+  display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:48px; cursor:pointer;
+  border-radius:var(--raio-pill); background:#fff; border:1px solid #747775;
+  color:#1f1f1f; font:600 15px/20px var(--fonte-titulo); box-shadow:0 1px 2px rgb(0 0 0 / .12);
 }
+.botao-google:not(:disabled):active { background:#f2f2f2; }
+.botao-google:focus-visible { outline:3px solid var(--cor-acao-fundo); outline-offset:2px; }
 .botao-google:disabled { opacity:.5; cursor:default; }
 .aceite { display:flex; align-items:center; justify-content:center; gap:8px; font:400 13px/18px var(--fonte); color:var(--cor-texto-primario); }
 .aceite input { width:18px; height:18px; accent-color:var(--p-salvia-sombra); }
@@ -608,6 +612,29 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 @media (min-width:900px) {
   .abertura-mapa--vivo { height:24dvh; }
 }
+/* 08/12: o botão de avançar sempre visível, sem rolar. A tela cabe na altura útil (100dvh já
+   desconta as barras do navegador do celular): a faixa do mapa é quem cede espaço (até 72 px) e,
+   se nem assim couber, só o miolo da folha rola, com o rodapé (botão) preso embaixo. */
+@media (max-width:899px) {
+  .app-tela[data-tela^="boas-vindas"] .abertura { height:100dvh; min-height:0; overflow:hidden; }
+  /* a faixa do mapa parte de 42% e cede até 72 px; a folha ocupa o resto (sem vão embaixo) e, se
+     o conteúdo passar disso, rola por dentro */
+  .app-tela[data-tela^="boas-vindas"] .abertura-mapa--vivo { flex:0 1 42dvh; height:auto; min-height:72px; }
+  .app-tela[data-tela^="boas-vindas"] .abertura-corpo {
+    flex:1 0 auto; max-height:calc(100dvh - 72px + 26px); min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:0;
+  }
+  .app-tela[data-tela^="boas-vindas"] .abertura-rodape {
+    position:sticky; bottom:0; z-index:2; margin-top:auto; background:var(--cor-fundo-pagina);
+    padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* celular baixo: folha mais compacta para o mapa não sumir */
+@media (max-width:899px) and (max-height:700px) {
+  .app-tela[data-tela^="boas-vindas"] .abertura-titulo { font-size:22px; line-height:28px; }
+  .app-tela[data-tela^="boas-vindas"] .abertura-corpo { gap:6px; }
+  .app-tela[data-tela^="boas-vindas"] .abertura-opcoes { gap:6px; }
+  .app-tela[data-tela^="boas-vindas"] .abertura-opcoes .opcao { padding-top:9px; padding-bottom:9px; }
+}
 @keyframes abertura-sobe { from { translate:0 24px; opacity:.4; } }
 .abertura-opcoes { width:100%; }
 .amostra-tema { flex:none; width:44px; height:44px; border-radius:12px; border:2px solid var(--cor-borda-suave); }
@@ -753,19 +780,79 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
 /* Mesma borda creme (#F2EAD8, ~2.7px) que os ícones das outras abas têm no SVG: drop-shadows
    sem desfoque em volta da silhueta do pet. */
 .aba-pet { --borda-aba:drop-shadow(1.4px 0 0 #F2EAD8) drop-shadow(-1.4px 0 0 #F2EAD8) drop-shadow(0 1.4px 0 #F2EAD8) drop-shadow(0 -1.4px 0 #F2EAD8);
-  display:grid; place-items:center; width:28px; height:28px; filter:grayscale(1) contrast(.85) brightness(1.08) var(--borda-aba); opacity:.7; transition:filter .2s, opacity .2s; }
-/* (08/12) inativo em preto e branco, como os outros ícones da barra; no escuro, clarinho */
-:root[data-theme=dark] .aba-pet:not(.aba-pet--ativo) { filter:grayscale(1) brightness(1.5) contrast(.8); opacity:.6; }
-.aba.ativa .aba-pet, .aba-pet--ativo { filter:var(--borda-aba) !important; opacity:1 !important; }
+  display:grid; place-items:center; width:28px; height:28px; filter:grayscale(1) contrast(1.05) var(--borda-aba); opacity:.8; transition:filter .2s, opacity .2s; }
+/* inativa: preto e branco, como os outros ícones da barra; colorida só com a conversa aberta */
 .aba-pet--ativo, .aba.ativa .aba-pet { filter:var(--borda-aba); opacity:1; }
 .aba-pet .milton { pointer-events:none; }
 
 /* cartão do pet no Perfil no tema escuro: fundo do tema com um toque da cor do pet, texto claro */
-:root[data-theme=dark] .perfil-pet:not(.perfil-pet--vazio) {
-  background:radial-gradient(120% 140% at 0% 50%, color-mix(in srgb, var(--fundo2, var(--cor-fundo-sutil)) 32%, var(--cor-fundo-superficie)) 0%, var(--cor-fundo-superficie) 100%);
-  color:var(--cor-texto-primario);
+/* (08/12) Cartão do pet: um palco no cerrado, igual nos dois temas. O pet sai pela borda de cima do
+   cartão (como um boneco em cima da prateleira), fica sob um facho de luz na cor da carta dele, pisa
+   num chão com sombra e tem partículas de luz em volta. Nome em destaque, espécie num selo e a frase
+   dele entre aspas. De dia é fim de tarde (céu claro esquentando no horizonte, poeirinha dourada);
+   de noite, céu escuro e vaga-lumes. Só as cores mudam de um tema para o outro. */
+.perfil-pet:not(.perfil-pet--vazio) {
+  --luz-pet:color-mix(in srgb, var(--fundo, #f3e7d3) 85%, #fff);
+  --ceu-topo:#dcecf7; --ceu-meio:#eef3ef; --ceu-chao:color-mix(in srgb, var(--fundo, #f3e7d3) 70%, #fff8ee);
+  --brilho-horizonte:color-mix(in srgb, var(--fundo2, #e7b37f) 45%, transparent);
+  --facho:color-mix(in srgb, #fff6dc 70%, transparent); --particula:color-mix(in srgb, var(--fundo2, #e7b37f) 80%, #fff);
+  --nome:var(--tinta, #4a2a20); --texto-suave:color-mix(in srgb, var(--tinta, #4a2a20) 72%, transparent);
+  position:relative; isolation:isolate; overflow:visible; align-items:center; gap:14px;
+  margin-top:40px; padding:16px 16px 16px 146px; min-height:112px; border-radius:24px;
+  border:1px solid color-mix(in srgb, var(--fundo2, #e7b37f) 35%, transparent);
+  background:none; color:var(--nome);
+  box-shadow:0 12px 26px color-mix(in srgb, var(--fundo2, #e7b37f) 28%, transparent), inset 0 1px 0 rgb(255 255 255 / .6);
 }
-:root[data-theme=dark] .perfil-pet small { color:var(--cor-texto-secundario); opacity:1; }
+:root[data-theme=dark] .perfil-pet:not(.perfil-pet--vazio) {
+  --ceu-topo:#0c1430; --ceu-meio:#131d3d; --ceu-chao:color-mix(in srgb, var(--fundo2, #c99581) 22%, #141c38);
+  --brilho-horizonte:color-mix(in srgb, var(--fundo2, #c99581) 38%, transparent);
+  --facho:color-mix(in srgb, var(--luz-pet) 52%, transparent); --particula:var(--luz-pet);
+  --nome:#fff8ee; --texto-suave:rgb(255 248 238 / .72);
+  border-color:color-mix(in srgb, var(--luz-pet) 22%, transparent);
+  box-shadow:0 14px 30px rgb(0 0 0 / .38), inset 0 1px 0 rgb(255 255 255 / .07);
+}
+.perfil-pet-cena { position:absolute; inset:0; z-index:-1; border-radius:inherit; overflow:hidden; pointer-events:none; }
+.perfil-pet--vazio .perfil-pet-cena, .perfil-pet--vazio .perfil-pet-frase { display:none; }
+.perfil-pet-cena > * { position:absolute; display:block; }
+/* céu: do alto para o horizonte, que acende no tom do pet */
+.perfil-pet-cena .ceu { inset:0;
+  background:
+    radial-gradient(130% 90% at 18% 115%, var(--brilho-horizonte) 0%, transparent 60%),
+    linear-gradient(180deg, var(--ceu-topo) 0%, var(--ceu-meio) 60%, var(--ceu-chao) 100%); }
+/* facho de luz vindo de cima até o pet */
+.perfil-pet-cena .luz { left:12px; top:-10%; width:130px; height:120%;
+  background:linear-gradient(180deg, transparent 0%, var(--facho) 100%);
+  clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%); filter:blur(7px); opacity:.85; mix-blend-mode:screen; }
+/* chão: elipse clara onde o pet pisa, com a sombra dele no meio */
+.perfil-pet-cena .chao { left:22px; bottom:4px; width:106px; height:22px; border-radius:50%;
+  background:radial-gradient(closest-side, rgb(0 0 0 / .32) 0 40%, color-mix(in srgb, var(--luz-pet) 55%, transparent) 62%, transparent 100%); }
+:root[data-theme=dark] .perfil-pet-cena .chao { background:radial-gradient(closest-side, rgb(0 0 0 / .5) 0 40%, color-mix(in srgb, var(--luz-pet) 45%, transparent) 62%, transparent 100%); }
+/* partículas: poeirinha dourada de dia, vaga-lumes de noite */
+.perfil-pet-cena b { width:4px; height:4px; border-radius:50%; background:var(--particula);
+  box-shadow:0 0 6px 2px color-mix(in srgb, var(--particula) 60%, transparent); opacity:.85; }
+.perfil-pet-cena b:nth-of-type(1) { left:58%; top:22%; } .perfil-pet-cena b:nth-of-type(2) { left:76%; top:58%; width:3px; height:3px; }
+.perfil-pet-cena b:nth-of-type(3) { left:90%; top:18%; } .perfil-pet-cena b:nth-of-type(4) { left:44%; top:70%; width:3px; height:3px; }
+.perfil-pet-cena b:nth-of-type(5) { left:6%; top:30%; width:3px; height:3px; } .perfil-pet-cena b:nth-of-type(6) { left:68%; top:84%; }
+@media (prefers-reduced-motion: no-preference) {
+  .perfil-pet-cena b { animation:vagalume 4.8s ease-in-out infinite; }
+  .perfil-pet-cena b:nth-of-type(2n) { animation-duration:6.2s; animation-delay:-2s; }
+  .perfil-pet-cena b:nth-of-type(3n) { animation-duration:5.4s; animation-delay:-3.4s; }
+}
+@keyframes vagalume { 0%, 100% { translate:0 0; opacity:.2; } 30% { opacity:.95; } 50% { translate:6px -8px; opacity:.6; } 75% { translate:-4px -3px; opacity:1; } }
+/* o pet maior, saindo pela borda de cima */
+.perfil-pet:not(.perfil-pet--vazio) .perfil-pet-vivo {
+  position:absolute; left:2px; bottom:8px; width:142px; height:142px; margin:0; z-index:1;
+  filter:drop-shadow(0 8px 10px rgb(0 0 0 / .28));
+}
+:root[data-theme=dark] .perfil-pet:not(.perfil-pet--vazio) .perfil-pet-vivo { filter:drop-shadow(0 8px 10px rgb(0 0 0 / .45)); }
+.perfil-pet:not(.perfil-pet--vazio) .linha-texto { gap:2px; }
+.perfil-pet:not(.perfil-pet--vazio) .perfil-pet-rotulo { font:700 11px/14px var(--fonte-titulo); letter-spacing:.12em; text-transform:uppercase; color:var(--texto-suave); opacity:1; }
+:root[data-theme=dark] .perfil-pet:not(.perfil-pet--vazio) .perfil-pet-rotulo { color:var(--luz-pet); opacity:.85; }
+.perfil-pet:not(.perfil-pet--vazio) strong { font:700 24px/28px var(--fonte-titulo); color:var(--nome); }
+.perfil-pet:not(.perfil-pet--vazio) .perfil-pet-especie { justify-self:start; padding:2px 9px; border-radius:var(--raio-pill); opacity:1;
+  background:color-mix(in srgb, var(--fundo2, #e7b37f) 30%, transparent); color:var(--nome); font:600 12px/16px var(--fonte-titulo); }
+:root[data-theme=dark] .perfil-pet:not(.perfil-pet--vazio) .perfil-pet-especie { background:color-mix(in srgb, var(--luz-pet) 16%, transparent); color:var(--luz-pet); }
+.perfil-pet-frase { display:block; margin-top:6px; font:italic 400 12px/16px var(--fonte); color:var(--texto-suave); quotes:"“" "”"; }
 
 /* contador de faltas na "Sua semana" (app/faltas.ts) */
 .faltas-linha { font-weight:600; }
@@ -901,7 +988,8 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 .ab-estrela { isolation:isolate; }
 .ab-estrela::before { content:''; position:absolute; inset:-34%; z-index:-1; border-radius:50%; pointer-events:none;
   background:radial-gradient(circle, rgb(255 239 200 / .95) 0%, rgb(255 220 160 / .45) 38%, rgb(255 210 150 / 0) 70%); }
-:root[data-theme=dark] .ab-estrela::before { background:radial-gradient(circle, rgb(255 233 186 / .5) 0%, rgb(247 200 120 / .22) 40%, rgb(247 200 120 / 0) 70%); }
+/* no escuro o halo é o do Pedro (.milton--grande, logo abaixo): sem aura dupla */
+:root[data-theme=dark] .ab-estrela::before { display:none; }
 @media (prefers-reduced-motion: no-preference) { .ab-estrela::before { animation:ab-aura 3.4s ease-in-out infinite; } }
 @keyframes ab-aura { 50% { transform:scale(1.1); opacity:.8; } }
 .ab-pet-toque { display:grid; place-items:center; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -918,3 +1006,12 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 @keyframes ab-balao { from { opacity:0; transform:translateY(6px) scale(.96); } }
 .ab-demo { display:block; margin:2px auto 0; font-size:13px; }
 .ab-lgpd { margin:4px 0 0; }
+
+/* Mascotes no tema escuro (08/12): um halo claro e suave atrás do pet (luz de palco), em vez de
+   contorno. O contorno feito com sombras virava borrão branco no Safari e nos ícones pequenos; o
+   halo não mexe no desenho e só aparece nos pets grandes (abertura, folhas, cartões), não nos
+   ícones da barra e da busca. */
+:root[data-theme=dark] .milton--grande {
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 56%, rgb(255 244 226 / .30) 0 34%, rgb(255 244 226 / .12) 52%, rgb(255 244 226 / 0) 70%);
+}

@@ -96,6 +96,21 @@ async function iniciar() {
     if (edificio) mapa.irPara({centro: edificio.centro, zoom: 18.6});
     else aviso(p.nome);
   });
+  // A tela de carregamento só sai quando o primeiro quadro do mapa já está na tela: antes ela saía
+  // logo depois de montar a cena e, no primeiro acesso (shaders compilando, celular mais lento), o
+  // que sobrava era tela preta. Se o mapa estiver coberto por uma tela do app (que é opaca), não há
+  // o que esperar; e 25 s é o limite para não prender ninguém.
+  progresso(.95, 'Quase lá…');
+  const coberto = () => document.body.hasAttribute('data-mapa-encoberto');
+  await Promise.race([
+    mapa.pronto(),
+    new Promise<void>((ok) => {
+      const ver = () => { if (coberto()) { removeEventListener('mapa-visibilidade', ver); ok(); } };
+      addEventListener('mapa-visibilidade', ver); ver();
+    }),
+    new Promise<void>((ok) => setTimeout(ok, 25000)),
+  ]);
+  progresso(1, 'Pronto!');
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const ab = document.getElementById('abertura');
     ab?.classList.add('saindo');

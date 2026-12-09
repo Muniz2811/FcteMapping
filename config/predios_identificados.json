@@ -264,7 +264,13 @@
   "osm-w1509170505",
   "osm-w1509173265",
   "osm-w1509177920",
-  "osm-w1509187987"
+  "osm-w1509187987",
+  "osm-w1107122535",
+  "osm-w1107122537",
+  "osm-w1107122538",
+  "osm-w1107122540",
+  "osm-w1494414576"
  ],
- "_removidos": "Contornos descartados pela revisão da equipe: construções marcadas para remoção junto ao acesso sul da UED. Não reimportar do OSM."
+ "_removidos": "Contornos descartados pela revisão da equipe: construções marcadas para remoção junto ao acesso sul da UED. Não reimportar do OSM.",
+ "_removidos_drone": "osm-w1107122535/37/38/40 e osm-w1494414576: contornos do OSM tortos e sobrepostos às fileiras da Praça dos Containers; as plantas (config/plantas/praca-containers-*.json) e config/exteriores/containers-coberturas.json desenham as fileiras medidas no voo de drone de 13/11/2026."
 }

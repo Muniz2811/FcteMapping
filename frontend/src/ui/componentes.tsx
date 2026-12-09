@@ -29,7 +29,7 @@ export function Milton({tamanho = 40, humor = 'neutro', seguir = true, rotulo = 
   }, [seguir, global, id]);
   useEffect(() => { vivo.current?.humor(humor); }, [humor]);
   useEffect(() => { if (gesto) vivo.current?.gesto(gesto); }, [gesto]);
-  return <span ref={el} className={`milton ${className}`} style={{width: tamanho, height: tamanho}} role={rotulo ? 'img' : undefined} aria-label={rotulo || undefined} aria-hidden={rotulo ? undefined : true} />;
+  return <span ref={el} className={`milton ${tamanho >= 44 ? 'milton--grande' : ''} ${className}`} style={{width: tamanho, height: tamanho}} role={rotulo ? 'img' : undefined} aria-label={rotulo || undefined} aria-hidden={rotulo ? undefined : true} />;
 }
 
 /* ---------- Botão ---------- */

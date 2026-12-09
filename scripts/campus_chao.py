@@ -632,8 +632,10 @@ def revisar_passeios_locais(documento, configuracao, revisao_id=None):
     para_m = lambda g: affine_transform(g, [kx, 0, 0, -ky, -lon0*kx, lat0*ky])
     para_ll = lambda g: affine_transform(g, [1/kx, 0, 0, -1/ky, lon0, lat0])
     campus = json.loads((RAIZ/'frontend/public/assets/data/campus.geojson').read_text(encoding='utf-8'))
+    # Praça a céu aberto (containers) não é prédio para o chão: os corredores, o jardim e a grama
+    # entre as fileiras são desenhados pelas revisões (os containers ficam por cima, nos exteriores).
     predios = unary_union([para_m(shape(f['geometry'])).buffer(0) for f in campus['features']
-                          if f['properties'].get('tipo') == 'predio'])
+                          if f['properties'].get('tipo') == 'predio' and not f['properties'].get('ao_ar_livre')])
     caminhos = {c['nome']: c for c in configuracao['caminhos']}
     resultado = {**documento, 'features': list(documento['features'])}
 
@@ -689,6 +691,8 @@ def revisar_passeios_locais(documento, configuracao, revisao_id=None):
             tipo = f['properties'].get('tipo')
             if f['properties'].get('id') in ids_elementos:
                 continue
+            if tipo == 'marca' and f['properties'].get('revisao') == revisao['id']:
+                continue  # pintura desta revisão: volta abaixo, sem acumular a cada aplicação
             if removido(f):
                 continue
             if tipo in {'barro', 'grama', 'mata'} and not area_solo.is_empty:
@@ -710,6 +714,11 @@ def revisar_passeios_locais(documento, configuracao, revisao_id=None):
                       'geometry': mapping(para_ll(p))} for p in partes(novos))
         saida.extend({'type': 'Feature', 'properties': {'tipo': tipo, 'revisao': revisao['id']},
                       'geometry': mapping(para_ll(p))} for tipo, solo in solos for p in partes(solo))
+        # Pintura no piso (ex.: a pista sinuosa do corredor dos containers): faixas finas brancas.
+        saida.extend({'type': 'Feature', 'properties': {'tipo': 'marca', 'cor': m.get('cor', 'branca'), 'revisao': revisao['id']},
+                      'geometry': mapping(para_ll(p))}
+                     for m in revisao.get('marcas', [])
+                     for p in partes(para_m(LineString(m['linha'])).buffer(m.get('largura_m', .12) / 2, quad_segs=6)))
         saida.extend({'type': 'Feature',
                       'properties': {k: v for k, v in e.items() if k != 'ponto'} | {'revisao': revisao['id']},
                       'geometry': {'type': 'Point', 'coordinates': e['ponto']}}
@@ -1174,7 +1183,11 @@ def gerar(osm, poligonal, base_satelite=None, conferencia=None):
         from .campus_obras import aplicar_obras
     else:
         from campus_obras import aplicar_obras
-    return aplicar_obras(revisar_passeios_locais(documento, cfg_caminhos if manual.exists() else {}))
+    if __package__:
+        from .arvores_rarear import rarear
+    else:
+        from arvores_rarear import rarear
+    return rarear(aplicar_obras(revisar_passeios_locais(documento, cfg_caminhos if manual.exists() else {})))
 
 
 def main():
@@ -1194,7 +1207,11 @@ def main():
             from .campus_obras import aplicar_obras
         else:
             from campus_obras import aplicar_obras
-        geo = aplicar_obras(geo)
+        if __package__:
+            from .arvores_rarear import rarear
+        else:
+            from arvores_rarear import rarear
+        geo = rarear(aplicar_obras(geo))
         caminho.write_text(json.dumps(geo, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
         print(f'Revisão aplicada: {args.revisao_local}; {len(geo["features"])} feições.')
         return

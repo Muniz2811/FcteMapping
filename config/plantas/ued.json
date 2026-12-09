@@ -1067,6 +1067,8 @@
   },
   "exterior": {
     "observacao": "Exterior para o mapa do campus (scripts/modelos_exterior.py). Volumes da planta; fachadas pelas fotos do ArchDaily (CEPLAN + CoGa, 2012) e da FCTE (2025): brise cinza em quadro de concreto de x 7,4 a 52,9, entrada recuada de pé-direito duplo, caixa de chapa ondulada branca com faixa verde (laranja em 2012) de x 59,9 a 82,8, pórtico com pérgola e painel vermelho na ponta da rampa, auditório com terraço e cobertura curva, painéis solares no telhado (foto aérea UnB Imagens). Alturas estimadas: 9,6 m na ala de brise e 10,4 m na caixa de chapa; sem levantamento.",
+    "escala_altura": 1.04,
+    "_escala_altura": "Voo de drone de 13/11/2026 (splat georreferenciado em splatslab/_analise): telhado medido contra o chão em volta; fator = média das razões da mediana e do p90 entre drone e modelo.",
     "elementos": [
       {
         "tipo": "volume",

@@ -18,6 +18,7 @@ import {miltonSvg} from '../ui/milton.ts';
 import type {Colecao, Feicao, LngLat, Planta} from '../shared/tipos.ts';
 import {alturaDoConteudo, alturaFolhaInicio} from '../shared/folha-inicio.ts';
 import {PROTOTIPO} from '../app/prototipo.ts';
+import {lerGrade} from '../app/grade.ts';
 import {marcarSalaAberta} from '../shared/sala-aberta.ts';
 import {preencherDestino} from '../shared/destino.ts';
 import {MANOBRA} from '../shared/manobra.ts';
@@ -93,6 +94,9 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   const ALTURA_PX: Record<Altura, () => number> = {mini: () => 52, baixo: () => alturaInicio(), meio: () => innerHeight * .5, alto: () => innerHeight - 170};
   function altura(nome: Altura) {
     const painel = $('painel');
+    // (08/12) Recolher a folha com a ficha de prédio/sala aberta deixava a folha vazia e o seletor
+    // de andares sozinho em cima do mapa: recolher fecha a ficha (volta ao início).
+    if (nome === 'mini' && !$('v-detalhe').hidden && ['predio', 'sala'].includes($('v-detalhe').dataset.tipo || '')) { inicio(); return; }
     painel.dataset.altura = nome;
     painel.style.removeProperty('height');
     if (LARGO.matches) { document.documentElement.style.removeProperty('--folha'); return; }
@@ -219,6 +223,22 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     escolhendo = null;
     mostrar('v-inicio', 'baixo', false);
     for (const b of $('atalhos').querySelectorAll('button')) b.setAttribute('aria-pressed', 'false');
+  }
+
+  /* (08/12) Afastou o mapa bem além do prédio (pinça ou roda) com a ficha aberta: a ficha e o
+     seletor de andares saem, em vez de ficarem presos em cima da vista do campus inteiro. */
+  {
+    let t = 0;
+    const conferir = () => {
+      clearTimeout(t);
+      t = window.setTimeout(() => {
+        if ($('v-detalhe').hidden || $('v-detalhe').dataset.tipo !== 'predio' || document.body.classList.contains('interior-aberto')) return;
+        if (mapa.zoom() < 16.4) inicio();
+      }, 450);
+    };
+    mapa.canvas.addEventListener('wheel', conferir, {passive: true});
+    mapa.canvas.addEventListener('pointerup', conferir);
+    mapa.canvas.addEventListener('touchend', conferir, {passive: true});
   }
 
   function aviso(texto: string, ms = 3500) {
@@ -783,6 +803,9 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   $('sair').addEventListener('click', () => { if (fichaDePredio()) inicio(); });
   // Ficha de sala do interior (interiores.ts): "Me leva lá" chega aqui por evento.
   addEventListener('mapa3d-rota', (e) => abrirRota((e as CustomEvent<Ponta>).detail));
+  // (08/12) "Sair daqui" na ficha da sala: a sala vira a partida e a lista pede o destino
+  // (rota entre salas, com as salas das suas aulas primeiro).
+  addEventListener('mapa3d-rota-daqui', (e) => { abrirRota(null, (e as CustomEvent<Ponta>).detail); escolherCampo('destino'); });
 
   function compartilhar(titulo: string, hash: string) {
     const url = `${location.origin}/?motor=three${hash}`;
@@ -921,9 +944,23 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     return indice.filter((it) => it.alvo.tipo === 'predio' && it.predio)
       .sort((a, b) => ((PRINCIPAIS.indexOf(a.predio) + 1 || 99) - (PRINCIPAIS.indexOf(b.predio) + 1 || 99)) || a.rotulo.localeCompare(b.rotulo));
   }
+  /** Salas das suas aulas (grade), para ir de uma aula a outra sem digitar. */
+  function salasDasAulas(): Item[] {
+    const vistas = new Set<string>(), out: Item[] = [];
+    for (const a of lerGrade()) {
+      if (!a.predio || !a.sala || vistas.has(`${a.predio}/${a.sala}`)) continue;
+      vistas.add(`${a.predio}/${a.sala}`);
+      const it = indice.find((x) => x.alvo.tipo === 'sala' && x.predio === a.predio && x.sala === a.sala);
+      if (it) out.push({...it, extra: `Aula · ${a.nome}`});
+    }
+    return out;
+  }
   function listaDeEscolha() {
     const titulo = escolhendo === 'origem' ? 'De onde você vai sair?' : 'Para onde você vai?';
-    mostrarLista(titulo, sugestoesDePredio());
+    const lado = escolhendo === 'origem' ? 'destino' : 'origem';
+    const outra = rota?.[lado];
+    const aulas = salasDasAulas().filter((it) => !(outra?.tipo === 'sala' && it.alvo.tipo === 'sala' && outra.id === it.alvo.id && outra.predio === it.alvo.predio));
+    mostrarLista(titulo, [...aulas, ...sugestoesDePredio()]);
     const dica = document.createElement('li');
     dica.className = 'cp-vazio dica-escolha';
     dica.textContent = 'Toque num prédio ou digite o nome da sala na busca lá em cima.';

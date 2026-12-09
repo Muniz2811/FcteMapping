@@ -66,7 +66,7 @@ interface Recado {id: string; rotulo: string; titulo: string; texto: string; aco
 /* A recomendação do Milton (o último recado, que fica): só com dados reais. Um evento de hoje
    ou de amanhã (Supabase), senão o RU aberto ou abrindo na próxima hora (/api/ru/cardapio),
    senão o convite para perguntar. */
-interface Recomendacao {rotulo: string; titulo: string; texto: string; ir?: {rotulo: string; tela: string}; chave?: string}
+interface Recomendacao {rotulo: string; titulo: string; texto: string; ir?: {rotulo: string; tela: string; mapa?: string}; chave?: string}
 const ZONA = 'America/Sao_Paulo';
 const diaLocal = (d: Date) => d.toLocaleDateString('sv-SE', {timeZone: ZONA});
 const horaLocal = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', {timeZone: ZONA, hour: '2-digit', minute: '2-digit'});
@@ -121,6 +121,42 @@ function useRecomendacao(): Recomendacao {
         if (aberto || logo) opcoes.push({rotulo, titulo: aberto ? `${d.refeicao.nome} no RU até ${d.refeicao.fim}` : `${d.refeicao.nome} no RU às ${d.refeicao.inicio}`,
           texto: prato ? `Hoje tem ${prato}.` : 'Quer ver o cardápio?', ir: {rotulo: 'Ver cardápio', tela: 'ru'}});
       }
+      /* (08/12) Tempo livre: pela grade de hoje, a rota até a próxima aula (saindo da sala da
+         última), o que dá pra fazer no intervalo e lugares para conhecer quando o dia está livre. */
+      const livres: Recomendacao[] = [];
+      {
+        const m = agora.getHours() * 60 + agora.getMinutes();
+        const hojeAulas = ler<AulaGrade[]>(CHAVE_GRADE, []).filter((a) => a.dias.includes(agora.getDay())).sort((a, b) => a.inicio.localeCompare(b.inicio));
+        const emAula = hojeAulas.find((a) => minDoDia(a.inicio) <= m && minDoDia(a.fim) > m);
+        const proxima = hojeAulas.find((a) => minDoDia(a.inicio) > m);
+        const anterior = hojeAulas.filter((a) => minDoDia(a.fim) <= m).pop();
+        const fmt = (min: number) => (min >= 60 ? `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}` : `${min} min`);
+        if (!emAula && proxima) {
+          const livre = minDoDia(proxima.inicio) - m;
+          if (proxima.predio && proxima.sala && livre <= 240) {
+            const de = anterior?.predio && anterior.sala ? `${anterior.predio}/${anterior.sala}` : '';
+            livres.push({rotulo, titulo: `${proxima.nome} às ${proxima.inicio}`, texto: `${proxima.local}${de ? ' · rota saindo da sua última sala' : ''}`,
+              ir: {rotulo: 'Como chegar', tela: '', mapa: `#rota=${de}|${proxima.predio}/${proxima.sala}`}});
+          }
+          if (livre >= 40) {
+            const fazer = livre >= 90
+              ? {t: `${fmt(livre)} livres até a próxima aula`, x: 'Dá pra estudar na Biblioteca da UAC, que é silenciosa.', mapa: '#uac/T-005', r: 'Ver no mapa'}
+              : m >= 11 * 60 && m < 14 * 60
+                ? {t: `${fmt(livre)} livres: hora do almoço`, x: 'Dá tempo de comer no RU e voltar com calma.', mapa: '', r: 'Ver cardápio'}
+                : {t: `${fmt(livre)} livres até a próxima aula`, x: 'Um café na cantina da UED ou uma pausa no jardim da UAC.', mapa: '#ued/T-028', r: 'Ver no mapa'};
+            livres.push({rotulo, titulo: fazer.t, texto: fazer.x, ir: fazer.mapa ? {rotulo: fazer.r, tela: '', mapa: fazer.mapa} : {rotulo: fazer.r, tela: 'ru'}});
+          }
+        }
+        if (!hojeAulas.length || (!proxima && !emAula)) {
+          const passeios: Recomendacao[] = [
+            {rotulo, titulo: 'Conheça os laboratórios', texto: 'O LDTEA tem os labs de foguete, energia e nanotecnologia.', ir: {rotulo: 'Ver no mapa', tela: '', mapa: '#ldtea'}},
+            {rotulo, titulo: 'Tarde livre?', texto: 'A Biblioteca da UAC fica aberta até as 22h.', ir: {rotulo: 'Ver no mapa', tela: '', mapa: '#uac/T-005'}},
+            {rotulo, titulo: 'Passeio pelos containers', texto: 'Na praça dos containers ficam os projetos de extensão.', ir: {rotulo: 'Ver no mapa', tela: '', mapa: '#praca-containers-sul'}},
+          ];
+          livres.push(passeios[agora.getDate() % passeios.length]);
+        }
+      }
+      opcoes.unshift(...livres);
       // dicas do que o app faz e o que falta personalizar entram no rodízio junto
       {
         if (!ler<{feito?: boolean} | null>(CHAVES.ru, null)?.feito) opcoes.push({rotulo, titulo: 'Monte seu prato do RU', texto: 'Aviso quando o cardápio for a sua cara.', ir: {rotulo: 'Montar meu prato', tela: 'ru/entrevista'}});
@@ -136,7 +172,8 @@ function useRecomendacao(): Recomendacao {
       try {
         if (sessionStorage.getItem(CHAVE_RODIZIO) === null) { vez = (Number(localStorage.getItem(CHAVE_RODIZIO)) || 0) + 1; localStorage.setItem(CHAVE_RODIZIO, String(vez)); sessionStorage.setItem(CHAVE_RODIZIO, String(vez)); }
       } catch { /* ok */ }
-      if (vivo) { setOpcoes(opcoes); setVez(vez); }
+      // com tempo livre agora, o rodízio começa por ele
+      if (vivo) { setOpcoes(opcoes); setVez(livres.length ? 0 : vez); }
     })();
     return () => { vivo = false; };
   }, []);
@@ -206,7 +243,7 @@ function MiltonRecados() {
   }
   // Por último, a recomendação, que fica (o X tira até a próxima visita).
   recados.push({id: 'recomenda', fixo: true, fechavel: true, rotulo: rec.rotulo, titulo: rec.titulo, texto: rec.texto,
-    acoes: rec.ir ? <Botao onClick={() => irPara(rec.ir!.tela)}>{rec.ir.rotulo}</Botao> : undefined});
+    acoes: rec.ir ? <Botao onClick={() => (rec.ir!.mapa ? abrirNoMapa(rec.ir!.mapa) : irPara(rec.ir!.tela))}>{rec.ir.rotulo}</Botao> : undefined});
   const fila = recados.filter((r) => !saiu.has(r.id) && ((r.fixo && !r.fechavel) || !visto(r.id)));
   const atual = fila[0];
 

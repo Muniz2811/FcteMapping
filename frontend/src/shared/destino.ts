@@ -19,6 +19,7 @@ export interface Destino {
   milton?: Acao;               // "Perguntar" (abre a conversa)
   cardapio?: boolean;          // RU: atalho para o cardápio
   enviar?: Acao;               // "Enviar" (link do lugar)
+  daqui?: Acao;                // "Sair daqui": rota começando neste lugar (sala → sala)
 }
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
@@ -56,6 +57,7 @@ export function preencherDestino(d: Destino): void {
   ligar('d-ficha', d.ficha);
   ligar('d-milton', d.milton);
   ligar('d-compartilhar', d.enviar);
+  ligar('d-daqui', d.daqui);
   $('d-cardapio').hidden = !d.cardapio;
   // O Milton (cartão do início) aponta para a folha que abriu e volta ao normal.
   dispatchEvent(new CustomEvent('milton-humor', {detail: 'apontando'}));

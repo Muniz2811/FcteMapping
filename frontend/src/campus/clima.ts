@@ -402,9 +402,10 @@ function criarChuva(tela: HTMLCanvasElement, mapa: MapLibre.Map) {
     ctx.clearRect(0, 0, largura, alturaTela);
     const garoa = estado.intensidade < 0.4;
     const vel = (garoa ? 520 : 1050) * (dt / 1000);
-    const comp = garoa ? 9 : 17 + estado.intensidade * 10;
+    // (08/12) garoa mais curta e clara: riscos longos sobre o céu liso viravam "barrinhas verticais"
+    const comp = garoa ? 5 : 13 + estado.intensidade * 8;
     const incl = inclinacao();
-    const alfa = (garoa ? 0.32 : 0.38) - estado.noite * 0.12;
+    const alfa = (garoa ? 0.2 : 0.32) - estado.noite * 0.08;
     ctx.strokeStyle = `rgba(${estado.noite > 0.5 ? '170,185,210' : '215,225,238'},${alfa.toFixed(2)})`;
     ctx.lineWidth = garoa ? 1 : 1.2;
     ctx.lineCap = 'round';

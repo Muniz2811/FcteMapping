@@ -240,3 +240,30 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
 .cp-back > .icone-figma, .cp-inside-back > .icone-figma { width:20px; height:20px; }
 .cp-search-mic > .icone-figma, .cp-search-clear > .icone-figma { width:24px; height:24px; }
 #interiores[aria-pressed=false] > .icone-figma { filter:grayscale(1); opacity:.5; }
+
+/* ---------- (08/12) Alto contraste (Perfil > Acessibilidade, shared/modo.ts) ----------
+   Texto secundário vira primário, bordas fortes, foco grosso, sem transparência nos cartões. */
+:root[data-contraste] {
+  --cor-fundo-pagina:#fffdf7; --cor-fundo-superficie:#ffffff; --cor-fundo-sutil:#f1ead9;
+  --cor-borda-suave:#1d1a16; --cor-texto-primario:#000000; --cor-texto-secundario:#1d1a16;
+  --cor-texto-link:#123d0c; --gibi-borda:#1d1a16;
+  --foco:0 0 0 3px #ffffff, 0 0 0 6px #0b3ea8;
+}
+:root[data-contraste][data-theme=dark] {
+  --cor-fundo-pagina:#000000; --cor-fundo-superficie:#0b0f1a; --cor-fundo-sutil:#1a2035;
+  --cor-borda-suave:#f4f6fb; --cor-texto-primario:#ffffff; --cor-texto-secundario:#f4f6fb;
+  --cor-texto-link:#ffe36e; --gibi-borda:#f4f6fb;
+  --foco:0 0 0 3px #000000, 0 0 0 6px #ffe36e;
+}
+:root[data-contraste] :is(.cartao, .grupo-lista, .item-perfil, .barra-abas, .cp-search, .hoje-cartao, .cp-sheet, .gibi, .folha, button.botao, .chip) {
+  border-color:var(--cor-borda-suave) !important; border-width:2px !important; border-style:solid;
+}
+:root[data-contraste] :is(small, .t-legenda, .t-pequeno, .aba) { color:var(--cor-texto-secundario) !important; opacity:1 !important; }
+:root[data-contraste] .aba:not(.ativa) .icone, :root[data-contraste] .aba-pet { opacity:1 !important; }
+:root[data-contraste] :focus-visible { outline:3px solid currentColor !important; outline-offset:3px; box-shadow:var(--foco) !important; }
+:root[data-contraste] a { text-decoration:underline; }
+/* texto maior: tudo em rem cresce; o resto escala pelo zoom do texto */
+:root[data-texto-maior] { font-size:118%; }
+/* o app usa px: as telas e as folhas crescem por zoom (o mapa fica igual) */
+:root[data-texto-maior] :is(.app-tela > *, .cp-sheet-body) { zoom:1.14; }
+@media (prefers-contrast: more) { :root:not([data-contraste]) { --cor-texto-secundario:var(--cor-texto-primario); } }

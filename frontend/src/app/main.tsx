@@ -20,6 +20,7 @@ import {iniciarConta} from './conta.ts';
 import {iniciarGatilhos} from './gatilhos.ts';
 import {ehAvaliarAgora} from './telas/AvaliarAgora.tsx';
 import {Ilha} from './ilha/Ilha.tsx';
+import {MODO_DEMO, desligarDemo, ligarDemo} from './demo.ts';
 
 type Tela = ComponentType<{tela: string}>;
 const carregar = <K extends string>(f: () => Promise<Record<K, Tela>>, nome: K) => lazy(() => f().then((m) => ({default: m[nome]})));
@@ -109,6 +110,12 @@ function App() {
       {!SEM_BARRA.test(tela) && <Ilha />}
       {!SEM_BARRA.test(tela) && <BarraAbas aba={chat ? 'milton' : aba} humor={humor} conversa={chat} />}
       <AvisoOffline />
+      {MODO_DEMO && !SEM_BARRA.test(tela) && (
+        <div className="faixa-demo" role="status">
+          <span><strong>Demonstração</strong> · dados fictícios</span>
+          <button type="button" onClick={desligarDemo}>Sair</button>
+        </div>
+      )}
     </>
   );
 }
@@ -120,6 +127,8 @@ if (raiz) {
   // conta.ts pede para abrir uma tela depois de voltar do Google (ex.: "Valeu!").
   addEventListener('fcte-ir', (e) => irPara((e as CustomEvent<string>).detail, {substituir: true}));
   const parametros = new URLSearchParams(location.search);
+  // ?demo=1 (link para avaliadores): liga a demonstração direto, sem a introdução.
+  if (parametros.get('demo') === '1' && localStorage.getItem('fcte-demo') !== '1') ligarDemo('/');
   if (!parametros.get('tela') && !location.hash && !parametros.has('pergunta') && !parametros.has('code')) {
     // Primeira vez: a introdução inteira (boas-vindas, preferências, grade) e o pacotinho no fim.
     // Quem já fez a introdução mas ainda não tem pet abre direto no pacotinho.

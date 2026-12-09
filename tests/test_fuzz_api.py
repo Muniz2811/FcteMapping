@@ -190,6 +190,14 @@ def test_cabecalhos_de_seguranca_em_todas_as_paginas(client):
         assert "script-src 'self'" in csp and "frame-ancestors 'none'" in csp and "object-src 'none'" in csp
 
 
+def test_csp_deixa_o_gltfloader_ler_textura_embutida(client):
+    """A comida 3D do RU traz a textura dentro do .glb; o GLTFLoader a lê com fetch() de uma URL
+    blob:. Sem blob: no connect-src a textura é bloqueada e o modelo aparece branco."""
+    csp = client.get('/ru').headers['content-security-policy']
+    conectar = next(p for p in csp.split('; ') if p.startswith('connect-src'))
+    assert 'blob:' in conectar.split()
+
+
 def test_paginas_nao_tem_script_inline():
     """script-src 'self' bloqueia script inline: nenhuma página pode depender de um."""
     from backend.web import FRONTEND

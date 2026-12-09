@@ -69,6 +69,7 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
       // (08/12) mesma ficha do prédio: sem a fala do Milton, ações redondas (mapa.css)
       dica: '',
       principal: {rotulo: 'Como chegar', ir: () => dispatchEvent(new CustomEvent('mapa3d-rota', {detail: {tipo: 'sala', predio: ativo, id: sala.codigo, nome: `${sala.nome} (${nomePredio})`}}))},
+      daqui: {ir: () => dispatchEvent(new CustomEvent('mapa3d-rota-daqui', {detail: {tipo: 'sala', predio: ativo, id: sala.codigo, nome: `${sala.nome} (${nomePredio})`}}))},
       ficha: {ir: () => { lembrarSala(aberta); dispatchEvent(new CustomEvent('fcte-ir', {detail: `sala/${idDaSala(aberta)}`})); }},
       milton: {ir: () => { void import('../campus/chat.tsx').then(() => window.milton?.perguntar(`Sobre ${sala.nome} da ${nomePredio}: como ela é?`)); }},
       enviar: {ir: () => {

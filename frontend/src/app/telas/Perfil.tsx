@@ -11,7 +11,9 @@ import {irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO, desligarPrototipo} from '../prototipo.ts';
 import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
 import {resumoPerfil, type PerfilRu} from './Ru.tsx';
-import {MODO_DEV, MODO_LEVE, definirModoLeve, definirModoAvancado, modoAvancado} from '../../shared/modo.ts';
+import {MODO_DEV, MODO_LEVE, altoContraste, definirAltoContraste, definirModoLeve, definirModoAvancado, definirTextoMaior, modoAvancado, textoMaior} from '../../shared/modo.ts';
+import {MODO_DEMO, desligarDemo, ligarDemo} from '../demo.ts';
+import {Faltas} from './Faltas.tsx';
 import {avaliacoesLocais} from '../avaliar.tsx';
 import {CHAVE_GRADE, estadoImportacaoSigaa, lerGrade, sairDoSigaa} from '../grade.ts';
 import {petPorId, type PetId} from '../../pets/index.ts';
@@ -136,10 +138,17 @@ function PerfilInicio() {
 
       <SeuPet />
 
+      {/* (08/12) Demonstração logo no começo: quem avalia liga e vê o app cheio */}
+      <div className="grupo-lista grupo-demo">
+        <Item icone="sistema/demo" titulo="Modo demonstração" texto={MODO_DEMO ? 'Ligado: estudante fictício, eventos e notas de exemplo' : 'Enche o app com um estudante fictício, eventos e notas de exemplo'}
+          chave={{ligado: MODO_DEMO, aoMudar: (v) => (v ? ligarDemo('/?tela=perfil') : desligarDemo())}} />
+      </div>
+
       <Grupo titulo="Sobre você">
         <Item icone="sistema/grade" titulo="Aulas e grade" texto={lerGrade().length ? `${lerGrade().length} ${lerGrade().length === 1 ? 'disciplina' : 'disciplinas'} na semana` : 'Me conta suas aulas'} onClick={() => irPara('grade/semana')} />
         <ConexaoSigaa />
         <Item icone="sistema/grade" titulo="Fluxograma do curso" texto="Pré-requisitos, o que já libera e turmas 2026.2" onClick={() => irPara('fluxo')} />
+        <Item icone="sistema/faltas" titulo="Contagem de faltas" texto="Quantas ainda cabem em cada disciplina" onClick={() => irPara('perfil/faltas')} />
         <Item icone="badges/ru" titulo="Comida no RU" texto={ru?.feito ? (resumoPerfil(ru) || 'Perfil montado') : 'Me conta como você come'} onClick={() => irPara('ru/entrevista')} />
         {PROTOTIPO && <Item icone="sistema/interesses" titulo="Interesses" texto={(interesses || ['Tecnologia', 'Bolsas e editais', 'Esporte']).map((i) => i.toLowerCase()).join(' · ').replace(/^./, (c) => c.toUpperCase())} onClick={() => irPara('eventos/interesses')} />}
         {PROTOTIPO && <Item icone="badges/onibus" titulo="Como você chega" texto="Ônibus 0.110 · rampas" />}
@@ -158,7 +167,13 @@ function PerfilInicio() {
         <Item icone="sistema/voz" titulo="Respostas por voz" chave={{ligado: voz, aoMudar: setVoz}} />
         <Item icone="sistema/leve" titulo="Modo leve" texto="Menos detalhe no mapa, para celular mais fraco" chave={{ligado: leve, aoMudar: (v) => { definirModoLeve(v); setLeve(v); setTimeout(() => location.reload(), 250); }}} />
         <ChaveAvancado />
+      </Grupo>
+
+      <Acessibilidade />
+
+      <Grupo titulo="Privacidade">
         <Item icone="sistema/privacidade" titulo={`O que ${g.o} sabe de você`} texto="Ver, editar ou apagar" onClick={() => irPara('perfil/sabe')} />
+        <Item icone="sistema/lgpd" titulo="Seus dados e a LGPD" texto="O que guardamos, para quê e como apagar" onClick={() => irPara('perfil/privacidade')} />
       </Grupo>
 
       {MODO_DEV && (
@@ -189,8 +204,48 @@ function PerfilInicio() {
 /** Modo avançado: mostra fontes, sistema que respondeu e registros nas respostas do Milton. */
 function ChaveAvancado() {
   const [ligado, setLigado] = useState(modoAvancado);
-  return <Item icone="acoes/configuracoes" titulo="Modo avançado" texto="Mostra fontes e detalhes técnicos das respostas"
+  return <Item icone="sistema/avancado" titulo="Modo avançado" texto="Mostra fontes e detalhes técnicos das respostas"
     chave={{ligado, aoMudar: (v) => { definirModoAvancado(v); setLigado(modoAvancado()); }}} />;
+}
+
+/** (08/12) Alto contraste e texto maior: mudam na hora (shared/modo.ts, tokens.css). */
+function Acessibilidade() {
+  const [contraste, setContraste] = useState(altoContraste);
+  const [maior, setMaior] = useState(textoMaior);
+  return (
+    <Grupo titulo="Acessibilidade">
+      <Item icone="sistema/contraste" titulo="Alto contraste" texto="Texto mais escuro, bordas fortes e foco bem visível"
+        chave={{ligado: contraste, aoMudar: (v) => { definirAltoContraste(v); setContraste(v); }}} />
+      <Item icone="sistema/acessibilidade" titulo="Texto maior" texto="Aumenta letras e botões das telas"
+        chave={{ligado: maior, aoMudar: (v) => { definirTextoMaior(v); setMaior(v); }}} />
+    </Grupo>
+  );
+}
+
+/* ---------- Seus dados e a LGPD (Lei 13.709/2018) ---------- */
+
+function Privacidade() {
+  return (
+    <div className="pagina pagina--perfil pagina--texto">
+      <header className="topo">
+        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
+        <div className="topo-texto"><h1 className="titulo-perfil">Seus dados e a LGPD</h1><p>Lei Geral de Proteção de Dados (Lei nº 13.709/2018)</p></div>
+      </header>
+      <section className="cartao texto-lgpd">
+        <h2 className="t-h2">O que fica no seu celular</h2>
+        <p>Curso, grade, faltas, perfil do RU, interesses, tema e o seu pet ficam guardados só neste aparelho. Nada disso sai daqui se você não entrar com o Google.</p>
+        <h2 className="t-h2">O que vai para o servidor</h2>
+        <p>Se você entrar com o Google: nome, e-mail (que não aparece pra ninguém), suas avaliações e fotos de salas e as preferências, para você ter tudo em outro aparelho. As avaliações aparecem para os outros sem o seu nome.</p>
+        <p>Perguntas ao Milton vão para o servidor para serem respondidas; não pedimos nome nem e-mail para isso. A localização é usada no próprio celular para traçar a rota e não é enviada.</p>
+        <h2 className="t-h2">Documentos</h2>
+        <p>Para montar a grade, o comprovante ou o histórico passa pelo nosso servidor até o leitor de documentos (Grupo 09), que recorta só as tabelas (sem nome, matrícula nem código do documento) e usa IA (Google Gemini) para ler as turmas. O arquivo só passa pela memória: não é gravado nem vai para registro. Fica no aparelho só a grade lida.</p>
+        <h2 className="t-h2">Seus direitos</h2>
+        <p>Pela LGPD (art. 18) você pode ver, corrigir, levar e apagar seus dados a qualquer hora. Ver e apagar: em "O que o Milton sabe de você". Sair da conta apaga a ligação com o Google neste aparelho; para apagar também do servidor, use "Apagar tudo e recomeçar".</p>
+        <p className="t-legenda">Base legal: consentimento (art. 7º, I). Uso acadêmico, sem venda nem anúncio. Projeto de estudantes da FCTE/UnB.</p>
+      </section>
+      <Botao tipo="secundario" bloco onClick={() => irPara('perfil/sabe')}>Ver o que está guardado</Botao>
+    </div>
+  );
 }
 
 /* ---------- Demonstração: perfis de exemplo e estado do RUmo (Grupo 04, #125 e #132) ---------- */
@@ -399,5 +454,7 @@ function Contribuicoes() {
 export function Perfil({tela}: {tela: string}) {
   if (tela === 'perfil/sabe') return <OQueSei />;
   if (tela === 'perfil/contribuicoes') return <Contribuicoes />;
+  if (tela === 'perfil/faltas') return <Faltas />;
+  if (tela === 'perfil/privacidade') return <Privacidade />;
   return <PerfilInicio />;
 }

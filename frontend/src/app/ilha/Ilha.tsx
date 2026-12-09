@@ -141,7 +141,7 @@ function Linhas({plano, escolhas, faltas, periodo, hoje, aoFalta}: {plano: Plano
               <a className="ilha-cartao" href={b.predio ? `/#${b.sala ? `${b.predio}/${b.sala}` : b.predio}` : undefined}>
                 <strong>{b.nome}</strong><small>{b.local}{s && s.faltas ? ` · ${textoSituacao(s)}` : ''}</small>
               </a>
-              {hoje && g && min(b.fim) <= minutoAgora() && min(b.fim) + 600 > minutoAgora() ? (
+              {hoje && g && ler('fcte-faltas-perguntar', true) && min(b.fim) <= minutoAgora() && min(b.fim) + 600 > minutoAgora() ? (
                 <span className="ilha-presenca">
                   {(['foi', 'faltei'] as const).map((r) => (
                     <button key={r} type="button" aria-pressed={marcado(faltas, g, plano.data) === r} onClick={() => aoFalta(g, r === 'foi')}>{r === 'foi' ? 'Fui' : 'Faltei'}</button>

@@ -1,6 +1,6 @@
 /* Telas do app (src/app). Medidas do Figma (tela de 360 px): margem 16, cartões 14–24 de raio,
    barra de abas de 72 px flutuando a 8 px das bordas. */
-:root { --abas-h:calc(80px + env(safe-area-inset-bottom, 0px));
+:root { --abas-h:calc(100px + env(safe-area-inset-bottom, 0px));
   /* espaçamento (29/11): uma escala só. Borda da tela 16 (grade do Figma), entre itens 12,
      entre seções 24. */
   --margem:16px; --vao:12px; --secao:24px;
@@ -950,6 +950,62 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 .loja-selo .loja-logo { width:24px; height:26px; flex:none; }
 .loja-selo:active { transform:scale(.98); }
 @media (prefers-reduced-motion: no-preference) { .bv-app-vantagens li { animation:ab-entra .45s calc(.25s + var(--i, 0) * .07s) var(--curva) both; } }
+
+/* (08/12) faixa do modo demonstração: discreta, no topo à direita, sempre com o "Sair" */
+.faixa-demo { position:fixed; z-index:45; top:calc(6px + env(safe-area-inset-top, 0px)); left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:8px; padding:3px 4px 3px 12px; border-radius:999px; pointer-events:auto;
+  background:#e07b39; color:#fff8ee; font:500 11px/16px var(--fonte); box-shadow:0 4px 12px rgb(0 0 0 / .2); }
+.faixa-demo strong { font-weight:700; }
+.faixa-demo button { border:0; border-radius:999px; padding:2px 10px; background:rgb(255 255 255 / .22); color:inherit; font:700 11px/16px var(--fonte); cursor:pointer; }
+:root[data-demo] .cp-top { padding-top:calc(36px + env(safe-area-inset-top, 0px)); }
+
+/* (08/12) Perfil > Contagem de faltas */
+.faltas-lista { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.faltas-item { display:grid; gap:8px; padding:14px 16px; }
+.faltas-cab { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.faltas-cab strong { font:600 15px/20px var(--fonte-titulo); }
+.faltas-selo { flex:none; padding:2px 10px; border-radius:999px; font:600 11px/18px var(--fonte); background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
+.faltas-selo--atencao { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); }
+.faltas-selo--risco, .faltas-selo--estourou { background:#f6d2cc; color:#8a2416; }
+:root[data-theme=dark] :is(.faltas-selo--risco, .faltas-selo--estourou) { background:#4a2320; color:#ffc4b8; }
+.faltas-barra { height:8px; border-radius:99px; background:var(--cor-fundo-sutil); overflow:hidden; }
+.faltas-barra i { display:block; height:100%; border-radius:inherit; background:var(--p-salvia-luz, #8fbf7a); transition:width .3s var(--curva); }
+.faltas-item--atencao .faltas-barra i { background:#e3a24a; }
+.faltas-item--risco .faltas-barra i, .faltas-item--estourou .faltas-barra i { background:#d0533c; }
+.faltas-linha { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.faltas-conta { display:flex; align-items:center; gap:10px; font:400 14px/20px var(--fonte); }
+.faltas-btn { width:36px; height:36px; border-radius:50%; border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); font:600 20px/1 var(--fonte); cursor:pointer; }
+.faltas-btn:disabled { opacity:.4; cursor:default; }
+.faltas-total { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px dashed var(--cor-borda-suave); }
+.faltas-total input { width:72px; height:34px; padding:0 8px; border:1px solid var(--cor-borda-suave); border-radius:10px; background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); font:500 14px var(--fonte); text-align:center; }
+.grupo-demo .item-perfil { background:color-mix(in srgb, #f6c98e 22%, var(--cor-fundo-superficie)); }
+.texto-lgpd { display:grid; gap:8px; padding:16px; }
+.texto-lgpd p { margin:0; font:400 14px/21px var(--fonte); color:var(--cor-texto-secundario); }
+.texto-lgpd h2 { margin:8px 0 0; }
+
+/* (08/12) Introdução: aura atrás do bichinho (destaca do fundo, no claro e no escuro), o
+   bichinho é tocável, atalhos são botões e o balão de fala troca com o toque. */
+.ab-estrela { isolation:isolate; }
+.ab-estrela::before { content:''; position:absolute; inset:-34%; z-index:-1; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle, rgb(255 239 200 / .95) 0%, rgb(255 220 160 / .45) 38%, rgb(255 210 150 / 0) 70%); }
+/* no escuro o halo é o do Pedro (.milton--grande, logo abaixo): sem aura dupla */
+:root[data-theme=dark] .ab-estrela::before { display:none; }
+@media (prefers-reduced-motion: no-preference) { .ab-estrela::before { animation:ab-aura 3.4s ease-in-out infinite; } }
+@keyframes ab-aura { 50% { transform:scale(1.1); opacity:.8; } }
+.ab-pet-toque { display:grid; place-items:center; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.ab-pet-toque:active .ab-estrela { transform:scale(.94); }
+.ab-pet-toque:focus-visible { outline:none; box-shadow:var(--foco); border-radius:50%; }
+.tiles .ab-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; width:100%; height:100%; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
+.tiles li:has(.ab-tile--ativo) { border-color:var(--cor-acao-fundo, #3a6ea5) !important; box-shadow:0 0 0 2px var(--cor-acao-fundo, #3a6ea5); transform:translateY(-2px); }
+.tiles li { transition:transform .2s var(--curva), box-shadow .2s; }
+.ab-balao { position:relative; margin:0 auto; max-width:320px; padding:10px 14px; border-radius:16px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave);
+  font:500 14px/20px var(--fonte); color:var(--cor-texto-primario); text-align:center; }
+.ab-balao::before { content:''; position:absolute; top:-7px; left:50%; width:12px; height:12px; transform:translateX(-50%) rotate(45deg);
+  background:inherit; border-left:1px solid var(--cor-borda-suave); border-top:1px solid var(--cor-borda-suave); }
+@media (prefers-reduced-motion: no-preference) { .ab-balao { animation:ab-balao .35s var(--mola, ease-out) both; } }
+@keyframes ab-balao { from { opacity:0; transform:translateY(6px) scale(.96); } }
+.ab-demo { display:block; margin:2px auto 0; font-size:13px; }
+.ab-lgpd { margin:4px 0 0; }
 
 /* Mascotes no tema escuro (08/12): um halo claro e suave atrás do pet (luz de palco), em vez de
    contorno. O contorno feito com sombras virava borrão branco no Safari e nos ícones pequenos; o

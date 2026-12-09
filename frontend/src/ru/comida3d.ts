@@ -1,7 +1,7 @@
 /* Comida 3D no prato. Os modelos em `real/` foram gerados de fotos livres do Wikimedia Commons
    com o TRELLIS (CREDITOS.md); o que ainda falta vem do Food Kit da Kenney (CC0,
-   LICENSE-Kenney.txt). Arroz, feijão, purê e farofa continuam como montinhos (prato3d.ts):
-   montinho é o que eles são no prato.
+   LICENSE-Kenney.txt). Arroz e feijão também são de foto (um prato feito brasileiro); purê,
+   farofa e feijão tropeiro continuam como montinhos (prato3d.ts).
 
    O modelo de cada item sai do nome do cardápio. Carrega uma vez por arquivo (cache) e cada
    porção usa um clone (geometria e textura compartilhadas). A porção nasce vazia e o modelo entra
@@ -13,6 +13,8 @@ import {tem} from './prato.ts';
 export interface Modelo {arquivo: string; quantos?: number; tamanho?: number; giro?: number; cor?: number; clarear?: number}
 
 const BASE = '/assets/comida/';
+/** Modelos gerados de foto: quanto clarear a cor e quanto a textura acende sozinha (emissiva). */
+const CLAREAR_FOTO = 1.3, ACENDER_FOTO = .28;
 
 /* Roxo (repolho, alface), vermelho-escuro (beterraba) e afins: a cor multiplica a textura da foto. */
 const ROXO = 0x9a5fb0, BETERRABA = 0xb0305a, ESCURO = 0x8a6a55;
@@ -22,6 +24,13 @@ const ROXO = 0x9a5fb0, BETERRABA = 0xb0305a, ESCURO = 0x8a6a55;
 export function modeloDe(grupo: string, nome: string, categoria = ''): Modelo | null {
   const n = nome;
   switch (grupo) {
+    case 'arroz':
+      // (09/12) montinho de arroz branco de um prato feito (foto CC0); integral/parboilizado tinge de bege
+      return {arquivo: 'real/arroz', tamanho: .95, cor: tem(n, /integral|parboil/) ? 0xd8c29a : undefined};
+    case 'feijao':
+      // feijão tropeiro é outro prato (farofa): continua o desenho feito à mão
+      if (tem(n, /tropeiro/)) return null;
+      return {arquivo: 'real/feijao', tamanho: .95, cor: tem(n, /preto|feijoada/) ? 0x4a3a3a : undefined};
     case 'pao':
       if (tem(n, /cuscuz/)) return {arquivo: 'real/cuscuz', tamanho: .75};
       if (tem(n, /croissant/)) return {arquivo: 'croissant', quantos: 2};
@@ -30,7 +39,7 @@ export function modeloDe(grupo: string, nome: string, categoria = ''): Modelo | 
       if (tem(n, /bolo|muffin/)) return {arquivo: 'muffin', quantos: 2};
       return {arquivo: 'real/pao-frances', quantos: 2, tamanho: .6};         // pão francês, pão de sal
     case 'fruta':
-      if (tem(n, /banana/)) return {arquivo: 'real/banana', tamanho: .8, clarear: 1.35};
+      if (tem(n, /banana/)) return {arquivo: 'real/banana', tamanho: .8};
       if (tem(n, /maca/)) return {arquivo: 'real/maca', tamanho: .6};
       if (tem(n, /laranja|tangerina|mexerica|ponkan/)) return {arquivo: 'real/laranja', quantos: 2, tamanho: .5};
       if (tem(n, /pera/)) return {arquivo: 'pear'};
@@ -109,7 +118,7 @@ export function modeloDe(grupo: string, nome: string, categoria = ''): Modelo | 
       if (tem(n, /biscoito|cookie|bolacha/)) return {arquivo: 'cookie', quantos: 2, tamanho: .3};
       if (tem(n, /sorvete|picole/)) return {arquivo: 'ice-cream-cup', tamanho: .4};
       if (tem(n, /rosquinha|donut/)) return {arquivo: 'donut', tamanho: .4};
-      if (tem(n, /banana/)) return {arquivo: 'real/banana', tamanho: .55, clarear: 1.35};
+      if (tem(n, /banana/)) return {arquivo: 'real/banana', tamanho: .55};
       if (tem(n, /maca/)) return {arquivo: 'real/maca', tamanho: .32};
       if (tem(n, /laranja|tangerina|mexerica/)) return {arquivo: 'real/laranja', tamanho: .3};
       if (tem(n, /melancia/)) return {arquivo: 'real/melancia', tamanho: .4};
@@ -147,16 +156,14 @@ function carregar(arquivo: string): Promise<THREE.Object3D | null> {
         m.castShadow = true; m.receiveShadow = true;
         // modelos gerados (real/): sem normais no arquivo e material com brilho de metal
         if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
-        const mat = m.material as THREE.MeshStandardMaterial;
         if (arquivo.startsWith('real/')) {
+          const mat = m.material as THREE.MeshStandardMaterial;
           mat.metalness = 0; mat.roughness = Math.max(mat.roughness, .6);
-        } else if (mat.map) {
-          // Kenney: a cor vem de uma paleta (quadradinhos em colormap.png). Com mipmap, a comida
-          // pequena no cartão lê um nível reduzido em que a paleta vira um cinza só: tudo sai branco.
-          mat.map.minFilter = THREE.NearestFilter;
-          mat.map.magFilter = THREE.NearestFilter;
-          mat.map.generateMipmaps = false;
-          mat.map.needsUpdate = true;
+          // (09/12) a textura do TRELLIS vem com a luz da foto já "assada" e escura; no prato,
+          // sob o sol da cena, a comida ficava apagada. Clareia a cor e acende um pouco a própria
+          // textura (emissiva), para o lado na sombra não virar mancha preta.
+          mat.color.multiplyScalar(CLAREAR_FOTO);
+          if (mat.map) { mat.emissiveMap = mat.map; mat.emissive.setScalar(ACENDER_FOTO); }
         }
         m.userData.compartilhada = true;   // prato3d.ts não descarta geometria do cache
       });
@@ -204,7 +211,8 @@ export function porcaoModelo(m: Modelo, diametro: number, rnd: () => number, pro
         peca.rotation.y = base + (rnd() - .5) * .15;
         const off = (i - .5) * larg;
         peca.position.set(Math.cos(base) * off, 0, -Math.sin(base) * off);
-        if (tam.x < tam.z) peca.rotation.y += Math.PI / 2;
+        // o lado comprido fica perpendicular ao afastamento (antes ficava ao longo dele e os pães se encavalavam)
+        if (tam.x > tam.z) peca.rotation.y += Math.PI / 2;
       } else {
         // um só no meio; três ou mais em roda, encostados
         const a = (i / quantos) * Math.PI * 2 + rnd() * .5, d = quantos > 1 ? alvo * .42 : 0;

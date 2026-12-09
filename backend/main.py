@@ -94,7 +94,9 @@ def content_security_policy(settings: Settings) -> str:
         f"img-src 'self' data: blob: {host}".strip(),
         "media-src 'self' blob:",
         # Previsão do tempo do mapa do campus (clima.js), direto do Open-Meteo, sem chave.
-        f"connect-src 'self' {host} {supabase} https://api.open-meteo.com".replace('  ', ' ').replace('  ', ' '),
+        # blob: o GLTFLoader lê a textura embutida no .glb com fetch() de uma URL blob: (comida do RU);
+        # sem isso a textura é bloqueada e o modelo sai branco.
+        f"connect-src 'self' blob: {host} {supabase} https://api.open-meteo.com".replace('  ', ' ').replace('  ', ' '),
         "worker-src 'self'",
         "manifest-src 'self'",
     ])

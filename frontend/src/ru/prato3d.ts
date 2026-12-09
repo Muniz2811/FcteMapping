@@ -313,46 +313,9 @@ function legume(nome: string, r: number, rnd: () => number): THREE.Group {
   return g;
 }
 
+// Pão francês, de forma, integral e torrada vêm dos modelos (comida3d.ts); aqui só o cuscuz.
 function pao(nome: string, r: number, rnd: () => number): THREE.Group {
-  const g = new THREE.Group();
-  if (tem(nome, /cuscuz/)) return guarnicao(nome, r, rnd);
-  if (tem(nome, /forma|integral|torrada|fatia/)) {
-    for (let i = 0; i < 2; i++) {
-      const f = malha(new THREE.BoxGeometry(r * .9, .05, r * .85), [mat('#c98a45'), mat('#c98a45'), mat(tem(nome, /integral/) ? '#c9a274' : '#f5e2c0'), mat('#c98a45'), mat('#c98a45'), mat('#c98a45')] as unknown as THREE.Material);
-      f.position.set(i * .06, .03 + i * .05, i * .04);
-      f.rotation.y = i * .4;
-      g.add(f);
-    }
-    return g;
-  }
-  // (08/12) Pão francês: pãozinho alongado, dourado embaixo e mais escuro em cima, com a
-  // "pestana" (o corte que abre no forno) em relevo claro. Maior: no café ele é o prato.
-  for (let i = 0; i < 2; i++) {
-    const L = r * .78, W = r * .44, H = r * .36;
-    const geo = new THREE.SphereGeometry(1, 32, 18);
-    const pos = geo.attributes.position as THREE.BufferAttribute;
-    const cores: number[] = [];
-    const base = new THREE.Color('#e2a85a'), topo = new THREE.Color('#b8692a'), c = new THREE.Color();
-    for (let k = 0; k < pos.count; k++) {
-      const x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k);
-      // pontas afinadas e base achatada
-      const afina = 1 - .35 * x * x;
-      pos.setXYZ(k, x * L, (y < 0 ? y * .35 : y) * H * afina, z * W * afina);
-      c.copy(base).lerp(topo, Math.max(0, y) ** .8);
-      cores.push(c.r, c.g, c.b);
-    }
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
-    geo.computeVertexNormals();
-    const p = malha(geo, new THREE.MeshStandardMaterial({vertexColors: true, roughness: .78}));
-    const pestana = malha(new THREE.CapsuleGeometry(W * .1, L * .95, 4, 10).rotateZ(Math.PI / 2).scale(1, .5, 1), mat('#e6bf83', .9));
-    pestana.position.y = H * .92;
-    pestana.rotation.y = .12;
-    p.add(pestana);
-    p.position.set((i - .5) * r * .5, H * .36, (i - .5) * r * .55);
-    p.rotation.y = .5 + i * .7;
-    g.add(p);
-  }
-  return g;
+  return guarnicao(nome, r, rnd);
 }
 
 function complemento(nome: string, r: number, rnd: () => number): THREE.Group {
@@ -386,31 +349,6 @@ function complemento(nome: string, r: number, rnd: () => number): THREE.Group {
 
 function fruta(nome: string, r: number): THREE.Group {
   const g = new THREE.Group();
-  if (tem(nome, /banana/)) {
-    // (08/12) banana de verdade: curva, mais grossa no meio, cinco faces suaves, pontas marrons
-    const L = Math.max(.42, r * 1.05);
-    const curva = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-L, .1, 0), new THREE.Vector3(0, .06, L * .75), new THREE.Vector3(L, .14, 0));
-    const tubo = new THREE.TubeGeometry(curva, 32, 1, 5);
-    const pos = tubo.attributes.position as THREE.BufferAttribute;
-    const cores: number[] = [];
-    const amarela = new THREE.Color('#f6cf3c'), ponta = new THREE.Color('#6b4a22'), c = new THREE.Color();
-    const centro = new THREE.Vector3();
-    for (let k = 0; k < pos.count; k++) {
-      const t = Math.floor(k / 6) / 32;                    // 6 vértices por anel (5 lados + costura)
-      curva.getPoint(t, centro);
-      const grossura = .095 * Math.sin(Math.PI * Math.min(1, Math.max(0, t))) ** .55 + .012;
-      const v = new THREE.Vector3(pos.getX(k), pos.getY(k), pos.getZ(k)).sub(centro).normalize().multiplyScalar(grossura);
-      pos.setXYZ(k, centro.x + v.x, centro.y + v.y * .9, centro.z + v.z);
-      c.copy(amarela).lerp(ponta, Math.max(0, Math.abs(t - .5) * 2 - .82) / .18);
-      cores.push(c.r, c.g, c.b);
-    }
-    tubo.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
-    tubo.computeVertexNormals();
-    const b = malha(tubo, new THREE.MeshStandardMaterial({vertexColors: true, roughness: .55, flatShading: false}));
-    b.position.z = -L * .3;
-    g.add(b);
-    return g;
-  }
   if (tem(nome, /melancia/)) {
     const fatia = malha(new THREE.CylinderGeometry(r * .7, r * .7, .07, 24, 1, false, 0, Math.PI / 2.4), mat('#e94b4b', .5));
     fatia.position.y = .04;

@@ -1,7 +1,7 @@
-/* Comida pronta do Food Kit da Kenney (CC0, public/assets/comida, LICENSE-Kenney.txt), no lugar
-   das porções modeladas à mão que tinham forma de alguma coisa (pão, banana, ovo, carnes,
-   legumes, frutas, xícaras e sobremesas). Arroz, feijão, purê e farofa continuam como montinhos
-   (prato3d.ts): o kit não tem, e montinho é o que eles são no prato.
+/* Comida 3D no prato. Os modelos em `real/` foram gerados de fotos livres do Wikimedia Commons
+   com o TRELLIS (CREDITOS.md); o que ainda falta vem do Food Kit da Kenney (CC0,
+   LICENSE-Kenney.txt). Arroz, feijão, purê e farofa continuam como montinhos (prato3d.ts):
+   montinho é o que eles são no prato.
 
    O modelo de cada item sai do nome do cardápio. Carrega uma vez por arquivo (cache) e cada
    porção usa um clone (geometria e textura compartilhadas). A porção nasce vazia e o modelo entra
@@ -10,69 +10,86 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {tem} from './prato.ts';
 
-export interface Modelo {arquivo: string; quantos?: number; tamanho?: number; giro?: number; cor?: number}
+export interface Modelo {arquivo: string; quantos?: number; tamanho?: number; giro?: number; cor?: number; clarear?: number}
 
 const BASE = '/assets/comida/';
 
-/** Qual modelo usar para um item do grupo; null = continua o desenho feito à mão. */
+/* Roxo (repolho, alface), vermelho-escuro (beterraba) e afins: a cor multiplica a textura da foto. */
+const ROXO = 0x9a5fb0, BETERRABA = 0xb0305a, ESCURO = 0x8a6a55;
+
+/** Qual modelo usar para um item do grupo; null = continua o desenho feito à mão.
+    `real/` = gerado de foto (TRELLIS, CREDITOS.md); sem prefixo = Food Kit da Kenney. */
 export function modeloDe(grupo: string, nome: string, categoria = ''): Modelo | null {
   const n = nome;
   switch (grupo) {
     case 'pao':
       if (tem(n, /cuscuz/)) return null;
       if (tem(n, /croissant/)) return {arquivo: 'croissant', quantos: 2};
-      if (tem(n, /forma|integral|torrada|fatia/)) return {arquivo: 'bread', quantos: 2};
+      if (tem(n, /forma|integral|torrada|fatia/)) return {arquivo: 'real/torrada', quantos: 2, tamanho: .55, cor: tem(n, /integral/) ? ESCURO : undefined};
       if (tem(n, /sanduiche|misto/)) return {arquivo: 'sandwich'};
       if (tem(n, /bolo|muffin/)) return {arquivo: 'muffin', quantos: 2};
-      return {arquivo: 'loaf-baguette', quantos: 2, tamanho: .62};         // pão francês, pão de sal
+      return {arquivo: 'real/pao-frances', quantos: 2, tamanho: .6};         // pão francês, pão de sal
     case 'fruta':
-      if (tem(n, /banana/)) return {arquivo: 'banana', tamanho: .75};
-      if (tem(n, /maca/)) return {arquivo: 'apple'};
-      if (tem(n, /laranja|tangerina|mexerica|ponkan/)) return {arquivo: 'orange', quantos: 2, tamanho: .55};
+      if (tem(n, /banana/)) return {arquivo: 'real/banana', tamanho: .8, clarear: 1.35};
+      if (tem(n, /maca/)) return {arquivo: 'real/maca', tamanho: .6};
+      if (tem(n, /laranja|tangerina|mexerica|ponkan/)) return {arquivo: 'real/laranja', quantos: 2, tamanho: .5};
       if (tem(n, /pera/)) return {arquivo: 'pear'};
       if (tem(n, /uva/)) return {arquivo: 'grapes'};
-      if (tem(n, /abacaxi/)) return {arquivo: 'pineapple'};
+      if (tem(n, /abacaxi/)) return {arquivo: 'real/abacaxi', tamanho: .75};
+      if (tem(n, /melao/)) return {arquivo: 'real/melao', tamanho: .8};
       if (tem(n, /morango/)) return {arquivo: 'strawberry', quantos: 3, tamanho: .4};
-      if (tem(n, /melancia/)) return {arquivo: 'watermelon', tamanho: .8};
+      if (tem(n, /melancia/)) return {arquivo: 'real/melancia', tamanho: .8};
       if (tem(n, /cereja|acerola/)) return {arquivo: 'cherries'};
       return null;
     case 'complemento':
-      if (tem(n, /queijo|mussarela|minas/)) return {arquivo: 'cheese-cut', tamanho: .8};
-      if (tem(n, /presunto|peito de peru|mortadela|bacon/)) return {arquivo: 'bacon', quantos: 2};
-      if (tem(n, /ovo mexido|ovos mexidos/)) return null;
+      if (tem(n, /queijo|mussarela|minas/)) return {arquivo: 'real/queijo', tamanho: .8};
+      if (tem(n, /presunto|peito de peru|mortadela|bacon/)) return {arquivo: 'real/presunto', tamanho: .8};
+      if (tem(n, /ovo mexido|ovos mexidos/)) return {arquivo: 'real/omelete', tamanho: .75};
       if (tem(n, /ovo cozido/)) return {arquivo: 'egg-half', quantos: 2, tamanho: .5};
       if (tem(n, /ovo/)) return {arquivo: 'egg-cooked'};
       return null;   // manteiga: o tablete no pires feito à mão
     case 'proteina':
-      if (tem(n, /ovo mexido|omelete/)) return null;
+      if (tem(n, /ovo mexido|ovos mexidos|omelete|fritada/)) return {arquivo: 'real/omelete', tamanho: .85};
       if (tem(n, /ovo cozido/)) return {arquivo: 'egg-half', quantos: 2, tamanho: .5};
       if (tem(n, /ovo/)) return {arquivo: 'egg-cooked'};
-      if (tem(n, /peixe|tilapia|merluza|pescada|sardinha|atum/)) return {arquivo: 'fish', tamanho: 1.1};
+      if (tem(n, /lasanha|gratinad|escondidinho|torta|panqueca|nhoque|canelone/)) return {arquivo: 'real/lasanha', tamanho: .9};
+      if (tem(n, /risot/)) return {arquivo: 'real/risoto', tamanho: .95};
+      if (tem(n, /recheada|recheado/)) return {arquivo: 'real/abobrinha-recheada', tamanho: .95};
+      if (tem(n, /macarr|espaguete|yakisoba|talharim|penne|parafuso|massa/)) return {arquivo: 'real/macarrao', tamanho: .95};
+      if (tem(n, /peixe|tilapia|merluza|pescada|sardinha|atum|cacao/)) return {arquivo: 'real/peixe', tamanho: .95};
+      if (tem(n, /desfiad/)) return {arquivo: 'real/desfiado', tamanho: .95, cor: tem(n, /carne/) ? ESCURO : undefined};
       if (tem(n, /linguica|salsicha|calabresa/)) return {arquivo: 'meat-sausage', quantos: 2};
-      if (tem(n, /costela|lombo/)) return {arquivo: 'meat-ribs'};
-      if (tem(n, /hamburguer|almondega|carne moida|kafta/)) return {arquivo: 'meat-patty', quantos: tem(n, /almondega/) ? 3 : 1, tamanho: tem(n, /almondega/) ? .45 : .8};
-      if (tem(n, /coxa|sobrecoxa|frango assado|peru/)) return {arquivo: 'turkey', tamanho: .9};
-      if (tem(n, /soja|tofu|grao de bico|lentilha|vegano|vegetariano|proteina texturizada/)) return null;
-      if (tem(n, /frango|carne|bife|file|acem|patinho|alcatra|picanha|suino|porco|bovina/)) return {arquivo: 'meat-cooked', tamanho: .8};
+      if (tem(n, /suin|porco|lombo|pernil|costelinha/)) return {arquivo: 'real/suino', tamanho: .95};
+      if (tem(n, /coxa|sobrecoxa|assado|peru/) && tem(n, /frango|peru|coxa/)) return {arquivo: 'real/frango-coxa', tamanho: .9};
+      if (tem(n, /hamburguer|almondega|bolinho|kafta/)) return {arquivo: 'real/hamburguer-soja', quantos: tem(n, /almondega|bolinho/) ? 3 : 1, tamanho: tem(n, /almondega|bolinho/) ? .45 : .8};
+      if (tem(n, /lentilha|grao de bico|ervilha|feijao branco|graos/)) return {arquivo: 'real/graos', tamanho: .95};
+      // soja em pedaços ("proteína de soja acebolada") parece isca de carne no prato
+      if (tem(n, /isca|tiras|carne de sol|acebolad|xadrez|soja|tofu|proteina texturizada/)) return {arquivo: 'real/carne-tiras', tamanho: .95};
+      if (tem(n, /frango/)) return {arquivo: 'real/desfiado', tamanho: .95};
+      if (tem(n, /carne|bovin|acem|patinho|musculo|cozido|picadinho|goulash|estrogonofe|strogonoff|bife|file|alcatra/)) return {arquivo: 'real/carne-molho', tamanho: .95};
+      if (tem(n, /legume|vegetais|refogad|jardineira|seleta|ratatouille|vegano|vegetariano/)) return {arquivo: 'real/legumes', tamanho: .95};
       return null;
     case 'legume':
     case 'guarnicao':
+      if (tem(n, /batata doce/)) return {arquivo: 'real/batata-doce', tamanho: .8};
+      if (tem(n, /batata frita|fritas/)) return {arquivo: 'fries'};
+      if (tem(n, /batata/) && !tem(n, /pure/)) return {arquivo: 'real/batatas', tamanho: .9};
+      if (tem(n, /abobora|moranga/)) return {arquivo: 'real/abobora', tamanho: .9};
+      if (tem(n, /vagem|chuchu/)) return {arquivo: 'real/vagem', tamanho: .9};
+      if (tem(n, /abobrinha|berinjela/)) return {arquivo: 'real/abobrinha', tamanho: .9};
+      if (tem(n, /macarr|espaguete|yakisoba|talharim|massa/)) return {arquivo: 'real/macarrao', tamanho: .9};
       if (tem(n, /brocolis/)) return {arquivo: 'broccoli', quantos: 3, tamanho: .45};
       if (tem(n, /couve.flor/)) return {arquivo: 'cauliflower', quantos: 2, tamanho: .5};
-      if (tem(n, /cenoura/)) return {arquivo: 'carrot', quantos: 3, tamanho: .55};
-      if (tem(n, /abobora|moranga/)) return {arquivo: 'pumpkin-basic', quantos: 2, tamanho: .45};
-      if (tem(n, /berinjela/)) return {arquivo: 'eggplant', quantos: 2, tamanho: .55};
       if (tem(n, /milho/)) return {arquivo: 'corn', quantos: 2, tamanho: .6};
-      if (tem(n, /beterraba/)) return {arquivo: 'beet', quantos: 2, tamanho: .45};
       if (tem(n, /cogumelo|champignon/)) return {arquivo: 'mushroom-half', quantos: 3, tamanho: .35};
-      if (tem(n, /batata frita|fritas/)) return {arquivo: 'fries'};
-      if (tem(n, /pimentao/)) return {arquivo: 'paprika-slice', quantos: 3, tamanho: .35};
+      if (tem(n, /legume|refogad|seleta|jardineira|cenoura|beterraba|ratatouille/)) return {arquivo: 'real/legumes', tamanho: .9};
       return null;
     case 'salada':
-      if (tem(n, /tomate/) && !tem(n, /alface|folhas|mista/)) return {arquivo: 'tomato-slice', quantos: 4, tamanho: .35};
-      if (tem(n, /repolho/)) return {arquivo: 'cabbage', tamanho: .55, cor: tem(n, /roxo/) ? 0xb070d8 : undefined};
+      if (tem(n, /repolho/)) return {arquivo: 'real/repolho', tamanho: .9, cor: tem(n, /roxo/) ? ROXO : undefined};
+      if (tem(n, /cenoura|beterraba|ralad/)) return {arquivo: 'real/cenoura', tamanho: .85, cor: tem(n, /beterraba/) ? BETERRABA : undefined};
+      if (tem(n, /tomate/) && !tem(n, /alface|folhas|mista/)) return {arquivo: 'real/tomate', tamanho: .8};
       if (tem(n, /cebola/)) return {arquivo: 'onion-half', quantos: 2, tamanho: .4};
-      return {arquivo: 'salad', tamanho: 1.05};
+      return {arquivo: 'real/folhas', tamanho: .95, cor: tem(n, /roxa/) ? ROXO : undefined};
     case 'extra':
       if (categoria === 'bebida' && tem(n, /cafe|leite|achocolatado/)) return {arquivo: 'cup-coffee', tamanho: .58};
       if (categoria === 'bebida' && tem(n, /\bcha\b|mate/)) return {arquivo: 'cup-tea', tamanho: .58};
@@ -82,23 +99,29 @@ export function modeloDe(grupo: string, nome: string, categoria = ''): Modelo | 
       if (tem(n, /biscoito|cookie|bolacha/)) return {arquivo: 'cookie', quantos: 2, tamanho: .3};
       if (tem(n, /sorvete|picole/)) return {arquivo: 'ice-cream-cup', tamanho: .4};
       if (tem(n, /rosquinha|donut/)) return {arquivo: 'donut', tamanho: .4};
-      if (tem(n, /banana/)) return {arquivo: 'banana', tamanho: .5};
-      if (tem(n, /maca/)) return {arquivo: 'apple', tamanho: .32};
-      if (tem(n, /laranja|tangerina|mexerica/)) return {arquivo: 'orange', tamanho: .3};
+      if (tem(n, /banana/)) return {arquivo: 'real/banana', tamanho: .55, clarear: 1.35};
+      if (tem(n, /maca/)) return {arquivo: 'real/maca', tamanho: .32};
+      if (tem(n, /laranja|tangerina|mexerica/)) return {arquivo: 'real/laranja', tamanho: .3};
+      if (tem(n, /melancia/)) return {arquivo: 'real/melancia', tamanho: .4};
       return null;
     default:
       return null;
   }
 }
 
-/** Repolho roxo e afins: o mesmo modelo com a cor multiplicada (material próprio da porção). */
-function tingir(o: THREE.Object3D, cor: number) {
+/** Repolho roxo e afins (`cor`) e modelo escuro demais (`clarear`), num material próprio da porção.
+    Modelo do kit (paleta de cores numa textura) troca a cor inteira: multiplicar o verde pelo roxo
+    dava azul-escuro. Modelo gerado (foto) multiplica, para manter o desenho da textura. */
+function tingir(o: THREE.Object3D, m: Modelo) {
+  const gerado = m.arquivo.startsWith('real/');
   o.traverse((x) => {
-    const m = x as THREE.Mesh;
-    if (!m.isMesh) return;
-    const mat = (m.material as THREE.MeshStandardMaterial).clone();
-    mat.color.multiply(new THREE.Color(cor));
-    m.material = mat;
+    const malha = x as THREE.Mesh;
+    if (!malha.isMesh) return;
+    const mat = (malha.material as THREE.MeshStandardMaterial).clone();
+    if (m.cor !== undefined && gerado) mat.color.multiply(new THREE.Color(m.cor));
+    else if (m.cor !== undefined) { mat.map = null; mat.color.set(m.cor); }
+    if (m.clarear) mat.color.multiplyScalar(m.clarear);
+    malha.material = mat;
   });
 }
 
@@ -112,6 +135,12 @@ function carregar(arquivo: string): Promise<THREE.Object3D | null> {
         const m = o as THREE.Mesh;
         if (!m.isMesh) return;
         m.castShadow = true; m.receiveShadow = true;
+        // modelos gerados (real/): sem normais no arquivo e material com brilho de metal
+        if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+        if (arquivo.startsWith('real/')) {
+          const mat = m.material as THREE.MeshStandardMaterial;
+          mat.metalness = 0; mat.roughness = Math.max(mat.roughness, .6);
+        }
         m.userData.compartilhada = true;   // prato3d.ts não descarta geometria do cache
       });
       return g.scene;
@@ -138,7 +167,7 @@ export function porcaoModelo(m: Modelo, diametro: number, rnd: () => number, pro
     const base = (m.giro ?? 0) + rnd() * Math.PI * 2;
     for (let i = 0; i < quantos; i++) {
       const c = modelo.clone(true);
-      if (m.cor !== undefined) tingir(c, m.cor);
+      if (m.cor !== undefined || m.clarear) tingir(c, m);
       const peca = new THREE.Group();
       c.position.set(-centro.x, -caixa.min.y, -centro.z);
       peca.add(c);

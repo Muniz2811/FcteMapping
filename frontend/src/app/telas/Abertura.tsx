@@ -143,7 +143,7 @@ function Conta() {
                 {indo ? 'Abrindo o Google…' : 'Entrar com o Google'}
               </button>
               <Botao tipo="texto" onClick={seguir}>Pular por agora</Botao>
-              <p className="t-legenda centro ab-lgpd">Seus dados seguem a LGPD (Lei 13.709/2018): dá pra ver e apagar tudo no Perfil.</p>
+              <p className="t-legenda centro ab-lgpd">Ao entrar, você concorda com os <a href="/assets/termos.html" target="_blank" rel="noopener">termos de uso e privacidade</a>. Dá pra ver e apagar seus dados no Perfil (LGPD).</p>
             </>
           )}
         </div>

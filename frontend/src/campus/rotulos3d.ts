@@ -13,7 +13,7 @@ export function instalarRotulosElevados<M extends MapLibre.Marker>(mapa: MapLibr
   let quadro: number | null = null, esperando = false;
   mapa.addLayer({
     id, type: 'custom', renderingMode: '3d',
-    render(_gl, matriz) {
+    render(_gl, {modelViewProjectionMatrix: matriz}) {   // MapLibre 5: a matriz vem num objeto
       const canvas = mapa.getCanvas();
       const largura = canvas.clientWidth, tamanho = canvas.clientHeight;
       let mudou = false;

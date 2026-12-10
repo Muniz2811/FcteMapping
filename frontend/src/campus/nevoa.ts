@@ -155,10 +155,11 @@ export function nevoaDoEntorno(): MapLibre.CustomLayerInterface {
       elementos = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elementos);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, malha.indices, gl.STATIC_DRAW);
     },
-    render(gl, m) {
+    render(gl, opcoes) {
       if (!programa || !buffer || !elementos) return;
       gl.useProgram(programa);
-      gl.uniformMatrix4fv(matriz, false, matrizLocal(m));
+      // MapLibre 5: a matriz vem dentro de um objeto (antes era o 2º argumento).
+      gl.uniformMatrix4fv(matriz, false, matrizLocal(opcoes.modelViewProjectionMatrix));
       gl.uniform1f(escuro, Math.min(1, (window.climaFcte?.ambiente?.tinta.forca ?? 0) * 1.25));
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);

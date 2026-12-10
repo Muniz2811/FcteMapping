@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Termos de uso e privacidade · Coleta FCTE</title>
+<style>
+  :root { color-scheme: light dark; --fundo: #f5ecd9; --texto: #2b2620; --suave: #6b6257; --borda: #e2d6bf; --destaque: #2f6690; }
+  @media (prefers-color-scheme: dark) { :root { --fundo: #14161c; --texto: #ece6da; --suave: #a59c8f; --borda: #2a2d36; --destaque: #7fb3dc; } }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; } h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+  .data { color: var(--suave); margin: 0 0 24px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: .95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--borda); }
+  a { color: var(--destaque); } .voltar { display: inline-block; margin-bottom: 16px; }
+  .aviso { border-left: 4px solid var(--destaque); padding: 8px 12px; background: color-mix(in srgb, var(--destaque) 8%, transparent); }
+</style>
+</head>
+<body>
+<main>
+<a class="voltar" href="/">← Voltar ao app</a>
+<h1>Termos de uso e privacidade</h1>
+<p class="data">Coleta FCTE · Grupo 09 da Residência em IA (UnB/FCTE) · versão de 10/12/2026</p>
+
+<p>O Coleta FCTE é um projeto acadêmico: um mapa do campus Gama da UnB com guia, grade, RU, eventos e levantamento colaborativo dos espaços. Esta página explica o que o app guarda, para quê e onde. Ao marcar o aceite e entrar com o Google, você concorda com estes termos (LGPD, art. 7º, I).</p>
+
+<h2>1. Sem conta</h2>
+<p>Dá para usar o app sem entrar. O que você informa (curso, semestre, grade, faltas, preferências, pet) fica <strong>só neste aparelho</strong>, no armazenamento do navegador.</p>
+
+<h2>2. Com a conta Google</h2>
+<table>
+<tr><th>Dado</th><th>Para quê</th><th>Quem vê</th></tr>
+<tr><td>Nome e e-mail da conta Google</td><td>entrar; o primeiro nome aparece no seu perfil</td><td>só você; o e-mail não aparece para ninguém</td></tr>
+<tr><td>Curso, semestre, preferências, grade, faltas e disciplinas cursadas</td><td>usar os mesmos dados em outro aparelho</td><td>só você</td></tr>
+<tr><td>Avaliações e comentários de lugares</td><td>o resumo público de cada lugar</td><td>todos, <strong>sem o seu nome</strong></td></tr>
+<tr><td>Fotos de salas, eventos propostos, propostas e apoios</td><td>publicar depois da moderação</td><td>todos, sem o seu nome</td></tr>
+<tr><td>Coletas de campo (fotos e localização do ponto)</td><td>o levantamento dos espaços do campus</td><td>a equipe e o mapa público; rostos e placas são borrados automaticamente</td></tr>
+</table>
+
+<h2>3. Importar do SIGAA</h2>
+<p>Sua matrícula e senha servem só para entrar no SIGAA por você e copiar curso, semestre, porcentagem concluída, turmas, faltas e disciplinas cursadas. <strong>A senha nunca vai para o banco de dados.</strong> Com “Manter conectado”, ela fica criptografada num cookie deste navegador até você fechá-lo (no máximo 24 horas); sem essa opção, é descartada na hora. Não pegamos nome, notas, IRA nem CPF. O comprovante ou histórico enviado em arquivo é lido e descartado, sem ficar guardado.</p>
+
+<h2>4. O guia (chat) e a inteligência artificial</h2>
+<p class="aviso">As mensagens do chat são processadas por serviços de IA de terceiros: o RAG do Grupo 09 (Google Gemini), o RUmo do Grupo 04 (Groq) e um modelo pelo OpenRouter, que organiza a conversa. Esses provedores podem registrar o texto conforme as políticas deles. <strong>Não escreva dados pessoais no chat</strong> (CPF, senha, telefone, saúde).</p>
+<p>Para medir qualidade, tempo e custo, as perguntas e respostas ficam registradas no monitoramento do projeto (MLflow no Databricks), acessível só à equipe.</p>
+
+<h2>5. Outros registros</h2>
+<ul>
+<li><strong>Localização do celular:</strong> usada no próprio aparelho para mostrar onde você está e traçar rotas. Só vai ao servidor junto de uma coleta que você enviar.</li>
+<li><strong>Erros do app:</strong> mensagem técnica, página e navegador, para corrigir falhas. Sem dados do formulário.</li>
+</ul>
+
+<h2>6. Onde os dados ficam</h2>
+<p>Servidores do Render, do Supabase, da Microsoft (Azure) e do Databricks, e as APIs de IA citadas acima. Vários deles ficam fora do Brasil (por exemplo, nos EUA). Ao aceitar, você concorda com essa transferência internacional (LGPD, art. 33).</p>
+
+<h2>7. Por quanto tempo e seus direitos</h2>
+<ul>
+<li>Os dados da conta ficam enquanto a conta existir.</li>
+<li>No app, <strong>Perfil → Apagar tudo e recomeçar</strong> apaga do aparelho e da conta as preferências, a grade, as faltas e o fluxo. <strong>Perfil → Sair</strong> encerra a sessão.</li>
+<li>Para ver, corrigir ou <strong>excluir a conta</strong> e as suas avaliações, fale com a equipe pela página do projeto: <a href="https://github.com/Muniz2811/FcteMapping/issues">github.com/Muniz2811/FcteMapping/issues</a>.</li>
+<li>Menores de 18 anos: use o app com o conhecimento do responsável.</li>
+</ul>
+
+<h2>8. Uso aceitável</h2>
+<p>Não publique conteúdo ofensivo, dados de outras pessoas ou fotos em que alguém possa ser identificado. Conteúdo denunciado pode sair do ar. As informações do guia vêm de documentos oficiais e citam a fonte, mas podem estar desatualizadas: confirme o que for importante no órgão responsável.</p>
+</main>
+</body>
+</html>

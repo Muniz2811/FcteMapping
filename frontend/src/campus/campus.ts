@@ -2150,11 +2150,12 @@ async function iniciar() {
     maxBounds: [[o - 0.01, s - 0.008], [l + 0.01, n + 0.008]],
     // Celular: resolução até 1,5x e sem antialias (o 3D pesa muito mais em tela retina);
     // computador: até 2x com antialias.
-    attributionControl: {compact: true}, antialias: largo() && !MODO_LEVE,
+    // MapLibre 5: antialias foi para canvasContextAttributes.
+    attributionControl: {compact: true}, canvasContextAttributes: {antialias: largo() && !MODO_LEVE},
     pixelRatio: MODO_LEVE ? 1 : Math.min(window.devicePixelRatio || 1, largo() ? 2 : 1.5),
     fadeDuration: 150,
   };
-  try { mapa = new maplibregl.Map(opcoes); } catch { $('mapa').replaceChildren(); mapa = new maplibregl.Map({...opcoes, antialias: false}); }
+  try { mapa = new maplibregl.Map(opcoes); } catch { $('mapa').replaceChildren(); mapa = new maplibregl.Map({...opcoes, canvasContextAttributes: {antialias: false}}); }
   mapa.on('error', () => { /* mosaico que falha (offline) não derruba o mapa */ });
   setTimeout(fecharAbertura, 12000);
 

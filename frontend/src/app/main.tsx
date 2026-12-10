@@ -9,7 +9,6 @@ import './mapa.css';
 import './movimento.css';
 import './movimento.ts';
 import './colunaPc.ts';
-import {motorMapa} from '../shared/motor-mapa.ts';
 import './conversa.css';
 import {BarraAbas} from './BarraAbas.tsx';
 import {abaDe, irPara, pacotinhoPendente, useTela} from './navegacao.ts';
@@ -74,7 +73,7 @@ function App() {
     document.body.dataset.aba = aba;
     document.body.classList.toggle('app-tela-aberta', Boolean(Componente));
     const painelLateral = matchMedia('(min-width:900px)');
-    const three = motorMapa === 'three';
+    const three = true;   // motor único: Three.js
     const atualizar = () => {
       // Folhas por cima do mapa (Figma 59:5900 Depois da aula, 73:7863 Sala).
       const sobreOMapa = /^(avaliar\/(aula|lugar|almoco|evento)|sala|boas-vindas)(\/|$)/.test(tela);

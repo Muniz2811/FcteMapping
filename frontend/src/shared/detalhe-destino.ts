@@ -8,7 +8,8 @@ export function instalarDetalhesDestino(aoAbrir?: () => void): void {
   const abrir = (sim: boolean) => {
     mais.hidden = !sim;
     botao.setAttribute('aria-expanded', String(sim));
-    botao.querySelector('.rotulo')!.textContent = sim ? 'Menos' : 'Detalhes';
+    const rotulo = botao.querySelector('.rotulo');
+    if (rotulo) rotulo.textContent = sim ? 'Menos' : 'Detalhes';   // sem o rótulo, não derruba o mapa
   };
   abrir(false);
   botao.addEventListener('click', () => {

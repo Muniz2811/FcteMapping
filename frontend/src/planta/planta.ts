@@ -824,7 +824,7 @@ async function iniciar() {
     attributionControl: false,
     dragRotate: true,
     // Suaviza as bordas serrilhadas dos blocos 3D (MSAA do WebGL).
-    antialias: true,
+    canvasContextAttributes: {antialias: true},   // MapLibre 5
     // Desenha em pelo menos 2x: as bordas ficam lisas mesmo em tela comum.
     pixelRatio: Math.max(window.devicePixelRatio || 1, 2),
   };
@@ -833,7 +833,7 @@ async function iniciar() {
   } catch {
     // Aparelho sem suporte ao antialias do WebGL: abre sem ele em vez de não abrir.
     document.querySelector('#mapa')!.replaceChildren();
-    mapa = new maplibregl.Map({...opcoes, antialias: false, pixelRatio: window.devicePixelRatio || 1});
+    mapa = new maplibregl.Map({...opcoes, canvasContextAttributes: {antialias: false}, pixelRatio: window.devicePixelRatio || 1});
   }
 
   mapa.on('load', () => {

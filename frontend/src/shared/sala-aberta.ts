@@ -1,4 +1,4 @@
-/* Qual sala está aberta na folha do mapa. Os motores (mapa3d/interiores.ts e campus/campus.ts)
+/* Qual sala está aberta na folha do mapa. O mapa (mapa3d/interiores.ts)
    marcam aqui ao abrir a ficha de uma sala; o React (app/telas/MapaExtras.tsx) lê para levar
    essa sala às telas Sala (12 · 73:7863) e Avaliar (11 · 59:5900). Sem isso, as telas
    caíam na sala de exemplo (I-9) para qualquer sala clicada. */

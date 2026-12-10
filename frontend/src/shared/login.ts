@@ -67,7 +67,13 @@ export async function exigirLogin(motivo: string): Promise<boolean> {
     <button type="button" class="capa-login-google">Entrar com Google</button><small></small></div>`;
   capa.querySelector('p')!.textContent = motivo;
   const aviso = capa.querySelector('small')!;
-  aviso.textContent = loginDisponivel ? 'Seu e-mail não aparece pra ninguém.' : 'O login não está configurado neste site.';
+  if (loginDisponivel) {
+    aviso.append('Ao entrar, você concorda com os ');
+    const termos = Object.assign(document.createElement('a'), {href: '/assets/termos.html', target: '_blank', rel: 'noopener', textContent: 'termos de uso e privacidade'});
+    aviso.append(termos, '. Seu e-mail não aparece pra ninguém.');
+  } else {
+    aviso.textContent = 'O login não está configurado neste site.';
+  }
   const botao = capa.querySelector('button')!;
   botao.disabled = !loginDisponivel;
   botao.addEventListener('click', () => {

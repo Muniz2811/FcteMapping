@@ -162,6 +162,7 @@ function PerfilInicio() {
           ? <Item icone="sistema/privacidade" titulo={`Conta Google · ${usuario.nome}`} texto="Seu e-mail não aparece pra ninguém" valor="Sair" onClick={() => void sair()} />
           : <Item icone="sistema/privacidade" titulo={carregando ? 'Entrando…' : 'Entrar com Google'} texto="Opcional: só pra avaliar e publicar, e guardar suas preferências"
                   onClick={() => { setErroLogin(''); void entrarComGoogle().catch(() => setErroLogin('Não consegui abrir o login do Google.')); }} />)}
+        <Item icone="sistema/privacidade" titulo="Termos e privacidade" texto="O que o app guarda, onde e como apagar" onClick={() => window.open('/assets/termos.html', '_blank', 'noopener')} />
         {PROTOTIPO && <Item icone="sistema/avisos" titulo="Avisos" texto="Aula 15 min antes · fila do RU" chave={{ligado: avisos, aoMudar: setAvisos}} />}
         <Item icone="sistema/tema" titulo="Tema" valor={NOME_TEMA[tema] || 'Automático'} onClick={() => setEscolherTema(true)} />
         <Item icone="sistema/voz" titulo="Respostas por voz" chave={{ligado: voz, aoMudar: setVoz}} />

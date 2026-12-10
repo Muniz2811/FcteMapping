@@ -6,7 +6,6 @@ import '../styles/chat.css';
 import '../styles/config.css';
 // Barra de abas e telas do app (Figma "Milton · Design System").
 import '../app/main.tsx';
-import {motorMapa} from '../shared/motor-mapa.ts';
 import {montarPet} from '../pets/mascote.ts';
 import {preencherGuia} from '../pets/guia.ts';
 
@@ -36,7 +35,7 @@ const parametros = new URLSearchParams(location.search);
 const perguntaDireta = parametros.has('pergunta');
 let mapaSolicitado = false;
 function abrirMapa3D() { return import('../mapa3d/main.ts'); }
-function abrirMapa2D() { return import('./campus.ts'); }
+// Motor 2D (MapLibre) fora de uso: a troca de motor saiu das configurações e da URL.
 
 function iniciarMapaVisivel() {
   // O chat também consulta o mapa para localizar salas e calcular rotas.
@@ -44,9 +43,8 @@ function iniciarMapaVisivel() {
     || document.body.dataset.aba === 'milton' || perguntaDireta;
   if (mapaSolicitado || !usaMapa) return;
   mapaSolicitado = true;
-  // Cada motor num import próprio: num `if/else` de uma linha o build juntava as duas chamadas
-  // e o pré-carregamento baixava o MapLibre (700 KB) mesmo com o mapa em Three.js.
-  void (motorMapa === 'three' ? abrirMapa3D() : abrirMapa2D());
+  // Motor único: Three.js (o motor MapLibre 2D foi retirado em 10/12/2026).
+  void abrirMapa3D();
 
   const agendar = window.requestIdleCallback || ((f: () => void) => setTimeout(f, 1000));
   agendar(() => {

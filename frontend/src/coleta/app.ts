@@ -11,6 +11,7 @@ import {$, msg, type El, type Json} from '../shared/dom.ts';
 interface Choice {value: string; label: string}
 interface Form {categories: Choice[]; floors: string[]; tags: string[]}
 import '../shared/leaflet-icones.ts';
+import {comLogin} from '../shared/login.ts';
 
 // Centro do campus FCTE (Gama), [lat, lon] como o Leaflet pede.
 const CAMPUS: [number, number] = [-15.9892, -48.0444];
@@ -781,7 +782,7 @@ async function analyzePhoto() {
   body.append('image', selectedFile);
   body.append('consent', 'true');
   try {
-    const response = await fetch('/api/analyze', {method: 'POST', body, credentials: 'same-origin'});
+    const response = await fetch('/api/analyze', await comLogin({method: 'POST', body, credentials: 'same-origin'}));
     if (!response.ok && !response.headers.get('content-type')?.includes('application/json')) {
       throw new Error(`O servidor da coleta não concluiu o pedido (HTTP ${response.status}). Sua foto continua selecionada.`);
     }

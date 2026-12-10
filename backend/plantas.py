@@ -401,8 +401,10 @@ def get_planta_store(settings, record_store):
 
 # ---------------------------------------------------------------- rotas
 
-def registrar(app: FastAPI, store, iniciais: dict[str, dict], autor):
-    """Editor aberto; validação de geometria e versão continua obrigatória."""
+def registrar(app: FastAPI, store, iniciais: dict[str, dict], autor=None):
+    """Só leitura. As plantas vêm de config/plantas (e do que já estiver salvo no banco): o editor
+    aberto (/planta/editar) e as rotas de escrita foram retirados, porque qualquer pessoa na
+    internet podia criar, sobrescrever e apagar prédios. Mudanças agora vão pelo repositório."""
     trava = threading.Lock()
 
     def salvo(pid: str) -> dict | None:
@@ -444,53 +446,9 @@ def registrar(app: FastAPI, store, iniciais: dict[str, dict], autor):
         ordem = list(iniciais) + sorted(k for k in todos if k not in iniciais)
         return [resumo(todos[k]) for k in ordem]
 
-    @app.post('/api/plantas', status_code=201)
-    def criar_planta(request: Request, nova: NovaPlanta):
-        pid = slug(nova.nome)
-        exigir_armazenamento()
-        if pid in iniciais or salvo(pid):
-            raise HTTPException(409, 'Já existe um prédio com esse nome.')
-        entrada = PlantaInput(versao=0, nome=nova.nome, titulo=nova.titulo, andares=nova.andares, features=[])
-        doc = documento(pid, entrada, 1, autor(request))
-        if not store.salvar(doc, 0):
-            raise HTTPException(409, 'Já existe um prédio com esse nome.')
-        return doc
-
     @app.get('/api/plantas/{pid}')
     def obter_planta(pid: str):
         return atual(pid)
-
-    @app.put('/api/plantas/{pid}')
-    def salvar_planta(pid: str, request: Request, entrada: PlantaInput):
-        servidor = atual(pid, editar=True)
-        versao = servidor['properties'].get('versao', 0)
-        if entrada.versao != versao:
-            raise HTTPException(409, 'Outra pessoa salvou este prédio enquanto você editava. '
-                                     'Recarregue para ver a versão nova; suas mudanças não foram gravadas.')
-        doc = documento(pid, entrada, versao + 1, autor(request))
-        if not store.salvar(doc, versao):
-            raise HTTPException(409, 'Outra pessoa salvou este prédio agora há pouco. Recarregue e refaça a mudança.')
-        return doc
-
-    @app.patch('/api/plantas/{pid}/ambientes/{aid}')
-    def editar_ambiente(pid: str, aid: str, request: Request, edicao: AmbienteEdit):
-        """Muda só esta sala, em cima da versão mais nova do prédio (sem conflito com quem edita outra)."""
-        with trava:
-            doc = copy.deepcopy(atual(pid, editar=True))
-            sala = next((f for f in doc['features'] if f['properties'].get('tipo') == 'ambiente'
-                         and f['properties'].get('id') == aid), None)
-            if sala is None:
-                raise HTTPException(404, 'Ambiente não encontrado neste prédio.')
-            if edicao.nome is not None:
-                sala['properties']['nome'] = edicao.nome.strip()
-                sala['properties']['nomeado'] = True
-            if edicao.categoria is not None:
-                sala['properties']['categoria'] = edicao.categoria
-            versao = doc['properties'].get('versao', 0)
-            doc['properties'] |= {'versao': versao + 1, 'atualizado_em': agora(), 'atualizado_por': autor(request)}
-            if not store.salvar(doc, versao):
-                raise HTTPException(409, 'O prédio acabou de ser salvo por outra pessoa. Tente de novo.')
-        return {'versao': doc['properties']['versao'], 'ambiente': sala}
 
     @app.get('/api/plantas/{pid}/fundos/{nivel}')
     def obter_fundo(pid: str, nivel: int):
@@ -503,25 +461,3 @@ def registrar(app: FastAPI, store, iniciais: dict[str, dict], autor):
         if imagem is None:
             raise HTTPException(404, 'Este andar não tem planta de fundo.')
         return Response(imagem, media_type='image/jpeg', headers={'Cache-Control': 'private, max-age=60'})
-
-    @app.put('/api/plantas/{pid}/fundos/{nivel}')
-    async def enviar_fundo(pid: str, nivel: int, request: Request):
-        """Corpo = a imagem (PNG/JPEG/WebP). A posição no mapa vai junto do prédio ao salvar."""
-        doc = await run_in_threadpool(atual, pid, True)
-        nivel_valido(doc, nivel)
-        # Sem Content-Length (envio em partes) o middleware não barra: conta aqui.
-        dados = bytearray()
-        async for parte in request.stream():
-            dados += parte
-            if len(dados) > MAX_FUNDO_BYTES:
-                raise HTTPException(413, 'Planta de fundo muito grande. Envie uma imagem de até 25 MB.')
-        # Reencodar e gravar bloqueiam: fora do laço de eventos, para o resto do app seguir respondendo.
-        imagem, proporcao = await run_in_threadpool(preparar_fundo, bytes(dados))
-        await run_in_threadpool(store.salvar_fundo, pid, nivel, imagem)
-        return {'proporcao': proporcao, 'bytes': len(imagem)}
-
-    @app.delete('/api/plantas/{pid}/fundos/{nivel}', status_code=204)
-    def apagar_fundo(pid: str, nivel: int, request: Request):
-        nivel_valido(atual(pid), nivel)
-        store.apagar_fundo(pid, nivel)
-        return Response(status_code=204)

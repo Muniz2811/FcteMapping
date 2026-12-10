@@ -52,8 +52,8 @@ def test_cookie_adulterado_vencido_ou_de_senha_antiga_nao_vale(tmp_path):
 
 def test_variaveis_antigas_nao_restringem_outras_telas(tmp_path):
     with app(tmp_path, app_require_auth=True, app_reviewers='inexistente', public_map=False, public_collect=False) as c:
-        for path in ('/coleta', '/planta/editar', '/api/records', '/api/coverage', '/api/export.csv', '/api/client-errors', '/docs'):
+        for path in ('/coleta', '/api/records', '/api/coverage', '/api/export.csv', '/api/client-errors', '/docs'):
             assert c.get(path).status_code == 200, path
         health = c.get('/health').json()
-        assert health['can_review'] and health['can_edit_maps']
+        assert health['can_review'] and not health['can_edit_maps']
         assert not health['individual_accounts']

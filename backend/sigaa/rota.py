@@ -28,6 +28,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from ..config import Settings
+from ..identidade import ip_real
 from .cliente import SenhaInvalida, SigaaIndisponivel
 from .cofre import CAMINHO, COOKIE, Cofre
 from .importar import importar
@@ -114,7 +115,7 @@ def registrar(app: FastAPI, settings: Settings, transport=None, turnstile_transp
             raise _erro(404, 'A importação do SIGAA não está ligada neste servidor.')
 
     def limitar(request: Request, matricula: str):
-        ip = request.client.host if request.client else '?'
+        ip = ip_real(request)
         if espera := por_ip.usar(ip):
             raise _erro(429, f'Muitas tentativas. Tente de novo em {max(1, espera // 60)} min.', espera)
         chave = hmac.new(sal, matricula.encode(), hashlib.sha256).hexdigest()
@@ -154,7 +155,7 @@ def registrar(app: FastAPI, settings: Settings, transport=None, turnstile_transp
     @app.post('/api/sigaa/importar')
     async def importar_do_sigaa(request: Request, pedido: Pedido):
         ligado()
-        ip = request.client.host if request.client else '?'
+        ip = ip_real(request)
         if segredo_turnstile and not await turnstile_ok(segredo_turnstile, pedido.turnstile, ip, turnstile_transport):
             raise _erro(400, 'Confirme que você não é um robô e tente de novo.')
         limitar(request, pedido.matricula)

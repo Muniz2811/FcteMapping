@@ -22,6 +22,7 @@ from .faces import FaceRedactor
 from .form import load_form
 from .images import ImageError, Sanitized, censor_regions, sanitize_image, supported_upload
 from .limits import RateLimiter
+from .identidade import Identidade, dono_ou_admin, ip_real
 from .providers import ProviderError, get_provider
 from .records import (STATUSES, RecordEdit, RecordInput, ReviewInput, add_history, apply_edit, apply_review,
                       coverage, filter_records, geojson, nearby, public_gallery, suggestions)
@@ -118,7 +119,8 @@ DOCS_POLICY = '; '.join([
 ])
 
 
-def create_app(settings: Settings | None = None, *, tile_transport=None, chat_transport=None, sigaa_transport=None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, tile_transport=None, chat_transport=None, sigaa_transport=None,
+               auth_transport=None) -> FastAPI:
     settings = settings or Settings()
     store = get_store(settings)
     form = load_form(settings.form_config_path)
@@ -173,16 +175,23 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
     consent['version'] = settings.consent_version
     upload_limit = settings.max_image_bytes * settings.max_photos_per_record + 262144
 
+    identidade = Identidade(settings, auth_transport)
+    app.state.identidade = identidade
+
     def throttle(request: Request, kind: str):
-        who = request.state.user or (request.client.host if request.client else 'desconhecido')
+        who = request.state.user or ip_real(request)
         wait = limits[kind].check(who)
         if wait:
             raise HTTPException(429, f'Muitos envios seguidos. Aguarde {wait} s; a fila tenta de novo sozinha.',
                                 headers={'Retry-After': str(wait)})
 
     def author(request: Request) -> str | None:
-        """Acesso sem contas: não atribui uma identidade não verificada às alterações."""
-        return None
+        """Id da conta Google (Supabase) de quem fez a alteração; nunca e-mail nem nome."""
+        return request.state.user
+
+    def publico(record: dict) -> dict:
+        """Coleta como sai nas rotas de leitura: sem o id da conta de quem enviou."""
+        return {k: v for k, v in record.items() if k not in ('owner_id', 'photo_keys')}
 
     def face_status():
         if settings.face_blur == 'off':
@@ -304,7 +313,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
             'individual_accounts': False,
             'public_collect': True,
             'can_review': True,
-            'can_edit_maps': True,
+            'can_edit_maps': False,
             'retention_days': settings.retention_days,
             'duplicate_radius_meters': settings.duplicate_radius_meters,
             'consent_version': settings.consent_version,
@@ -314,7 +323,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
 
     planta_store = get_planta_store(settings, store)
     plantas_iniciais = carregar_iniciais(settings.plantas_config_path)
-    registrar_plantas(app, planta_store, plantas_iniciais, autor=author)
+    registrar_plantas(app, planta_store, plantas_iniciais)
 
     def todas_plantas() -> list[dict]:
         """Prédios iniciais com as edições salvas por cima (o mesmo que o mapa interno mostra)."""
@@ -335,7 +344,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
     registrar_grade(app, settings, throttle, chat_transport)
     registrar_importacao_sigaa(app, settings, sigaa_transport, chat_transport)
     registrar_transporte(app, throttle)
-    registrar_propostas(app, get_proposta_store(settings, store), autor=author, throttle=throttle)
+    registrar_propostas(app, get_proposta_store(settings, store), autor=author, throttle=throttle, identidade=identidade)
 
     @app.get('/api/form')
     def form_config():
@@ -394,6 +403,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
                           analyze: bool = Form(False), extra_images: list[UploadFile] = File(default=[])):
         """Salva uma coleta. Reenviar o mesmo client_id devolve o registro já salvo."""
         try:
+            usuario = await identidade.exigir(request)
             throttle(request, 'records')
             if len(data) > 100000:
                 raise HTTPException(413, 'Dados do registro muito grandes.')
@@ -407,10 +417,10 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
             require_detector()
             existing = await run_in_threadpool(store.find, str(record.client_id) if record.client_id else None)
             if existing:
-                return JSONResponse(existing | {'duplicate': True}, status_code=200)
+                return JSONResponse(publico(existing) | {'duplicate': True}, status_code=200)
             clean = await clean_photo(image)
             extras = [await clean_photo(extra) for extra in extra_images]
-            extra: dict = {'collected_by': author(request)}
+            extra: dict = {'collected_by': None, 'owner_id': usuario['id']}
             if analyze and record.analysis is None:
                 # A análise é um extra: se falhar, a coleta ainda precisa ser salva.
                 try:
@@ -423,7 +433,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
                               text_blurred=sum(p.text_blurred for p in every), engine=clean.engine)
             saved = await run_in_threadpool(store.save, record, clean.data, privacy, extra, [p.data for p in extras])
             await run_in_threadpool(purge_old)
-            return JSONResponse(saved, status_code=200 if saved.get('duplicate') else 201)
+            return JSONResponse(publico(saved), status_code=200 if saved.get('duplicate') else 201)
         finally:
             await image.close()
             for extra_image in extra_images:
@@ -436,8 +446,10 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
                                key: str = Form(..., pattern=r'^[A-Za-z0-9-]{8,64}$')):
         """Mais uma foto de uma coleta já salva. A `key` vem do celular: reenviar não duplica."""
         try:
+            usuario = await identidade.exigir(request)
             throttle(request, 'photos')
             record = await run_in_threadpool(load, record_id)
+            dono_ou_admin(usuario, record.get('owner_id'))
             if key in record.get('photo_keys', []):
                 return {'id': record['id'], 'photo_count': record.get('photo_count', 1), 'duplicate': True}
             if (record.get('photo_count') or 1) >= settings.max_photos_total:
@@ -473,7 +485,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
         """Sem limit devolve tudo, como antes. O total filtrado vai em X-Total-Count."""
         found = filter_records(store.list(), q=q, status=status, building=building, collected_by=collected_by)
         page = found[offset:offset + limit] if limit else found[offset:]
-        return JSONResponse(page, headers={'X-Total-Count': str(len(found))})
+        return JSONResponse([publico(r) for r in page], headers={'X-Total-Count': str(len(found))})
 
     @app.get('/api/records/gallery')
     def record_gallery(building: str = Query(min_length=1, max_length=100)):
@@ -486,7 +498,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
         """Coletas já salvas perto deste ponto: aviso de possível duplicata."""
         point = {'latitude': latitude, 'longitude': longitude}
         return {'radius_m': settings.duplicate_radius_meters,
-                'records': nearby(store.list(), point, settings.duplicate_radius_meters, floor)[:10]}
+                'records': [publico(r) for r in nearby(store.list(), point, settings.duplicate_radius_meters, floor)[:10]]}
 
     @app.post('/api/records/status')
     def records_status(query: StatusQuery):
@@ -501,29 +513,38 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
 
     @app.get('/api/records/{record_id}')
     def record_detail(record_id: UUID):
-        return load(record_id)
+        return publico(load(record_id))
 
+    # Editar, revisar, censurar e apagar: conta Google obrigatória. Editar, censurar e apagar
+    # são de quem enviou ou da equipe (ADMIN_EMAILS); revisar é só da equipe.
     @app.patch('/api/records/{record_id}')
-    def edit_record(record_id: UUID, request: Request, edit: RecordEdit):
-        record = load(record_id)
+    async def edit_record(record_id: UUID, request: Request, edit: RecordEdit):
+        usuario = await identidade.exigir(request)
+        record = await run_in_threadpool(load, record_id)
+        dono_ou_admin(usuario, record.get('owner_id'))
         check_category(edit.final_category)
-        updated, changes = apply_edit(record, edit, author(request) or request.state.user)
+        updated, changes = apply_edit(record, edit, author(request))
         if changes:
-            store.update(str(record_id), updated)
-        return updated
+            await run_in_threadpool(store.update, str(record_id), updated)
+        return publico(updated)
 
     @app.post('/api/records/{record_id}/review')
-    def review_record(record_id: UUID, request: Request, review: ReviewInput):
-        record = load(record_id)
-        user = request.state.user
-        updated = apply_review(record, review, author(request) or user)
-        store.update(str(record_id), updated)
-        return updated
+    async def review_record(record_id: UUID, request: Request, review: ReviewInput):
+        await identidade.exigir_admin(request)
+        record = await run_in_threadpool(load, record_id)
+        updated = apply_review(record, review, author(request))
+        await run_in_threadpool(store.update, str(record_id), updated)
+        return publico(updated)
 
     @app.post('/api/records/{record_id}/redact')
-    def redact_record(record_id: UUID, request: Request, body: RedactInput):
+    async def redact_record(record_id: UUID, request: Request, body: RedactInput):
         """Censura manual de áreas que o detector deixou passar. Não tem volta."""
-        record = load(record_id)
+        usuario = await identidade.exigir(request)
+        record = await run_in_threadpool(load, record_id)
+        dono_ou_admin(usuario, record.get('owner_id'))
+        return publico(await run_in_threadpool(censurar, record_id, record, body, author(request)))
+
+    def censurar(record_id: UUID, record: dict, body: RedactInput, quem: str | None) -> dict:
         if body.index >= (record.get('photo_count') or 1):
             raise HTTPException(404, 'Foto não encontrada nesta coleta.')
         current = store.photo(str(record_id), body.index)
@@ -537,7 +558,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
         privacy = (record.get('privacy') or {}) | {
             'manual_regions': (record.get('privacy') or {}).get('manual_regions', 0) + len(body.regions)}
         updated = add_history(record | {'privacy': privacy},
-                              {'by': author(request) or request.state.user, 'action': 'redact',
+                              {'by': quem, 'action': 'redact',
                                'photo': body.index, 'regions': len(body.regions)})
         store.update(str(record_id), updated)
         return updated
@@ -550,8 +571,11 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
         return Response(photo, media_type='image/jpeg')
 
     @app.delete('/api/records/{record_id}', status_code=204)
-    def delete_record(record_id: UUID):
-        if not store.delete(str(record_id)):
+    async def delete_record(record_id: UUID, request: Request):
+        usuario = await identidade.exigir(request)
+        record = await run_in_threadpool(load, record_id)
+        dono_ou_admin(usuario, record.get('owner_id'))
+        if not await run_in_threadpool(store.delete, str(record_id)):
             raise HTTPException(404, 'Registro não encontrado.')
         return Response(status_code=204)
 
@@ -560,20 +584,24 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
     def filtered(q, status, building):
         return filter_records(store.list(), q=q, status=status, building=building)
 
+    # Exportações: só com conta Google (a planilha inteira sai de uma vez).
     @app.get('/api/export.geojson')
-    def export_geojson():
+    async def export_geojson(request: Request):
+        await identidade.exigir(request)
         return JSONResponse(geojson(store.list()), media_type='application/geo+json',
                             headers={'Content-Disposition': 'attachment; filename="coletas.geojson"'})
 
     @app.get('/api/export.csv')
-    def export_csv(q: str = Query('', max_length=200), status: str = Query('', pattern=STATUS_PATTERN),
-                   building: str = Query('', max_length=100)):
+    async def export_csv(request: Request, q: str = Query('', max_length=200), status: str = Query('', pattern=STATUS_PATTERN),
+                         building: str = Query('', max_length=100)):
+        await identidade.exigir(request)
         return Response(to_csv(filtered(q, status, building)), media_type='text/csv; charset=utf-8',
                         headers={'Content-Disposition': 'attachment; filename="coletas.csv"'})
 
     @app.get('/api/export.xlsx')
-    def export_xlsx(q: str = Query('', max_length=200), status: str = Query('', pattern=STATUS_PATTERN),
-                    building: str = Query('', max_length=100)):
+    async def export_xlsx(request: Request, q: str = Query('', max_length=200), status: str = Query('', pattern=STATUS_PATTERN),
+                          building: str = Query('', max_length=100)):
+        await identidade.exigir(request)
         content = to_xlsx(filtered(q, status, building))
         return Response(content, media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                         headers={'Content-Disposition': 'attachment; filename="coletas.xlsx"'})
@@ -583,6 +611,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
     @app.post('/api/analyze', response_model=AnalysisResponse)
     async def analyze(request: Request, image: UploadFile = File(...), consent: bool = Form(False)):
         try:
+            await identidade.exigir(request)       # análise gasta cota do Gemini: só com conta
             throttle(request, 'analyze')
             if not consent:
                 raise HTTPException(400, 'Confirme o envio da imagem para análise com consent=true.')
@@ -601,7 +630,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
     @app.post('/api/client-errors', status_code=204)
     def report_client_error(request: Request, error: ClientError = Body(...)):
         """Falhas no aparelho chegam aqui e aparecem no log do servidor."""
-        if limits['errors'].check(request.state.user or (request.client.host if request.client else '?')):
+        if limits['errors'].check(ip_real(request)):
             return Response(status_code=204)
         entry = error.model_dump() | {'at': datetime.now(timezone.utc).isoformat(), 'user': request.state.user}
         client_errors.append(entry)
@@ -610,7 +639,8 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
         return Response(status_code=204)
 
     @app.get('/api/client-errors')
-    def list_client_errors():
+    async def list_client_errors(request: Request):
+        await identidade.exigir_admin(request)
         """Últimos 200 erros desde que o servidor subiu."""
         return list(reversed(client_errors))
 

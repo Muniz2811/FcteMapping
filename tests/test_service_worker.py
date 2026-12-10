@@ -172,7 +172,7 @@ def test_tudo_que_as_paginas_carregam_esta_no_cache_offline():
     texto = SW.read_text(encoding='utf-8')
     lista = set(re.findall(r"'(/[^']*)'", texto.split('const PUBLICOS = [')[1].split('];')[0]))
     faltando = []
-    for pagina in ('index.html', 'coleta.html', 'entrar.html', 'planta.html', 'editor.html'):
+    for pagina in ('index.html', 'coleta.html', 'entrar.html', 'planta.html'):
         html = (FRONTEND / pagina).read_text(encoding='utf-8')
         for recurso in re.findall(r'(?:src|href)="(/assets/[^"]+\.(?:js|css|woff2))"', html):
             if recurso not in lista:

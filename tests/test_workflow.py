@@ -27,9 +27,9 @@ def test_edit_keeps_history_and_clears_approval(tmp_path):
         edited = client.patch(f"/api/records/{saved['id']}", json={'name': 'Sala 101', 'tags': ['Projetor']}).json()
         assert edited['name'] == 'Sala 101'
         assert edited['history'][-1]['changes']['name'] == ['Sala 1O1', 'Sala 101']
-        assert edited['history'][-1]['by'] is None
+        assert edited['history'][-1]['by'] == '00000000-0000-0000-0000-0000000000ad'   # id da conta, nunca e-mail
         approved = client.post(f"/api/records/{saved['id']}/review", json={'decision': 'approve'}, headers=BRUNO).json()
-        assert approved['status'] == 'approved' and approved['review']['by'] is None
+        assert approved['status'] == 'approved' and approved['review']['by'] == '00000000-0000-0000-0000-0000000000ad'
         changed = client.patch(f"/api/records/{saved['id']}", json={'notes': 'tomadas quebradas'}).json()
         assert changed['status'] == 'pending' and changed['review'] is None
         assert changed['history'][-1]['review_cleared'] == 'approved'

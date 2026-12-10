@@ -8,7 +8,6 @@ const PAGINAS: Record<string, string> = {
   '/entrar': '/entrar.html',
   '/coleta': '/coleta.html',
   '/planta': '/planta.html',
-  '/planta/editar': '/editor.html',
   '/ru': '/ru.html',
 };
 
@@ -41,8 +40,6 @@ export default defineConfig({
       injectManifest: {
         // Só o que passa pelo Vite; os arquivos de public/ estão em PUBLICOS, no próprio sw.ts.
         globPatterns: ['static/**/*.{js,css,png,svg,woff2}'],
-        // O leitor de PDF só serve ao editor, que já exige internet para salvar.
-        globIgnores: ['static/pdf*'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       },
       devOptions: {enabled: false},
@@ -74,7 +71,6 @@ export default defineConfig({
         coleta: resolve(import.meta.dirname, 'coleta.html'),
         entrar: resolve(import.meta.dirname, 'entrar.html'),
         planta: resolve(import.meta.dirname, 'planta.html'),
-        editor: resolve(import.meta.dirname, 'editor.html'),
         ru: resolve(import.meta.dirname, 'ru.html'),
       },
     },

@@ -1,7 +1,7 @@
 """Propostas por ambiente: melhoria, problema ou ideia para uma sala do mapa interno.
 
-Propor, apoiar, mudar a situação e apagar funciona sem login.
-O apoio é guardado por um código do aparelho, para não contar duas vezes.
+Ler é aberto. Propor e apoiar exigem a conta Google (um apoio por conta). Mudar a situação é
+da equipe (ADMIN_EMAILS); apagar é de quem propôs ou da equipe. O id da conta nunca sai na resposta.
 """
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -15,6 +15,7 @@ from uuid import UUID, uuid4
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from .identidade import dono_ou_admin
 from .plantas import ID_PREDIO
 
 SALA = r'^[A-Za-z0-9-]{1,24}$'
@@ -42,7 +43,7 @@ class SituacaoInput(BaseModel):
 
 def publica(doc: dict) -> dict:
     """O que vai para o app: a contagem de apoios, nunca quem apoiou."""
-    return {k: v for k, v in doc.items() if k != 'apoios'} | {'apoios': len(doc.get('apoios', []))}
+    return {k: v for k, v in doc.items() if k not in ('apoios', 'autor', 'situacao_por')} | {'apoios': len(doc.get('apoios', []))}
 
 
 class PropostaStoreSQLite:
@@ -118,13 +119,8 @@ def get_proposta_store(settings, record_store):
     return PropostaStoreSQLite(settings.data_dir)
 
 
-def registrar(app: FastAPI, store, *, autor, throttle):
+def registrar(app: FastAPI, store, *, autor, throttle, identidade):
     trava = threading.Lock()
-
-    def eleitor(request: Request, quem: str | None) -> str:
-        if not quem:
-            raise HTTPException(422, 'Falta o código do aparelho para registrar o apoio.')
-        return f'aparelho:{quem}'
 
     def carregar(pid: UUID) -> dict:
         doc = store.obter(str(pid))
@@ -139,20 +135,22 @@ def registrar(app: FastAPI, store, *, autor, throttle):
         return [publica(d) for d in docs]
 
     @app.post('/api/propostas', status_code=201)
-    def criar_proposta(request: Request, entrada: PropostaInput):
+    async def criar_proposta(request: Request, entrada: PropostaInput):
+        usuario = await identidade.exigir(request)
         throttle(request, 'records')
         doc = {'id': str(uuid4()), 'predio': entrada.predio, 'sala': entrada.sala, 'tipo': entrada.tipo,
-               'texto': entrada.texto.strip(), 'autor': autor(request), 'situacao': 'aberta',
+               'texto': entrada.texto.strip(), 'autor': usuario['id'], 'situacao': 'aberta',
                'criado_em': datetime.now(timezone.utc).isoformat(timespec='seconds'),
                # Quem propõe já apoia.
-               'apoios': [eleitor(request, entrada.quem)] if entrada.quem else []}
+               'apoios': [f"conta:{usuario['id']}"]}
         store.salvar(doc)
         return publica(doc)
 
     @app.post('/api/propostas/{pid}/apoio')
-    def apoiar(pid: UUID, request: Request, entrada: ApoioInput):
+    async def apoiar(pid: UUID, request: Request, entrada: ApoioInput):
+        usuario = await identidade.exigir(request)
         throttle(request, 'records')
-        quem = eleitor(request, entrada.quem)
+        quem = f"conta:{usuario['id']}"
         with trava:
             doc = carregar(pid)
             if quem not in doc.get('apoios', []):
@@ -161,14 +159,17 @@ def registrar(app: FastAPI, store, *, autor, throttle):
         return publica(doc)
 
     @app.patch('/api/propostas/{pid}')
-    def mudar_situacao(pid: UUID, request: Request, entrada: SituacaoInput):
+    async def mudar_situacao(pid: UUID, request: Request, entrada: SituacaoInput):
+        usuario = await identidade.exigir_admin(request)
         with trava:
-            doc = carregar(pid) | {'situacao': entrada.situacao, 'situacao_por': autor(request)}
+            doc = carregar(pid) | {'situacao': entrada.situacao, 'situacao_por': usuario['id']}
             store.salvar(doc)
         return publica(doc)
 
     @app.delete('/api/propostas/{pid}', status_code=204)
-    def apagar_proposta(pid: UUID, request: Request):
+    async def apagar_proposta(pid: UUID, request: Request):
+        usuario = await identidade.exigir(request)
+        dono_ou_admin(usuario, carregar(pid).get('autor'))
         if not store.apagar(str(pid)):
             raise HTTPException(404, 'Proposta não encontrada.')
         return Response(status_code=204)

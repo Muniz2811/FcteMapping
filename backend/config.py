@@ -76,6 +76,9 @@ class Settings(BaseSettings):
 
     # Acesso sem login em todas as telas e APIs. Variáveis antigas APP_* de
     # autenticação e PUBLIC_MAP/PUBLIC_COLLECT são ignoradas (extra='ignore').
+    # Equipe do levantamento (e-mails das contas Google, separados por vírgula): revisa coletas,
+    # muda a situação de propostas e pode editar ou apagar o que qualquer pessoa enviou.
+    admin_emails: str = Field(default='', max_length=2000)
     # Limites por IP, por minuto.
     rate_limit_records: int = Field(default=60, ge=0, le=1000)
     rate_limit_analyze: int = Field(default=12, ge=0, le=1000)

@@ -267,3 +267,15 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
 /* o app usa px: as telas e as folhas crescem por zoom (o mapa fica igual) */
 :root[data-texto-maior] :is(.app-tela > *, .cp-sheet-body) { zoom:1.14; }
 @media (prefers-contrast: more) { :root:not([data-contraste]) { --cor-texto-secundario:var(--cor-texto-primario); } }
+
+/* Tela "Entre para continuar" (shared/login.ts), em /coleta e /planta. */
+.capa-login { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px;
+  background: color-mix(in srgb, var(--fundo, #f5ecd9) 92%, transparent); backdrop-filter: blur(6px); }
+.capa-login-caixa { max-width: 360px; width: 100%; display: grid; gap: 12px; text-align: center; padding: 28px 24px;
+  border-radius: 24px; background: var(--superficie, #fff); box-shadow: 0 12px 40px rgb(0 0 0 / .16); }
+.capa-login-caixa h1 { margin: 0; font-size: 22px; }
+.capa-login-caixa p { margin: 0; line-height: 1.45; }
+.capa-login-google { min-height: 48px; border-radius: 999px; border: 1px solid #747775; background: #fff; color: #1f1f1f;
+  font: inherit; font-weight: 600; cursor: pointer; }
+.capa-login-google:disabled { opacity: .6; cursor: default; }
+.capa-login-caixa small { opacity: .75; }

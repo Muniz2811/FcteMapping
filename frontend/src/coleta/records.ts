@@ -2,6 +2,7 @@
    revisão por outra pessoa e censura manual de áreas da foto. */
 import L from 'leaflet';
 import {$, el, msg, type El, type Json} from '../shared/dom.ts';
+import {comLogin} from '../shared/login.ts';
 
 /* O que a página da coleta (app.ts) entrega para esta parte. */
 export interface Contexto {
@@ -42,8 +43,8 @@ function status(text: string): void {
 }
 
 async function api(path: string, options: RequestInit = {}): Promise<{data: Json; response: Response}> {
-  const response = await fetch(path, {credentials: 'same-origin', ...options,
-    headers: options.body ? {'Content-Type': 'application/json'} : undefined});
+  const response = await fetch(path, await comLogin({credentials: 'same-origin', ...options,
+    headers: options.body ? {'Content-Type': 'application/json'} : undefined}));
   let data: Json = null;
   try { data = await response.json(); } catch { data = null; }
   if (!response.ok) {
@@ -92,6 +93,25 @@ function updateExports() {
   $('export-csv').href = `/api/export.csv${params ? `?${params}` : ''}`;
   $('export-xlsx').href = `/api/export.xlsx${params ? `?${params}` : ''}`;
 }
+
+/* Exportar exige a conta Google: um link comum não leva o token, então baixa por fetch. */
+async function baixarExportacao(ev: Event): Promise<void> {
+  ev.preventDefault();
+  const link = ev.currentTarget as HTMLAnchorElement;
+  try {
+    const r = await fetch(link.href, await comLogin({credentials: 'same-origin'}));
+    if (!r.ok) throw new Error(r.status === 401 ? 'Entre com sua conta Google para exportar.' : `O servidor respondeu ${r.status}.`);
+    const url = URL.createObjectURL(await r.blob());
+    const a = document.createElement('a');
+    a.href = url; a.download = link.id === 'export-csv' ? 'coletas.csv' : 'coletas.xlsx';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  } catch (error) {
+    status(`Não foi possível exportar. ${msg(error)}`);
+  }
+}
+$('export-csv').addEventListener('click', (ev) => { void baixarExportacao(ev); });
+$('export-xlsx').addEventListener('click', (ev) => { void baixarExportacao(ev); });
 
 function photoUrl(record: Json, index: number): string {
   return `/api/records/${record.id}/photo?index=${index}&v=${encodeURIComponent(record.updated_at || '')}`;

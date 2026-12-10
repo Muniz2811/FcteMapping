@@ -3,6 +3,7 @@
    A página e o service worker enviam com a mesma trava, nunca ao mesmo tempo. */
 import * as db from './db.ts';
 import type {Counts, QueueItem} from './db.ts';
+import {comLogin} from '../shared/login.ts';
 
 export interface SyncReport {
   state: string;
@@ -80,7 +81,7 @@ async function send(item: QueueItem, informar = announce): Promise<{response: Re
     void informar({state: 'waking', message: 'O servidor está demorando para responder. Aguarde e mantenha esta tela aberta.'});
   }, SLOW_MS);
   try {
-    const response = await fetch('/api/records', {method: 'POST', body, credentials: 'same-origin', signal: AbortSignal.timeout(TIMEOUT_MS)});
+    const response = await fetch('/api/records', await comLogin({method: 'POST', body, credentials: 'same-origin', signal: AbortSignal.timeout(TIMEOUT_MS)}));
     let data = null;
     try { data = await response.json(); } catch { data = null; }
     return {response, data};
@@ -101,8 +102,8 @@ async function sendRest(item: QueueItem, atualizar: (item: QueueItem) => Promise
     const body = new FormData();
     body.append('image', extras[index], `extra-${index + 1}.jpg`);
     body.append('key', current.photoKeys?.[index] || `${item.client_id}-${index}`);
-    const response = await fetch(`/api/records/${current.savedId}/photos`, {method: 'POST', body, credentials: 'same-origin',
-      signal: AbortSignal.timeout(TIMEOUT_MS)});
+    const response = await fetch(`/api/records/${current.savedId}/photos`, await comLogin({method: 'POST', body, credentials: 'same-origin',
+      signal: AbortSignal.timeout(TIMEOUT_MS)}));
     let data = null;
     try { data = await response.json(); } catch { data = null; }
     if (!response.ok) return {response, data, item: current};
@@ -190,9 +191,10 @@ async function run(force: boolean): Promise<void> {
       } else if (response.status === 401 || response.status === 403) {
         failed++;
         await db.put({...item, state: db.STATES.failed, attempts: (item.attempts || 0) + 1, nextAttempt: Date.now() + 60000,
-                      lastError: motivo(data) || 'O servidor recusou o envio. Confira a configuração do serviço; a fila continua salva.'});
+                      lastError: motivo(data) || 'Entre com sua conta Google para enviar; a fila continua salva.'});
         await announce({state: 'blocked', sent, failed,
-                        message: 'O servidor recusou o envio. A fila continua salva; tente novamente após conferir o serviço.'});
+                        message: response.status === 401 ? 'Sua sessão do Google expirou. Recarregue a página e entre de novo; a fila continua salva.'
+                          : 'O servidor recusou o envio. A fila continua salva.'});
         return;
       } else if (response.status >= 400 && response.status < 500 && response.status !== 429 && response.status !== 408) {
         failed++;

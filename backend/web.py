@@ -3,7 +3,7 @@
 - /static/...  JS e CSS com hash no nome: cache longo e imutável.
 - /assets/...  dados (GeoJSON, relevo), ícones, fonte e os scripts de tema/teclado
                (frontend/public/assets), sem hash: revalidam a cada uso.
-- /, /entrar, /coleta, /planta, /planta/editar: as páginas HTML do build.
+- /, /entrar, /coleta, /planta: as páginas HTML do build.
 
 Sem `npm run build`, as páginas caem no HTML-fonte (frontend/*.html), que só funciona pelo
 `npm run dev` do Vite; o servidor avisa no log. Dados e API continuam funcionando.
@@ -25,7 +25,7 @@ log = logging.getLogger(__name__)
 FRONTEND = Path(__file__).resolve().parents[1] / 'frontend'
 # Rota -> HTML do build (vite.config.ts, rolldownOptions.input).
 HTML = {'/': 'index.html', '/entrar': 'entrar.html', '/coleta': 'coleta.html',
-        '/planta': 'planta.html', '/planta/editar': 'editor.html', '/ru': 'ru.html'}
+        '/planta': 'planta.html', '/ru': 'ru.html'}
 # Páginas do app: o navegador pode guardar, mas confere com o servidor antes de usar.
 PAGINAS = frozenset({*HTML, '/manifest.webmanifest'})
 # Já comprimidos (foto, mosaico, planilha) ou binários: gzip só gastaria CPU.
@@ -111,11 +111,6 @@ def mount_frontend(app: FastAPI, settings: Settings | None = None):
     def planta():
         """Mapa interno da UED (salas, banheiros e escadas por andar)."""
         return pagina('/planta')
-
-    @app.get('/planta/editar', include_in_schema=False)
-    def editor_planta():
-        """Editor dos mapas internos: blocos, nomes, andares e planta de fundo."""
-        return pagina('/planta/editar')
 
     @app.get('/ru', include_in_schema=False)
     def ru():

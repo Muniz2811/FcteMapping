@@ -1,30 +1,43 @@
-"""Propostas por ambiente: criar, apoiar uma vez só e moderar."""
+"""Propostas por ambiente: ler é aberto; propor e apoiar exigem a conta Google; mudar a situação
+é da equipe; apagar é de quem propôs ou da equipe. O id da conta nunca sai na resposta."""
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.main import create_app
 
-from .conftest import basic, make_settings
+from .conftest import CONTAS_TESTE, login, make_settings
 
-APARELHO = 'aparelho-de-teste-0001'
-
-
-def nova(client, **campos):
-    return client.post('/api/propostas', json={'predio': 'ued', 'sala': 'T-010', 'tipo': 'melhoria',
-                                               'texto': 'Colocar mais tomadas', 'quem': APARELHO} | campos)
+pytestmark = pytest.mark.sem_login_padrao
 
 
-def test_criar_listar_e_apoiar_sem_contar_duas_vezes(tmp_path):
+def nova(client, conta='usuario-a', **campos):
+    return client.post('/api/propostas', headers=login(conta) if conta else {},
+                       json={'predio': 'ued', 'sala': 'T-010', 'tipo': 'melhoria', 'texto': 'Colocar mais tomadas'} | campos)
+
+
+def test_criar_listar_e_apoiar_uma_vez_por_conta(tmp_path):
     with TestClient(create_app(make_settings(tmp_path))) as client:
         criada = nova(client)
         assert criada.status_code == 201 and criada.json()['apoios'] == 1
-        assert 'aparelho' not in str(criada.json())  # quem apoiou não sai na resposta
+        corpo = str(criada.json())
+        assert 'autor' not in criada.json() and CONTAS_TESTE['usuario-a']['id'] not in corpo   # quem não sai
         nova(client, sala='T-011', tipo='problema', texto='Lâmpada queimada')
         pid = criada.json()['id']
-        assert client.post(f'/api/propostas/{pid}/apoio', json={'quem': APARELHO}).json()['apoios'] == 1
-        assert client.post(f'/api/propostas/{pid}/apoio', json={'quem': 'outro-aparelho-0002'}).json()['apoios'] == 2
+        assert client.post(f'/api/propostas/{pid}/apoio', headers=login('usuario-a'), json={}).json()['apoios'] == 1
+        assert client.post(f'/api/propostas/{pid}/apoio', headers=login('usuario-b'), json={}).json()['apoios'] == 2
+        assert client.post(f'/api/propostas/{pid}/apoio', headers=login('usuario-b'), json={}).json()['apoios'] == 2
         da_sala = client.get('/api/propostas', params={'predio': 'ued', 'sala': 'T-010'}).json()
         assert [p['texto'] for p in da_sala] == ['Colocar mais tomadas']
-        assert len(client.get('/api/propostas', params={'predio': 'ued'}).json()) == 2
+
+
+def test_sem_login_le_mas_nao_propoe_nem_apoia(tmp_path):
+    with TestClient(create_app(make_settings(tmp_path))) as client:
+        pid = nova(client).json()['id']
+        assert client.get('/api/propostas', params={'predio': 'ued'}).status_code == 200
+        assert nova(client, conta=None).status_code == 401
+        assert client.post(f'/api/propostas/{pid}/apoio', json={}).status_code == 401
+        assert client.post('/api/propostas', headers=login('token-falso'),
+                           json={'predio': 'ued', 'sala': 'T-010', 'tipo': 'ideia', 'texto': 'abc'}).status_code == 401
 
 
 def test_recusa_texto_vazio_e_tipo_estranho(tmp_path):
@@ -33,16 +46,13 @@ def test_recusa_texto_vazio_e_tipo_estranho(tmp_path):
         assert nova(client, tipo='reclamacao').status_code == 422
 
 
-def test_mudar_situacao_e_apagar_sem_login(tmp_path):
-    settings = make_settings(tmp_path, app_users='ana:senha-forte-da-ana-123,bia:senha-forte-da-bia-123',
-                             app_reviewers='ana')
-    ana, bia = basic('ana', 'senha-forte-da-ana-123'), basic('bia', 'senha-forte-da-bia-123')
-    with TestClient(create_app(settings)) as client:
-        criada = client.post('/api/propostas', headers=bia, json={'predio': 'ued', 'sala': 'T-010',
-                                                                  'tipo': 'ideia', 'texto': 'Um bebedouro aqui', 'quem': 'aparelho-diagnostico'}).json()
-        assert criada['autor'] is None and criada['apoios'] == 1
-        pid = criada['id']
-        assert client.patch(f'/api/propostas/{pid}', headers=bia, json={'situacao': 'feita'}).status_code == 200
-        assert client.patch(f'/api/propostas/{pid}', headers=ana, json={'situacao': 'feita'}).json()['situacao'] == 'feita'
-        assert client.delete(f'/api/propostas/{pid}', headers=bia).status_code == 204
-        assert client.delete(f'/api/propostas/{pid}', headers=ana).status_code == 404
+def test_situacao_e_da_equipe_e_apagar_e_do_autor(tmp_path):
+    with TestClient(create_app(make_settings(tmp_path))) as client:
+        pid = nova(client, conta='usuario-b').json()['id']
+        assert client.patch(f'/api/propostas/{pid}', headers=login('usuario-b'), json={'situacao': 'feita'}).status_code == 403
+        assert client.patch(f'/api/propostas/{pid}', headers=login('admin'), json={'situacao': 'feita'}).json()['situacao'] == 'feita'
+        assert client.delete(f'/api/propostas/{pid}', headers=login('usuario-a')).status_code == 403   # não é dela
+        assert client.delete(f'/api/propostas/{pid}').status_code == 401
+        assert client.delete(f'/api/propostas/{pid}', headers=login('usuario-b')).status_code == 204
+        outra = nova(client, conta='usuario-a').json()['id']
+        assert client.delete(f'/api/propostas/{outra}', headers=login('admin')).status_code == 204

@@ -47,10 +47,10 @@ const PUBLICOS = [
   '/assets/data/viaduto.geojson',
 ];
 const DO_BUILD = (self.__WB_MANIFEST || []).map((e) => `/${(typeof e === 'string' ? e : e.url).replace(/^\//, '')}`);
-const SHELL_FILES = ['/', '/coleta', '/entrar', '/planta', '/planta/editar', '/ru', ...PUBLICOS, ...DO_BUILD];
+const SHELL_FILES = ['/', '/coleta', '/entrar', '/planta', '/ru', ...PUBLICOS, ...DO_BUILD];
 
 // Páginas do app. Outras navegações (/docs, downloads de /api/export.*) vão direto à rede.
-const PAGES = ['/', '/entrar', '/coleta', '/planta', '/planta/editar', '/ru'];
+const PAGES = ['/', '/entrar', '/coleta', '/planta', '/ru'];
 
 // Respostas pequenas que valem guardar para o app abrir configurado offline.
 // /api/ru/cardapio: sem rede, a tela do RU mostra o último cardápio visto (com aviso).

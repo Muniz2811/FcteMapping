@@ -65,3 +65,36 @@ def pagina_de(html: str) -> str | None:
     """Qual página do frontend (campus, coleta, planta, editor) este HTML carrega."""
     script = script_da_pagina(html)
     return next((nome for nome, (fonte, build) in ENTRADAS.items() if script == fonte or script.startswith(build)), None)
+
+
+# ---------- login Google simulado (backend/identidade.py) ----------
+# Tokens de teste: 'usuario-a', 'usuario-b' (comuns) e 'admin' (ADMIN_EMAILS). Sem cabeçalho,
+# os testes antigos rodam como admin; os marcados com `sem_login_padrao` ficam sem ninguém.
+CONTAS_TESTE = {
+    'usuario-a': {'id': '00000000-0000-0000-0000-00000000000a', 'email': 'a@teste', 'admin': False},
+    'usuario-b': {'id': '00000000-0000-0000-0000-00000000000b', 'email': 'b@teste', 'admin': False},
+    'admin': {'id': '00000000-0000-0000-0000-0000000000ad', 'email': 'equipe@teste', 'admin': True},
+}
+
+
+def login(conta: str) -> dict:
+    return {'Authorization': f'Bearer {conta}'}
+
+
+@pytest.fixture(autouse=True)
+def login_de_teste(request, monkeypatch):
+    from backend.identidade import Identidade
+    sem_padrao = request.node.get_closest_marker('sem_login_padrao') is not None
+
+    async def usuario(self, req):
+        cabecalho = req.headers.get('authorization') or ''
+        if cabecalho.lower().startswith('bearer '):
+            return CONTAS_TESTE.get(cabecalho[7:].strip())
+        return None if sem_padrao else CONTAS_TESTE['admin']
+
+    monkeypatch.setattr(Identidade, 'usuario', usuario)
+    monkeypatch.setattr(Identidade, 'disponivel', property(lambda self: True))
+
+
+def pytest_configure(config):
+    config.addinivalue_line('markers', 'sem_login_padrao: o teste não recebe o login de admin automático')

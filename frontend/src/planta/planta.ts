@@ -1,5 +1,5 @@
 /* Mapa interno dos prédios: blocos 3D por andar, no estilo de mapa de shopping.
-   Os dados vêm de /api/plantas/<prédio> (editáveis em /planta/editar).
+   Os dados vêm de /api/plantas/<prédio> (só leitura; as plantas mudam pelo repositório).
    Cada ambiente tem um código fixo (ex.: T-012) que vai junto da coleta. */
 
 import * as db from '../coleta/db.ts';
@@ -10,6 +10,7 @@ import {instalarRotulosElevados} from '../campus/rotulos3d.ts';
 import maplibregl, {type MapLibre} from '../shared/maplibre.ts';
 import {$, msg, type Json} from '../shared/dom.ts';
 import type {Andar, Caixa, Colecao, Feicao, LngLat, Props} from '../shared/tipos.ts';
+import {comLogin, entrarComGoogle, token} from '../shared/login.ts';
 
 // Expressões do MapLibre montadas em código.
 type Expr = Json;
@@ -367,13 +368,6 @@ function guardar(chave: string, valor: unknown): void {
   try { localStorage.setItem(chave, JSON.stringify(valor)); } catch { /* navegação privativa */ }
 }
 
-/* Código deste aparelho, para o mesmo celular não apoiar duas vezes (sem conta individual). */
-function aparelho() {
-  let id = guardado<string | null>('aparelho', null);
-  if (!id) { id = crypto.randomUUID(); guardar('aparelho', id); }
-  return id;
-}
-
 let fichaAberta: string | null = null;
 
 function abrirFicha(id: string, aba = 'fotos'): void {
@@ -550,9 +544,10 @@ async function enviarProposta(ev: Event): Promise<void> {
   $('p-enviar').disabled = true;
   $('p-status').textContent = 'Enviando…';
   try {
-    const resposta = await fetch('/api/propostas', {method: 'POST', credentials: 'same-origin',
+    if (!(await token())) { $('p-status').textContent = 'Entre com sua conta Google para propor. O texto continua aqui.'; void entrarComGoogle(); return; }
+    const resposta = await fetch('/api/propostas', await comLogin({method: 'POST', credentials: 'same-origin',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({predio: predioId, sala: fichaAberta, tipo, texto, quem: aparelho()})});
+      body: JSON.stringify({predio: predioId, sala: fichaAberta, tipo, texto})}));
     const corpo = await resposta.json().catch(() => ({}));
     if (!resposta.ok) throw new Error(typeof corpo.detail === 'string' ? corpo.detail : `erro ${resposta.status}`);
     propostas.set(fichaAberta!, [corpo, ...(propostas.get(fichaAberta!) || [])]);
@@ -574,8 +569,9 @@ async function apoiarProposta(p: Json, botao: HTMLButtonElement): Promise<void> 
   if (botao.getAttribute('aria-pressed') === 'true') return;
   botao.disabled = true;
   try {
-    const resposta = await fetch(`/api/propostas/${p.id}/apoio`, {method: 'POST', credentials: 'same-origin',
-      headers: {'Content-Type': 'application/json'}, body: JSON.stringify({quem: aparelho()})});
+    if (!(await token())) { botao.textContent = 'Entre para apoiar'; void entrarComGoogle(); return; }
+    const resposta = await fetch(`/api/propostas/${p.id}/apoio`, await comLogin({method: 'POST', credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json'}, body: JSON.stringify({})}));
     if (!resposta.ok) throw new Error();
     Object.assign(p, await resposta.json());
     guardar('apoiadas', [...guardado<string[]>('apoiadas', []), p.id]);
@@ -767,7 +763,6 @@ function avisoVazio() {
   const vazio = !ambientes().some((f) => f.properties.andar === andarAtual);
   $('vazio').hidden = !vazio;
   $('vazio-editar').hidden = !podeEditar;
-  $('vazio-editar').href = `/planta/editar?predio=${encodeURIComponent(predioId)}`;
 }
 
 async function montarPredios() {
@@ -787,11 +782,9 @@ async function montarPredios() {
     seletor.append(op);
   }
   seletor.addEventListener('change', () => { location.href = `/planta?predio=${encodeURIComponent(seletor.value)}`; });
-  try {
-    podeEditar = (await (await fetch('/health', {credentials: 'same-origin'})).json()).can_edit_maps !== false;
-  } catch { podeEditar = false; }
-  $('editar').hidden = !podeEditar;
-  $('editar').href = `/planta/editar?predio=${encodeURIComponent(predioId)}`;
+  // O editor aberto foi retirado (qualquer um podia sobrescrever prédios): plantas mudam pelo repositório.
+  podeEditar = false;
+  $('editar').hidden = true;
   avisoVazio();
 }
 

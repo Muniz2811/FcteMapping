@@ -65,10 +65,12 @@ def test_mapa_coleta_e_gestao_abrem_sem_login(tmp_path):
         for caminho in ('/', *bundle, '/assets/data/campus.geojson', '/health',
                         '/api/plantas', '/api/plantas/ued', '/sw.js'):
             assert client.get(caminho).status_code == 200, caminho
-        for caminho in ('/coleta', '/api/records', '/api/export.csv', '/planta/editar', '/api/plantas/ued/fundos/0'):
+        for caminho in ('/coleta', '/api/records', '/api/export.csv', '/api/plantas/ued/fundos/0'):
             assert client.get(caminho).status_code in (200, 404), caminho
-        assert client.put('/api/plantas/ued', json={}).status_code == 422
-        assert client.post('/api/plantas', json={'nome': 'X'}).status_code == 201
+        # Plantas são só leitura: o editor aberto e as rotas de escrita foram retirados.
+        assert client.get('/planta/editar').status_code == 404
+        assert client.put('/api/plantas/ued', json={}).status_code == 405
+        assert client.post('/api/plantas', json={'nome': 'X'}).status_code == 405
         ok = client.get('/api/records', auth=('equipe', 'senha-bem-comprida-123'))
         assert ok.status_code == 200
 

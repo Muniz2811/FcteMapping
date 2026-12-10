@@ -42,31 +42,13 @@ def put_cru(client, pid, body):
                       headers={'content-type': 'application/json'})
 
 
-def test_nan_no_predio_e_recusado_e_nao_derruba_o_mapa(client):
-    doc = client.get('/api/plantas/quadra').json()
-    for ruim in (sala(rotulo=[float('nan'), 1]), sala(area_m2=float('inf')), sala(base_m=float('nan'))):
-        assert put_cru(client, 'quadra', corpo(doc, features=[ruim])).status_code == 422
-    assert put_cru(client, 'quadra', corpo(doc, grade=float('inf'))).status_code == 422
-    fundo = {'centro': [float('nan'), 0], 'largura_m': 10, 'proporcao': 1, 'rotacao': 0}
-    assert put_cru(client, 'quadra', corpo(doc, fundos={'0': fundo})).status_code == 422
-    # Antes um rótulo NaN era gravado e o GET do prédio passava a dar 500 para todos.
-    assert client.get('/api/plantas/quadra').status_code == 200
-
-
 def test_erro_de_validacao_nao_ecoa_o_envio(client):
     r = client.post('/api/buildings/suggest', content=b'{"latitude": NaN, "longitude": 0}',
                     headers={'content-type': 'application/json'})
     assert r.status_code == 422
     assert all(set(item) == {'type', 'loc', 'msg'} for item in r.json()['detail'])
-    grande = client.put('/api/plantas/quadra', json={'nome': 'x' * 50000})
+    grande = client.post('/api/propostas', json={'predio': 'ued', 'sala': 'T-010', 'tipo': 'ideia', 'texto': 'x' * 50000})
     assert grande.status_code == 422 and len(grande.content) < 5000
-
-
-def test_fundo_com_chave_que_nao_e_andar(client):
-    doc = client.get('/api/plantas/quadra').json()
-    fundo = {'centro': [-48.04, -15.99], 'largura_m': 10, 'proporcao': 1, 'rotacao': 0}
-    assert client.put('/api/plantas/quadra', json=corpo(doc, fundos={'abc': fundo})).status_code == 422
-    assert client.put('/api/plantas/quadra', json=corpo(doc, fundos={'0': fundo})).status_code == 200
 
 
 @pytest.mark.parametrize('pid', ['..', '%2e%2e', 'UED', 'ued%0A', 'a' * 80, '-x', 'ued%00'])
@@ -95,77 +77,6 @@ def test_planilha_aceita_caracteres_de_controle(client):
     assert r.status_code == 200
     linhas = list(load_workbook(BytesIO(r.content)).active.iter_rows(values_only=True))
     assert linhas[1][1] == 'Sala com controle'
-
-
-def test_nome_sem_letras_gera_codigos_diferentes(client):
-    a = client.post('/api/plantas', json={'nome': '😀'})
-    b = client.post('/api/plantas', json={'nome': '🏫'})
-    assert a.status_code == b.status_code == 201
-    assert a.json()['properties']['id'] != b.json()['properties']['id']
-    assert re.fullmatch(plantas.ID_PREDIO, a.json()['properties']['id'])
-
-
-def test_predio_grande_cabe(client):
-    """Os mapas gerados passam de 3 mil feições; o editor precisa conseguir salvar um prédio maior."""
-    doc = client.get('/api/plantas/quadra').json()
-    muitas = [sala(f'X-{i}', categoria='circulacao') for i in range(4500)]
-    assert client.put('/api/plantas/quadra', json=corpo(doc, features=muitas)).status_code == 200
-
-
-def test_categoria_dos_mapas_gerados_vale_no_editor(tmp_path):
-    geo = tmp_path / 'novo.geojson'
-    geo.write_text(json.dumps({'type': 'FeatureCollection', 'properties': {},
-                               'features': [sala('T-001', categoria='auditorio')]}))
-    lista = tmp_path / 'predios.json'
-    lista.write_text(json.dumps({'predios': [{'id': 'novo', 'nome': 'Novo', 'geojson': str(geo)}]}))
-    plantas.CATEGORIAS_EXTRAS.discard('auditorio')
-    try:
-        settings = make_settings(tmp_path, plantas_config_path=lista)
-        with TestClient(create_app(settings)) as client:
-            doc = client.get('/api/plantas/novo').json()
-            body = corpo(doc, features=doc['features'])
-            assert client.put('/api/plantas/novo', json=body).status_code == 200
-            assert client.patch('/api/plantas/novo/ambientes/T-001', json={'categoria': 'auditorio'}).status_code == 200
-            assert client.patch('/api/plantas/novo/ambientes/T-001', json={'categoria': 'boate'}).status_code == 422
-    finally:
-        plantas.CATEGORIAS_EXTRAS.discard('auditorio')
-
-
-def test_fundo_bomba_e_partes_sem_tamanho(client, monkeypatch):
-    stream = BytesIO()
-    Image.new('1', (10000, 9000)).save(stream, 'PNG')  # 90 megapixels em poucos KB
-    assert client.put('/api/plantas/ued/fundos/0', content=stream.getvalue()).status_code == 422
-    monkeypatch.setattr(plantas, 'MAX_FUNDO_BYTES', 1000)
-
-    def partes():
-        for _ in range(10):
-            yield b'x' * 500
-    # Gerador: o httpx manda em partes, sem Content-Length.
-    assert client.put('/api/plantas/ued/fundos/0', content=partes()).status_code == 413
-
-
-@pytest.mark.parametrize('modo', ['P', 'RGBA', 'LA', 'I;16', 'CMYK'])
-def test_fundo_em_modos_de_cor_variados(client, modo):
-    stream = BytesIO()
-    Image.new(modo, (40, 30)).save(stream, 'JPEG' if modo == 'CMYK' else 'PNG')
-    r = client.put('/api/plantas/ued/fundos/0', content=stream.getvalue())
-    assert r.status_code == 200, r.text
-    assert r.json()['proporcao'] == pytest.approx(0.75)
-
-
-def test_mapas_grandes_vao_comprimidos_e_revalidam(client):
-    r = client.get('/assets/data/ued.geojson', headers={'Accept-Encoding': 'gzip'})
-    assert r.status_code == 200 and r.headers['content-encoding'] == 'gzip'
-    assert r.headers['cache-control'] == 'no-cache'
-    assert r.json()['type'] == 'FeatureCollection'  # o httpx já descomprimiu
-    de_novo = client.get('/assets/data/ued.geojson', headers={'If-None-Match': r.headers['etag']})
-    assert de_novo.status_code == 304
-    for pagina in ('/', '/coleta', '/planta', '/planta/editar', '/ru'):
-        assert client.get(pagina).headers['cache-control'] == 'no-cache'
-    # API e fotos continuam sem guardar; imagem não passa pelo gzip.
-    assert client.get('/api/records').headers['cache-control'] == 'no-store'
-    icone = client.get('/assets/icons/icon-512.png', headers={'Accept-Encoding': 'gzip'})
-    assert 'content-encoding' not in icone.headers
 
 
 def test_service_worker_muda_quando_o_frontend_muda(client, monkeypatch, tmp_path):

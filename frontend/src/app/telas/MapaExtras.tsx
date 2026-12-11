@@ -22,7 +22,6 @@ import {MANOBRA} from '../../shared/manobra.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {guia} from '../../pets/guia.ts';
 import {cartaoProativo, dispensarCartao, semCitacoes, telaDaAcao} from '../proativo.ts';
-import {HojeAgora} from './HojeAgora.tsx';
 import {FolhaInicial, FolhaMais} from './FolhaInicial.tsx';
 
 const el = (id: string) => document.getElementById(id);
@@ -576,7 +575,6 @@ function BotaoFalarFoto() {
 export function MapaExtras() {
   const sala = useSalaAberta();
   const navegando = useNavegando();
-  const [linhasDoDia, setLinhasDoDia] = useState<number | null>(null);
   const [temFolha, setTemFolha] = useState<boolean | null>(null);
   return (
     <>
@@ -585,7 +583,9 @@ export function MapaExtras() {
           convida a contar a grade, montar o prato do RU, instalar o app. */}
       {/* (11/12) Com grade, a folha do protótipo (FolhaInicial); sem grade, o "Seu dia" e o recado do guia de antes. */}
       <Portal id="inicio-extra"><FolhaInicial aoMudar={folhaMudou} aoTer={setTemFolha} />
-        {temFolha === false && <><HojeAgora aoMudar={folhaMudou} aoContar={setLinhasDoDia} />{linhasDoDia === 0 && <MiltonRecados />}</>}</Portal>
+        {/* (11/12, pedido) sem o "Seu dia agora" antigo (HojeAgora): o cartão "Estudar: Sala I1" confundia
+            e o "Ver" não levava a lugar claro. Sem aula para a folha, fica só o recado do guia. */}
+        {temFolha === false && <MiltonRecados />}</Portal>
       <Portal id="inicio-mais"><FolhaMais /></Portal>
       {sala && <Portal id="detalhe-extra"><DetalheExtra key={idDaSala(sala)} sala={sala} /></Portal>}
       {navegando && <Portal id="nav-extra"><NavegacaoAtiva /></Portal>}

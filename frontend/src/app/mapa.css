@@ -658,6 +658,11 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > .cp-view-head { order:0; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > .cp-destino { order:1; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > #d-lugar-nota { order:2; margin-top:-8px; }
+/* (11/12) prédio: resumo da IA embaixo das estrelas e o movimento numa linha logo acima do "Como chegar" */
+#v-detalhe:not([data-tipo=predio]) :is(#d-lugar-ia, #d-mov) { display:none !important; }
+#v-detalhe[data-tipo=predio] > #d-lugar-ia { order:2; }
+#v-detalhe[data-tipo=predio] > #d-mov { order:3; }
+#v-detalhe > :is(#d-lugar-ia, #d-mov)[hidden] { display:none; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > :is(.cp-destino-acoes, #d-mais) { display:contents; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > #d-dica { order:4; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > #d-lugar { order:5; }
@@ -692,14 +697,47 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 
 .lugar-nota { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; font:400 14px/20px var(--fonte); color:var(--cor-texto-secundario); }
 .lugar-nota-num { font:600 14px/20px var(--fonte); color:var(--cor-texto-primario); }
-.lugar-estrelas { display:inline-flex; gap:1px; }
+.lugar-estrelas { display:inline-flex; gap:2px; }
 .lugar-estrela { position:relative; width:14px; height:14px; background:color-mix(in srgb, var(--cor-texto-secundario) 30%, transparent);
   clip-path:polygon(50% 0, 61.5% 35%, 98% 35.5%, 68.5% 57.5%, 79.5% 92%, 50% 71%, 20.5% 92%, 31.5% 57.5%, 2% 35.5%, 38.5% 35%); }
 .lugar-estrela::after { content:''; position:absolute; inset:0 auto 0 0; width:var(--cheio, 0%); background:#f2b430; }
 .lugar-tipo { display:inline-flex; align-items:center; gap:4px; }
 .lugar-tipo::before { content:''; margin-left:.6em; }
-.lugar-acesso { display:inline-flex; color:#2f6fb5; }
-.lugar-acesso svg { width:16px; height:16px; }
+.lugar-acesso { display:inline-flex; align-items:center; gap:4px; margin-left:.6em; font:600 13px/18px var(--fonte); color:var(--cor-texto-primario); }
+.lugar-acesso .icone-figma { width:18px; height:18px; }
+/* (11/12) ficha do prédio: estrelas maiores e a nota com mais peso */
+#d-lugar-nota .lugar-estrela { width:20px; height:20px; }
+#d-lugar-nota .lugar-nota-num { font:700 17px/22px var(--fonte-titulo); }
+.lugar-ia { display:grid; gap:4px; margin:0; padding:10px 12px; border-radius:14px; background:var(--cor-fundo-sutil); }
+.lugar-ia-selo { display:inline-flex; align-items:center; gap:5px; font:700 11px/14px var(--fonte); letter-spacing:.04em; text-transform:uppercase; color:#b8860b; }
+:root[data-theme=dark] .lugar-ia-selo { color:#f2c14e; }
+.lugar-ia-txt { font:400 14px/20px var(--fonte); color:var(--cor-texto-primario); }
+/* movimento compacto: ponto, nível, alunos agora e um mini gráfico; toque abre o gráfico por hora */
+.mov { --mov-cor:#5f9a3f; }
+.mov--moderado { --mov-cor:#d9ae4e; } .mov--cheio { --mov-cor:#d9663a; }
+.mov-linha { display:flex; align-items:center; gap:10px; width:100%; padding:8px 12px; border:1px solid var(--cor-borda-suave); border-radius:14px;
+  background:var(--cor-fundo-superficie); color:inherit; font:inherit; text-align:left; cursor:default; }
+button.mov-linha { cursor:pointer; }
+.mov-ponto { flex:none; width:10px; height:10px; border-radius:50%; background:var(--mov-cor); box-shadow:0 0 0 4px color-mix(in srgb, var(--mov-cor) 22%, transparent); }
+.mov-txt { display:flex; flex-direction:column; min-width:0; flex:1; }
+.mov-txt strong { font:600 14px/18px var(--fonte); color:var(--cor-texto-primario); }
+.mov-txt small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
+.mov-mini { display:flex; align-items:flex-end; gap:1px; width:64px; height:22px; flex:none; }
+.mov-mini i { flex:1; border-radius:2px 2px 1px 1px; background:color-mix(in srgb, var(--aba-mapa) 28%, var(--cor-fundo-superficie)); }
+.mov-mini i.agora { background:var(--mov-cor); }
+.mov-seta { flex:none; color:var(--cor-texto-secundario); transition:rotate .2s; }
+.mov-linha[aria-expanded=true] .mov-seta { rotate:180deg; }
+.mov-painel { display:grid; gap:6px; margin-top:8px; padding:12px 14px; border-radius:14px; background:var(--cor-fundo-sutil); }
+.mov-painel[hidden] { display:none; }
+.mov-barras { height:56px; }
+.mov-barras button { flex:1; padding:0; border:0; border-radius:4px 4px 2px 2px; cursor:pointer;
+  background:color-mix(in srgb, var(--aba-mapa) 28%, var(--cor-fundo-superficie)); transition:background .15s; }
+.mov-barras button.agora { background:color-mix(in srgb, var(--mov-cor) 55%, var(--cor-fundo-superficie)); }
+.mov-barras button.vazio { opacity:.45; }
+.mov-barras button[aria-pressed=true] { background:var(--aba-mapa); opacity:1; }
+.mov-barras button.agora[aria-pressed=true] { background:var(--mov-cor); }
+.mov-estimativa { display:grid; gap:2px; margin:4px 0 0; font:400 14px/20px var(--fonte); color:var(--cor-texto-primario); }
+.mov-estimativa small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
 
 .lugar { display:grid; gap:10px; }
 .lugar-rota { display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; border-radius:20px; cursor:pointer; text-align:left;

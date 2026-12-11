@@ -19,7 +19,7 @@ import type {Colecao, Feicao, LngLat, Planta} from '../shared/tipos.ts';
 import {alturaDoConteudo, alturaFolhaInicio} from '../shared/folha-inicio.ts';
 import {PROTOTIPO} from '../app/prototipo.ts';
 import {trocarTemaDe} from '../app/tema-transicao.ts';
-import {HORA_INI, NOME_NIVEL, carregarTurmas, hhmm, movimentoDaFila, movimentoDoPredio, nomeCurto, nomeDaDisciplina, temMovimento, type Movimento} from '../campus/movimento.ts';
+import {HORA_INI, NOME_NIVEL, carregarTurmas, type MovimentoAulas, hhmm, movimentoDaFila, movimentoDoPredio, nomeCurto, nomeDaDisciplina, temMovimento, type Movimento} from '../campus/movimento.ts';
 import {lerGrade} from '../app/grade.ts';
 import {marcarSalaAberta} from '../shared/sala-aberta.ts';
 import {preencherDestino} from '../shared/destino.ts';
@@ -705,9 +705,9 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     andares: svg('<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
     itens: svg('<path d="M5 12.5l4 4L19 6.5"/>'),
     ape: svg('<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2.2-6.5L15 17v4M9 11.5l3-3.5 3 3 2.5 1M12.2 14.5 11 9"/>'),
-    acesso: svg('<circle cx="12" cy="4.5" r="1.8"/><path d="M8 9.5h8M12 9.5v5h4l2 5M12 14.5a4.5 4.5 0 1 0 2.5 5.5"/>'),
     seta: svg('<path d="M9 5l7 7-7 7"/>'),
   };
+  const ICONE_IA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5zM19 15c.25 2 1.25 3 3.25 3.25-2 .25-3 1.25-3.25 3.25-.25-2-1.25-3-3.25-3.25 2-.25 3-1.25 3.25-3.25z"/></svg>';
   function estrelas(nota: number): string {
     return Array.from({length: 5}, (_, i) => {
       const cheio = Math.max(0, Math.min(1, nota - i));
@@ -721,7 +721,9 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     // nota: avaliações de "local" com id do prédio (as mesmas views públicas das salas)
     nota.hidden = false;
     nota.innerHTML = `<span class="lugar-estrelas lugar-estrelas--vazio" aria-hidden="true">${estrelas(0)}</span><span class="lugar-nota-texto">Sem avaliações ainda</span>`
-      + `<span class="lugar-tipo">${rotuloTipo}${acessivel ? `<span class="sep"> </span><span class="lugar-acesso" title="Acessível" aria-label="Acessível">${ICONE.acesso}</span>` : ''}</span>`;
+      + `<span class="lugar-tipo">${rotuloTipo}</span>`
+      // (11/12) o glifo de acessibilidade do app (figma/glifos) com a palavra, no lugar do traço fino
+      + (acessivel ? `<span class="lugar-acesso">${imgFigma('sistema/acessibilidade', 18)}Acessível</span>` : '');
     const predio = it.predio;
     void import('../app/conta.ts').then(async ({resumoDe}) => {
       const r = await resumoDe('local', `predio-${predio}`);
@@ -729,6 +731,15 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       const n = r.nota.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
       nota.querySelector('.lugar-estrelas')!.outerHTML = `<strong class="lugar-nota-num">${n}</strong><span class="lugar-estrelas" role="img" aria-label="${n} de 5 estrelas">${estrelas(r.nota)}</span>`;
       nota.querySelector('.lugar-nota-texto')!.textContent = `(${r.total})`;
+    }).catch(() => {});
+    // (11/12) resumo da IA das avaliações logo abaixo das estrelas (backend/moderacao.py)
+    const ia = $('d-lugar-ia');
+    ia.hidden = true;
+    void import('../app/conta.ts').then(({resumoIA}) => resumoIA('local', `predio-${predio}`)).then((r) => {
+      if (!r?.frase || predioNaFicha?.predio !== predio) return;
+      ia.innerHTML = `<span class="lugar-ia-selo">${ICONE_IA}Resumo da IA</span><span class="lugar-ia-txt"></span>`;
+      ia.querySelector('.lugar-ia-txt')!.textContent = r.frase;
+      ia.hidden = false;
     }).catch(() => {});
     // características do prédio, só o que a planta tem de verdade
     const linhas: [string, string][] = [[ICONE.local, 'Campus Gama, FCTE (UnB)']];
@@ -740,7 +751,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       + `<span class="lugar-rota-ico">${ICONE.ape}</span><span class="lugar-rota-txt"><strong>Calculando a rota…</strong><small></small></span>${ICONE.seta}</button>`
       + `<ul class="lugar-info">${linhas.map(([ic]) => `<li>${ic}<span></span></li>`).join('')}</ul>`;
     caixa.querySelectorAll('.lugar-info li span').forEach((s, i) => { s.textContent = linhas[i][1]; });
-    mostrarMovimento(caixa, predio);
+    mostrarMovimento(predio);
     // prévia da rota: uma vez por prédio aberto (a ficha é refeita quando a planta chega)
     if (previaFicha?.predio === predio) { pintarPrevia(); return; }
     const gpsNoCampus = meuPonto && metros(meuPonto, mapa.centro()) < 1500;
@@ -754,8 +765,12 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       pintarPrevia();
     });
   }
-  /** (11/12) Movimento agora: salas com aula pelo SIGAA (UAC, LDTEA) ou a fila do RU. Sem dado, nada. */
-  function mostrarMovimento(caixa: HTMLElement, predio: string) {
+  /** (11/12) Movimento numa linha logo acima do "Como chegar": salas com aula pelo SIGAA (UAC,
+      LDTEA) ou a fila do RU. Tocar abre o gráfico do dia; tocar numa barra diz quantos alunos
+      devem estar em aula naquela hora. Sem dado, nada. */
+  function mostrarMovimento(predio: string) {
+    const box = $('d-mov');
+    if (box.dataset.predio !== predio) { box.hidden = true; box.replaceChildren(); delete box.dataset.predio; }
     if (!temMovimento(predio)) return;
     const agora = new Date();
     const data = agora.toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'});
@@ -765,45 +780,91 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       ? fetch('/api/ru/fila').then((r) => (r.ok ? r.json() : null)).then(movimentoDaFila).catch(() => null)
       : carregarTurmas().then((d) => (d ? movimentoDoPredio(d, predio, data, minuto) : null));
     void pedido.then((m) => {
-      if (!m || predioNaFicha?.predio !== predio || !caixa.isConnected) return;
-      caixa.querySelector('.lugar-mov')?.remove();
-      const el = document.createElement('section');
-      el.className = `lugar-mov lugar-mov--${m.nivel}`;
-      el.setAttribute('aria-label', 'Movimento agora');
-      const cab = `<div class="lugar-mov-cab"><span class="lugar-mov-ponto" aria-hidden="true"></span><strong></strong><small>agora</small></div><p class="lugar-mov-txt"></p>`;
-      if (m.tipo === 'fila') {
-        el.innerHTML = cab;
-        el.querySelector('p')!.textContent = m.texto;
-      } else {
-        const max = Math.max(1, ...m.porHora);
-        const barras = m.porHora.map((n, i) => `<i class="${HORA_INI + i === m.horaAgora ? 'agora' : ''}" style="height:${Math.max(6, Math.round((n / max) * 100))}%"></i>`).join('');
-        el.innerHTML = `${cab}<div class="lugar-mov-barras" role="img"></div><div class="lugar-mov-horas" aria-hidden="true"><span>7h</span><span>12h</span><span>17h</span><span>22h</span></div>`;
-        el.querySelector('.lugar-mov-barras')!.innerHTML = barras;
-        el.querySelector('.lugar-mov-barras')!.setAttribute('aria-label', `Pessoas previstas em aula por hora hoje: o pico é às ${HORA_INI + m.porHora.indexOf(max)}h, com ${max}`);
-        el.querySelector('p')!.textContent = m.pessoas
-          ? `Cerca de ${m.pessoas} pessoas em aula agora, em ${m.comAula} de ${m.total} salas (matriculados no SIGAA).`
-          : `Nenhuma aula agora nas ${m.total} salas, pela agenda do SIGAA.`;
-        // as turmas de agora: disciplina, sala(s), professor e alunos; turma em duas salas diz isso
-        if (m.aulas.length) {
-          const ul = document.createElement('ul');
-          ul.className = 'lugar-mov-aulas';
-          for (const a of m.aulas.slice(0, 4)) {
-            const li = document.createElement('li');
-            const salas = [...a.salas, ...a.outras].join(' e ');
-            li.innerHTML = '<strong></strong><small></small><b></b>';
-            li.querySelector('strong')!.textContent = nomeDaDisciplina(a.turma.nome);
-            li.querySelector('small')!.textContent = [`${a.salas.length + a.outras.length > 1 ? 'entre ' : ''}${salas}`, a.turma.docentes.map(nomeCurto).join(', '), `até ${hhmm(a.fim)}`].filter(Boolean).join(' · ');
-            li.querySelector('b')!.textContent = `${a.turma.ocupadas}`;
-            li.querySelector('b')!.title = `${a.turma.ocupadas} alunos matriculados de ${a.turma.vagas} vagas`;
-            ul.append(li);
-          }
-          if (m.aulas.length > 4) { const mais = document.createElement('li'); mais.className = 'mais'; mais.textContent = `e mais ${m.aulas.length - 4} turmas`; ul.append(mais); }
-          el.append(ul);
-        }
-      }
-      el.querySelector('strong')!.textContent = NOME_NIVEL[m.nivel];
-      caixa.prepend(el);
+      if (!m || predioNaFicha?.predio !== predio) return;
+      const aberto = box.dataset.predio === predio && box.querySelector('.mov-linha')?.getAttribute('aria-expanded') === 'true';
+      box.dataset.predio = predio;
+      desenharMovimento(box, m, aberto);
+      box.hidden = false;
     });
+  }
+  /** 23 -> "23"; 137 -> "140": é a matrícula, não uma contagem, então não finge precisão. */
+  const aprox = (n: number) => (n < 20 ? n : Math.round(n / 10) * 10);
+  function desenharMovimento(box: HTMLElement, m: Movimento, aberto: boolean) {
+    box.className = `mov mov--${m.nivel}`;
+    const titulo = `${NOME_NIVEL[m.nivel]} agora`;
+    if (m.tipo === 'fila') {
+      box.innerHTML = '<div class="mov-linha"><span class="mov-ponto" aria-hidden="true"></span><span class="mov-txt"><strong></strong><small></small></span></div>';
+      box.querySelector('strong')!.textContent = titulo;
+      box.querySelector('small')!.textContent = m.texto;
+      return;
+    }
+    const max = Math.max(1, ...m.porHora);
+    const altura = (n: number) => (n ? Math.max(12, Math.round((n / max) * 100)) : 6);
+    const mini = m.porHora.map((n, i) => `<i class="${HORA_INI + i === m.horaAgora ? 'agora' : ''}" style="height:${altura(n)}%"></i>`).join('');
+    box.innerHTML = '<button type="button" class="mov-linha" aria-controls="d-mov-painel">'
+      + '<span class="mov-ponto" aria-hidden="true"></span><span class="mov-txt"><strong></strong><small></small></span>'
+      + `<span class="mov-mini" aria-hidden="true">${mini}</span>`
+      + '<svg class="mov-seta" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'
+      + '<div id="d-mov-painel" class="mov-painel">'
+      + '<div class="lugar-mov-barras mov-barras" role="group" aria-label="Alunos em aula por hora, hoje"></div>'
+      + '<div class="lugar-mov-horas" aria-hidden="true"><span>7h</span><span>12h</span><span>17h</span><span>22h</span></div>'
+      + '<p class="mov-estimativa" aria-live="polite"></p></div>';
+    box.querySelector('.mov-txt strong')!.textContent = titulo;
+    box.querySelector('.mov-txt small')!.textContent = m.pessoas ? `Cerca de ${aprox(m.pessoas)} alunos em aula` : 'Nenhuma aula agora';
+    const linha = box.querySelector<HTMLButtonElement>('.mov-linha')!, painel = box.querySelector<HTMLElement>('.mov-painel')!;
+    const abrir = (v: boolean) => { linha.setAttribute('aria-expanded', String(v)); painel.hidden = !v; };
+    abrir(aberto);
+    linha.addEventListener('click', () => abrir(painel.hidden));
+    const barras = box.querySelector<HTMLElement>('.mov-barras')!;
+    barras.replaceChildren(...m.porHora.map((n, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      if (HORA_INI + i === m.horaAgora) b.classList.add('agora');
+      if (!n) b.classList.add('vazio');
+      b.style.height = `${altura(n)}%`;
+      b.setAttribute('aria-label', `${HORA_INI + i}h: ${n ? `cerca de ${aprox(n)} alunos` : 'sem aula'}`);
+      b.addEventListener('click', () => escolherHora(i));
+      return b;
+    }));
+    const escolherHora = (i: number) => {
+      barras.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      estimar(box, m, i);
+    };
+    // começa na hora de agora; fora do horário de aula, no pico do dia
+    escolherHora(m.horaAgora !== null ? m.horaAgora - HORA_INI : m.porHora.indexOf(max));
+  }
+  function estimar(box: HTMLElement, m: MovimentoAulas, i: number) {
+    const hora = HORA_INI + i, n = m.porHora[i], salas = m.salasPorHora[i];
+    const quando = hora === m.horaAgora ? `Agora (${hora}h)` : `Às ${hora}h`;
+    const p = box.querySelector<HTMLElement>('.mov-estimativa')!;
+    const frase = document.createElement('span');
+    if (!n) frase.textContent = `${quando}: nenhuma aula prevista nas ${m.total} salas.`;
+    else {
+      const forte = document.createElement('strong');
+      forte.textContent = `cerca de ${aprox(n)} alunos`;
+      frase.append(`${quando}: `, forte, ` em aula, em ${salas} de ${m.total} salas (uns ${Math.round(n / Math.max(1, salas))} por sala).`);
+    }
+    p.replaceChildren(frase);
+    const fonte = document.createElement('small');
+    fonte.textContent = 'Estimativa pelas matrículas no SIGAA.';
+    p.append(fonte);
+    box.querySelector('.lugar-mov-aulas')?.remove();
+    // as turmas de agora: disciplina, sala(s), professor e alunos
+    if (hora !== m.horaAgora || !m.aulas.length) return;
+    const ul = document.createElement('ul');
+    ul.className = 'lugar-mov-aulas';
+    for (const a of m.aulas.slice(0, 4)) {
+      const li = document.createElement('li');
+      const salasTxt = [...a.salas, ...a.outras].join(' e ');
+      li.innerHTML = '<strong></strong><small></small><b></b>';
+      li.querySelector('strong')!.textContent = nomeDaDisciplina(a.turma.nome);
+      li.querySelector('small')!.textContent = [`${a.salas.length + a.outras.length > 1 ? 'entre ' : ''}${salasTxt}`, a.turma.docentes.map(nomeCurto).join(', '), `até ${hhmm(a.fim)}`].filter(Boolean).join(' · ');
+      li.querySelector('b')!.textContent = `${a.turma.ocupadas}`;
+      li.querySelector('b')!.title = `${a.turma.ocupadas} alunos matriculados de ${a.turma.vagas} vagas`;
+      ul.append(li);
+    }
+    if (m.aulas.length > 4) { const mais = document.createElement('li'); mais.className = 'mais'; mais.textContent = `e mais ${m.aulas.length - 4} turmas`; ul.append(mais); }
+    box.querySelector('.mov-painel')!.append(ul);
   }
   function pintarPrevia() {
     const b = document.getElementById('d-previa');

@@ -27,6 +27,8 @@ export interface MovimentoAulas {
   tipo: 'aulas'; nivel: Nivel; pessoas: number; aulas: AulaAgora[]; comAula: number; total: number;
   /** pessoas previstas em aula em cada hora, de HORA_INI até HORA_FIM - 1 */
   porHora: number[]; horaAgora: number | null;
+  /** salas com aula em cada hora (mesmas horas de porHora) */
+  salasPorHora: number[];
 }
 export interface MovimentoFila {tipo: 'fila'; nivel: Nivel; texto: string}
 export type Movimento = MovimentoAulas | MovimentoFila;
@@ -101,14 +103,16 @@ export function movimentoDoPredio(dados: TurmasSigaa, predio: string, data: stri
   const doPredio = (s: string) => lugarDaSala(s)?.predio === predio;
   const salas = new Set(dados.turmas.flatMap((t) => t.salas).filter(doPredio));
   if (!salas.size) return null;
-  const pessoasEm = (m: number) => aulasEm(dados.turmas, dia, m, m + 1, doPredio).reduce((n, a) => n + a.turma.ocupadas, 0);
+  const emAula = (m: number) => aulasEm(dados.turmas, dia, m, m + 1, doPredio);
   const aulas = aulasEm(dados.turmas, dia, minuto, minuto + 1, doPredio).sort((a, b) => b.turma.ocupadas - a.turma.ocupadas);
   const comAula = new Set(aulas.flatMap((a) => a.salas)).size;
   // cada hora no meio da primeira aula dela (8h20, 9h20...)
-  const porHora = Array.from({length: HORA_FIM - HORA_INI}, (_, i) => pessoasEm((HORA_INI + i) * 60 + 20));
+  const horas = Array.from({length: HORA_FIM - HORA_INI}, (_, i) => emAula((HORA_INI + i) * 60 + 20));
+  const porHora = horas.map((l) => l.reduce((n, a) => n + a.turma.ocupadas, 0));
+  const salasPorHora = horas.map((l) => new Set(l.flatMap((a) => a.salas)).size);
   const h = Math.floor(minuto / 60);
   return {tipo: 'aulas', nivel: nivelDe(comAula / salas.size), pessoas: aulas.reduce((n, a) => n + a.turma.ocupadas, 0), aulas, comAula,
-    total: salas.size, porHora, horaAgora: h >= HORA_INI && h < HORA_FIM ? h : null};
+    total: salas.size, porHora, salasPorHora, horaAgora: h >= HORA_INI && h < HORA_FIM ? h : null};
 }
 
 /** Aula agora e a próxima do dia numa sala da planta (prédio + código da sala). null: sala sem turma no SIGAA. */

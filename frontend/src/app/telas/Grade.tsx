@@ -408,7 +408,6 @@ function Semana() {
       </Botao>
       {/* (11/12) uma linha só de fontes, no lugar dos dois parágrafos longos */}
       {grade.length > 0 && <p className="fonte ag-fontes">Dados do SIGAA, do RUmo e do cardápio do RU. Faltas: limite de 25% dos encontros. Tudo fica neste aparelho.</p>}
-      {grade.length > 0 && <div className="nota-milton"><Milton tamanho={36} seguir={false} petAntes="bia" /><p>Mostro a próxima aula no mapa, com a rota pronta.</p></div>}
       {editando && <EditarAula aula={editando} aoFechar={() => setEditando(null)} aoSalvar={salvar}
         aoApagar={grade.some((x) => x.id === editando.id) ? () => { setGrade(grade.filter((x) => x.id !== editando.id)); setEditando(null); } : undefined} />}
     </Passo>

@@ -91,21 +91,18 @@ interface Turno {pergunta: string; resposta: Resposta | null}
 const STATUS: Record<string, string> = {thinking: 'pensando…', offline: 'sem internet', comemorando: 'chegamos!'};
 
 // Três sugestões só (docs/MILTON_PERSONA.md), na tela de abertura: o resto a pessoa descobre conversando.
+// (11/12) o ônibus saiu para a abertura não passar de três; a pergunta continua funcionando no chat.
 const SUGESTOES: {icone: string; titulo: string; texto: string; pergunta: string}[] = [
   {icone: 'badges/ru', titulo: 'O que tem no almoço?', texto: 'O cardápio de hoje no prato', pergunta: 'O que tem no almoço hoje?'},
   {icone: 'abas/mapa-ativo', titulo: 'Onde fica uma sala', texto: 'Eu te levo até a porta', pergunta: 'Onde fica o Lab. de Hardware?'},
-  {icone: 'badges/onibus', titulo: 'Ônibus pra FCTE', texto: 'Linhas e horários no mapa', pergunta: 'Qual ônibus pego para a FCTE?'},
   {icone: 'sistema/grade', titulo: 'Como vai ser meu dia?', texto: 'Aulas, buracos e trajetos de amanhã', pergunta: 'Como vai ser meu dia amanhã?'},
 ];
 
-/* (11/12) Demonstração: uma pergunta para cada coisa que a IA faz, para a banca ver tudo em poucos toques. */
+/* (11/12) Demonstração: poucas perguntas que mostram o que a IA faz além dos atalhos (enxugado a pedido). */
 const EXPERIMENTE: {rotulo: string; pergunta: string}[] = [
   {rotulo: 'Pré-requisitos de BD 1', pergunta: 'Quais os pré-requisitos de Banco de Dados 1?'},
-  {rotulo: 'Horário da biblioteca', pergunta: 'Que horas abre a biblioteca?'},
-  {rotulo: 'Tomada perto da UED', pergunta: 'Onde tem tomada perto da UED?'},
   {rotulo: 'Banheiro mais perto', pergunta: 'Qual o banheiro mais perto?'},
   {rotulo: 'Duas perguntas juntas', pergunta: 'Onde fica a I10 e o que tem no almoço hoje?'},
-  {rotulo: 'Auxílio estudantil', pergunta: 'Como funciona o auxílio estudantil?'},
   {rotulo: 'Tô ansioso com as provas', pergunta: 'Tô muito ansioso com as provas'},
 ];
 
@@ -572,7 +569,8 @@ function Assistente() {
   const jaAberto = useRef(false);
 
   const rolarFim = useCallback(() => {
-    requestAnimationFrame(() => corpo.current?.scrollTo({top: corpo.current.scrollHeight, behavior: 'smooth'}));
+    // sem conversa, a abertura fica no topo (o oi e o guia à vista)
+    requestAnimationFrame(() => corpo.current?.scrollTo({top: (corpo.current.querySelector('#boas-vindas') as HTMLElement | null)?.hidden === false ? 0 : corpo.current.scrollHeight, behavior: 'smooth'}));
   }, []);
   // Resposta longa (cartão do dia): mostra o começo dela, e o resto aparece conforme a pessoa rola.
   const rolarInicioDaResposta = useCallback(() => {
@@ -726,7 +724,7 @@ function Assistente() {
              onKeyDown={(e) => { if (e.key === 'Escape') fechar(); }} onClick={aoClicar}>
       <header className="as-topo" data-humor={humorAtual}>
         <div className="as-titulo topo-texto"><h2 id="as-titulo">{g.nome}</h2><small id="as-status">{STATUS[humorAtual] || 'Seu amigo no campus'}</small></div>
-        <span key={g.id} id="milton-topo" ref={topo} className="mi-avatar as-topo-av" aria-hidden="true" />
+        {/* (11/12, pedido) sem o avatar pequeno (o capelo) ao lado do X: o guia já aparece grande na abertura */}
         <button id="nova" className="as-icone" type="button" aria-label="Começar de novo" title="Começar de novo" hidden={turnos.length === 0}
                 onClick={() => { limparOrigemNavegacaoChat(); setTurnos([]); salvar([]); caixa.current?.focus(); }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>

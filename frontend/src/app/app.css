@@ -1289,7 +1289,7 @@ p.aviso-privacidade--curto { display:flex; align-items:center; justify-content:c
 .ag-cartao { --ag-cor:#2878c8; --ag-fundo:#e8f1fb; display:grid; grid-template-columns:28px 1fr; column-gap:12px; align-items:start;
   padding:14px 16px; border-radius:18px; background:var(--ag-fundo); border:1.5px solid transparent;
   color:var(--cor-texto-primario); text-align:left; font:inherit; min-width:0; width:100%; }
-.ag-c--aula { --ag-cor:#2878c8; --ag-fundo:#e8f1fb; cursor:pointer; }
+.ag-c--aula { --ag-cor:#2878c8; --ag-fundo:#e8f1fb; }
 .ag-c--ru { --ag-cor:#c2611f; --ag-fundo:#fcebdc; }
 .ag-c--evento { --ag-cor:#8a4fb8; --ag-fundo:#f1e7f8; }
 .ag-c--estudo { --ag-cor:#2f8a5b; --ag-fundo:#e4f3ea; }

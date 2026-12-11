@@ -423,7 +423,7 @@ function Semana() {
   };
   const salvar = (a: AulaGrade) => { setGrade(grade.some((x) => x.id === a.id) ? grade.map((x) => (x.id === a.id ? a : x)) : [...grade, a]); setEditando(null); };
   return (
-    <Passo passo={2} titulo="Sua semana" subtitulo={grade.length ? 'Toque numa aula para corrigir.' : 'Adicione as disciplinas do semestre. Leva um minuto.'}
+    <Passo passo={2} titulo="Sua semana" subtitulo={grade.length ? 'Seu dia, com o que o guia sugere.' : 'Adicione as disciplinas do semestre. Leva um minuto.'}
       rodape={<Botao bloco onClick={irDepoisDaIntro}>{grade.length ? 'Pronto' : 'Fazer depois'}</Botao>}>
       {avisosDaLeitura.map((t) => <p key={t} className="nota-sutil">{t}</p>)}
       {/* (11/12) um dia por vez, como uma agenda, com as sugestões do guia (AgendaDia.tsx) */}

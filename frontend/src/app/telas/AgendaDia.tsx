@@ -90,6 +90,13 @@ function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; r
         <strong>{it.titulo}</strong>
         <small>{it.sub}</small>
         {faltas && <small className={`faltas-linha faltas-linha--${faltas.nivel}`}>{faltas.texto}</small>}
+        {/* (11/12, pedido) aula: "Como chegar" direto daqui, e corrigir os dados da aula */}
+        {it.tipo === 'aula' && (
+          <span className="ag-acoes">
+            {it.lugar && <button type="button" className="ag-botao" onClick={() => abrirNoMapa(`#rota=|${it.lugar}`)}>Como chegar</button>}
+            <button type="button" className="ag-botao ag-botao--leve" onClick={() => it.ref && abrirAula(it.ref)}>Corrigir</button>
+          </span>
+        )}
         {sugestao && (resposta === 'sim' ? (
           <span className="ag-acoes">
             {it.lugar && <button type="button" className="ag-botao ag-botao--leve" onClick={() => abrirNoMapa(`#rota=|${it.lugar}`)}>Como chegar</button>}
@@ -105,9 +112,7 @@ function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; r
     </>
   );
   const classe = `ag-cartao ag-c--${v}${sugestao ? ` ag-cartao--sugestao${resposta === 'sim' ? ' ag-cartao--aceita' : ''}` : ''}`;
-  return it.tipo === 'aula'
-    ? <button type="button" className={classe} onClick={() => it.ref && abrirAula(it.ref)}>{corpo}</button>
-    : <div className={classe}>{corpo}</div>;
+  return <div className={classe}>{corpo}</div>;
 }
 
 export function AgendaDia({grade, alertas, abrirAula, faltasDe}: {grade: AulaGrade[]; alertas: Map<number, {textos: string[]}>;

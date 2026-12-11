@@ -72,7 +72,7 @@ async function montarHeroi(grade: AulaGrade[], agora: Date): Promise<{heroi: Her
   const primeiraDoDia = !grade.some((x) => x.dias.includes(prox.dia) && minDoDia(x.inicio) < prox.inicioMin);
   let sair: Heroi['sair'];
   if (casa && primeiraDoDia && prox.faltaMin > 0) {
-    const peCampus = a.predio && a.sala ? await minutosAPe(chegadaNoCampus(casa), sala(a.predio, a.sala)).catch(() => null) : null;
+    const peCampus = a.predio && a.sala ? await minutosAPe(chegadaNoCampus(casa), sala(a.predio, a.sala), 20000).catch(() => null) : null;
     const h = horaDeSair(casa, prox.inicioMin, peCampus);
     const icone = modoDe(casa).icone;
     sair = !prox.hoje || h > m
@@ -160,7 +160,7 @@ async function montarLadrilhos(grade: AulaGrade[], agora: Date): Promise<Ladrilh
     out.push(casa
       ? {id: 'casa', icone: modoDe(casa).icone, titulo: 'Voltar pra casa', fazer: () => window.open(linkMaps(casa, true), '_blank', 'noopener'),
         sub: volta !== null && volta > m ? `Sai ${hora(volta)}, chega ${hora((volta + casa.minutos + 5) % 1440)}` : `${modoDe(casa).rotulo} · ${casa.minutos} min`}
-      : {id: 'casa', icone: 'badges/onibus', titulo: 'Voltar pra casa', sub: 'Diga onde mora', fazer: () => irPara('perfil/casa')});
+      : {id: 'casa', icone: 'glifos/onibus', titulo: 'Voltar pra casa', sub: 'Diga onde mora', fazer: () => irPara('perfil/casa')});
   } else if (prox) {
     const ini = new Date(prox.inicio);
     const dia = diaLocal(ini) === hoje ? 'hoje' : ini.toLocaleDateString('pt-BR', {timeZone: ZONA, weekday: 'short'}).replace('.', '');

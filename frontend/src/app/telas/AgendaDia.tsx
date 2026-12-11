@@ -6,7 +6,8 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {CHAVES, ler, useGuardado} from '../armazem.ts';
 import {DIAS_LONGOS, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa} from '../navegacao.ts';
-import {comoVem, lerCasa} from '../casa.ts';
+import {chegadaNoCampus, comoVem, lerCasa} from '../casa.ts';
+import {minutosAPe} from '../../campus/navegacao_chat.ts';
 import {pratoQueCurte} from '../gostos.ts';
 import {listarEventos} from '../conta.ts';
 import {salasVazias} from '../ilha/lugares.ts';
@@ -49,55 +50,61 @@ async function refeicoesDoDia(data: string): Promise<RefeicaoDoDia[]> {
   });
 }
 
+/* (11/12, pedido) cada tipo com o seu cartão: matéria (azul), RU (laranja), evento (lilás),
+   estudo (verde) e trajeto (neutro); ícone do app à esquerda, sem círculo. A sugestão ainda não
+   aceita tem a borda tracejada e a etiqueta "Sugestão". */
+type Visual = 'aula' | 'ru' | 'evento' | 'estudo' | 'trajeto';
+function visualDe(it: ItemAgenda): {v: Visual; icone: string} {
+  if (it.tipo === 'aula') return {v: 'aula', icone: 'glifos/aula'};
+  if (it.tipo === 'casa' || it.tipo === 'volta') return {v: 'trajeto', icone: 'glifos/onibus'};
+  if (it.sugestao === 'evento') return {v: 'evento', icone: 'glifos/evento'};
+  if (it.sugestao === 'estudo') return {v: 'estudo', icone: 'glifos/grade/documento'};
+  return {v: 'ru', icone: it.sugestao === 'cafe' ? 'glifos/ru/cafe' : it.sugestao === 'jantar' ? 'glifos/ru/jantar' : 'glifos/ru/almoco'};
+}
+const ROTULO: Record<Visual, string> = {aula: 'Aula', ru: 'RU', evento: 'Evento', estudo: 'Estudo', trajeto: 'Trajeto'};
+
 function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; resposta?: 'sim' | 'nao'; responder: (r: 'sim' | 'nao' | null) => void;
   abrirAula: (id: string) => void; faltas?: {texto: string; nivel: string} | null}) {
-  if (it.tipo === 'casa' || it.tipo === 'volta') {
+  const {v, icone} = visualDe(it);
+  const quando = `${hora(it.ini)}${it.fim ? ` – ${hora(it.fim)}` : ''}`;
+  if (it.tipo === 'sugestao' && resposta === 'nao') {
     return (
-      <div className="ag-cartao ag-cartao--trajeto">
-        <img src={ico('badges/onibus')} alt="" width={24} height={24} />
-        <span><strong>{it.titulo}</strong><small>{it.sub}</small></span>
-      </div>
-    );
-  }
-  if (it.tipo === 'aula') {
-    return (
-      <button type="button" className="ag-cartao ag-cartao--aula" onClick={() => it.ref && abrirAula(it.ref)}>
-        <strong>{it.titulo}</strong>
-        <small>{hora(it.ini)} às {hora(it.fim!)} · {it.sub}</small>
-        {faltas && <small className={`faltas-linha faltas-linha--${faltas.nivel}`}>{faltas.texto}</small>}
-      </button>
-    );
-  }
-  if (resposta === 'nao') {
-    return (
-      <div className="ag-cartao ag-cartao--recusada">
-        <span>{it.titulo}</span>
+      <div className={`ag-cartao ag-c--${v} ag-cartao--recusada`}>
+        <span>{hora(it.ini)} · {it.titulo}</span>
         <button type="button" className="link-acao" onClick={() => responder(null)}>Desfazer</button>
       </div>
     );
   }
-  const icone = it.sugestao === 'evento' ? 'badges/evento' : it.sugestao === 'estudo' ? 'sistema/grade' : 'badges/ru';
-  return (
-    <div className={`ag-cartao ag-cartao--sugestao${resposta === 'sim' ? ' ag-cartao--aceita' : ''}`}>
-      <div className="ag-sug-cab">
-        <img src={ico(resposta === 'sim' ? icone : 'abas/milton-ativo')} alt="" width={20} height={20} />
-        <span>{resposta === 'sim' ? 'Combinado' : 'Sugestão'}</span>
-      </div>
-      <strong>{it.titulo}</strong>
-      <small>{it.fim ? `${hora(it.ini)} às ${hora(it.fim)} · ` : ''}{it.sub}</small>
-      {resposta === 'sim' ? (
-        <div className="ag-acoes">
-          {it.lugar && <button type="button" className="ag-botao ag-botao--leve" onClick={() => abrirNoMapa(`#rota=|${it.lugar}`)}>Como chegar</button>}
-          <button type="button" className="link-acao" onClick={() => responder(null)}>Desfazer</button>
-        </div>
-      ) : (
-        <div className="ag-acoes">
-          <button type="button" className="ag-botao" onClick={() => responder('sim')}>Aceitar</button>
-          <button type="button" className="ag-botao ag-botao--leve" onClick={() => responder('nao')}>Agora não</button>
-        </div>
-      )}
-    </div>
+  const sugestao = it.tipo === 'sugestao';
+  const corpo = (
+    <>
+      <img className="ag-ico" src={urlFigma(icone) || ico(icone)} alt="" width={28} height={28} />
+      <span className="ag-corpo">
+        <span className="ag-topo">
+          <span className="ag-hora">{quando}</span>
+          <span className="ag-etiqueta">{sugestao ? (resposta === 'sim' ? 'Combinado' : 'Sugestão') : ROTULO[v]}</span>
+        </span>
+        <strong>{it.titulo}</strong>
+        <small>{it.sub}</small>
+        {faltas && <small className={`faltas-linha faltas-linha--${faltas.nivel}`}>{faltas.texto}</small>}
+        {sugestao && (resposta === 'sim' ? (
+          <span className="ag-acoes">
+            {it.lugar && <button type="button" className="ag-botao ag-botao--leve" onClick={() => abrirNoMapa(`#rota=|${it.lugar}`)}>Como chegar</button>}
+            <button type="button" className="link-acao" onClick={() => responder(null)}>Desfazer</button>
+          </span>
+        ) : (
+          <span className="ag-acoes">
+            <button type="button" className="ag-botao" onClick={() => responder('sim')}>Aceitar</button>
+            <button type="button" className="ag-botao ag-botao--leve" onClick={() => responder('nao')}>Agora não</button>
+          </span>
+        ))}
+      </span>
+    </>
   );
+  const classe = `ag-cartao ag-c--${v}${sugestao ? ` ag-cartao--sugestao${resposta === 'sim' ? ' ag-cartao--aceita' : ''}` : ''}`;
+  return it.tipo === 'aula'
+    ? <button type="button" className={classe} onClick={() => it.ref && abrirAula(it.ref)}>{corpo}</button>
+    : <div className={classe}>{corpo}</div>;
 }
 
 export function AgendaDia({grade, alertas, abrirAula, faltasDe}: {grade: AulaGrade[]; alertas: Map<number, {textos: string[]}>;
@@ -106,6 +113,8 @@ export function AgendaDia({grade, alertas, abrirAula, faltasDe}: {grade: AulaGra
   const [respostasTodas, setRespostas] = useGuardado<Respostas>(CHAVE_AGENDA, {});
   const [vou, setVou] = useGuardado<string[]>(CHAVES.eventosVou, []);
   const [extra, setExtra] = useState<{data: string; refeicoes: RefeicaoDoDia[]; eventos: {id: string; titulo: string; ini: number; local: string}[]; livres: Record<string, SalaLivre[]>} | null>(null);
+  // a caminhada até a sala chega depois (o mapa pode ainda estar carregando): não segura o dia
+  const [aPe, setAPe] = useState<{data: string; min: number | null} | null>(null);
   const dia = diaDe(data);
   const aulas = useMemo(() => grade.filter((a) => a.dias.includes(dia)).map((a) => ({id: a.id, nome: a.nome, inicio: a.inicio, fim: a.fim, local: a.local, predio: a.predio, sala: a.sala})), [grade, dia]);
 
@@ -116,6 +125,9 @@ export function AgendaDia({grade, alertas, abrirAula, faltasDe}: {grade: AulaGra
       const ordenadas = [...aulas].sort((a, b) => a.inicio.localeCompare(b.inicio));
       const vaos = ordenadas.slice(1).map((a, i) => [ordenadas[i].fim, a.inicio] as const)
         .map(([f, i]) => [Number(f.slice(0, 2)) * 60 + Number(f.slice(3)), Number(i.slice(0, 2)) * 60 + Number(i.slice(3))] as const).filter(([a, b]) => b - a >= 60);
+      const casaAgora = lerCasa();
+      const p1 = ordenadas[0];
+      if (casaAgora && p1?.predio && p1.sala) void minutosAPe(chegadaNoCampus(casaAgora), {tipo: 'sala', predio: p1.predio, id: p1.sala}, 20000).catch(() => null).then((m) => { if (vivo) setAPe({data, min: m}); });
       const [refeicoes, evs, ...vazias] = await Promise.all([
         refeicoesDoDia(data).catch(() => []), listarEventos().catch(() => []),
         ...vaos.map(([a, b]) => salasVazias(data, a, b).catch(() => null)),
@@ -135,7 +147,7 @@ export function AgendaDia({grade, alertas, abrirAula, faltasDe}: {grade: AulaGra
   const casa = lerCasa();
   const perfil = ler<PerfilRu | null>(CHAVES.ru, null);
   const itens = extra && extra.data === data ? montarAgenda({
-    aulas, casa: casa ? {minutos: casa.minutos, como: comoVem(casa).replace(/^./, (c) => c.toUpperCase())} : null,
+    aulas, casa: casa ? {minutos: casa.minutos, aPe: aPe?.data === data ? aPe.min : null, como: comoVem(casa).replace(/^./, (c) => c.toUpperCase())} : null,
     refeicoes: extra.refeicoes, querRefeicoes: perfil?.feito ? perfil.refeicoes : undefined, eventos: extra.eventos,
     livres: (a, b) => Object.entries(extra.livres).find(([k]) => { const [x, y] = k.split('-').map(Number); return x <= a && y >= b - 10; })?.[1] || [],
     respostas,
@@ -178,14 +190,14 @@ export function AgendaDia({grade, alertas, abrirAula, faltasDe}: {grade: AulaGra
           const n = diaDe(x);
           const tem = grade.some((a) => a.dias.includes(n));
           return (
-            <button key={x} type="button" role="tab" aria-selected={x === data} className={`ag-pilula${x === data ? ' ag-pilula--ativa' : ''}${x === hoje ? ' ag-pilula--hoje' : ''}`} onClick={() => setData(x)}>
-              <span>{CURTO[n]}</span><b>{new Date(`${x}T12:00:00`).getDate()}</b><i aria-hidden="true" className={tem ? 'tem' : ''} />
+            <button key={x} type="button" role="tab" aria-selected={x === data} className={`ag-pilula${x === data ? ' ag-pilula--ativa' : ''}${x === hoje ? ' ag-pilula--hoje' : ''}${tem ? '' : ' ag-pilula--livre'}`} onClick={() => setData(x)}>
+              <span>{CURTO[n]}</span><b>{new Date(`${x}T12:00:00`).getDate()}</b>
             </button>
           );
         })}
       </div>
 
-      {alertas.get(dia)?.textos.map((t) => <p key={t} className="ag-alerta">{t}</p>)}
+      {alertas.get(dia)?.textos.filter((t) => !/almo[cç]o|\bRU\b|caf[eé]|jantar/i.test(t)).map((t) => <p key={t} className="ag-alerta">{t}</p>)}
 
       {!itens ? <p className="ag-vazio">Montando o seu dia…</p>
         : !itens.length ? <p className="ag-vazio">Nada marcado neste dia.</p>
@@ -195,7 +207,6 @@ export function AgendaDia({grade, alertas, abrirAula, faltasDe}: {grade: AulaGra
                 const aula = it.tipo === 'aula' ? grade.find((a) => a.id === it.ref) : undefined;
                 return (
                   <li key={it.id} className={`ag-item ag-item--${it.tipo}`}>
-                    <time>{hora(it.ini)}</time>
                     <Cartao it={it} resposta={respostas[it.id]} responder={(r) => responder(it, r)} abrirAula={abrirAula} faltas={aula ? faltasDe(aula) : null} />
                   </li>
                 );

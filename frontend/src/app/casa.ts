@@ -13,7 +13,7 @@ export const CHAVE_CASA = 'fcte-casa';
 const CAMPUS = '-15.9893,-48.0445';
 
 export const MODOS: {id: Modo; rotulo: string; icone: string; maps: string}[] = [
-  {id: 'onibus', rotulo: 'Ônibus', icone: 'badges/onibus', maps: 'transit'},
+  {id: 'onibus', rotulo: 'Ônibus', icone: 'glifos/onibus', maps: 'transit'},
   {id: 'carro', rotulo: 'Carro', icone: 'predios/garagem', maps: 'driving'},
   {id: 'carona', rotulo: 'Carona', icone: 'predios/garagem', maps: 'driving'},
   {id: 'moto', rotulo: 'Moto', icone: 'predios/garagem', maps: 'driving'},

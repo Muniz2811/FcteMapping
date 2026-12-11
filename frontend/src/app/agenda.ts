@@ -31,7 +31,8 @@ const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m %
 
 export interface Entrada {
   aulas: AulaDoDia[];
-  casa?: {minutos: number; como: string} | null;
+  /** aPe: minutos da parada/entrada até a sala da primeira aula (null: sem cálculo) */
+  casa?: {minutos: number; como: string; aPe?: number | null} | null;
   refeicoes?: RefeicaoDoDia[];
   /** refeições que a pessoa marcou na entrevista do RU (vazio: todas) */
   querRefeicoes?: string[];
@@ -58,12 +59,14 @@ export function montarAgenda(e: Entrada): ItemAgenda[] {
     if (cafe && quer('desjejum') && primeira - min(cafe.inicio) >= 30 && primeira <= min(cafe.fim) + 30) {
       const ini = Math.max(min(cafe.inicio), primeira - 35);
       itens.push({id: 'cafe', tipo: 'sugestao', sugestao: 'cafe', ini, fim: ini + 25, titulo: 'Café da manhã no RU',
-        sub: `${comPrato(cafe, `Até ${cafe.fim}`)}. Chegando às ${hora(ini)} dá tempo antes da aula`, lugar: 'ru'});
+        sub: `${comPrato(cafe, `Até ${cafe.fim}`)}. Dá tempo antes da aula das ${hora(primeira)}`, lugar: 'ru'});
       if (resp.cafe === 'sim') chegada = ini;
     }
     if (e.casa && e.casa.minutos > 0) {
-      const sair = chegada - e.casa.minutos - 5;
-      itens.push({id: 'casa', tipo: 'casa', ini: sair, titulo: 'Sair de casa', sub: `${e.casa.como}, ${e.casa.minutos} min até o campus${chegada < primeira ? ', com o café' : ''}`});
+      // com café, a chegada é no RU (perto da entrada): a caminhada até a sala só conta sem ele
+      const aPe = chegada < primeira ? 0 : e.casa.aPe ?? 0;
+      const sair = chegada - e.casa.minutos - aPe - 5;
+      itens.push({id: 'casa', tipo: 'casa', ini: sair, titulo: 'Sair de casa', sub: `${e.casa.como}, ${e.casa.minutos} min até o campus${chegada < primeira ? ', com o café' : aPe ? `, mais ${aPe} min a pé até a sala` : ''}`});
     }
     aulas.forEach((a, i) => {
       itens.push({id: `aula-${a.id}`, tipo: 'aula', ini: min(a.inicio), fim: min(a.fim), titulo: a.nome, sub: a.local || 'Sala não informada', ref: a.id,
@@ -76,7 +79,7 @@ export function montarAgenda(e: Entrada): ItemAgenda[] {
       if (almoco && quer('almoco') && livre >= 40 && ini < min(almoco.fim) && fim > min(almoco.inicio)) {
         const comeca = Math.max(ini + 5, min(almoco.inicio));
         itens.push({id: `almoco-${i}`, tipo: 'sugestao', sugestao: 'almoco', ini: comeca, fim: Math.min(fim - 10, comeca + 45), titulo: 'Almoçar no RU',
-          sub: `${comPrato(almoco, 'Almoço aberto')}. ${comeca < 11 * 60 + 45 || comeca >= 13 * 60 ? 'Nesse horário a fila costuma ser menor' : 'Das 12h às 13h costuma encher'}`, lugar: 'ru'});
+          sub: `${comPrato(almoco, 'Almoço aberto')}. ${comeca < 11 * 60 + 45 || comeca >= 13 * 60 ? 'Nesse horário a fila costuma ser menor' : 'Depois das 12h a fila cresce'}`, lugar: 'ru'});
       }
       // estudo: sobra 1 h ou mais fora do almoço
       const resto = almoco && ini < min(almoco.fim) && fim > min(almoco.inicio) ? livre - 50 : livre;
@@ -95,7 +98,7 @@ export function montarAgenda(e: Entrada): ItemAgenda[] {
     if (almocoFim && quer('almoco') && ultima >= min(almocoFim.inicio) - 30 && ultima < min(almocoFim.fim) - 30) {
       const ini = Math.max(ultima + 5, min(almocoFim.inicio));
       itens.push({id: 'almoco-fim', tipo: 'sugestao', sugestao: 'almoco', ini, fim: ini + 40, titulo: 'Almoçar no RU antes de ir',
-        sub: `${comPrato(almocoFim, `Até ${almocoFim.fim}`)}. ${ini < 11 * 60 + 45 || ini >= 13 * 60 ? 'Nesse horário a fila costuma ser menor' : 'Das 12h às 13h costuma encher'}`, lugar: 'ru'});
+        sub: `${comPrato(almocoFim, `Até ${almocoFim.fim}`)}. ${ini < 11 * 60 + 45 || ini >= 13 * 60 ? 'Nesse horário a fila costuma ser menor' : 'Depois das 12h a fila cresce'}`, lugar: 'ru'});
       if (resp['almoco-fim'] === 'sim') vai = ini + 40;
     }
     const jantar = ref('jantar');

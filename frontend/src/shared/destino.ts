@@ -2,6 +2,7 @@
    motores. Preenche o #v-detalhe do index.html: badge do lugar, nome, uma linha de dados, a dica
    do Milton, a ação principal e as secundárias. Quem chama decide o que cada botão faz. */
 import {miltonSvg} from '../ui/milton.ts';
+import {urlFigma} from '../ui/figma-urls.ts';
 
 export interface Acao {rotulo?: string; ir: () => void}
 
@@ -32,9 +33,29 @@ function ligar(id: string, acao: Acao | undefined) {
   if (acao?.rotulo) b.querySelector('.rotulo')!.textContent = acao.rotulo;
 }
 
+/* (11/12) Ícones das ações no estilo do app, sem a bolinha em volta: os coloridos (Milton, RU)
+   entram como imagem; os de traço do Figma (acoes/*) viram máscara, para seguir a cor do tema. */
+const ICONES: Record<string, {img?: string; mascara?: string}> = {
+  'd-milton': {img: 'abas/milton-ativo'}, 'd-cardapio': {img: 'glifos/ru'},
+  'd-compartilhar': {mascara: 'acoes/compartilhar'}, 'd-entrar': {mascara: 'acoes/interior'}, 'd-ficha': {mascara: 'acoes/aproximar'},
+};
+function iconesDasAcoes() {
+  for (const [id, ic] of Object.entries(ICONES)) {
+    const b = $(id), velho = b?.querySelector(':scope > svg');
+    const url = urlFigma(ic.img || ic.mascara!);
+    if (!b || !velho || !url) continue;
+    const novo = document.createElement(ic.img ? 'img' : 'span');
+    novo.className = ic.img ? 'ic-app' : 'ic-app ic-mascara';
+    novo.setAttribute('aria-hidden', 'true');
+    if (novo instanceof HTMLImageElement) { novo.src = url; novo.alt = ''; } else novo.style.setProperty('--ic', `url("${url}")`);
+    velho.replaceWith(novo);
+  }
+}
+
 export function preencherDestino(d: Destino): void {
   const v = $('v-detalhe');
   if (!v) return;
+  iconesDasAcoes();
   v.dataset.tipo = d.tipo;
   $('d-tipo').textContent = d.rotuloTipo;
   $('d-rotulo').textContent = d.rotuloTipo;

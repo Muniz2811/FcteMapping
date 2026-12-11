@@ -32,17 +32,22 @@ let mapa: MapaNavegacao | null = null;
 let origemDaConversa: string | undefined;
 let andarDaConversa: {predio: string; nivel: number} | undefined;
 export const ORIGEM_GPS = '__gps__';
-export function registrarNavegacaoChat(adaptador: MapaNavegacao) { mapa = adaptador; }
+let avisarMapa: (() => void) | null = null;
+// A folha do início pede a caminhada logo ao abrir, antes do mapa registrar o motor de rotas.
+const mapaPronto = new Promise<void>((ok) => { avisarMapa = ok; });
+export function registrarNavegacaoChat(adaptador: MapaNavegacao) { mapa = adaptador; avisarMapa?.(); }
 export function limparOrigemNavegacaoChat() { origemDaConversa = undefined; andarDaConversa = undefined; }
 
-/** Minutos a pé entre dois pontos, sem mostrar a rota (cartão "seu dia"). null sem mapa, sem
-    caminho completo ou se o cálculo passar de `limiteMs`. */
+/** Minutos a pé entre dois pontos, sem mostrar a rota (cartão "seu dia"). null sem caminho
+    completo ou se o mapa e o cálculo, somados, passarem de `limiteMs`. */
 export async function minutosAPe(origem: Alvo, destino: Alvo, limiteMs = 6000): Promise<number | null> {
-  if (!mapa) return null;
   const tempo = new Promise<null>((ok) => setTimeout(() => ok(null), limiteMs));
   try {
-    const r = await Promise.race([mapa.rota(origem, destino, false), tempo]);
-    return r && !('erro' in r) && !r.semAcesso && r.linhas.length ? Math.max(1, Math.round(r.minutos)) : null;
+    // espera o mapa carregar (dentro do mesmo limite) em vez de desistir na hora
+    const r = await Promise.race([mapaPronto.then(() => mapa!.rota(origem, destino, false)), tempo]);
+    // semAcesso: a sala não tem porta na planta (ex.: I2 da UAC) e a rota para encostada nela;
+    // para estimar minutos a pé isso basta
+    return r && !('erro' in r) && r.linhas.length ? Math.max(1, Math.round(r.minutos)) : null;
   } catch { return null; }
 }
 const chave = (l: LocalRag) => `${l.predio_id}/${l.ambiente_id}`;

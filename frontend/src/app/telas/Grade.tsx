@@ -423,7 +423,7 @@ function Semana() {
   };
   const salvar = (a: AulaGrade) => { setGrade(grade.some((x) => x.id === a.id) ? grade.map((x) => (x.id === a.id ? a : x)) : [...grade, a]); setEditando(null); };
   return (
-    <Passo passo={2} titulo="Sua semana" subtitulo={grade.length ? 'Passe os dias nas setas. Toque numa aula para corrigir.' : 'Adicione as disciplinas do semestre. Leva um minuto.'}
+    <Passo passo={2} titulo="Sua semana" subtitulo={grade.length ? 'Toque numa aula para corrigir.' : 'Adicione as disciplinas do semestre. Leva um minuto.'}
       rodape={<Botao bloco onClick={irDepoisDaIntro}>{grade.length ? 'Pronto' : 'Fazer depois'}</Botao>}>
       {avisosDaLeitura.map((t) => <p key={t} className="nota-sutil">{t}</p>)}
       {/* (11/12) um dia por vez, como uma agenda, com as sugestões do guia (AgendaDia.tsx) */}
@@ -437,8 +437,8 @@ function Semana() {
       <Botao tipo="secundario" bloco icone="sistema/grade" onClick={() => irPara('grade/como')}>
         {grade.some((a) => a.codigo) ? 'Atualizar pelo SIGAA ou comprovante' : 'Trazer do SIGAA ou do comprovante'}
       </Botao>
-      {alertas.porDia.size > 0 && <p className="fonte">{`Alertas do RUmo (Grupo 04) com o calendário 2026.2 e os horários do RU${alertas.fonte ? `, ${alertas.fonte}` : ''}.`}</p>}
-      {grade.some((a) => faltasDe(a)) && <p className="fonte">Faltas lançadas no SIGAA (se você importou) e as que você marcou depois das aulas, contra 25% dos encontros do semestre (sem descontar feriados). Ficam neste aparelho e, com conta, na sua conta.</p>}
+      {/* (11/12) uma linha só de fontes, no lugar dos dois parágrafos longos */}
+      {grade.length > 0 && <p className="fonte ag-fontes">Dados do SIGAA, do RUmo e do cardápio do RU. Faltas: limite de 25% dos encontros. Tudo fica neste aparelho.</p>}
       {grade.length > 0 && <div className="nota-milton"><Milton tamanho={36} seguir={false} petAntes="bia" /><p>Mostro a próxima aula no mapa, com a rota pronta.</p></div>}
       {editando && <EditarAula aula={editando} aoFechar={() => setEditando(null)} aoSalvar={salvar}
         aoApagar={grade.some((x) => x.id === editando.id) ? () => { setGrade(grade.filter((x) => x.id !== editando.id)); setEditando(null); } : undefined} />}

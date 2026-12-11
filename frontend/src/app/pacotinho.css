@@ -119,7 +119,7 @@
 .carta-nome { font:700 21px/24px var(--fonte-titulo); }
 .carta-especie {
   justify-self:start; margin:2px 0 5px; padding:1px 8px; border:2px solid var(--contorno); border-radius:999px;
-  background:var(--fundo2); font:700 10.5px/16px var(--fonte-titulo); color:var(--contorno);
+  background:var(--fundo2); font:700 10.5px/16px var(--fonte); color:var(--contorno);
 }
 .carta-frase { font:400 11.5px/15px var(--fonte); color:#6b655c; }
 /* selinho de escolhido no canto */

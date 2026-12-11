@@ -404,7 +404,7 @@ export interface Mapa3D {
   miltonNoMapa(ponto: [number, number, number] | null, rumo?: number, gesto?: string): void;
   tema(escuro: boolean): void;
   /** Desenha a rota (faixa azul com borda clara, acompanhando o piso de cada andar); null apaga. */
-  rota(trechos: TrechoRota[] | null): void;
+  rota(trechos: TrechoRota[] | null, internos?: boolean[]): void;
   /** Fecha o prédio aberto e volta à vista do campus inteiro. */
   voltarAoCampus(): void;
   /** Elemento HTML preso a um ponto do mapa (pinos de origem, destino, você está aqui). null remove. */
@@ -1199,7 +1199,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   let pinoT0 = 0;
   let halo: THREE.Mesh | null = null, haloT0 = 0;
   const matHalo = new THREE.MeshBasicMaterial({color: '#f3d27a', transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false});
-  const cometa = new THREE.Mesh(new THREE.SphereGeometry(1.05, 14, 10), new THREE.MeshBasicMaterial({color: '#fff8e6', transparent: true, depthTest: false}));
+  const cometa = new THREE.Mesh(new THREE.SphereGeometry(1.05, 14, 10), new THREE.MeshBasicMaterial({color: '#fff8e6', transparent: true}));
   cometa.renderOrder = 8;
   cometa.visible = false;
   vidaGrupo.add(cometa);
@@ -1398,11 +1398,19 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   }
   const grupoRota = new THREE.Group();
   cena.add(grupoRota);
-  // A rota fica por cima de tudo (como no Waze): dá para ver o trecho que passa dentro do prédio.
+  // Dentro do prédio a rota fica por cima de tudo (como no Waze): dá para ver o trecho lá dentro.
   const matBorda = new THREE.MeshBasicMaterial({color: '#ffffff', side: THREE.DoubleSide, depthTest: false, depthWrite: false});
-  // Verde-musgo da rota em andamento do Figma (39:1240), com borda creme.
   // (08/12) azul forte de app de mapa, com borda branca larga: a verde-musgo sumia na grama
   const matFaixa = new THREE.MeshBasicMaterial({color: '#2f7be0', side: THREE.DoubleSide, depthTest: false, depthWrite: false});
+  /* (11/12) Fora dos prédios a rota respeita a profundidade: morro, árvore e prédio na frente a
+     escondem, e ela fica colada no chão (antes, desenhada por cima de tudo, passava por cima das
+     copas e parecia flutuar onde o terreno sobe). O polygonOffset puxa a faixa um pouco para a
+     câmera, para não piscar contra o chão. Um "fantasma" claro, sem profundidade, mostra o trecho
+     escondido, para a linha não parecer cortada. */
+  const perto = {polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8};
+  const matBordaChao = new THREE.MeshBasicMaterial({color: '#ffffff', side: THREE.DoubleSide, depthWrite: false, ...perto});
+  const matFaixaChao = new THREE.MeshBasicMaterial({color: '#2f7be0', side: THREE.DoubleSide, depthWrite: false, ...perto});
+  const matFantasma = new THREE.MeshBasicMaterial({color: '#2f7be0', side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, opacity: .28});
   /** Faixa plana de largura `w` ao longo da linha, um pouco acima do piso de cada trecho. */
   function faixa(pts: TrechoRota, w: number, y: number): THREE.BufferGeometry {
     const pos: number[] = [], idx: number[] = [];
@@ -1532,7 +1540,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     },
     tema: aplicarTema,
     voltarAoCampus() { voltarAoCampus(); acordar(); },
-    rota(trechos) {
+    rota(trechos, internos) {
       for (const m of [...grupoRota.children] as THREE.Mesh[]) { grupoRota.remove(m); m.geometry.dispose(); }
       // (08/12) os trechos já vêm com a altura do chão em cada ponto (navegar.ts, trechosDa)
       caminho = (trechos || []).flat().map(([x, y, z]) => new THREE.Vector3(x, y, z));
@@ -1540,12 +1548,15 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       for (let i = 1; i < caminho.length; i++) acum.push(acum[i - 1] + caminho[i].distanceTo(caminho[i - 1]));
       cometa.visible = caminho.length > 1;
       cometaT0 = performance.now();
-      for (const t of trechos || []) {
-        if (t.length < 2) continue;
-        const borda = new THREE.Mesh(faixa(t, 3.4, .25), matBorda), meio = new THREE.Mesh(faixa(t, 2.2, .3), matFaixa);
+      (trechos || []).forEach((t, i) => {
+        if (t.length < 2) return;
+        const dentro = internos?.[i] ?? false;
+        const borda = new THREE.Mesh(faixa(t, 3.4, .25), dentro ? matBorda : matBordaChao);
+        const meio = new THREE.Mesh(faixa(t, 2.2, .3), dentro ? matFaixa : matFaixaChao);
         borda.renderOrder = 5; meio.renderOrder = 6;
         grupoRota.add(borda, meio);
-      }
+        if (!dentro) { const fantasma = new THREE.Mesh(faixa(t, 2.2, .3), matFantasma); fantasma.renderOrder = 4; grupoRota.add(fantasma); }
+      });
       acordar();
     },
     marcador(id, ponto, el) {

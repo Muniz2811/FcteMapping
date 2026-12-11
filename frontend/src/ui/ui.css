@@ -103,7 +103,7 @@ a.cartao, button.cartao { display:block; width:100%; text-align:left; text-decor
 /* interruptor */
 .interruptor { display:flex; align-items:center; gap:12px; padding:12px; border-radius:20px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); cursor:pointer; }
 .interruptor-texto { flex:1; display:grid; gap:2px; }
-.interruptor-texto strong { font:600 14px/20px var(--fonte-titulo); }
+.interruptor-texto strong { font:600 14px/20px var(--fonte); }
 .interruptor-texto small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
 .interruptor input { appearance:none; flex:none; width:44px; height:26px; margin:0; border-radius:13px; background:var(--cor-borda-suave); position:relative; cursor:pointer; transition:background var(--rapido); }
 .interruptor input::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:var(--cor-fundo-superficie); box-shadow:0 1px 3px rgb(0 0 0 / .2); transition:translate var(--medio) var(--curva); }
@@ -154,7 +154,7 @@ a.cartao, button.cartao { display:block; width:100%; text-align:left; text-decor
 }
 button.linha, a.linha { cursor:pointer; }
 .linha-texto { flex:1; min-width:0; display:grid; gap:2px; }
-.linha-texto strong { font:600 14px/20px var(--fonte-titulo); }
+.linha-texto strong { font:600 14px/20px var(--fonte); }
 .linha-texto small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
 
 /* caixa de pergunta ao Milton */
@@ -180,3 +180,18 @@ button.linha, a.linha { cursor:pointer; }
 .confete { position:fixed; inset:0; z-index:1001; pointer-events:none; }
 .confete i { position:absolute; width:8px; height:12px; border-radius:2px; animation:confete 1.3s cubic-bezier(.2,.7,.4,1) forwards; }
 @keyframes confete { to { translate:var(--dx) calc(var(--dy) + 260px); rotate:var(--r); opacity:0; } }
+
+/* (11/12) rosto da nota (componentes.tsx, Rosto): cor de status do tema, boca diz a nota */
+.rosto { display:block; flex:none; }
+.rosto circle:first-child { fill:var(--cor-fundo-sutil); stroke:var(--cor-texto-secundario); stroke-width:2; }
+.rosto-olho { fill:var(--cor-texto-primario); }
+.rosto-boca { fill:none; stroke:var(--cor-texto-primario); stroke-width:3; stroke-linecap:round; }
+.rosto--ruim circle:first-child { fill:var(--cor-status-alerta-fundo); stroke:var(--cor-status-alerta-texto); }
+.rosto--ruim .rosto-olho { fill:var(--cor-status-alerta-texto); }
+.rosto--ruim .rosto-boca { stroke:var(--cor-status-alerta-texto); }
+.rosto--bom circle:first-child { fill:var(--cor-status-sucesso-fundo); stroke:var(--cor-status-sucesso-texto); }
+.rosto--bom .rosto-olho { fill:var(--cor-status-sucesso-texto); }
+.rosto--bom .rosto-boca { stroke:var(--cor-status-sucesso-texto); }
+/* sem o ícone, a dica e a pílula da câmera ficam com o mesmo respiro dos dois lados */
+.dica:not(:has(> .milton)) { padding-left:12px; }
+.camera-pilula:not(:has(> .milton)) { padding-left:12px; }

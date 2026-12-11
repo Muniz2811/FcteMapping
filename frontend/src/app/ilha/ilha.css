@@ -15,12 +15,34 @@
 .ilha--amanha, .ilha--antes { --fase:var(--acao-milton); }
 .ilha[data-oculta], body.navegando .ilha, body.buscando .ilha, body.teclado-aberto .ilha,
 body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; translate:-50% 24px; pointer-events:none; }
-.ilha--aberta { width:min(460px, calc(100vw - 2 * var(--margem, 16px))); }
-/* No mapa (celular), a folha de baixo do mapa fica embaixo: a ilha flutua logo acima dela. */
+/* (11/12) No celular, as telas (guia, eventos, perfil, RU) ocupam a tela inteira e têm caixa de
+   pergunta, botão flutuante ou rodapé embaixo: a ilha cobria isso (na tela do guia não dava para
+   digitar). Ela fica só no mapa, que é onde a régua do dia faz sentido. */
 @media (max-width:899px) {
-  body:not(.app-tela-aberta) .ilha:not(.ilha--aberta) { bottom:calc(var(--abas-h) + var(--folha, 172px) + 8px); }
-  /* os botões do mapa sobem para dar lugar à ilha */
-  body:has(.ilha:not([data-oculta])) .cp-fabs { bottom:calc(var(--folha, 172px) + var(--abas-h) + 80px); }
+  body.app-tela-aberta[data-mapa-encoberto] .ilha:not(.ilha--aberta) { opacity:0; translate:-50% 24px; pointer-events:none; }
+}
+.ilha--aberta { width:min(460px, calc(100vw - 2 * var(--margem, 16px))); }
+/* (11/12) No mapa (celular), a ilha fechada mora no topo, ao lado do chip do tempo e na mesma
+   altura dele (Ilha.tsx mede o chip e põe --ilha-topo/--ilha-esq). Antes ela flutuava no meio do
+   mapa, entre a folha de baixo e os botões, e empurrava os botões para cima. Aberta, o painel
+   desce do topo. */
+@media (max-width:899px) {
+  body:not(.app-tela-aberta) .ilha--no-topo:not(.ilha--aberta) {
+    top:var(--ilha-topo); bottom:auto; left:var(--ilha-esq); translate:0 0;
+    width:auto; max-width:calc(100vw - var(--ilha-esq) - var(--margem, 16px));
+  }
+  body:not(.app-tela-aberta) .ilha--no-topo:not(.ilha--aberta) .ilha-corpo { border-radius:999px; background:var(--vidro, var(--cor-fundo-superficie)); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  body:not(.app-tela-aberta) .ilha--no-topo:not(.ilha--aberta) .ilha-topo { padding:0 4px; }
+  body:not(.app-tela-aberta) .ilha--no-topo:not(.ilha--aberta) .ilha-pilula { height:46px; gap:8px; padding:0 12px 0 2px; }
+  body:not(.app-tela-aberta) .ilha--no-topo:not(.ilha--aberta) .ilha-txt strong { font:600 14px/18px var(--fonte); }
+  body:not(.app-tela-aberta) .ilha--no-topo:not(.ilha--aberta) .ilha-txt small { font-size:11px; line-height:14px; }
+  body:not(.app-tela-aberta) .ilha--no-topo:not(.ilha--aberta) .ilha-anel { width:32px; height:32px; }
+  body:not(.app-tela-aberta) .ilha--no-topo.ilha--aberta { top:var(--ilha-topo); bottom:auto; }
+  body:not(.app-tela-aberta) .ilha--no-topo.ilha--aberta .ilha-painel { max-height:calc(100dvh - var(--ilha-topo) - var(--abas-h) - 24px); }
+  .ilha--no-topo[data-oculta], body.navegando .ilha--no-topo, body.buscando .ilha--no-topo, body.teclado-aberto .ilha--no-topo,
+  body.folha-aberta .ilha--no-topo:not(.ilha--aberta):not(.ilha--maquete) { translate:0 -12px; }
+  /* sem o chip do tempo (desligado nos ajustes), a ilha fica onde ficava: logo acima da folha */
+  body:not(.app-tela-aberta) .ilha:not(.ilha--no-topo):not(.ilha--aberta) { bottom:calc(var(--abas-h) + var(--folha, 172px) + 8px); }
 }
 /* No computador, a ilha mora na coluna da esquerda, logo acima da barra de abas (mesma largura). */
 @media (min-width:900px) {
@@ -43,7 +65,7 @@ body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; tran
 }
 .ilha-pilula:active { scale:.98; }
 .ilha-txt { min-width:0; display:flex; flex-direction:column; }
-.ilha-txt strong { font:700 13px/18px var(--fonte-titulo); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ilha-txt strong { font:700 13px/18px var(--fonte); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ilha-txt small { font-size:12px; line-height:16px; color:var(--cor-texto-secundario); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ilha-chip {
   flex:none; display:inline-flex; align-items:center; gap:4px; height:34px; padding:0 10px; border-radius:20px;
@@ -78,6 +100,8 @@ body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; tran
 /* ---------------------------------------------------------------- painel */
 .ilha-painel { display:flex; flex-direction:column; max-height:min(72dvh, 620px); animation:ilha-abre .38s var(--mola) both; }
 @keyframes ilha-abre { from { opacity:0; clip-path:inset(70% 8% 0 8% round 24px); } to { opacity:1; clip-path:inset(0 0 0 0 round 24px); } }
+@keyframes ilha-desce { from { opacity:0; clip-path:inset(0 8% 70% 8% round 24px); } to { opacity:1; clip-path:inset(0 0 0 0 round 24px); } }
+@media (max-width:899px) { body:not(.app-tela-aberta) .ilha--no-topo .ilha-painel { animation-name:ilha-desce; } }
 .ilha--maquete .ilha-painel { max-height:min(46dvh, 420px); }
 .ilha-cabeca { display:flex; align-items:flex-start; gap:8px; padding:14px 12px 6px 16px; }
 .ilha-cabeca div { flex:1; display:flex; flex-direction:column; }
@@ -112,11 +136,11 @@ body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; tran
 .ilha-linha { display:grid; grid-template-columns:42px 1fr; gap:4px 8px; align-items:start; animation:ilha-desce .4s var(--mola) both; animation-delay:calc(var(--k, 0) * 35ms); }
 .ilha-hora { padding-top:9px; font:600 12px/1 var(--fonte-titulo); font-variant-numeric:tabular-nums; color:var(--cor-texto-secundario); }
 .ilha-cartao { display:flex; flex-direction:column; padding:8px 12px; border-radius:20px; background:color-mix(in srgb, var(--acao-mapa) 10%, var(--cor-fundo-superficie)); color:inherit; text-decoration:none; }
-.ilha-cartao strong { font:600 13px/19px var(--fonte-titulo); }
+.ilha-cartao strong { font:600 13px/19px var(--fonte); }
 .ilha-cartao small { font-size:12px; color:var(--cor-texto-secundario); }
 .ilha-presenca { grid-column:2; display:flex; gap:6px; }
 .ilha-livre { padding:6px 0 2px; }
-.ilha-livre > strong { font:600 12px/18px var(--fonte-titulo); color:var(--cor-texto-secundario); }
+.ilha-livre > strong { font:600 12px/18px var(--fonte); color:var(--cor-texto-secundario); }
 .ilha-livre em { font-style:normal; color:var(--acao-ru); }
 .ilha-sementes { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
 .ilha-semente {
@@ -127,10 +151,10 @@ body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; tran
 .ilha-semente[aria-pressed=true] { border-style:solid; border-color:transparent; background:var(--cor-texto-primario); color:var(--cor-fundo-superficie); }
 
 .ilha-salas { margin:12px 12px 4px; padding:10px 12px; border-radius:20px; background:var(--cor-fundo-sutil); }
-.ilha-salas h3 { margin:0 0 6px; font:600 12px/18px var(--fonte-titulo); }
+.ilha-salas h3 { margin:0 0 6px; font:600 12px/18px var(--fonte); }
 .ilha-salas ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
 .ilha-salas a { display:flex; flex-direction:column; padding:6px 8px; border-radius:12px; background:var(--cor-fundo-superficie); color:inherit; text-decoration:none; }
-.ilha-salas a strong { font:700 13px/18px var(--fonte-titulo); }
+.ilha-salas a strong { font:700 13px/18px var(--fonte); }
 .ilha-salas a small, .ilha-salas p { font-size:11px; color:var(--cor-texto-secundario); }
 .ilha-salas p { margin:6px 0 0; }
 
@@ -148,3 +172,18 @@ body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; tran
   .ilha, .ilha-painel, .ilha-linha, .ilha-pergunta, .ilha--chegando .ilha-corpo { animation:none; transition:none; }
   .ilha-anel-miolo--sair { animation:none; }
 }
+
+/* (11/12) No topo, a pílula do dia é irmã da busca e do cartão do tempo: mesma borda, papel e
+   sombra (mapa.css, .hoje-cartao/.cp-search). Antes tinha borda bege quase invisível e outra sombra. */
+body:not(.app-tela-aberta) .ilha--no-topo:not(.ilha--aberta) .ilha-corpo {
+  border:1px solid var(--gibi-borda) !important;
+  background:var(--cor-fundo-superficie) !important; backdrop-filter:none; -webkit-backdrop-filter:none;
+  box-shadow:0 6px 18px rgb(74 51 38 / .1) !important;
+}
+:root[data-theme=dark] body:not(.app-tela-aberta) .ilha--no-topo:not(.ilha--aberta) .ilha-corpo { box-shadow:0 6px 18px rgb(0 0 0 / .35) !important; }
+
+/* (11/12) As linhas do painel entravam com ilha-desce, que termina num clip-path arredondado
+   (24 px) e fica aplicado (both): o canto cortava o começo da hora ("08:00" virava "8:00").
+   Entram só com opacidade e um deslize curto. */
+.ilha-linha { animation-name:ilha-linha-entra; }
+@keyframes ilha-linha-entra { from { opacity:0; translate:0 -6px; } to { opacity:1; translate:0 0; } }

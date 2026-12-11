@@ -15,6 +15,7 @@ import httpx
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from . import demo
 from .consultas_rag import cabecalhos_integracao
 
 log = logging.getLogger('coleta.rumo')
@@ -70,7 +71,17 @@ def registrar(app: FastAPI, settings, throttle, transport=None):
         throttle(request, 'rumo')
         aceitos = ROTAS_GET[rota]
         params = {k: v[:120] for k, v in request.query_params.items() if k in aceitos}
-        return await repassar('GET', rota, params=params)
+        return await com_demo(request, 'GET', rota, params, None)
+
+    async def com_demo(request: Request, metodo: str, rota: str, params: dict, corpo: dict | None):
+        """Na demonstração, RUmo fora do ar (ou sem URL) vira a resposta de exemplo de backend/demo.py."""
+        try:
+            return await repassar(metodo, rota, params=params, corpo=corpo)
+        except HTTPException as exc:
+            exemplo = demo.rota_rumo(metodo, rota, params, corpo) if demo.eh_demo(request) and exc.status_code >= 500 else None
+            if exemplo is None:
+                raise
+            return JSONResponse(exemplo, headers={'Cache-Control': 'no-store', 'X-Kampi-Demo': '1'})
 
     @app.post('/api/rumo/{rota:path}', include_in_schema=False)
     async def rumo_post(rota: str, request: Request, corpo: dict = Body(default_factory=dict)):
@@ -80,4 +91,4 @@ def registrar(app: FastAPI, settings, throttle, transport=None):
         tamanho = request.headers.get('content-length') or '0'
         if not tamanho.isdigit() or int(tamanho) > MAX_CORPO:
             raise HTTPException(413, 'Pedido grande demais.')
-        return await repassar('POST', rota, corpo=corpo)
+        return await com_demo(request, 'POST', rota, {}, corpo)

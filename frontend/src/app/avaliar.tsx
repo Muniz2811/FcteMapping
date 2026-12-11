@@ -5,6 +5,7 @@ import {useState} from 'react';
 import {Botao, Folha, Milton} from '../ui/componentes.tsx';
 import {contaDisponivel, enviarAvaliacao, entrarComGoogle, useConta, type NovaAvaliacao} from './conta.ts';
 import {gravar, ler} from './armazem.ts';
+import {MODO_DEMO, moderarDemo} from './demo.ts';
 import {irPara} from './navegacao.ts';
 
 export const NOTA_DO_ROSTO = {ruim: 1, ok: 3, bom: 5} as const;
@@ -22,8 +23,8 @@ export function useEnviarAvaliacao(depois: string | null = 'local/obrigado', aoC
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
 
-  const concluir = (resultado: string, a: NovaAvaliacao) => {
-    gravar(CHAVE_ULTIMA, {resultado, alvo_tipo: a.alvo_tipo, alvo_id: a.alvo_id});
+  const concluir = (resultado: string, a: NovaAvaliacao, motivo: string | null = null) => {
+    gravar(CHAVE_ULTIMA, {resultado, alvo_tipo: a.alvo_tipo, alvo_id: a.alvo_id, motivo});
     gravar('fcte-ultimo-pedido', new Date().toDateString());
     dispatchEvent(new CustomEvent('milton-humor', {detail: 'feliz'}));
     if (resultado !== 'repetida') dispatchEvent(new CustomEvent('fcte-acao', {detail: a.alvo_tipo === 'ru' ? 'ru' : 'avaliar'}));
@@ -32,6 +33,17 @@ export function useEnviarAvaliacao(depois: string | null = 'local/obrigado', aoC
   };
   const enviar = async (a: NovaAvaliacao) => {
     setErro('');
+    if (MODO_DEMO && !usuario) {
+      // Demonstração: o comentário passa pela triagem (regras + verificador) e fica só neste aparelho.
+      setEnviando(true);
+      try {
+        const comentario = a.comentario?.trim();
+        const triagem = comentario || a.alvo_tipo === 'disciplina' ? await moderarDemo(comentario || '', 'avaliacao') : null;
+        gravar(CHAVE_LOCAIS, [{...a, criado_em: new Date().toISOString()}, ...avaliacoesLocais()].slice(0, 200));
+        concluir(!triagem ? 'ok' : triagem.moderacao === 'publicada' ? 'aprovada_ia' : 'em_analise', a, triagem?.motivo || null);
+      } finally { setEnviando(false); }
+      return;
+    }
     if (!contaDisponivel) {
       // Sem contas neste site: guarda no aparelho (aparece em Suas contribuições).
       const locais = avaliacoesLocais();

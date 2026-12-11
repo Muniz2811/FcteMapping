@@ -49,7 +49,7 @@ export function Disciplina() {
       )}
       {aba === 'Avaliações' && (
         <section className="cartao cartao--grande">
-          <header className="topo"><Milton tamanho={32} seguir={false} /><div className="topo-texto"><h2 className="t-h2">O que a turma diz</h2><p className="t-legenda">{D.turma.total} avaliações anônimas<span className="sep"> </span>{D.turma.periodos}</p></div></header>
+          <header className="topo"><Milton tamanho={32} seguir={false} ia /><div className="topo-texto"><h2 className="t-h2">O que a turma diz</h2><p className="t-legenda">{D.turma.total} avaliações anônimas<span className="sep"> </span>{D.turma.periodos}</p></div></header>
           <p className="t-pequeno forte">{D.turma.resumo}</p>
           <Barras itens={D.turma.barras.map((b) => [b.nome, b.valor * 5] as const)} />
           <div className="chips">{D.turma.pros.map((p) => <Etiqueta key={p} tom="sucesso">+ {p}</Etiqueta>)}{D.turma.contras.map((c) => <Etiqueta key={c} tom="alerta">− {c}</Etiqueta>)}</div>
@@ -60,7 +60,7 @@ export function Disciplina() {
 
       <section className="cartao cartao--grande qa">
         <p className="bolha-aluno">O que cai na prova 2?</p>
-        <div className="qa-resposta"><Milton tamanho={32} seguir={false} /><p className="t-pequeno forte">AVL, heaps e hash. Vale 35% da nota e costuma seguir as listas 4 e 5.</p></div>
+        <div className="qa-resposta"><Milton tamanho={32} seguir={false} ia /><p className="t-pequeno forte">AVL, heaps e hash. Vale 35% da nota e costuma seguir as listas 4 e 5.</p></div>
         <div className="chips"><Chip className="chip-contorno">Plano de ensino<span className="sep"> </span>p. 3</Chip><Chip className="chip-contorno">Listas 4 e 5</Chip></div>
       </section>
       <div className="espaco-flex" />

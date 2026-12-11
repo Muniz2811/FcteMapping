@@ -7,7 +7,8 @@ import {Botao, CaixaMilton, Milton} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
 import {irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
-import {contaDisponivel, resumoDe, type Resumo} from '../conta.ts';
+import {contaDisponivel, resumoDe, resumoIA, type Resumo, type ResumoIA} from '../conta.ts';
+import {MODO_DEMO} from '../demo.ts';
 import {idDaSala, lembrarSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
 
@@ -70,7 +71,7 @@ function SalaExemplo() {
       </div>
       {aba === 'Resumo' && (
         <section className="resumo-milton">
-          <header><Milton tamanho={32} seguir={false} /><span><strong>O que dizem da I-9</strong><small>Resumo de 38 avaliações e 14 fotos<span className="sep"> </span>hoje</small></span></header>
+          <header><Milton tamanho={32} seguir={false} ia /><span><strong>O que dizem da I-9</strong><small>Resumo de 38 avaliações e 14 fotos<span className="sep"> </span>hoje</small></span></header>
           <p>Clara e silenciosa, projetor bom. Tomadas só na parede do fundo. Fica cheia na terça de manhã.</p>
           <Barras itens={METRICAS} />
         </section>
@@ -111,6 +112,9 @@ function SalaReal({sala}: {sala: SalaAberta}) {
   const id = idDaSala(sala);
   const [resumo, setResumo] = useState<Resumo | null | undefined>(undefined);
   useEffect(() => { setResumo(undefined); void resumoDe('sala', id).then(setResumo).catch(() => setResumo(null)); }, [id]);
+  // "O que falam daqui" da IA (backend/moderacao.py), resumo dos comentários publicados.
+  const [falam, setFalam] = useState<ResumoIA | null>(null);
+  useEffect(() => { setFalam(null); void resumoIA('sala', id).then(setFalam); }, [id]);
   const fatos = [sala.andar, sala.area ? `${sala.area} m²` : ''].filter(Boolean).join(', ');
   const tem = resumo && resumo.total > 0 && resumo.nota !== null;
   const quando = resumo?.ultima ? new Date(resumo.ultima).toLocaleDateString('pt-BR', {day: 'numeric', month: 'short'}) : '';
@@ -123,11 +127,12 @@ function SalaReal({sala}: {sala: SalaAberta}) {
         {tem && <span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />{resumo!.nota!.toLocaleString('pt-BR')} <small>({resumo!.total})</small></span>}
       </header>
       <section className="resumo-milton">
-        <header><Milton tamanho={32} seguir={false} humor={resumo === undefined ? 'pensando' : 'neutro'} /><span>
+        <header><Milton tamanho={32} seguir={false} humor={resumo === undefined ? 'pensando' : 'neutro'} ia /><span>
           <strong>O que dizem {sala.nome.match(/^(sala|lab)/i) ? 'da' : 'de'} {sala.nome}</strong>
           <small>{resumo === undefined ? 'Vendo as avaliações…' : tem ? `${resumo!.total} ${resumo!.total === 1 ? 'avaliação' : 'avaliações'}, última em ${quando}` : 'Ninguém avaliou ainda'}</small>
         </span></header>
-        <p>{resumo === undefined ? '' : !contaDisponivel ? 'As avaliações ainda não estão ligadas neste site.'
+        <p>{resumo === undefined ? '' : !contaDisponivel && !MODO_DEMO ? 'As avaliações ainda não estão ligadas neste site.'
+          : tem && falam?.frase ? falam.frase
           : tem ? `Nota média ${resumo!.nota!.toLocaleString('pt-BR')} de 5. Eu mostro só o resumo; quem avaliou não aparece.`
           : 'Seja a primeira pessoa a contar como é essa sala: ar, projetor, tomadas, barulho.'}</p>
       </section>

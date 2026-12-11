@@ -18,6 +18,7 @@ import httpx
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from . import demo
 from .config import Settings
 from .consultas_rag import cabecalhos_integracao, fallback_g09_ativo
 
@@ -159,5 +160,11 @@ def registrar(app: FastAPI, settings: Settings, throttle, transport=None):
             raise HTTPException(413, 'O arquivo passa de 8 MB.')
         if not conteudo:
             raise HTTPException(422, 'O arquivo enviado está vazio.')
-        grade = await importar_grade(settings, conteudo, transport)
+        try:
+            grade = await importar_grade(settings, conteudo, transport)
+        except HTTPException as exc:
+            # Demonstração com o RAG fora do ar: o comprovante de exemplo do estudante fictício.
+            if demo.eh_demo(request) and exc.status_code >= 500:
+                return demo.grade_importada()
+            raise
         return {'grade': grade}

@@ -561,7 +561,7 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
 .as-bilhete-data strong { font:800 22px/1 var(--fonte-titulo); }
 .as-bilhete-data small { font:700 10px/1.3 var(--fonte-titulo); text-transform:uppercase; letter-spacing:.04em; }
 .as-bilhete figcaption { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
-.as-bilhete figcaption strong { font:700 13px/18px var(--fonte-titulo); }
+.as-bilhete figcaption strong { font:700 13px/18px var(--fonte); }
 .as-bilhete figcaption small { font-size:12px; color:var(--suave); }
 .as-bilhete-regua { position:relative; height:8px; border-radius:4px; background:var(--linha); overflow:hidden; }
 .as-bilhete-faixa { position:absolute; top:0; bottom:0; border-radius:4px; }
@@ -571,3 +571,16 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
   flex:none; height:36px; padding:0 12px; border-radius:16px; border:0; background:var(--tinta, #2b2118); color:var(--superficie, #fff);
   font:700 12px/36px var(--fonte); text-decoration:none; cursor:pointer;
 }
+
+/* (11/12) Bilhete do dia: detalhes em pedaços que não quebram no meio, separados por um ponto,
+   e com contraste de leitura (o cinza antigo ficava abaixo de 4,5:1 sobre o cartão). */
+.as-bilhete figcaption .as-bilhete-info { display:flex; flex-wrap:wrap; column-gap:6px; font:400 12px/17px var(--fonte);
+  color:color-mix(in srgb, var(--ch-texto, currentColor) 78%, transparent); }
+.as-bilhete-info span { white-space:nowrap; }
+.as-bilhete-info span + span::before { content:'·'; margin-right:6px; opacity:.6; }
+/* logo do cabeçalho do guia no tamanho dos botões ao lado (antes 52 px, pesava mais que tudo) */
+html:root .as-topo-av { width:40px !important; height:40px !important; }
+
+/* (11/12) Data do bilhete: o fundo amarelo é o mesmo nos dois temas, mas o texto usava --tinta,
+   que no escuro vira creme (branco sobre amarelo, ~1,3:1). Texto escuro fixo: ~10:1. */
+.as-bilhete-data { background:#f6e3a6; color:#3a2a1c; }

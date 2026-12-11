@@ -3,10 +3,11 @@
    agora?", estrelas, marcas, comentário), Entrar com Google (41:1777), Obrigado (41:1876).
    Rota: local/<predio>/<sala>[/avaliar]. Tudo público sai das views sem autor. */
 import {useEffect, useState} from 'react';
-import {Botao, BotaoRedondo, Milton} from '../../ui/componentes.tsx';
+import {Botao, BotaoRedondo, Milton, Rosto, notaParaRosto} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
 import {irPara, voltar} from '../navegacao.ts';
 import {contaDisponivel, detalhesDe, resumoDe, resumoIA, type AlvoTipo, type Recente, type Resumo, type ResumoIA} from '../conta.ts';
+import {MODO_DEMO} from '../demo.ts';
 import {idDaSala, type SalaAberta} from '../../shared/sala-aberta.ts';
 
 /* Marcas de cada tipo de lugar: as positivas aparecem em verde no resumo, as outras em laranja. */
@@ -51,14 +52,14 @@ export function AvaliarLugar({lugar, abrirAvaliar}: {lugar: SalaAberta; abrirAva
       </header>
 
       <section className="cartao cartao--grande resumo-local">
-        <header className="topo"><Milton tamanho={32} seguir={false} humor={resumo === undefined ? 'pensando' : 'neutro'} />
+        <header className="topo"><Milton tamanho={32} seguir={false} humor={resumo === undefined ? 'pensando' : 'neutro'} ia />
           <div className="topo-texto">
             <h2 className="t-h2">{resumo === undefined ? 'Vendo as avaliações…' : tem ? `Resumo de ${resumo!.total} ${resumo!.total === 1 ? 'avaliação' : 'avaliações'}` : 'Ninguém avaliou ainda'}</h2>
             <p className="t-legenda">{tem && resumo!.ultima ? `última ${quandoFoi(resumo!.ultima)}` : 'últimos 30 dias'}</p>
           </div>
         </header>
-        {tem && <div className="nota-linha"><Milton tamanho={36} seguir={false} humor={resumo!.nota! >= 4 ? 'feliz' : resumo!.nota! >= 2.5 ? 'neutro' : 'erro'} /><strong>{resumo!.nota! >= 4 ? 'Bom' : resumo!.nota! >= 2.5 ? 'Ok' : 'Ruim'}</strong><small>{resumo!.nota!.toLocaleString('pt-BR')} de 5</small></div>}
-        <p className="t-corpo">{!contaDisponivel ? 'O resumo de todo mundo ainda não está ligado neste site. Sua avaliação fica guardada no seu celular.'
+        {tem && <div className="nota-linha"><Rosto nota={notaParaRosto(resumo!.nota!)} tamanho={36} /><strong>{resumo!.nota! >= 4 ? 'Bom' : resumo!.nota! >= 2.5 ? 'Ok' : 'Ruim'}</strong><small>{resumo!.nota!.toLocaleString('pt-BR')} de 5</small></div>}
+        <p className="t-corpo">{!contaDisponivel && !MODO_DEMO ?'O resumo de todo mundo ainda não está ligado neste site. Sua avaliação fica guardada no seu celular.'
           : tem ? `Quem passou por aqui deu ${resumo!.nota!.toLocaleString('pt-BR')} de 5.${marcasPub[0] ? ` O mais citado: “${marcasPub[0].marca.toLowerCase()}”.` : ''}`
           : 'Seja a primeira pessoa a contar como está. Leva 5 segundos.'}</p>
         {falam?.frase && (

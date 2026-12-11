@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
+from . import demo
 from .ia import IA, IAError
 
 FUSO = ZoneInfo('America/Sao_Paulo')
@@ -126,6 +127,19 @@ def achar_na_planta(lido: PlacaIA, plantas: list[dict]) -> list[dict]:
 
 # ---------------------------------------------------------------- rotas
 
+async def exemplo_da_demo(request: Request, ia: IA, identidade) -> bool:
+    """Demonstração sem Gemini ou sem conta: a leitura de exemplo (backend/demo.py), sem gastar cota.
+    Com IA ligada e conta, a demonstração usa a leitura de verdade."""
+    if not demo.eh_demo(request):
+        return False
+    if not ia.ativa:
+        return True
+    try:
+        return not await identidade.usuario(request)
+    except HTTPException:
+        return True
+
+
 def registrar(app: FastAPI, ia: IA, identidade, throttle, preparar: Preparar, plantas: Callable[[], list[dict]] = list):
 
     async def foto_para_ia(request: Request, imagem: UploadFile, consentimento: bool) -> bytes:
@@ -139,6 +153,9 @@ def registrar(app: FastAPI, ia: IA, identidade, throttle, preparar: Preparar, pl
 
     @app.post('/api/eventos/ler-cartaz')
     async def ler_cartaz(request: Request, imagem: UploadFile = File(...), consentimento: bool = Form(False)):
+        if await exemplo_da_demo(request, ia, identidade):
+            await imagem.close()
+            return demo.cartaz()
         try:
             foto = await foto_para_ia(request, imagem, consentimento)
         finally:
@@ -155,6 +172,9 @@ def registrar(app: FastAPI, ia: IA, identidade, throttle, preparar: Preparar, pl
     async def onde_estou(request: Request, imagem: UploadFile = File(...), consentimento: bool = Form(False)):
         """Dentro do prédio o GPS não diz o andar: a placa da sala diz. A posição não vai para o servidor;
         só a foto (borrada), que é lida e descartada."""
+        if await exemplo_da_demo(request, ia, identidade):
+            await imagem.close()
+            return demo.placa(plantas())
         try:
             foto = await foto_para_ia(request, imagem, consentimento)
         finally:

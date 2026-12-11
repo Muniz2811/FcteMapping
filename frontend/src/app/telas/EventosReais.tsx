@@ -11,6 +11,7 @@ import {irPara, voltar} from '../navegacao.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
 import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
 import {CHAVE_ULTIMO_EVENTO, comConta, contaDisponivel, denunciarEvento, entrarEFazer, listarEventos, publicarEvento, situacaoDoEvento, useConta, type EventoPublico, type NovoEvento} from '../conta.ts';
+import {MODO_DEMO, publicarEventoDemo, situacaoDemo} from '../demo.ts';
 import type {EventoComSigaa} from '../eventos-sigaa.ts';
 import {EntrarGoogle} from '../avaliar.tsx';
 import {Cartaz} from './Eventos.tsx';
@@ -128,7 +129,7 @@ export function ListaReal() {
 
       {destaque && (
         <button type="button" className="evento-destaque" onClick={() => irPara(`eventos/${destaque.id}`)}>
-          <Milton tamanho={44} seguir={false} humor="feliz" />
+          <Milton tamanho={44} seguir={false} humor="feliz" ia />
           <span><small>Esse é a sua cara</small><strong>{destaque.titulo}</strong><span>{quando(destaque)}<span className="sep"> </span>{destaque.local}</span></span>
         </button>
       )}
@@ -152,7 +153,7 @@ export function ListaReal() {
         </div>
       )}
       {/* Publicar precisa de conta (Supabase); sem ela a lista mostra só os eventos do SIGAA. */}
-      {contaDisponivel && <button type="button" className="fab-publicar" onClick={() => irPara('eventos/cartaz')}><Icone nome="acoes/camera" tamanho={20} />Publicar cartaz</button>}
+      {(contaDisponivel || MODO_DEMO) && <button type="button" className="fab-publicar" onClick={() => irPara('eventos/cartaz')}><Icone nome="acoes/camera" tamanho={20} />Publicar cartaz</button>}
     </div>
   );
 }
@@ -259,11 +260,43 @@ export function DetalheReal({id}: {id: string}) {
 // A foto ajuda quem publica a conferir os dados e fica no aparelho. Só sai se a pessoa tocar em
 // "Ler com IA": vai borrada ao backend (/api/eventos/ler-cartaz), é lida e descartada.
 let fotoDoCartaz = '';
+/** O cartaz de exemplo da demonstração já chega lendo (a banca vê a IA trabalhar sem mais um toque). */
+let lerAoAbrir = false;
 /** Foto tirada fora da tela do cartaz (câmera da busca do mapa). */
 export function definirFotoDoCartaz(url: string) { if (fotoDoCartaz && fotoDoCartaz !== url) URL.revokeObjectURL(fotoDoCartaz); fotoDoCartaz = url; }
 
+/** (11/12) Demonstração: um cartaz desenhado na hora (o mesmo evento que a leitura de exemplo
+    devolve em backend/demo.py), para mostrar a IA lendo sem precisar de um cartaz de verdade. */
+async function cartazDeExemplo(): Promise<string> {
+  const c = document.createElement('canvas');
+  c.width = 600; c.height = 840;
+  const g = c.getContext('2d');
+  if (!g) return '';
+  g.fillStyle = '#1f3a5f'; g.fillRect(0, 0, 600, 840);
+  g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(560, 40, 150, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#f2c14e'; g.font = 'bold 30px sans-serif'; g.fillText('SEMANA DE', 48, 170);
+  g.fillText('ENGENHARIA DE SOFTWARE', 48, 210);
+  g.fillStyle = '#ffffff'; g.font = 'bold 50px sans-serif';
+  ['Oficina de', 'testes', 'automatizados'].forEach((t, i) => g.fillText(t, 48, 320 + i * 62));
+  const dia = new Date(Date.now() + 4 * 864e5).toLocaleDateString('pt-BR', {day: 'numeric', month: 'long'});
+  g.font = '32px sans-serif'; g.fillStyle = '#dbe7f5';
+  g.fillText(`${dia}, 14h às 17h`, 48, 560);
+  g.fillText('UED, Lab. de Software', 48, 606);
+  g.font = '24px sans-serif'; g.fillStyle = '#f2c14e';
+  g.fillText('Inscrições: even3.com.br/semana-software-fcte', 48, 760);
+  const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.9));
+  return blob ? URL.createObjectURL(blob) : '';
+}
+
 export function FotoCartazReal() {
   const arquivo = useRef<HTMLInputElement>(null);
+  const usarExemplo = async () => {
+    if (fotoDoCartaz) URL.revokeObjectURL(fotoDoCartaz);
+    fotoDoCartaz = await cartazDeExemplo();
+    gravar('fcte-rascunho-evento', null);   // formulário limpo: o que aparecer nele veio da leitura
+    lerAoAbrir = true;
+    irPara('eventos/confere', {substituir: true});
+  };
   return (
     <div className="camera">
       <BotaoRedondo icone="acoes/fechar" rotulo="Fechar" tamanho={36} className="camera-fechar" onClick={() => voltar('eventos')} />
@@ -272,6 +305,7 @@ export function FotoCartazReal() {
       <input ref={arquivo} type="file" accept="image/*" capture="environment" hidden
         onChange={(ev) => { const f = ev.target.files?.[0]; if (fotoDoCartaz) URL.revokeObjectURL(fotoDoCartaz); fotoDoCartaz = f ? URL.createObjectURL(f) : ''; irPara('eventos/confere', {substituir: true}); }} />
       <button type="button" className="obturador" aria-label="Tirar foto do cartaz" onClick={() => arquivo.current?.click()} />
+      {MODO_DEMO && <button type="button" className="link-acao camera-exemplo" onClick={() => void usarExemplo()}>Usar um cartaz de exemplo</button>}
       <button type="button" className="link-acao camera-sem-foto" onClick={() => { fotoDoCartaz = ''; irPara('eventos/confere', {substituir: true}); }}>Preencher sem foto</button>
     </div>
   );
@@ -295,7 +329,7 @@ export function ConfereReal() {
 
   const lerComIA = async () => {
     if (!fotoDoCartaz || lendo) return;
-    if (!usuario) { setAvisosIA(['Entre com Google para a IA ler o cartaz: a leitura usa a sua conta.']); return; }
+    if (!usuario && !MODO_DEMO) { setAvisosIA(['Entre com Google para a IA ler o cartaz: a leitura usa a sua conta.']); return; }
     setLendo(true); setAvisosIA([]);
     try {
       const corpo = new FormData();
@@ -312,6 +346,8 @@ export function ConfereReal() {
     finally { setLendo(false); }
   };
 
+  useEffect(() => { if (lerAoAbrir) { lerAoAbrir = false; void lerComIA(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const inicioIso = `${r.data}T${r.inicio || '00:00'}:00-03:00`;
   const fimIso = r.fim ? `${r.data}T${r.fim}:00-03:00` : null;
   const problemas = [
@@ -326,10 +362,11 @@ export function ConfereReal() {
 
   const publicar = async () => {
     if (problemas.length) return;
-    if (!usuario) { setLogin(true); return; }
+    if (!usuario && !MODO_DEMO) { setLogin(true); return; }
     setEnviando(true); setErroEnvio('');
     try {
-      const id = await publicarEvento(evento);
+      // Demonstração sem conta: nada é publicado de verdade; a triagem de exemplo mostra a moderação.
+      const id = !usuario && MODO_DEMO ? await publicarEventoDemo(evento) : await publicarEvento(evento);
       dispatchEvent(new CustomEvent('fcte-acao', {detail: 'evento'}));
       gravar(CHAVE_ULTIMO_EVENTO, {ok: true, ...evento, id});
       gravar(RASCUNHO, null);
@@ -368,7 +405,9 @@ export function ConfereReal() {
       {erroEnvio && <p className="t-legenda erro-envio" role="alert">{erroEnvio}</p>}
       <div className="fluxo-rodape">
         <div className="botoes-dupla"><Botao disabled={problemas.length > 0 || enviando} onClick={() => void publicar()}>{enviando ? 'Publicando…' : 'Publicar'}</Botao><Botao tipo="secundario" onClick={() => irPara('eventos/cartaz', {substituir: true})}>Outra foto</Botao></div>
-        <p className="t-legenda centro">Para publicar, entre com Google. Seu e-mail não aparece.</p>
+        {!usuario && (MODO_DEMO
+          ? <p className="t-legenda centro">Na demonstração, a IA faz a triagem e nada é publicado de verdade.</p>
+          : <p className="t-legenda centro">Para publicar, entre com Google. Seu e-mail não aparece.</p>)}
       </div>
       <EntrarGoogle aberta={login} aoFechar={() => setLogin(false)} aoEntrar={() => void entrarEFazer({tipo: 'evento', evento, depois: 'eventos/publicado'})} />
     </div>
@@ -383,6 +422,7 @@ export function PublicadoReal() {
   const [situacao, setSituacao] = useState<{moderacao: string; motivo: string | null} | null | undefined>(undefined);
   useEffect(() => {
     if (!ultimo?.ok || !ultimo.id) { setSituacao(null); return; }
+    if (ultimo.id.startsWith('demo-')) { setSituacao(situacaoDemo(ultimo.id)); return; }
     let vivo = true, tentativas = 0;
     const ver = () => void situacaoDoEvento(ultimo.id!).then((s) => {
       if (!vivo) return;
@@ -402,6 +442,24 @@ export function PublicadoReal() {
     );
   }
   const pendente = situacao?.moderacao === 'pendente';
+  const demo = Boolean(ultimo?.id?.startsWith('demo-'));
+  if (demo && situacao !== undefined) {
+    return (
+      <div className="pagina publicado">
+        <Milton tamanho={96} humor={pendente ? 'neutro' : 'feliz'} />
+        <h1 className="publicado-titulo">{pendente ? 'A IA segurou para revisão' : 'A IA aprovou'}</h1>
+        <p className="publicado-texto">{pendente
+          ? `A triagem automática achou algo para alguém da equipe conferir${situacao?.motivo ? ` (${situacao.motivo})` : ''}. Num app com conta, o evento só aparece depois disso.`
+          : `${ultimo?.titulo || 'O evento'} passou na triagem automática (regras e IA). Num app com conta, ele já apareceria em Eventos${ultimo?.temas[0] ? ` e eu avisaria quem curte ${ultimo.temas[0].toLowerCase()}` : ''}.`}</p>
+        <p className="t-legenda centro">Demonstração: nada foi publicado de verdade.</p>
+        <div className="espaco-flex" />
+        <div className="botoes-dupla">
+          <Botao onClick={() => irPara('eventos', {substituir: true})}>Voltar a Eventos</Botao>
+          <Botao tipo="secundario" onClick={() => irPara('eventos/cartaz', {substituir: true})}>Ler outro cartaz</Botao>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="pagina publicado">
       <Milton tamanho={96} humor={situacao === undefined ? 'pensando' : pendente ? 'neutro' : 'feliz'} />

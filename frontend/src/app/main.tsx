@@ -20,7 +20,8 @@ import {iniciarGatilhos} from './gatilhos.ts';
 import {instalarMissoes} from './missoes_uso.ts';
 import {ehAvaliarAgora} from './telas/AvaliarAgora.tsx';
 import {Ilha} from './ilha/Ilha.tsx';
-import {MODO_DEMO, desligarDemo, ligarDemo} from './demo.ts';
+// (11/12) sem faixa no topo: o modo demonstração se desliga pela chave no Perfil
+import {ligarDemo} from './demo.ts';
 import {Carregando} from '../ui/Carregando.tsx';
 import {Pacotinho} from './telas/preguica.ts';
 
@@ -111,12 +112,6 @@ function App() {
       {!SEM_BARRA.test(tela) && <Ilha />}
       {!SEM_BARRA.test(tela) && <BarraAbas aba={chat ? 'milton' : aba} humor={humor} conversa={chat} />}
       <AvisoOffline />
-      {MODO_DEMO && !SEM_BARRA.test(tela) && (
-        <div className="faixa-demo" role="status">
-          <span><strong>Demonstração</strong><span className="sep"> </span>dados fictícios</span>
-          <button type="button" onClick={desligarDemo}>Sair</button>
-        </div>
-      )}
     </>
   );
 }

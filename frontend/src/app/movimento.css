@@ -127,7 +127,7 @@ html[data-vt=voltar]::view-transition-new(tela) { animation-name:vt-vem-esq; ani
    O que acabou de ser escolhido dá um pulinho (opções, rostos, chips, "Vou", cartas, estrelas). */
 :where(.opcao--ativa, .rostos button.ativo, .chip--ativo, .grade-tiles [aria-checked="true"], .lista-opcoes [aria-checked="true"],
   .grupo-lista [aria-checked="true"], button[aria-pressed="true"]:not(.aba)) { animation:escolhe-pop .38s var(--mola); }
-.rostos button.ativo .milton { animation:rosto-pula .5s var(--mola); }
+.rostos button.ativo .rosto { animation:rosto-pula .5s var(--mola); }
 .estrelas--editar .icone:not(.apagada) { animation:estrela-acende .36s var(--mola) both; }
 .estrelas--editar button:nth-child(2) .icone:not(.apagada) { animation-delay:.03s; }
 .estrelas--editar button:nth-child(3) .icone:not(.apagada) { animation-delay:.06s; }

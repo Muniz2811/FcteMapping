@@ -23,6 +23,21 @@ export const MODO_DEMO = (() => {
 
 if (typeof document !== 'undefined') document.documentElement.toggleAttribute('data-demo', MODO_DEMO);
 
+/* (11/12) Com a demonstração ligada, toda chamada à API deste servidor leva `X-Kampi-Demo: 1`.
+   O backend (backend/demo.py) tenta o serviço de verdade (RUmo, RAG do Grupo 09, Gemini) e, se ele
+   não responder, devolve a resposta de exemplo. Sem o cabeçalho, o servidor nunca inventa nada. */
+if (MODO_DEMO && typeof window !== 'undefined' && !(window as {__kampiDemo?: boolean}).__kampiDemo) {
+  (window as {__kampiDemo?: boolean}).__kampiDemo = true;
+  const original = window.fetch.bind(window);
+  window.fetch = (entrada: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(entrada instanceof Request ? entrada.url : String(entrada), location.href);
+    if (url.origin !== location.origin || !/^\/(api\/|perguntar)/.test(url.pathname)) return original(entrada, init);
+    const headers = new Headers(init?.headers || (entrada instanceof Request ? entrada.headers : undefined));
+    headers.set('X-Kampi-Demo', '1');
+    return original(entrada, {...init, headers});
+  };
+}
+
 const aula = (id: string, nome: string, codigo: string, dias: number[], inicio: string, fim: string, predio: string, sala: string, local: string): AulaGrade =>
   ({id, nome, codigo, dias, inicio, fim, predio, sala, local, turma: 'Turma 01'});
 
@@ -92,8 +107,25 @@ function faltasDemo(): RegistroFaltas {
   return r;
 }
 
+/** Avaliações que o estudante fictício já fez (aparecem em "Suas contribuições"). */
+function avaliacoesDemo() {
+  const dia = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
+  return [
+    {alvo_tipo: 'ru', alvo_id: 'ru', nota: 5, marcas: ['Comida boa', 'Fila rápida'], comentario: 'Strogonoff de grão de bico muito bom.', criado_em: dia(1)},
+    {alvo_tipo: 'sala', alvo_id: 'uac/T-001', nota: 4, marcas: ['Ar funcionando', 'Projetor ok'], comentario: null, criado_em: dia(2)},
+    {alvo_tipo: 'local', alvo_id: 'uac/T-005', nota: 5, marcas: ['Tranquilo', 'Muitas tomadas'], comentario: 'Ótima pra estudar depois do almoço.', criado_em: dia(4)},
+  ];
+}
+
+/** Evento que o estudante marcou "vou" (lembrete e "O que eu sei de você"). */
+function vouDemo() {
+  const e = eventosDemo()[0];
+  return [{id: e.id, titulo: e.titulo, fim: e.fim}];
+}
+
 /** Chaves que o modo grava (o que estava nelas antes é guardado para devolver depois). */
-const CHAVES_DEMO = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.publico, CHAVES.boasVindas, CHAVES.ruPerguntado, CHAVES.eventosPerguntado, CHAVES.eventosVou, CHAVES.pet, CHAVE_GRADE, CHAVE_FALTAS, CHAVE_FLUXO];
+const CHAVES_DEMO = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.publico, CHAVES.boasVindas, CHAVES.ruPerguntado, CHAVES.eventosPerguntado, CHAVES.eventosVou, CHAVES.pet, CHAVE_GRADE, CHAVE_FALTAS, CHAVE_FLUXO,
+  'fcte-avaliacoes-locais', 'fcte-eventos-vou-lista', CHAVE_PROTOTIPO];
 
 /** Grava o estudante fictício sem recarregar (a apresentação liga antes de abrir o app). */
 export function prepararDemo(): void {
@@ -112,7 +144,12 @@ export function prepararDemo(): void {
   gravar(CHAVE_FALTAS, faltasDemo());
   gravar(CHAVE_FLUXO, FLUXO_DEMO);
   gravar(CHAVES.eventosVou, ['demo-ev-robotica']);
-  try { localStorage.setItem(CHAVE_DEMO, '1'); localStorage.setItem(CHAVE_PROTOTIPO, '1'); } catch { /* ok */ }
+  gravar('fcte-eventos-vou-lista', vouDemo());
+  gravar('fcte-avaliacoes-locais', avaliacoesDemo());
+  // (11/12) A demonstração usa as telas de verdade, com os dados acima e as respostas de exemplo do
+  // backend (backend/demo.py). O protótipo antigo (dados fixos de dados.ts) fica desligado: ele
+  // mostrava outro "Hackathon hoje" e telas de exemplo que contradiziam a demonstração.
+  try { localStorage.setItem(CHAVE_DEMO, '1'); localStorage.removeItem(CHAVE_PROTOTIPO); } catch { /* ok */ }
 }
 
 export function ligarDemo(irPara = '/'): void {
@@ -129,10 +166,33 @@ export function desligarDemo(): void {
     }
     localStorage.removeItem(CHAVE_ANTES);
     localStorage.removeItem(CHAVE_DEMO);
-    localStorage.removeItem(CHAVE_PROTOTIPO);
   } catch { /* ok */ }
   location.href = '/?prototipo=0';
 }
+
+/* ---------- moderação na demonstração (sem conta e sem gravar nada no banco) ---------- */
+
+export interface TriagemDemo {moderacao: 'publicada' | 'pendente'; motivo: string | null}
+const CHAVE_TRIAGENS = 'fcte-demo-triagens';
+
+/** Triagem do texto pelas regras de verdade do backend e pelo verificador de exemplo (POST /api/demo/moderar). */
+export async function moderarDemo(texto: string, tipo: 'avaliacao' | 'evento'): Promise<TriagemDemo> {
+  try {
+    const r = await fetch('/api/demo/moderar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({texto: texto.slice(0, 1200), tipo})});
+    if (r.ok) return await r.json() as TriagemDemo;
+  } catch { /* sem servidor: publica, como a regra sem IA */ }
+  return {moderacao: 'publicada', motivo: null};
+}
+
+/** "Publica" o evento só neste aparelho: a triagem decide e a tela Publicado mostra o resultado. */
+export async function publicarEventoDemo(e: {titulo: string; local: string; inscricao_url: string | null}): Promise<string> {
+  const triagem = await moderarDemo(`${e.titulo}\nLocal: ${e.local}\nLink: ${e.inscricao_url || ''}`, 'evento');
+  const id = `demo-${Date.now().toString(36)}`;
+  gravar(CHAVE_TRIAGENS, {...ler<Record<string, TriagemDemo>>(CHAVE_TRIAGENS, {}), [id]: triagem});
+  return id;
+}
+
+export const situacaoDemo = (id: string): TriagemDemo | null => ler<Record<string, TriagemDemo>>(CHAVE_TRIAGENS, {})[id] || null;
 
 /* ---------- notas de exemplo para as fichas de prédio e sala ---------- */
 

@@ -13,6 +13,7 @@ import {PROTOTIPO} from '../prototipo.ts';
 import {CHAVES, useGuardado} from '../armazem.ts';
 import {NOTA_DO_ROSTO, useEnviarAvaliacao} from '../avaliar.tsx';
 import {contaDisponivel} from '../conta.ts';
+import {MODO_DEMO} from '../demo.ts';
 import {CapaTema, ConfereReal, DetalheReal, FotoCartazReal, InteressesReal, ListaReal, PublicadoReal} from './EventosReais.tsx';
 import {useGuia} from '../../pets/usarGuia.ts';
 
@@ -68,7 +69,7 @@ function Lista() {
         {['Para você', 'Hoje', 'Semana', 'Editais'].map((f) => <Chip key={f} className="chip-contorno chip-filtro" ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}
       </div>
       <button type="button" className="evento-destaque" onClick={() => irPara(`eventos/${destaque.id}`)}>
-        <Milton tamanho={44} seguir={false} humor="feliz" />
+        <Milton tamanho={44} seguir={false} humor="feliz" ia />
         <span><small>Esse é a sua cara</small><strong>{destaque.titulo}</strong><span>{destaque.linha}</span></span>
       </button>
       <ul className="lista-eventos">
@@ -191,8 +192,9 @@ function Publicado() {
 
 export function Eventos({tela}: {tela: string}) {
   const sub = tela.split('/')[1] || '';
-  // Com o Supabase configurado, tudo é real (lista, detalhe, publicar, denunciar).
-  if (contaDisponivel) {
+  // Com o Supabase configurado, tudo é real (lista, detalhe, publicar, denunciar). Na demonstração
+  // também: a leitura do cartaz e a triagem vêm do backend de exemplo, sem conta e sem gravar nada.
+  if (contaDisponivel || MODO_DEMO) {
     if (sub === 'interesses') return <InteressesReal />;
     if (sub === 'cartaz') return <FotoCartazReal />;
     if (sub === 'confere') return <ConfereReal />;

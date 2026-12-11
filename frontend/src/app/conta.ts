@@ -244,7 +244,10 @@ const CHAVE_PENDENTE = 'fcte-pendente';
 
 /** Opções do fetch com o token da conta (rotas do backend que gastam IA ou gravam exigem login). */
 export async function comConta(init: RequestInit = {}): Promise<RequestInit> {
-  const t = (await (await obterCliente()).auth.getSession()).data.session?.access_token;
+  // Sem Supabase configurado não há sessão: o pedido segue sem token (antes, obterCliente lançava
+  // e a leitura do cartaz/placa nem saía, mesmo onde o backend aceita sem conta, como na demonstração).
+  if (!contaDisponivel) return init;
+  const t = await obterCliente().then((c) => c.auth.getSession()).then((s) => s.data.session?.access_token).catch(() => undefined);
   if (!t) return init;
   const headers = new Headers(init.headers);
   headers.set('Authorization', `Bearer ${t}`);

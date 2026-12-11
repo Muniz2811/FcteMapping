@@ -22,7 +22,7 @@
   border-radius:24px; box-shadow:none; font:400 14px/20px var(--fonte);
 }
 .as-fala { background:var(--cor-fundo-sutil); }
-.as-selo { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:600 12px/16px var(--fonte-titulo); }
+.as-selo { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:600 12px/16px var(--fonte); }
 .as-parte.grupo04 .as-selo { background:color-mix(in srgb, var(--aba-ru) 18%, var(--cor-fundo-superficie)); color:var(--cor-texto-primario); }
 .as-sub, .as-fontes, .as-fontes a, .as-estado { color:var(--cor-texto-secundario); }
 .as-fontes { font:400 12px/16px var(--fonte); }
@@ -62,14 +62,14 @@
 .as-sem-ia { display:grid; gap:10px; padding:13px; border-radius:24px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
 .as-sem-ia > p { margin:0; font:400 14px/20px var(--fonte); color:var(--cor-texto-primario); }
 .as-ainda { display:grid; gap:4px; padding:10px 12px; border-radius:20px; background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
-.as-ainda strong { font:600 13px/20px var(--fonte-titulo); }
+.as-ainda strong { font:600 13px/20px var(--fonte); }
 .as-ainda span { font:400 13px/18px var(--fonte); }
 .as-sem-ia-acoes { display:flex; flex-wrap:wrap; gap:8px; }
 .as-sem-ia-acoes > * { padding:8px 14px; border-radius:999px; border:0; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:400 14px/20px var(--fonte); text-decoration:none; cursor:pointer; }
 
 /* escolher a partida/andar (no lugar do <select> nativo) */
 .as-escolher { display:grid; gap:8px; }
-.as-escolher-titulo { font:600 12px/18px var(--fonte-titulo); color:var(--cor-texto-secundario); }
+.as-escolher-titulo { font:600 12px/18px var(--fonte); color:var(--cor-texto-secundario); }
 .as-escolher-busca { width:100%; padding:10px 12px; border-radius:16px; border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-pagina); color:var(--cor-texto-primario); font:400 15px/20px var(--fonte); }
 .as-escolher-lista { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
 .as-escolher-lista button { width:100%; text-align:left; padding:8px 12px; border-radius:16px; border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:400 14px/19px var(--fonte); cursor:pointer; }

@@ -26,7 +26,7 @@ body.maquete .cp-top, body.maquete .cp-fabs, body.maquete #painel, body.maquete 
 .maq-plaq--parada { --luz:#fffaf0; --sombra:var(--p-inativo-sombra, #d9cfc2); flex-direction:row; align-items:center; gap:6px; min-width:0; padding:6px 9px; rotate:0deg; }
 .maq-plaq--parada > span { display:flex; flex-direction:column; }
 .maq-hora { font:700 10px/1.2 var(--fonte-titulo); letter-spacing:.03em; opacity:.7; font-variant-numeric:tabular-nums; }
-.maq-plaq strong { font:700 12px/16px var(--fonte-titulo); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.maq-plaq strong { font:700 12px/16px var(--fonte); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .maq-plaq small { font-size:11px; line-height:14px; opacity:.75; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 /* haste e sombra no chão */
 .maq-haste { --alto:calc(22px + var(--pilha, 0) * 36px); width:2px; height:var(--alto); translate:-1px calc(-1 * var(--alto)); background:#2b2118; opacity:.45; border-radius:1px; animation:maq-cresce .45s var(--curva) both; animation-delay:calc(var(--i, 0) * 110ms); transform-origin:50% 100%; }

@@ -109,7 +109,7 @@ function CartaoDoMilton() {
   const fechar = () => { dispensarCartao(cartao.chave_dispensa); setCartao(null); };
   return (
     <section className="sugestao-milton entra" aria-label={`Recado ${guia.do}`}>
-      <div className="dica"><Milton tamanho={28} seguir={false} /><p><strong>{cartao.titulo}</strong><br />{recadoCurto(cartao.mensagem)}</p></div>
+      <div className="dica"><Milton tamanho={28} seguir={false} ia /><p><strong>{cartao.titulo}</strong><br />{recadoCurto(cartao.mensagem)}</p></div>
       {fonteCurta(cartao) && <p className="fonte tecnico">{`Fonte: ${fonteCurta(cartao)}`}</p>}
       <div className="botoes-linha">
         {tela && cartao.acao_sugerida && <Botao onClick={() => irPara(tela)}>{cartao.acao_sugerida.rotulo}</Botao>}
@@ -131,7 +131,7 @@ function Inicio() {
   return (
     <div className="pagina">
       <header className="topo">
-        <Milton tamanho={40} humor="feliz" />
+        <Milton tamanho={40} humor="feliz" ia />
         <div className="topo-texto"><h1>{saudacao()}</h1><p>Separei umas coisinhas pra você 😉</p></div>
         <BotaoRedondo icone="acoes/passo-a-passo" rotulo="Ver a conversa" tamanho={40} onClick={abrirConversa} />
       </header>

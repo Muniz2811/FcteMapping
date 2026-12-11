@@ -18,6 +18,7 @@ import {CHAVE_GRADE, DIAS_LONGOS, proximaAula, textoFalta, type AulaGrade} from 
 import {abrirNoMapa, irPara} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
 import {comConta, contaDisponivel, entrarComGoogle, listarEventos, resumoDe, useConta, type Resumo} from '../conta.ts';
+import {MODO_DEMO} from '../demo.ts';
 import {cardapioAgora} from '../../shared/cardapio.ts';
 import {idDaSala, lembrarSala, salaDoDetalhe, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {tipoDoLugar} from './AvaliarLugar.tsx';
@@ -25,6 +26,7 @@ import {MANOBRA} from '../../shared/manobra.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {guia} from '../../pets/guia.ts';
 import {cartaoProativo, dispensarCartao, semCitacoes, telaDaAcao} from '../proativo.ts';
+import {HojeAgora} from './HojeAgora.tsx';
 
 const el = (id: string) => document.getElementById(id);
 
@@ -157,6 +159,9 @@ function useRecomendacao(): Recomendacao {
         }
       }
       opcoes.unshift(...livres);
+      // Na demonstração o recado proativo vem primeiro: é ele que mostra o guia puxando assunto sozinho.
+      const iCartao = MODO_DEMO && cartao ? opcoes.findIndex((o) => o.chave === cartao.chave_dispensa) : -1;
+      if (iCartao > 0) opcoes.unshift(...opcoes.splice(iCartao, 1));
       // dicas do que o app faz e o que falta personalizar entram no rodízio junto
       {
         if (!ler<{feito?: boolean} | null>(CHAVES.ru, null)?.feito) opcoes.push({rotulo, titulo: 'Monte seu prato do RU', texto: 'Aviso quando o cardápio for a sua cara.', ir: {rotulo: 'Montar meu prato', tela: 'ru/entrevista'}});
@@ -206,7 +211,8 @@ function MiltonRecados() {
   const oi = h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
 
   const recados: Recado[] = [];
-  const prox = proximaAula(grade, agora);
+  // (11/12) Com grade, a aula já está em "Seu dia agora" (HojeAgora, logo acima): não repete aqui.
+  const prox = grade.length ? null : proximaAula(grade, agora);
   if (prox?.hoje && prox.faltaMin <= 180) {
     const {aula} = prox;
     recados.push({
@@ -415,7 +421,7 @@ function NavegacaoAtiva() {
         <span><strong>{metros || 'Agora'}</strong><small>{texto}</small></span>
       </div>
       <button type="button" className="nav-falar" onClick={() => irPara('milton/ouvindo')}>
-        <Milton tamanho={40} humor="ouvindo" seguir={false} />
+        <Milton tamanho={40} humor="ouvindo" seguir={false} ia />
         <span><strong>Pode falar</strong><small>“Tem banheiro no caminho?”</small></span>
       </button>
       {centralizar && (
@@ -485,7 +491,7 @@ function CameraBusca() {
   const [avisoPlaca, setAvisoPlaca] = useState('');
   const fecharFolha = () => { URL.revokeObjectURL(foto); setFoto(''); setCandidatos(null); setAvisoPlaca(''); };
   const lerPlaca = async () => {
-    if (!usuario) { setAvisoPlaca('Entre com Google no Perfil para eu ler a placa: a leitura usa a sua conta.'); return; }
+    if (!usuario && !MODO_DEMO) { setAvisoPlaca('Entre com Google no Perfil para eu ler a placa: a leitura usa a sua conta.'); return; }
     setLendo(true); setAvisoPlaca('');
     try {
       const corpo = new FormData();
@@ -529,7 +535,7 @@ function CameraBusca() {
       <input ref={entrada} type="file" accept="image/*" capture="environment" hidden
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setTipo(palpiteDaFoto()); setFoto(URL.createObjectURL(f)); }} />
       <Folha aberta={Boolean(foto)} aoFechar={fecharFolha} rotulo="O que é essa foto?">
-        <header className="topo"><Milton tamanho={40} humor="pensando" seguir={false} /><div className="topo-texto"><h2 className="t-h1">O que é essa foto?</h2><p>Acho que é {OPCOES.find((o) => o.id === tipo)!.titulo.toLowerCase()}. Confere?</p></div></header>
+        <header className="topo"><Milton tamanho={40} humor="pensando" seguir={false} ia /><div className="topo-texto"><h2 className="t-h1">O que é essa foto?</h2><p>Acho que é {OPCOES.find((o) => o.id === tipo)!.titulo.toLowerCase()}. Confere?</p></div></header>
         {foto && <img className="foto-previa" src={foto} alt="Foto tirada agora" />}
         <div className="lista-opcoes" role="radiogroup" aria-label="Tipo da foto">
           {OPCOES.map((o) => (
@@ -613,9 +619,13 @@ function BotaoFalarFoto() {
 export function MapaExtras({ativo}: {ativo: boolean}) {
   const sala = useSalaAberta();
   const navegando = useNavegando();
+  const [linhasDoDia, setLinhasDoDia] = useState<number | null>(null);
   return (
     <>
-      <Portal id="inicio-extra"><MiltonRecados /></Portal>
+      {/* (11/12) No mapa, a recomendação é "Seu dia agora". O recado do guia que ficava passando
+          só aparece quando não há nada do dia para mostrar (sem grade, à noite): é ele que
+          convida a contar a grade, montar o prato do RU, instalar o app. */}
+      <Portal id="inicio-extra"><HojeAgora aoMudar={folhaMudou} aoContar={setLinhasDoDia} />{linhasDoDia === 0 && <MiltonRecados />}</Portal>
       {PROTOTIPO && <Portal id="hoje-extra"><EventoDoDia /></Portal>}
       {sala && <Portal id="detalhe-extra"><DetalheExtra key={idDaSala(sala)} sala={sala} /></Portal>}
       {navegando && <Portal id="nav-extra"><NavegacaoAtiva /></Portal>}

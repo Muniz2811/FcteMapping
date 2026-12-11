@@ -33,7 +33,7 @@ from .navegacao import pedido_navegacao, navegacao_pelo_mapa
 from .transporte import eh_transporte, iniciar_consulta
 from .conversa import conversa_prioritaria, FONTES_ACOLHIMENTO
 from .guia import GuiaId, com_guia, nome_do_guia
-from . import persona
+from . import demo, persona
 
 log = logging.getLogger('coleta.assistente')
 FUSO = ZoneInfo('America/Sao_Paulo')
@@ -672,6 +672,11 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
         if pedido_navegacao(pergunta_espacial) and 'transporte' not in rotas:
             # O roteador LLM pode reescrever "mais perto"; preserve a intenção original.
             rotas['grupo09'] = pergunta_espacial
+        if not rotas and not conversa and demo.eh_demo(request):
+            exemplo = demo.parte_sem_rota(pergunta)
+            if exemplo:
+                return {'partes': [exemplo], 'milton': fala_do_milton([exemplo]), 'roteamento': roteamento, 'llm': llm.ativo,
+                        'request_id': request_id, 'demonstracao': True, 'tempo_ms': int((time.monotonic() - inicio) * 1000)}
         if not rotas:
             return {'partes': [{'grupo': 'assistente', 'rotulo': ROTULOS['assistente'],
                                 'resposta': com_guia(conversa or (APRESENTACAO if CUMPRIMENTO.match(normalizar(pergunta)) else
@@ -706,6 +711,9 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
                 log.warning('Consulta %s: %s falhou (%s)', request_id, grupo, type(parte).__name__)
                 parte = indisponivel(grupo, 'Não foi possível consultar este serviço. As outras partes continuam disponíveis.', 503)
             parte = {'acoes': [], 'alertas': []} | parte
+            if parte.get('status') == 'unavailable' and demo.eh_demo(request):
+                # Demonstração: o serviço do grupo está fora; entra a resposta da base de exemplo.
+                parte = demo.parte_chat(grupo, rotas[grupo]) or parte
             if grupo == 'grupo04' and re.search(CARDAPIO, normalizar(rotas[grupo])):
                 # Cardápio: a tela /ru desenha a refeição no prato; o texto continua sendo o do RUmo.
                 if prato:
@@ -724,6 +732,9 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
         throttle(request, 'chat')
         # A grade do dia é dado da pessoa: só vai à IA paga (ia.py), nunca ao LLM ":free" do chat.
         if not ia.ativa:
+            fala = demo.fala_do_dia(entrada.dia.model_dump(), nome_do_guia(entrada.guia)) if demo.eh_demo(request) else None
+            if fala and fala_confere(fala, entrada.dia):
+                return {'fala': com_guia(fala, entrada.guia), 'demonstracao': True}
             return JSONResponse(None, status_code=204)
         nome = nome_do_guia(entrada.guia)
         try:

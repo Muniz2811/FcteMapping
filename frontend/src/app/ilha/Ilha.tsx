@@ -199,7 +199,54 @@ function SalasAgora({data, minuto}: {data: string; minuto: number}) {
   );
 }
 
+/** (11/12) Celular: a ilha fechada fica no topo, ao lado do cartão do tempo (#hoje-cartao).
+    Devolve a posição (vira --ilha-topo / --ilha-esq) ou null quando não há chip à vista. */
+/** O cartão do tempo visível: #hoje-cartao (tempo de hoje no canto do mapa); o chip antigo é reserva. */
+function alvoDoTempo(): HTMLElement | null {
+  for (const id of ['hoje-cartao', 'clima-chip']) {
+    const e = document.getElementById(id);
+    if (e && e.getBoundingClientRect().width > 0) return e;
+  }
+  return null;
+}
+
+function usarLugarNoTopo(): {topo: number; esq: number} | null {
+  const [lugar, setLugar] = useState<{topo: number; esq: number} | null>(null);
+  useEffect(() => {
+    let quadro = 0;
+    const medir = () => {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(() => {
+        const chip = alvoDoTempo();
+        const r = chip?.getBoundingClientRect();
+        const ok = Boolean(r && r.width > 0 && r.top < innerHeight / 3 && innerWidth < 900);
+        const novo = ok ? {topo: Math.round(r!.top), esq: Math.round(r!.right + 8)} : null;
+        setLugar((v) => (v?.topo === novo?.topo && v?.esq === novo?.esq ? v : novo));
+      });
+    };
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(document.body);
+    const chip = alvoDoTempo();
+    if (chip) obs.observe(chip);
+    addEventListener('resize', medir);
+    // o cartão do tempo entra com animação (transform não dispara o ResizeObserver) e a fonte
+    // muda a largura dele ao carregar: mede de novo no fim de cada animação e com as fontes prontas
+    addEventListener('animationend', medir, true);
+    void document.fonts?.ready.then(medir);
+    // trocar de tela muda as classes do body (app-tela-aberta): ao voltar ao mapa, mede de novo
+    const mut = new MutationObserver(medir);
+    mut.observe(document.body, {attributes: true, attributeFilter: ['class', 'data-mapa-encoberto']});
+    // o chip nasce junto com o mapa: confere de novo enquanto a página termina de montar
+    const t = [400, 1500, 4000].map((ms) => setTimeout(() => { const c = alvoDoTempo(); if (c) obs.observe(c); medir(); }, ms));
+    return () => { obs.disconnect(); mut.disconnect(); removeEventListener('resize', medir); removeEventListener('animationend', medir, true); t.forEach(clearTimeout); cancelAnimationFrame(quadro); };
+  }, []);
+  return lugar;
+}
+
 export function Ilha() {
+  const lugar = usarLugarNoTopo();
+  const noTopo = lugar !== null;
   const agora = usarAgora();
   const fixado = usarFixado();
   usarDiaAutomatico(fixado, agora);
@@ -270,7 +317,7 @@ export function Ilha() {
   const [, mes, dia] = plano.data.split('-');
 
   return (
-    <div className={`ilha ilha--${estado.fase}${aberta ? ' ilha--aberta' : ''}${maquete ? ' ilha--maquete' : ''}${chegando ? ' ilha--chegando' : ''}`} data-oculta={oculta || undefined}>
+    <div style={lugar ? {'--ilha-topo': `${lugar.topo}px`, '--ilha-esq': `${lugar.esq}px`} as React.CSSProperties : undefined} className={`ilha ilha--${estado.fase}${noTopo ? ' ilha--no-topo' : ''}${aberta ? ' ilha--aberta' : ''}${maquete ? ' ilha--maquete' : ''}${chegando ? ' ilha--chegando' : ''}`} data-oculta={oculta || undefined}>
       <div className="ilha-corpo">
         {aberta ? (
           <div className="ilha-painel" role="dialog" aria-label="Seu dia">

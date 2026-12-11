@@ -6,7 +6,7 @@
 import type {Mapa3D, TrechoRota} from './cena.ts';
 import {alturaEm} from './relevo.ts';
 import {paraLocal} from './geo.ts';
-import type {Alvo, Linha, ResultadoRota, Rota} from '../campus/rotas.ts';
+import {dentroDe, type Alvo, type Linha, type ResultadoRota, type Rota} from '../campus/rotas.ts';
 import {entenderFrase, lerHashRota, montarHashRota} from '../campus/rotavista.ts';
 import {criarGpsCampus} from '../campus/gps.ts';
 import {registrarNavegacaoChat} from '../campus/navegacao_chat.ts';
@@ -113,7 +113,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   const ajustarInicio = () => {
     if ($('v-inicio').hidden || document.body.classList.contains('app-tela-aberta') || $('painel').classList.contains('arrastando')) return;
     const alt = $('painel').dataset.altura;
-    const vazio = !document.querySelector('#v-inicio .milton-cartao, #v-inicio .ru-cartao, #v-inicio .proxima-aula');
+    const vazio = !document.querySelector('#v-inicio .milton-cartao, #v-inicio .ru-cartao, #v-inicio .proxima-aula, #v-inicio .hoje-agora');
     document.body.classList.toggle('folha-vazia', vazio);
     if (alt === 'baixo' || (vazio && alt === 'meio')) altura('baixo');
   };
@@ -433,8 +433,8 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
         if (!a || !b) return null;
         const r = await pedirRota(a.alvo, b.alvo, false);
         if (!r || 'erro' in r || !r.linhas?.length) return null;
-        const {trechos, pontos} = trechosDa(r);
-        return {trechos, pontos, minutos: Math.max(1, Math.round(r.minutos))};
+        const {trechos, internos, pontos} = trechosDa(r);
+        return {trechos, internos, pontos, minutos: Math.max(1, Math.round(r.minutos))};
       },
     });
   }
@@ -860,8 +860,8 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       if (!rota || vez0 !== vez || !res || 'erro' in res || !res.linhas?.length) return;
       rota.resultado = res;
       if (navegando) prepararCaminho(res);
-      const {trechos} = trechosDa(res);
-      mapa.rota(trechos);
+      const {trechos, internos} = trechosDa(res);
+      mapa.rota(trechos, internos);
       $('r-tempo').textContent = `${res.minutos} min`;
       $('r-distancia').textContent = `${distTexto(res.metros)} a pé${rota.acessivel ? ', sem escadas' : ''}`;
     });
@@ -1011,17 +1011,54 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     }
     return saida;
   }
-  function trechosDa(r: Rota): {trechos: TrechoRota[]; pontos: [number, number, number][]; onde: {predio: string; andar: number}[]} {
-    const trechos: TrechoRota[] = [], pontos: [number, number, number][] = [], onde: {predio: string; andar: number}[] = [];
+  /** Prédio com mapa interno sob o ponto ('' se nenhum). */
+  function predioEm(c: LngLat): string {
+    for (const [id, p] of plantas) if (dentroDe(c, p.predio.geometry.coordinates[0] as LngLat[])) return id;
+    return '';
+  }
+  /** Corta a linha onde ela entra e sai de prédios com mapa interno (os pontos são amostrados a
+      cada ~2 m, para achar a borda); cada pedaço sabe sob qual prédio está. */
+  function partesPorPredio(coords: LngLat[]): {predio: string; coords: LngLat[]}[] {
+    const finos: LngLat[] = [];
+    coords.forEach((c, i) => {
+      if (i) {
+        const a = coords[i - 1], n = Math.floor(metros(a, c) / 2);
+        for (let k = 1; k < n; k++) finos.push([a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n]);
+      }
+      finos.push(c);
+    });
+    const partes: {predio: string; coords: LngLat[]}[] = [];
+    for (const c of finos) {
+      const predio = predioEm(c), ultima = partes[partes.length - 1];
+      if (ultima && ultima.predio === predio) { ultima.coords.push(c); continue; }
+      // o ponto da troca entra nos dois pedaços, para a faixa não ficar com buraco
+      if (ultima) ultima.coords.push(c);
+      partes.push({predio, coords: ultima ? [ultima.coords[ultima.coords.length - 2], c] : [c]});
+    }
+    return partes;
+  }
+  function trechosDa(r: Rota): {trechos: TrechoRota[]; internos: boolean[]; pontos: [number, number, number][]; onde: {predio: string; andar: number}[]} {
+    const trechos: TrechoRota[] = [], internos: boolean[] = [], pontos: [number, number, number][] = [], onde: {predio: string; andar: number}[] = [];
     for (const l of r.linhas as Linha[]) {
       const y = alturaPiso(l.properties.predio, l.properties.andar);
       for (const c of l.geometry.coordinates) {
         pontos.push([c[0], c[1], y]);
         onde.push({predio: l.properties.predio, andar: l.properties.andar});
       }
-      trechos.push(noChao(l.geometry.coordinates.map((c) => paraLocal(c)), y, l.properties.predio));
+      /* (11/12) Trecho "de fora" que corre dentro do contorno de um prédio com mapa interno (pátio,
+         corredor aberto da UED): o piso do mapa interno fica por cima do chão ali e escondia a rota.
+         Vai na altura desse piso e desenhado como trecho interno. */
+      if (l.properties.predio) {
+        trechos.push(noChao(l.geometry.coordinates.map((c) => paraLocal(c)), y, l.properties.predio));
+        internos.push(plantas.has(l.properties.predio));
+        continue;
+      }
+      for (const {predio, coords} of partesPorPredio(l.geometry.coordinates as LngLat[])) {
+        trechos.push(noChao(coords.map((c) => paraLocal(c)), predio ? .17 : y, predio));
+        internos.push(Boolean(predio));
+      }
     }
-    return {trechos, pontos, onde};
+    return {trechos, internos, pontos, onde};
   }
   /* Andar acompanha a rota: entrando num prédio ou trocando de andar (escada, rampa,
      elevador), o interior mostra o piso daquele trecho. */
@@ -1112,8 +1149,8 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       li.append(txt);
       return li;
     }));
-    const {trechos, pontos} = trechosDa(r);
-    mapa.rota(trechos);
+    const {trechos, internos, pontos} = trechosDa(r);
+    mapa.rota(trechos, internos);
     const a = pontos[0], b = pontos[pontos.length - 1];
     if (a) mapa.marcador('origem', a, pinoA);
     mapa.destino3d(b || null);

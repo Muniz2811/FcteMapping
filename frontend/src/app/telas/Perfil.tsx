@@ -192,7 +192,7 @@ function PerfilInicio() {
         <Item icone="sistema/grade" titulo="Fluxograma do curso" texto="Pré-requisitos, o que já libera e turmas 2026.2" onClick={() => irPara('fluxo')} />
         <Item icone="sistema/faltas" titulo="Contagem de faltas" texto="Quantas ainda cabem em cada disciplina" onClick={() => irPara('perfil/faltas')} />
         <Item icone="badges/ru" titulo="Comida no RU" texto={ru?.feito ? (resumoPerfil(ru) || 'Perfil montado') : 'Me conta como você come'} onClick={() => irPara('ru/entrevista')} />
-        {PROTOTIPO && <Item icone="sistema/interesses" titulo="Interesses" texto={(interesses || ['Tecnologia', 'Bolsas e editais', 'Esporte']).map((i) => i.toLowerCase()).join(', ').replace(/^./, (c) => c.toUpperCase())} onClick={() => irPara('eventos/interesses')} />}
+        {(PROTOTIPO || MODO_DEMO) && <Item icone="sistema/interesses" titulo="Interesses" texto={(interesses || ['Tecnologia', 'Bolsas e editais', 'Esporte']).map((i) => i.toLowerCase()).join(', ').replace(/^./, (c) => c.toUpperCase())} onClick={() => irPara('eventos/interesses')} />}
         {PROTOTIPO && <Item icone="badges/onibus" titulo="Como você chega" texto="Ônibus 0.110, rampas" />}
         {(usuario || locais.length > 0 || (PROTOTIPO && !contaDisponivel)) && <Item icone="acoes/estrela" titulo="Suas contribuições" texto={usuario ? 'O que você avaliou e o que mudou' : locais.length ? `${locais.length} ${locais.length === 1 ? 'avaliação guardada' : 'avaliações guardadas'} neste celular` : `${C.avaliacoes} avaliações, ${C.fotos} fotos, ${C.eventos} eventos`} onClick={() => irPara('perfil/contribuicoes')} />}
       </Grupo>
@@ -521,17 +521,23 @@ function MissoesDaSemana() {
   const [estado] = useGuardado<EstadoMissoes>(CHAVE_MISSOES, VAZIO);
   if (!petPorId(id)) return null;
   const lista = progresso(estado, new Date().toLocaleDateString('sv-SE'));
+  // (11/12) Eram 7 cartões em fila antes de "Sobre você" e das configurações: o Perfil virava uma
+  // lista de missões. Agora mostra as 2 mais perto de acabar; o resto abre em "Ver todas".
+  const [todas, setTodas] = useState(false);
+  const pendentes = lista.filter((m) => !m.cumprida).sort((a, b) => b.feito / b.meta - a.feito / a.meta);
+  const visiveis = todas ? lista : pendentes.slice(0, 2);
   return (
     <section className="missoes" aria-label="Missões da semana">
-      <h2 className="rotulo-secao">Missões da semana <small>{lista.filter((m) => m.cumprida).length}/{lista.length}</small></h2>
+      <h2 className="rotulo-secao missoes-cab">Missões da semana <small>{lista.filter((m) => m.cumprida).length}/{lista.length}</small>
+        {lista.length > visiveis.length || todas ? <button type="button" className="link-acao" onClick={() => setTodas(!todas)}>{todas ? 'Mostrar menos' : 'Ver todas'}</button> : null}</h2>
       <ul>
-        {lista.map((m) => (
+        {visiveis.map((m) => (
           <li key={m.id} className={m.cumprida ? 'missao missao--feita' : 'missao'}>
             <span className="linha-texto"><strong>{m.titulo}</strong><small>{m.cumprida ? `Feita, +${m.xp} XP` : `${m.feito}/${m.meta}, +${m.xp} XP`}</small></span>
           </li>
         ))}
       </ul>
-      <p className="t-legenda">Zera toda segunda. Sem ranking: o progresso é só seu e fica neste celular.</p>
+      {todas && <p className="t-legenda">Zera toda segunda. Sem ranking: o progresso é só seu e fica neste celular.</p>}
     </section>
   );
 }

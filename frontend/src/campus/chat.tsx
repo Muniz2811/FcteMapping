@@ -24,6 +24,8 @@ import {voarParaIlha} from '../app/ilha/voar.ts';
 import {salasVazias} from '../app/ilha/lugares.ts';
 import {fixarDia, lerIlha} from '../app/ilha/estado.ts';
 import {falaDoDia, prepararDia} from './dia_chat.ts';
+import {MODO_DEMO} from '../app/demo.ts';
+import {lerGrade} from '../app/grade.ts';
 
 const CHAVE = 'campus-fcte-chat-v1';
 const MAX_TURNOS = 30;
@@ -95,6 +97,31 @@ const SUGESTOES: {icone: string; titulo: string; texto: string; pergunta: string
   {icone: 'badges/onibus', titulo: 'Ônibus pra FCTE', texto: 'Linhas e horários no mapa', pergunta: 'Qual ônibus pego para a FCTE?'},
   {icone: 'sistema/grade', titulo: 'Como vai ser meu dia?', texto: 'Aulas, buracos e trajetos de amanhã', pergunta: 'Como vai ser meu dia amanhã?'},
 ];
+
+/* (11/12) Demonstração: uma pergunta para cada coisa que a IA faz, para a banca ver tudo em poucos toques. */
+const EXPERIMENTE: {rotulo: string; pergunta: string}[] = [
+  {rotulo: 'Pré-requisitos de BD 1', pergunta: 'Quais os pré-requisitos de Banco de Dados 1?'},
+  {rotulo: 'Horário da biblioteca', pergunta: 'Que horas abre a biblioteca?'},
+  {rotulo: 'Tomada perto da UED', pergunta: 'Onde tem tomada perto da UED?'},
+  {rotulo: 'Banheiro mais perto', pergunta: 'Qual o banheiro mais perto?'},
+  {rotulo: 'Duas perguntas juntas', pergunta: 'Onde fica a I10 e o que tem no almoço hoje?'},
+  {rotulo: 'Auxílio estudantil', pergunta: 'Como funciona o auxílio estudantil?'},
+  {rotulo: 'Tô ansioso com as provas', pergunta: 'Tô muito ansioso com as provas'},
+];
+
+const NOME_DIA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+/** "Como vai ser meu dia?" na demonstração: se amanhã não tem aula (fim de semana), o próximo dia que tem. */
+function perguntaDoDia(padrao: string): string {
+  if (!MODO_DEMO) return padrao;
+  const dias = new Set(lerGrade().flatMap((a) => a.dias));
+  const amanha = (new Date().getDay() + 1) % 7;
+  if (!dias.size || dias.has(amanha)) return padrao;
+  for (let i = 2; i <= 7; i++) {
+    const d = (new Date().getDay() + i) % 7;
+    if (dias.has(d)) return `Como vai ser meu dia na ${NOME_DIA[d]}?`;
+  }
+  return padrao;
+}
 
 /* ---------- estado compartilhado com o resto da página ---------- */
 
@@ -278,7 +305,9 @@ function DiaNoChat({plano}: {plano: PlanoDia}) {
               : null))}
           </span>
         ) : null}
-        <small>{[aulas.length ? `${aulas[0].inicio}–${aulas[aulas.length - 1].fim}` : '', plano.clima ? `${plano.clima.min}°–${plano.clima.max}°, ${plano.clima.chuva}% chuva` : ''].filter(Boolean).join(', ')}</small>
+        {/* (11/12) cada pedaço inteiro numa linha ("95%" não fica mais separado de "chuva") */}
+        <small className="as-bilhete-info">{[aulas.length ? `${aulas[0].inicio}–${aulas[aulas.length - 1].fim}` : '', plano.clima ? `${plano.clima.min}°–${plano.clima.max}°` : '', plano.clima ? `${plano.clima.chuva}% chuva` : '']
+          .filter(Boolean).map((t) => <span key={t}>{t}</span>)}</small>
       </figcaption>
       {plano.semGrade
         ? <Link url="/?tela=grade" className="as-bilhete-acao">Enviar grade</Link>
@@ -715,12 +744,20 @@ function Assistente() {
           <p className="as-inicio-texto">Em que posso te ajudar hoje?</p>
           <div className="as-inicio-sugestoes entra-escada" role="list" aria-label="Sugestões">
             {SUGESTOES.map((s) => (
-              <button key={s.pergunta} type="button" role="listitem" onClick={() => perguntar(s.pergunta)}>
+              <button key={s.pergunta} type="button" role="listitem" onClick={() => perguntar(s.pergunta.includes('meu dia') ? perguntaDoDia(s.pergunta) : s.pergunta)}>
                 <Icone nome={s.icone} tamanho={36} />
                 <span className="as-inicio-linha"><strong>{s.titulo}</strong><small>{s.texto}</small></span>
               </button>
             ))}
           </div>
+          {MODO_DEMO && (
+            <div className="as-experimente">
+              <p className="as-experimente-titulo">Experimente também</p>
+              <div className="as-experimente-chips">
+                {EXPERIMENTE.map((e) => <button key={e.pergunta} type="button" className="as-experimente-chip" onClick={() => perguntar(e.pergunta)}>{e.rotulo}</button>)}
+              </div>
+            </div>
+          )}
         </section>
         <div id="conversa" className="as-log" role="log" aria-live="polite" aria-label={`Conversa ${g.com}`}>
           {turnos.map((t, i) => (

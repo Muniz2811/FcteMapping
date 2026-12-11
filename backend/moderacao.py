@@ -33,6 +33,7 @@ import httpx
 from fastapi import FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import demo
 from .config import Settings
 from .ia import IA, IAError
 
@@ -263,6 +264,12 @@ class Decisao(BaseModel):
     decisao: Literal['publicar', 'remover']
 
 
+class TextoDemo(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    texto: str = Field(max_length=1200)
+    tipo: Literal['avaliacao', 'evento'] = 'avaliacao'
+
+
 ALVO = r'^(local|sala|ru|evento|disciplina)$'
 
 
@@ -310,7 +317,17 @@ def registrar(app: FastAPI, settings: Settings, ia: IA, identidade, throttle, tr
     async def resumo(request: Request, alvo_tipo: str = Query(pattern=ALVO), alvo_id: str = Query(min_length=1, max_length=120)):
         throttle(request, 'chat')
         if not banco.disponivel:
+            if demo.eh_demo(request):
+                return demo.resumo_avaliacoes(alvo_tipo)
             return {'frase': None, 'pontos': [], 'base': {'comentarios': 0, 'marcas': 0}, 'ia': False}
         return await resumos.de(alvo_tipo, alvo_id)
+
+    @app.post('/api/demo/moderar', include_in_schema=False)
+    async def moderar_demo(request: Request, corpo: TextoDemo):
+        """Só no modo demonstração: mostra a triagem (regras de verdade + verificador de exemplo) sem gravar nada."""
+        if not demo.eh_demo(request):
+            raise HTTPException(404, 'Not Found')
+        throttle(request, 'chat')
+        return demo.moderar(corpo.texto, corpo.tipo)
 
     return moderador

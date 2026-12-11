@@ -240,6 +240,14 @@ body.teclado-aberto .as-inicio-titulo { margin:0 0 6px; font-size:18px; line-hei
 .as-inicio-linha { display:grid; gap:2px; min-width:0; }
 .as-inicio-linha strong { font:600 15px/22px var(--fonte-titulo); }
 .as-inicio-linha small { font:400 13px/18px var(--fonte); color:var(--ch-suave); }
+/* (11/12) Demonstração: "Experimente também", uma pílula para cada coisa que a IA faz */
+.as-experimente { width:100%; margin-top:14px; text-align:left; }
+.as-experimente-titulo { margin:0 0 8px 4px; font:600 13px/18px var(--fonte); color:var(--ch-suave); }
+.as-experimente-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.as-experimente-chip { padding:8px 14px; border:1px solid var(--ch-linha); border-radius:999px; background:var(--ch-cartao);
+  color:var(--ch-texto); font:600 14px/20px var(--fonte); cursor:pointer; }
+.as-experimente-chip:hover { border-color:var(--ch-acao); }
+body.teclado-aberto .as-experimente { display:none; }
 
 /* conversa: cartões como .cartao--grande, balão da pessoa na cor da aba */
 html:root .as-painel :is(.as-bolha-bot, .as-parte, .as-sem-ia, .as-carregando) {

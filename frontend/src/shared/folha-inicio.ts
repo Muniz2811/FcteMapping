@@ -9,15 +9,17 @@ export function alturaFolhaInicio(minimo = 178): number {
   if (!painel || !corpo || !fim) return Math.max(minimo, Math.min(300, innerHeight * .38));
   // Sem recado do Milton na vez: a folha some (08/12; antes ficava só a alça, uma meia folha
   // vazia atrás das abas). mapa.css esconde a folha com body.folha-vazia enquanto o início está à vista.
-  const vazia = !fim.querySelector('.milton-cartao, .ru-cartao, .proxima-aula');
+  const vazia = !fim.querySelector('.milton-cartao, .ru-cartao, .proxima-aula, .hoje-agora');
   document.body.classList.toggle('folha-vazia', vazia);
   if (vazia) return 0;
   const topoCorpo = corpo.getBoundingClientRect().top - corpo.scrollTop;
   const ateFim = fim.getBoundingClientRect().bottom - topoCorpo;
   const cabeca = corpo.getBoundingClientRect().top - painel.getBoundingClientRect().top;
-  // (29/11) Embaixo do último cartão, um respiro curto até a barra de abas
-  // (16 px da caixa até a barra = 12 aqui + 4 entre o fim da folha e o topo da barra).
-  return Math.round(Math.max(minimo, Math.min(innerHeight * .55, cabeca + ateFim + 12)));
+  // (11/12) A folha reserva embaixo só a barra de abas + 12 px (mapa.css, --abas-folha); daqui
+  // mais 4 px dão os 16 px do último cartão até a barra. O corpo da folha corta no padding: o
+  // conteúdo não pode contar com a faixa reservada (o chip de baixo ficava cortado).
+  const alvo = cabeca + ateFim + 4;
+  return Math.round(Math.max(Math.min(minimo, alvo), Math.min(innerHeight * .55, alvo)));
 }
 
 /** Altura que mostra o conteúdo inteiro da vista aberta (destino: Figma 11:454), até `teto` da tela. */

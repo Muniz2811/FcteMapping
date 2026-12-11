@@ -14,8 +14,13 @@ import {useGuia} from '../pets/usarGuia.ts';
    O robô antigo saiu (02/12). Antes da escolha aparece o Milton (a baratinha), ou `petAntes` (a introdução mostra
    um bicho por passo, como prévia do pacotinho). Menor que 36 px, fica parado. `global`: recebe o
    humor e os gestos do app inteiro (milton-humor, milton-gesto). O nome Milton ficou no código. */
-export function Milton({tamanho = 40, humor = 'neutro', seguir = true, rotulo = '', className = '', global = false, gesto, petAntes}:
-  {tamanho?: number; humor?: string; seguir?: boolean; rotulo?: string; className?: string; corpo?: boolean; global?: boolean; gesto?: string; petAntes?: PetId}) {
+/* (11/12) Onde a logo aparece. Pequeno (até 48 px), o guia vira o ícone da logo (o capelo da IA). Ela
+   marca só o que a IA faz de verdade: a caixa de pergunta, a resposta, o recado que ela puxa sozinha,
+   o resumo de avaliações e a leitura de foto. Esses lugares passam `ia`. Sem `ia`, o ícone pequeno
+   não aparece: cabeçalho de tela, lista vazia, erro e nota tinham a logo só de enfeite, e ela
+   perdia o sentido. Grande (> 48 px), é o pet animado, como antes. */
+export function Milton({tamanho = 40, humor = 'neutro', seguir = true, rotulo = '', className = '', global = false, gesto, petAntes, ia = false}:
+  {tamanho?: number; humor?: string; seguir?: boolean; rotulo?: string; className?: string; corpo?: boolean; global?: boolean; gesto?: string; petAntes?: PetId; ia?: boolean}) {
   const el = useRef<HTMLSpanElement>(null);
   const vivo = useRef<PetMontado | null>(null);
   const [pet] = useGuardado<string | null>(CHAVES.pet, null);
@@ -31,6 +36,7 @@ export function Milton({tamanho = 40, humor = 'neutro', seguir = true, rotulo = 
   useEffect(() => { if (gesto) vivo.current?.gesto(gesto); }, [gesto]);
   if (tamanho <= ICONE_PET_MAX) {
     // (12/12) pequeno = ícone do pet de capelo, não o bicho animado
+    if (!ia) return null;
     return <span className={`milton milton--icone ${className}`} style={{width: tamanho, height: tamanho}} role={rotulo ? 'img' : undefined} aria-label={rotulo || undefined} aria-hidden={rotulo ? undefined : true}>
       <img src={urlIconePet(id ?? petDoGuia())} width={tamanho} height={tamanho} alt="" draggable={false} />
     </span>;
@@ -77,7 +83,7 @@ export function DicaMilton({children, humor = 'neutro', tamanho = 32, className 
 export function CardResposta({titulo, children, fonte, acao, humor = 'neutro'}: {titulo: string; children?: ReactNode; fonte?: string; acao?: ReactNode; humor?: string}) {
   return (
     <article className="card-resposta">
-      <header><Milton tamanho={40} humor={humor} /><h3>{titulo}</h3></header>
+      <header><Milton tamanho={40} humor={humor} ia /><h3>{titulo}</h3></header>
       {children && <div className="card-resposta-texto">{children}</div>}
       {fonte && <p className="fonte tecnico">Fonte: {fonte}</p>}
       {acao}
@@ -181,12 +187,26 @@ export type Nota3 = 'ruim' | 'ok' | 'bom';
 const ROSTOS: {id: Nota3; rotulo: string; humor: string}[] = [
   {id: 'ruim', rotulo: 'Ruim', humor: 'erro'}, {id: 'ok', rotulo: 'Ok', humor: 'neutro'}, {id: 'bom', rotulo: 'Bom', humor: 'feliz'},
 ];
+/** (11/12) Rosto da nota: antes eram três logos iguais (o ícone pequeno do guia), e não dava para
+    saber qual era Ruim e qual era Bom sem ler. Agora a boca diz. */
+const BOCA: Record<Nota3, string> = {ruim: 'M15 32 Q24 25 33 32', ok: 'M15 30 H33', bom: 'M15 28 Q24 36 33 28'};
+export function Rosto({nota, tamanho = 44}: {nota: Nota3; tamanho?: number}) {
+  return (
+    <svg className={`rosto rosto--${nota}`} width={tamanho} height={tamanho} viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="21" />
+      <circle className="rosto-olho" cx="17" cy="20" r="2.6" /><circle className="rosto-olho" cx="31" cy="20" r="2.6" />
+      <path className="rosto-boca" d={BOCA[nota]} />
+    </svg>
+  );
+}
+export const notaParaRosto = (nota: number): Nota3 => (nota >= 4 ? 'bom' : nota >= 2.5 ? 'ok' : 'ruim');
+
 export function Rostos({valor, aoMudar}: {valor: Nota3 | null; aoMudar: (v: Nota3) => void}) {
   return (
     <div className="rostos" role="radiogroup" aria-label="Como foi">
       {ROSTOS.map((r) => (
         <button key={r.id} type="button" role="radio" aria-checked={valor === r.id} className={valor === r.id ? 'ativo' : ''} onClick={() => aoMudar(r.id)}>
-          <Milton tamanho={44} humor={r.humor} seguir={false} />
+          <Rosto nota={r.id} />
           <span>{r.rotulo}</span>
         </button>
       ))}
@@ -258,7 +278,7 @@ export function CaixaMilton({placeholder, aoEnviar, aoFalar, topo = false}: {pla
       if (t) { aoEnviar(t); campo.current!.value = ''; }
     }}>
       {/* (11/12) toda barra do Milton tem o rosto do pet, no mesmo tamanho da busca do mapa */}
-      <Milton tamanho={32} seguir={false} />
+      <Milton tamanho={32} seguir={false} ia />
       <input ref={campo} type="text" placeholder={dica} aria-label={dica.replace('…', '')} enterKeyHint="send" autoComplete="off" maxLength={1000} />
       {aoFalar && <BotaoRedondo icone="acoes/microfone" rotulo={`Falar ${g.com}`} onClick={aoFalar} tamanho={40} />}
     </form>

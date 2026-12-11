@@ -10,6 +10,7 @@ import {irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
 import {CHAVE_ULTIMA, NOTA_DO_ROSTO, useEnviarAvaliacao} from '../avaliar.tsx';
 import {comConta, resumoDe, useConta, type AlvoTipo} from '../conta.ts';
+import {MODO_DEMO} from '../demo.ts';
 import {ler} from '../armazem.ts';
 import {idDaSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {Ru} from './Ru.tsx';
@@ -37,7 +38,7 @@ function Resumo() {
         <div className="topo-texto"><h1>{L.nome}</h1><p>{L.linha}</p></div>
       </header>
       <section className="cartao cartao--grande resumo-local">
-        <header className="topo"><Milton tamanho={32} seguir={false} /><div className="topo-texto"><h2 className="t-h2">Resumo de {L.total} avaliações</h2><p className="t-legenda">{L.periodo}</p></div></header>
+        <header className="topo"><Milton tamanho={32} seguir={false} ia /><div className="topo-texto"><h2 className="t-h2">Resumo de {L.total} avaliações</h2><p className="t-legenda">{L.periodo}</p></div></header>
         <div className="nota-linha"><Estrelas valor={L.nota} /><strong>{L.nota.toLocaleString('pt-BR')}</strong></div>
         <p className="t-corpo">{L.resumo}</p>
         <div className="chips">{L.pros.map((p) => <Etiqueta key={p} tom="sucesso">+ {p}</Etiqueta>)}{L.contras.map((c) => <Etiqueta key={c} tom="alerta">− {c}</Etiqueta>)}</div>
@@ -63,7 +64,7 @@ function Resumo() {
 }
 
 function Obrigado() {
-  const ultima = ler<{resultado: string; alvo_tipo: AlvoTipo; alvo_id: string} | null>(CHAVE_ULTIMA, null);
+  const ultima = ler<{resultado: string; alvo_tipo: AlvoTipo; alvo_id: string; motivo?: string | null} | null>(CHAVE_ULTIMA, null);
   const [total, setTotal] = useState<number | null>(null);
   useEffect(() => {
     if (!ultima || ultima.resultado === 'prototipo') return;
@@ -72,13 +73,17 @@ function Obrigado() {
   const repetida = ultima?.resultado === 'repetida';
   const falhou = ultima?.resultado === 'erro';
   const emAnalise = ultima?.resultado === 'em_analise';
+  const aprovada = ultima?.resultado === 'aprovada_ia';
+  const segurada = emAnalise && Boolean(ultima?.motivo);
   return (
     <div className="fluxo fluxo-fim">
       <div className="fluxo-fim-miolo">
-        <Milton tamanho={110} humor="feliz" />
-        <h1 className="fluxo-fim-titulo">{falhou ? 'Quase!' : repetida ? 'Já anotei' : 'Valeu!'}</h1>
+        <Milton tamanho={110} humor={segurada ? 'neutro' : 'feliz'} />
+        <h1 className="fluxo-fim-titulo">{falhou ? 'Quase!' : repetida ? 'Já anotei' : segurada ? 'Segurei o comentário' : 'Valeu!'}</h1>
         <p className="publicado-texto">{falhou ? 'Entrei na sua conta, mas não consegui enviar a avaliação. Tenta de novo daqui a pouco.'
           : repetida ? 'Você já avaliou aqui hoje. Amanhã dá pra contar de novo.'
+          : segurada ? `A checagem automática achou ${ultima!.motivo} no texto. A nota conta, mas o comentário só aparece depois que alguém da equipe conferir.`
+          : aprovada ? 'A checagem automática leu o comentário: sem dado pessoal, sem ofensa e sem nome de ninguém. Ele já entra no resumo.'
           : emAnalise ? 'Uma checagem automática confere o comentário (sem dado pessoal, sem ofensa, sem nome de ninguém). Em instantes ele entra no resumo.'
           : 'Sua avaliação entra no resumo e ajuda quem passa por lá hoje.'}</p>
         {!falhou && !repetida && !emAnalise && <span className="etiqueta etiqueta--sucesso etiqueta--grande">{total !== null ? `+1 no resumo, ${total} ${total === 1 ? 'avaliação' : 'avaliações'}` : '+1 no resumo'}</span>}
@@ -99,7 +104,7 @@ function DepoisDoAlmoco() {
   const entradaFoto = useRef<HTMLInputElement>(null);
   const [bandeja, setBandeja] = useState<{texto: string; carregando?: boolean} | null>(null);
   const olharBandeja = async (f: File) => {
-    if (!usuario) { setBandeja({texto: 'Entre com Google para eu olhar a foto.'}); return; }
+    if (!usuario && !MODO_DEMO) { setBandeja({texto: 'Entre com Google para eu olhar a foto.'}); return; }
     setBandeja({texto: 'Olhando a bandeja…', carregando: true});
     try {
       const corpo = new FormData();
@@ -195,7 +200,7 @@ export function Avaliacoes({tela}: {tela: string}) {
   if (tela.startsWith('avaliar/foto-sala/')) return <FotoDaSala />;
   // "Valeu!" vale para toda avaliação real (lugar, sala, evento), não só para o protótipo.
   if (tela === 'local/obrigado') return <Obrigado />;
-  if (!PROTOTIPO) {
+  if (!PROTOTIPO && !MODO_DEMO) {
     return (
       <div className="pagina centro-vertical">
         <Milton tamanho={72} humor="pensando" />

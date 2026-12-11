@@ -15,6 +15,7 @@ from typing import Literal
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
+from . import demo
 from .ia import IA, IAError
 
 JANELA_FILA_MIN = 40
@@ -76,6 +77,11 @@ def estimar_fila(avaliacoes: list[dict], agora: datetime) -> dict:
 def registrar(app: FastAPI, ia: IA, identidade, throttle, preparar, banco):
     @app.post('/api/ru/bandeja')
     async def bandeja(request: Request, imagem: UploadFile = File(...), consentimento: bool = Form(False)):
+        from .visao_app import exemplo_da_demo
+        if await exemplo_da_demo(request, ia, identidade):
+            await imagem.close()
+            cardapio_agora = getattr(app.state, 'ru_cardapio_agora', None)
+            return demo.bandeja((await cardapio_agora(request))['itens'] if cardapio_agora else [])
         try:
             await identidade.exigir(request)
             throttle(request, 'ia')
@@ -102,7 +108,7 @@ def registrar(app: FastAPI, ia: IA, identidade, throttle, preparar, banco):
         throttle(request, 'ru')
         agora = datetime.now(timezone.utc)
         if not banco.disponivel:
-            return estimar_fila([], agora)
+            return demo.fila() if demo.eh_demo(request) else estimar_fila([], agora)
         desde = (agora - timedelta(minutes=JANELA_FILA_MIN)).isoformat()
         linhas = await banco.pedir('GET', 'avaliacoes', params={
             'select': 'marcas,criado_em', 'alvo_tipo': 'eq.ru', 'moderacao': 'eq.publicada',

@@ -14,7 +14,7 @@ import {imgFigma} from '../ui/figma-urls.ts';
 import './maquete.css';
 
 type Pos = [number, number, number];
-interface RotaDia {trechos: TrechoRota[]; pontos: Pos[]; minutos: number}
+interface RotaDia {trechos: TrechoRota[]; internos?: boolean[]; pontos: Pos[]; minutos: number}
 export interface NavDia {ponto(p: Ponto): Pos | null; rota(de: Ponto, para: Ponto): Promise<RotaDia | null>}
 
 let nav: NavDia | null = null;
@@ -208,7 +208,8 @@ export function instalarMaquete(mapa: Mapa3D): void {
     const chaveRota = vivos.map((x) => `${x.de}>${x.para}`).join('|');
     if (chaveRota !== trechosDesenhados) {
       trechosDesenhados = chaveRota;
-      mapa.rota(vivos.length ? vivos.flatMap((x) => rotas.get(`${x.de}>${x.para}`)?.trechos || []) : null);
+      const desenhar = vivos.map((x) => rotas.get(`${x.de}>${x.para}`)).filter((r): r is RotaDia => Boolean(r));
+      mapa.rota(desenhar.length ? desenhar.flatMap((r) => r.trechos) : null, desenhar.flatMap((r) => r.trechos.map((_, i) => r.internos?.[i] ?? false)));
     }
     mapa.destacarPredio(aqui && !aqui.startsWith('parada:') ? aqui.split('/')[0] : null);
 

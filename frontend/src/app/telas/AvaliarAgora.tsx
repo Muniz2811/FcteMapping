@@ -54,14 +54,17 @@ export function AvaliarAgora({tela}: {tela: string}) {
   const pedido = pedidoDe(tela);
   const [nota, setNota] = useState<Nota3 | null>(null);
   const [marcas, setMarcas] = useState<string[]>([]);
-  const [feito, setFeito] = useState<'' | 'ok' | 'local' | 'repetida' | 'prototipo'>('');
+  const [feito, setFeito] = useState<'' | 'ok' | 'local' | 'repetida' | 'prototipo' | 'aprovada_ia' | 'em_analise'>('');
+  // (11/12) Comentário que a triagem segurou: a folha diz por quê, em vez de "Valeu, entrou no resumo".
+  const motivo = feito === 'em_analise' ? ler<{motivo?: string | null}>('fcte-ultima-avaliacao', {}).motivo || null : null;
+  const segurada = feito === 'em_analise';
   const comentario = useRef<HTMLInputElement>(null);
   const {enviar, enviando, erro, folhaLogin} = useEnviarAvaliacao(null, (r) => setFeito(r as typeof feito));
   const fechar = () => voltar('');
   useEffect(() => {
     if (!feito) return;
-    if (feito !== 'repetida') void import('../confete.ts').then((m) => m.estourarConfete(innerWidth / 2, innerHeight * .62));
-    const t = setTimeout(fechar, 2600);
+    if (feito !== 'repetida' && feito !== 'em_analise') void import('../confete.ts').then((m) => m.estourarConfete(innerWidth / 2, innerHeight * .62));
+    const t = setTimeout(fechar, feito === 'em_analise' || feito === 'aprovada_ia' ? 5200 : 2600);
     return () => clearTimeout(t);
   }, [feito]);
   useEffect(() => { if (!pedido) fechar(); }, [pedido]);
@@ -73,12 +76,14 @@ export function AvaliarAgora({tela}: {tela: string}) {
         <span className="folha-alca" aria-hidden="true" />
         {feito ? (
           <div className="avaliar-valeu" role="status">
-            <Milton tamanho={110} humor="feliz" corpo gesto="comemorar" />
-            <h2 className="t-h1">{feito === 'repetida' ? 'Já anotei hoje' : 'Valeu!'}</h2>
+            <Milton tamanho={110} humor={segurada ? 'neutro' : 'feliz'} corpo gesto={segurada ? undefined : 'comemorar'} />
+            <h2 className="t-h1">{feito === 'repetida' ? 'Já anotei hoje' : segurada ? 'Segurei o comentário' : 'Valeu!'}</h2>
             <p className="t-pequeno centro">{feito === 'repetida' ? 'Amanhã dá pra contar de novo.'
+              : segurada ? `A nota conta, mas a triagem da IA segurou o texto${motivo ? ` (${motivo})` : ''}. Alguém da equipe confere antes de ele aparecer.`
+              : feito === 'aprovada_ia' ? 'A triagem da IA leu o comentário e liberou. Entrou no resumo.'
               : feito === 'local' ? 'Guardei no seu celular. Aparece em Suas contribuições.'
               : 'Entrou no resumo e ajuda quem passa por lá hoje.'}</p>
-            {feito !== 'repetida' && <span className="etiqueta etiqueta--sucesso">+1 {feito === 'local' ? 'contribuição' : 'no resumo'}</span>}
+            {feito !== 'repetida' && <span className={`etiqueta etiqueta--${segurada ? 'alerta' : 'sucesso'}`}>{segurada ? 'Em revisão' : feito === 'aprovada_ia' ? 'Aprovado pela IA' : `+1 ${feito === 'local' ? 'contribuição' : 'no resumo'}`}</span>}
           </div>
         ) : (
           <>

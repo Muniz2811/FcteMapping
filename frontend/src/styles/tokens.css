@@ -231,7 +231,7 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
 .u-btn {
   display:inline-flex; align-items:center; justify-content:center; gap:var(--e-2);
   min-height:var(--toque); padding:0 var(--e-6); border-radius:var(--r-pill); border:1px solid var(--cor-borda-suave);
-  background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:600 14px/20px var(--fonte-titulo);
+  background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:600 14px/20px var(--fonte);
   text-decoration:none; cursor:pointer; transition:background var(--rapido), transform var(--rapido) var(--curva);
 }
 .u-btn:active { transform:scale(.98); }

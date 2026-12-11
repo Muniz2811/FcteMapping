@@ -6,19 +6,12 @@ import '../styles/chat.css';
 import '../styles/config.css';
 // Barra de abas e telas do app (Figma "Milton · Design System").
 import '../app/main.tsx';
-import {montarPet} from '../pets/mascote.ts';
 import {preencherGuia} from '../pets/guia.ts';
 
 preencherGuia();
 
-/* Carregamento: o pet (pets/mascote.ts) dançando; frases mudando enquanto o mapa monta. */
+/* Carregamento: a logo Kampi se monta (styles/abertura.css); frases mudando enquanto o mapa monta. */
 {
-  const lugar = document.getElementById('ab-milton');
-  // O pet (ou o Milton, na primeira visita) dança enquanto o mapa monta; o robô antigo saiu.
-  if (lugar) {
-    lugar.querySelector('img')?.remove();
-    montarPet(lugar, {humor: 'trabalhando', interativo: false});
-  }
   const frases = ['Arrumando os prédios…', 'Plantando as árvores…', 'Acendendo os postes…', 'Varrendo as calçadas…', 'Conferindo o cardápio do RU…'];
   let i = 0;
   const t = setInterval(() => {

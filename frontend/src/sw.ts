@@ -1,4 +1,4 @@
-/* Service worker da Coleta FCTE: app utilizável sem rede.
+/* Service worker do Kampi (antes Coleta FCTE): app utilizável sem rede.
    Fotos e coletas ficam no IndexedDB (coleta/db.ts). Quando o sistema acorda o
    service worker (Background Sync), ele mesmo envia a fila, sem precisar
    de aba aberta.
@@ -41,6 +41,9 @@ const PUBLICOS = [
   '/assets/fonts/InterVariable.woff2',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png',
+  '/assets/icons/favicon.svg',
+  '/assets/marca/kampi-vertical-cor.svg',
+  '/assets/marca/kampi-vertical-negativo.svg',
   '/assets/data/campus.geojson',
   '/assets/data/exteriores.geojson',
   '/assets/data/chao.geojson',

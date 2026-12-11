@@ -257,24 +257,7 @@ body.navegando .cp-toast { top:calc(104px + env(safe-area-inset-top, 0px)) !impo
 :root[data-theme=dark] .sugestao-mapa .link-acao { color:var(--p-ipe-luz); }
 body.folha-aberta .sugestao-mapa { display:none; }
 
-/* abertura (splash) no papel */
-/* abertura (29/11): nas cores do tema (antes o texto azul-claro sobrava no fundo creme) */
-.ab { background:radial-gradient(60% 45% at 50% 42%, color-mix(in srgb, var(--aba-mapa) 16%, var(--cor-fundo-pagina)), var(--cor-fundo-pagina) 70%) !important; color:var(--cor-texto-primario) !important; }
-.ab.saindo { opacity:0; transform:scale(1.06); transition:opacity .5s var(--curva), transform .6s var(--curva), visibility .6s; }
-.ab-centro { gap:14px !important; }
-.ab-milton { position:relative; z-index:1; width:180px !important; height:180px !important; animation:ab-milton-entra .8s cubic-bezier(.3,1.5,.5,1) both; }
-.ab-milton > img { width:120px !important; height:120px !important; margin:30px !important; animation:none !important; }
-.ab-chao { width:96px; height:14px; margin-top:-34px; border-radius:50%; background:radial-gradient(closest-side, rgb(0 0 0 / .18), transparent); animation:ab-chao 2.2s ease-in-out infinite; }
-.ab-barra { width:180px !important; height:6px !important; margin-top:8px; border-radius:6px !important; background:var(--cor-borda-suave) !important; position:relative; animation:ab-sobe .5s .35s both !important; }
-.ab-barra i { background:linear-gradient(90deg, var(--aba-mapa), color-mix(in srgb, var(--aba-mapa) 55%, #fff)) !important; border-radius:6px !important; position:relative; overflow:hidden; }
-.ab-barra i::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent); animation:ab-brilho 1.3s ease-in-out infinite; }
-.ab-texto { color:var(--cor-texto-secundario) !important; font:500 14px/1.3 var(--fonte) !important; animation:ab-sobe .5s .5s both !important; }
-.ab-texto.troca { animation:ab-frase .45s var(--curva) both !important; }
-@keyframes ab-milton-entra { 0% { opacity:0; transform:translateY(30px) scale(.6); } 60% { opacity:1; } }
-@keyframes ab-chao { 50% { transform:scaleX(.86); opacity:.7; } }
-@keyframes ab-brilho { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
-@keyframes ab-frase { from { opacity:0; transform:translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .ab-milton, .ab-chao, .ab-barra i::after, .ab-texto.troca { animation:none !important; } }
+/* abertura (splash): estilo todo em styles/abertura.css (11/12, logo Kampi animada) */
 
 /* ---------------------------------------------------------------- computador: coluna à esquerda */
 @media (min-width:900px) {

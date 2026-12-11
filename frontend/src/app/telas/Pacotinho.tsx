@@ -13,7 +13,7 @@ import '../pacotinho.css';
 
 type Fase = 'fechado' | 'abrindo' | 'cartas' | 'escolhido';
 
-const CONFETE = ['#f6c33b', '#ec9a62', '#c0603a', '#6e4a86', '#2f6690', '#2b8ca3', ...PETS.map((p) => p.carta.fundo2), '#fffaf0'];
+const CONFETE = ['#ffc639', '#ec7e45', '#a368b4', '#3e79b4', '#5aa8c5', '#94ac5f', '#f97e96', ...PETS.map((p) => p.carta.fundo2), '#fffaf0'];
 const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const destino = (tela: string) => (tela === 'pacotinho/perfil' ? 'perfil' : ler(CHAVES.boasVindas, false) ? '' : 'boas-vindas');
 

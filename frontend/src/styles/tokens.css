@@ -1,4 +1,4 @@
-/* Design system do Campus FCTE: "Milton · Design System" (Figma). Carregado antes do CSS de cada página.
+/* Design system do Kampi (Figma "Milton · Design System", página logo para a marca). Carregado antes do CSS de cada página.
    Papel, tinta marrom e uma cor por aba (Mapa azul, RU terracota, Eventos turquesa, Milton
    marrom, Perfil lilás). Dois temas: claro (papel) e escuro (azul profundo).
    Os tokens antigos (--azul-*, --tinta, --superficie...) continuam existindo e apontam para a
@@ -24,7 +24,8 @@
   --cor-status-alerta-texto:#7a4a1c;
   --cor-sombra:31 23 15;
   /* uma cor por aba; --cor-acao-fundo segue a aba da tela (data-aba) */
-  --aba-mapa:#2f6690; --aba-ru:#c0603a; --aba-eventos:#2b8ca3; --aba-milton:#8a5a3b; --aba-perfil:#6e4a86;
+  /* (11/12) cores dos capelos do Figma (página logo): mais vivas; o tom de botão fica em --acao-* */
+  --aba-mapa:#3e79b4; --aba-ru:#ec7e45; --aba-eventos:#5aa8c5; --aba-milton:#a7734a; --aba-perfil:#a368b4;
   --cor-acao-fundo:var(--aba-mapa);
   --cor-acao-texto:#fff8ee;
   /* paleta das ilustrações (luz / sombra) */
@@ -45,11 +46,11 @@
   --fonte-titulo:"Outfit Variable","Outfit",system-ui,sans-serif;
 
   /* ---------- tokens antigos, apontando para a paleta nova ---------- */
-  --unb-azul:#2f6690;
+  --unb-azul:#3b74ac;
   --unb-verde:#4f7a3a;
   --azul-900:#1d3e58;
   --azul-800:#24506f;
-  --azul-700:#2f6690;   /* ação principal do mapa */
+  --azul-700:#3b74ac;   /* ação principal do mapa */
   --azul-600:#3a76a3;
   --azul-500:#3f7fb0;
   --azul-300:#9ccbe3;
@@ -133,7 +134,7 @@
   --cor-status-alerta-fundo:#4a3420;
   --cor-status-alerta-texto:#f3cf9e;
   --cor-sombra:0 0 0;
-  --aba-mapa:#8cb8e0; --aba-ru:#f0a274; --aba-eventos:#8fd0df; --aba-milton:#d9b48a; --aba-perfil:#c3a8dd;
+  --aba-mapa:#7ea8d3; --aba-ru:#ee8b58; --aba-eventos:#65aec9; --aba-milton:#c59c7b; --aba-perfil:#bf96cb;
   --cor-acao-texto:#0f1830;
 
   --unb-azul:#8cb8e0;
@@ -161,10 +162,10 @@
 }
 
 /* cor de ação por aba (Botão primário = cor da aba) */
-/* Valores do Figma (variável cor/acao/fundo em cada seção). No claro, RU e Eventos usam um tom
-   mais fechado que o da aba, para o texto creme passar em contraste. */
-:root { --acao-mapa:#2f6690; --acao-ru:#b4532e; --acao-eventos:#1f7489; --acao-milton:#8a5a3b; --acao-perfil:#6e4a86; }
-:root[data-theme=dark] { --acao-mapa:#8cb8e0; --acao-ru:#f0a274; --acao-eventos:#8fd0df; --acao-milton:#d9b48a; --acao-perfil:#c3a8dd; }
+/* (11/12) Mesma cor do capelo de cada aba, só mais fechada no claro (texto creme com contraste
+   4.6:1) e mais aberta no escuro (texto azul-profundo com 7:1). */
+:root { --acao-mapa:#3b74ac; --acao-ru:#bf4e14; --acao-eventos:#337992; --acao-milton:#956742; --acao-perfil:#9957ac; }
+:root[data-theme=dark] { --acao-mapa:#7ea8d3; --acao-ru:#ee8b58; --acao-eventos:#65aec9; --acao-milton:#c59c7b; --acao-perfil:#bf96cb; }
 [data-aba=mapa] { --cor-acao-fundo:var(--acao-mapa); }
 [data-aba=ru] { --cor-acao-fundo:var(--acao-ru); }
 [data-aba=eventos] { --cor-acao-fundo:var(--acao-eventos); }

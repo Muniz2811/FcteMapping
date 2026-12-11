@@ -467,7 +467,11 @@ function Pensando({pergunta, demorando}: {pergunta: string; demorando: boolean})
     <div className="as-carregando" role="status" aria-live="polite">
       <span className="as-carregando-icone" aria-hidden="true"><Icone nome={assunto.icone} tamanho={30} /></span>
       <div className="as-carregando-meio">
-        <span id="pensando-texto" key={frase} className="as-carregando-frase">{frase}</span>
+        <span className="as-carregando-linha">
+          {/* a faísca do Kampi é o símbolo da IA: pisca enquanto o guia pensa */}
+          <svg className="as-faisca" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2Q13.8 10.2 22 12Q13.8 13.8 12 22Q10.2 13.8 2 12Q10.2 10.2 12 2Z"/></svg>
+          <span id="pensando-texto" key={frase} className="as-carregando-frase">{frase}</span>
+        </span>
         <span className="as-carregando-barra" aria-hidden="true"><i /></span>
       </div>
     </div>

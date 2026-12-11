@@ -3,12 +3,13 @@
 Por que separado do chat (assistente.py): o chat usa um LLM compatível com OpenAI, por padrão os
 modelos ":free" do OpenRouter, que podem guardar os prompts. Tudo o que leva dado da pessoa (grade do
 dia, faltas) ou conteúdo que ela enviou (comentário, foto de cartaz, placa, bandeja) passa por aqui,
-no Gemini da chave GEMINI_API_KEY, que não usa os dados da API paga para treino. Sem a chave, cada
+no Gemini da chave paga do projeto (GEMINI_API_KEY). Sem a chave, cada
 função cai para o comportamento sem IA (regras) e o app segue funcionando.
 
 Cada chamada sai em JSON validado por um esquema Pydantic: a IA nunca devolve texto solto para a
 tela. Toda chamada vira uma linha de log estruturada (função, modelo, latência, tokens, resultado,
-sem o conteúdo) e entra nas contas de `estado()`, que a equipe vê em /api/ia/estado.
+sem o conteúdo) e entra nas contas de `estado()`, que a equipe vê em /api/ia/estado. Com o MLflow
+configurado, a mesma chamada vira um trace no experimento do Grupo 09 (telemetria_ia.py).
 """
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ from typing import Callable, TypeVar
 from pydantic import BaseModel, ValidationError
 
 from .config import Settings
+from .telemetria_ia import Telemetria, atributos_de_uso
 
 log = logging.getLogger('coleta.ia')
 M = TypeVar('M', bound=BaseModel)
@@ -48,8 +50,13 @@ class Uso:
 
 
 # Gerador: (prompt do sistema, texto do usuário, imagem JPEG ou None, esquema JSON, máx. tokens)
-#          -> (texto JSON, tokens usados). Nos testes, uma função falsa entra no lugar do Gemini.
-Gerador = Callable[[str, str, bytes | None, dict, int], tuple[str, int | None]]
+#          -> (texto JSON, tokens). Tokens: o total (int) ou {'entrada', 'saida', 'raciocinio', 'total'}.
+# Nos testes, uma função falsa entra no lugar do Gemini.
+Gerador = Callable[[str, str, bytes | None, dict, int], tuple[str, int | dict | None]]
+
+
+def _total(tokens: int | dict | None) -> int | None:
+    return tokens.get('total') if isinstance(tokens, dict) else tokens
 
 
 class IA:
@@ -57,6 +64,7 @@ class IA:
         self.settings = settings
         self._gerador = gerador
         self._usos: deque[Uso] = deque(maxlen=500)
+        self.telemetria = Telemetria(settings)
 
     @property
     def modelo(self) -> str:
@@ -82,7 +90,10 @@ class IA:
                     system_instruction=sistema, response_mime_type='application/json',
                     response_json_schema=esquema, max_output_tokens=max_tokens, temperature=0))
             uso = r.usage_metadata
-            return r.text or '', (uso.total_token_count if uso else None)
+            if not uso:
+                return r.text or '', None
+            return r.text or '', {'entrada': uso.prompt_token_count or 0, 'saida': uso.candidates_token_count or 0,
+                                  'raciocinio': uso.thoughts_token_count or 0, 'total': uso.total_token_count}
 
     async def gerar(self, funcao: str, prompt: str, dados: dict | str, esquema: type[M], *,
                     imagem: bytes | None = None, max_tokens: int = 800, timeout: float | None = None) -> M:
@@ -93,22 +104,30 @@ class IA:
         gerar = self._gerador or self._gemini
         inicio = time.monotonic()
         tokens = None
-        try:
-            bruto, tokens = await asyncio.wait_for(
-                asyncio.to_thread(gerar, f'{BASE}\n\n{prompt}', texto, imagem, esquema.model_json_schema(), max_tokens),
-                timeout or self.settings.ia_timeout_seconds)
-            resultado = esquema.model_validate_json(bruto)
-        except asyncio.TimeoutError:
-            self._registrar(Uso(funcao, False, self._ms(inicio), tokens, 'tempo esgotado'))
-            raise IAError('A IA demorou demais.') from None
-        except (ValidationError, ValueError):
-            self._registrar(Uso(funcao, False, self._ms(inicio), tokens, 'fora do esquema'))
-            raise IAError('A IA respondeu fora do esquema.') from None
-        except Exception as exc:  # erro de rede, cota, chave: o app segue sem IA
-            self._registrar(Uso(funcao, False, self._ms(inicio), tokens, type(exc).__name__))
-            raise IAError(f'A IA falhou: {type(exc).__name__}') from None
-        self._registrar(Uso(funcao, True, self._ms(inicio), tokens))
+        # O IAError atravessa o span de propósito: o trace sai como ERROR, com o tipo do erro.
+        with self.telemetria.chamada(funcao, self.modelo, com_imagem=imagem is not None) as span:
+            try:
+                bruto, tokens = await asyncio.wait_for(
+                    asyncio.to_thread(gerar, f'{BASE}\n\n{prompt}', texto, imagem, esquema.model_json_schema(), max_tokens),
+                    timeout or self.settings.ia_timeout_seconds)
+                span.atributos(atributos_de_uso(tokens))
+                resultado = esquema.model_validate_json(bruto)
+            except asyncio.TimeoutError:
+                self._falhou(span, funcao, inicio, tokens, 'tempo esgotado')
+                raise IAError('A IA demorou demais.') from None
+            except (ValidationError, ValueError):
+                self._falhou(span, funcao, inicio, tokens, 'fora do esquema')
+                raise IAError('A IA respondeu fora do esquema.') from None
+            except Exception as exc:  # erro de rede, cota, chave: o app segue sem IA
+                self._falhou(span, funcao, inicio, tokens, type(exc).__name__)
+                raise IAError(f'A IA falhou: {type(exc).__name__}') from None
+            span.atributos({'coleta.esquema_ok': True})
+        self._registrar(Uso(funcao, True, self._ms(inicio), _total(tokens)))
         return resultado
+
+    def _falhou(self, span, funcao: str, inicio: float, tokens, erro: str):
+        span.atributos({'coleta.esquema_ok': False, 'coleta.erro': erro})
+        self._registrar(Uso(funcao, False, self._ms(inicio), _total(tokens), erro))
 
     @staticmethod
     def _ms(inicio: float) -> int:

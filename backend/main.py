@@ -166,7 +166,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
         if tarefa:
             tarefa.cancel()
 
-    app = FastAPI(title='Mapa do campus', version='0.4.0', lifespan=lifespan)
+    app = FastAPI(title='Kampi', version='0.4.0', lifespan=lifespan)
     provider = get_provider(settings)
     ia = IA(settings, ia_gerador)
     app.state.ia = ia

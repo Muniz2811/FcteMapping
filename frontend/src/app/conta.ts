@@ -11,7 +11,7 @@ import {CHAVES, gravar, ler} from './armazem.ts';
 import {CHAVE_GRADE, CHAVE_ORIGEM_GRADE, CHAVE_SEMESTRE_GRADE, lerGrade, type AulaGrade} from './grade.ts';
 import {CHAVE_FALTAS} from './faltas.ts';
 import {eventosDoSigaa, type EventoComSigaa} from './eventos-sigaa.ts';
-import {MODO_DEMO, detalhesDemo, resumoDemo} from './demo.ts';
+import {MODO_DEMO, detalhesDemo, eventosDemo, resumoDemo} from './demo.ts';
 
 const URL_BRUTA = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
 const CHAVE_PUBLICA = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() || '';
@@ -297,8 +297,10 @@ export function listarEventos(): Promise<EventoComSigaa[]> {
       })(),
       eventosDoSigaa(),
     ]);
-    if (alunos.status === 'rejected' && sigaa.status === 'rejected') throw alunos.reason;
+    if (alunos.status === 'rejected' && sigaa.status === 'rejected' && !MODO_DEMO) throw alunos.reason;
     const todos: EventoComSigaa[] = [...(alunos.status === 'fulfilled' ? alunos.value : []), ...(sigaa.status === 'fulfilled' ? sigaa.value : [])];
+    // Demonstração: eventos de exemplo junto dos reais (o SIGAA pode estar fora ou sem eventos).
+    if (MODO_DEMO) todos.push(...eventosDemo());
     return todos.sort((a, b) => a.inicio.localeCompare(b.inicio));
   })();
   eventosGuardados = {em: Date.now(), lista};

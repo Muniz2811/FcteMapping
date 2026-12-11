@@ -323,32 +323,49 @@ DIA = {'rotulo': 'amanhã', 'dia_semana': 'terça', 'aulas': [
     'buracos': [{'inicio': '09:50', 'fim': '12:10', 'sugestoes': ['Almoço no RU', 'Estudar na biblioteca']}]}
 
 
-def test_fala_do_dia_vem_do_llm_com_o_nome_do_guia_e_so_horas_do_resumo(chat):
-    transport, chamadas = rumo_e_llm(llm_respostas=['Amanhã o Milton te espera às 8h! Das 9h50 às 12h10 dá pra almoçar no RU e estudar.'])
-    with chat(transport, chat_llm_key='sk-teste') as c:
+def ia_falsa(*falas):
+    """Gerador no lugar do Gemini (backend/ia.py): devolve as falas em ordem e guarda o que recebeu."""
+    recebidos = []
+    def gerar(sistema, texto, imagem, esquema, max_tokens):
+        recebidos.append(texto)
+        return json.dumps({'fala': falas[min(len(recebidos), len(falas)) - 1]}), 10
+    return gerar, recebidos
+
+
+def dia_app(tmp_path, transport, gerador=None, **campos):
+    return TestClient(create_app(make_settings(tmp_path, **campos), chat_transport=transport, ia_gerador=gerador))
+
+
+def test_fala_do_dia_vem_da_ia_paga_com_o_nome_do_guia_e_so_horas_do_resumo(tmp_path):
+    transport, chamadas = rumo_e_llm()
+    gerar, recebidos = ia_falsa('Amanhã o Milton te espera às 8h! Das 9h50 às 12h10 dá pra almoçar no RU e estudar.')
+    with dia_app(tmp_path, transport, gerar, chat_llm_key='sk-teste') as c:
         r = c.post('/api/dia/fala', json={'guia': 'capi', 'dia': DIA})
     assert r.status_code == 200 and 'Capitu' in r.json()['fala'] and '9h50' in r.json()['fala']
-    # A grade não vai inteira: só o resumo do cartão.
-    corpo = json.loads(chamadas[-1][1]) if isinstance(chamadas[-1][1], str) else chamadas[-1][1]
-    assert 'Estruturas de Dados' in json.dumps(corpo, ensure_ascii=False)
+    # A grade do dia é dado da pessoa: vai à IA paga e nunca ao LLM ":free" do chat.
+    assert 'Estruturas de Dados' in recebidos[-1]
+    assert not any('Estruturas de Dados' in json.dumps(c, ensure_ascii=False, default=str) for c in chamadas)
 
 
 @pytest.mark.parametrize('resposta', ['Amanhã começa às 7h30 na UED!', None])
-def test_fala_do_dia_com_hora_inventada_ou_sem_llm_fica_com_o_texto_por_regras(chat, resposta):
-    transport, _ = rumo_e_llm(llm_respostas=[resposta] if resposta else [])
-    with chat(transport, chat_llm_key='sk-teste') as c:
+def test_fala_do_dia_com_hora_inventada_ou_sem_ia_fica_com_o_texto_por_regras(tmp_path, resposta):
+    transport, _ = rumo_e_llm(llm_respostas=['Amanhã às 8h!'])
+    gerar = ia_falsa(resposta)[0] if resposta else None
+    with dia_app(tmp_path, transport, gerar) as c:
         assert c.post('/api/dia/fala', json={'dia': DIA}).status_code == 204
-    with chat(transport) as c:   # sem chave de LLM
+    # Só o LLM do chat configurado não basta: a grade não vai para ele.
+    with dia_app(tmp_path, transport, chat_llm_key='sk-teste') as c:
         assert c.post('/api/dia/fala', json={'dia': DIA}).status_code == 204
-    with chat(transport, chat_llm_key='sk-teste') as c:   # resumo fora do formato
+    with dia_app(tmp_path, transport, ia_falsa('ok')[0]) as c:   # resumo fora do formato
         assert c.post('/api/dia/fala', json={'dia': {**DIA, 'aulas': [{'nome': 'x', 'inicio': '8h', 'fim': '9h'}]}}).status_code == 422
 
 
-def test_fala_do_dia_aceita_o_clima_no_resumo(chat):
-    transport, chamadas = rumo_e_llm(llm_respostas=['Amanhã às 8h com chuva (70%) e 18° a 26°: leva guarda-chuva e aproveita a biblioteca!'])
+def test_fala_do_dia_aceita_o_clima_no_resumo(tmp_path):
+    transport, _ = rumo_e_llm()
+    gerar, recebidos = ia_falsa('Amanhã às 8h com chuva (70%) e 18° a 26°: leva guarda-chuva e aproveita a biblioteca!')
     dia = {**DIA, 'clima': {'rotulo': 'Chuva moderada', 'min': 18, 'max': 26, 'chuva': 70, 'chuva_chegada': 40, 'chuva_saida': 70},
            'buracos': [{**DIA['buracos'][0], 'chuva': 70}]}
-    with chat(transport, chat_llm_key='sk-teste') as c:
+    with dia_app(tmp_path, transport, gerar) as c:
         r = c.post('/api/dia/fala', json={'dia': dia})
     assert r.status_code == 200 and 'guarda-chuva' in r.json()['fala']
-    assert 'Chuva moderada' in json.dumps(chamadas[-1][1], ensure_ascii=False)
+    assert 'Chuva moderada' in recebidos[-1]

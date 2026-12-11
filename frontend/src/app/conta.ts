@@ -242,15 +242,36 @@ export type Pendente =
   | {tipo: 'denuncia'; evento_id: string; motivo: string; depois: string};
 const CHAVE_PENDENTE = 'fcte-pendente';
 
-export async function enviarAvaliacao(a: NovaAvaliacao): Promise<'ok' | 'repetida'> {
+/** Opções do fetch com o token da conta (rotas do backend que gastam IA ou gravam exigem login). */
+export async function comConta(init: RequestInit = {}): Promise<RequestInit> {
+  const t = (await (await obterCliente()).auth.getSession()).data.session?.access_token;
+  if (!t) return init;
+  const headers = new Headers(init.headers);
+  headers.set('Authorization', `Bearer ${t}`);
+  return {...init, headers};
+}
+
+/** Pede ao backend a triagem (regras + IA, backend/moderacao.py) do que acabou de entrar pendente.
+    Se não chegar, o backend decide sozinho em até 1 minuto. */
+async function moderarAgora(): Promise<void> {
+  try { await fetch('/api/moderacao/agora', await comConta({method: 'POST'})); }
+  catch { /* fica para a rodada do servidor */ }
+}
+
+/** 'em_analise': com comentário (ou de disciplina) a avaliação entra pendente e passa pela checagem
+    automática antes de aparecer (migration 20261210_moderacao_ia.sql). */
+export async function enviarAvaliacao(a: NovaAvaliacao): Promise<'ok' | 'repetida' | 'em_analise'> {
   const c = await obterCliente();
+  const comentario = a.comentario?.trim().slice(0, 280) || null;
   const {error} = await c.from('avaliacoes').insert({
     alvo_tipo: a.alvo_tipo, alvo_id: a.alvo_id.slice(0, 120), nota: Math.max(1, Math.min(5, Math.round(a.nota))),
-    marcas: (a.marcas || []).slice(0, 8), comentario: a.comentario?.trim().slice(0, 280) || null,
+    marcas: (a.marcas || []).slice(0, 8), comentario,
   });
   if (error?.code === '23505') return 'repetida';   // 1 por lugar por dia (índice único)
   if (error) throw error;
-  return 'ok';
+  if (!comentario && a.alvo_tipo !== 'disciplina') return 'ok';
+  await moderarAgora();
+  return 'em_analise';
 }
 
 /** Ao voltar do Google: faz o que ficou esperando o login (avaliar, publicar, denunciar). */
@@ -309,16 +330,34 @@ export function listarEventos(): Promise<EventoComSigaa[]> {
 }
 const esquecerEventos = () => { eventosGuardados = null; };
 
-/** Publica com a conta da pessoa (RLS: user_id = auth.uid()). Quem errar some com 3 denúncias. */
+/** Publica com a conta da pessoa (RLS: user_id = auth.uid()). O evento entra pendente e passa pela
+    triagem (golpe, ofensa, repetido) antes de aparecer; quem errar ainda some com 3 denúncias. */
 export async function publicarEvento(e: NovoEvento): Promise<string> {
   const c = await obterCliente();
   const {data, error} = await c.from('eventos').insert({
     titulo: e.titulo.trim().slice(0, 120), inicio: e.inicio, fim: e.fim, local: e.local.trim().slice(0, 120),
-    inscricao_url: e.inscricao_url, temas: e.temas.slice(0, 6), moderacao: 'publicada',
+    inscricao_url: e.inscricao_url, temas: e.temas.slice(0, 6), moderacao: 'pendente',
   }).select('id').single();
   if (error) throw error;
+  await moderarAgora();
   esquecerEventos();
   return data.id as string;
+}
+
+/** Situação do próprio evento (a pessoa lê os dela, publicados ou não). */
+export async function situacaoDoEvento(id: string): Promise<{moderacao: string; motivo: string | null} | null> {
+  const c = await obterCliente();
+  const {data} = await c.from('eventos').select('moderacao, moderacao_motivo').eq('id', id).maybeSingle();
+  return data ? {moderacao: data.moderacao as string, motivo: (data.moderacao_motivo as string | null) ?? null} : null;
+}
+
+/** "O que falam daqui": frase da IA e pontos (backend/moderacao.py). Sem IA: pontos das marcas. */
+export interface ResumoIA {frase: string | null; pontos: {texto: string; sinal: '+' | '-' | '~'}[]; base: {comentarios: number; marcas: number}; ia: boolean}
+export async function resumoIA(alvo_tipo: AlvoTipo, alvo_id: string): Promise<ResumoIA | null> {
+  try {
+    const r = await fetch(`/api/avaliacoes/resumo?${new URLSearchParams({alvo_tipo, alvo_id})}`);
+    return r.ok ? await r.json() as ResumoIA : null;
+  } catch { return null; }
 }
 
 export async function denunciarEvento(evento_id: string, motivo: string): Promise<void> {

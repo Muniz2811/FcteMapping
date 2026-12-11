@@ -9,7 +9,7 @@ import {LOCAL_EXEMPLO as L} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
 import {CHAVE_ULTIMA, NOTA_DO_ROSTO, useEnviarAvaliacao} from '../avaliar.tsx';
-import {resumoDe, type AlvoTipo} from '../conta.ts';
+import {comConta, resumoDe, useConta, type AlvoTipo} from '../conta.ts';
 import {ler} from '../armazem.ts';
 import {idDaSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {Ru} from './Ru.tsx';
@@ -71,6 +71,7 @@ function Obrigado() {
   }, [ultima?.alvo_tipo, ultima?.alvo_id, ultima?.resultado]);
   const repetida = ultima?.resultado === 'repetida';
   const falhou = ultima?.resultado === 'erro';
+  const emAnalise = ultima?.resultado === 'em_analise';
   return (
     <div className="fluxo fluxo-fim">
       <div className="fluxo-fim-miolo">
@@ -78,8 +79,9 @@ function Obrigado() {
         <h1 className="fluxo-fim-titulo">{falhou ? 'Quase!' : repetida ? 'Já anotei' : 'Valeu!'}</h1>
         <p className="publicado-texto">{falhou ? 'Entrei na sua conta, mas não consegui enviar a avaliação. Tenta de novo daqui a pouco.'
           : repetida ? 'Você já avaliou aqui hoje. Amanhã dá pra contar de novo.'
+          : emAnalise ? 'Uma checagem automática confere o comentário (sem dado pessoal, sem ofensa, sem nome de ninguém). Em instantes ele entra no resumo.'
           : 'Sua avaliação entra no resumo e ajuda quem passa por lá hoje.'}</p>
-        {!falhou && !repetida && <span className="etiqueta etiqueta--sucesso etiqueta--grande">{total !== null ? `+1 no resumo · ${total} ${total === 1 ? 'avaliação' : 'avaliações'}` : '+1 no resumo'}</span>}
+        {!falhou && !repetida && !emAnalise && <span className="etiqueta etiqueta--sucesso etiqueta--grande">{total !== null ? `+1 no resumo · ${total} ${total === 1 ? 'avaliação' : 'avaliações'}` : '+1 no resumo'}</span>}
       </div>
       <div className="fluxo-rodape"><Botao bloco onClick={() => irPara('', {substituir: true})}>Voltar ao mapa</Botao></div>
     </div>
@@ -88,10 +90,28 @@ function Obrigado() {
 
 function DepoisDoAlmoco() {
   const [nota, setNota] = useState<Nota3 | null>('bom');
-  const [marcas, setMarcas] = useState<string[]>(['Frango macio', 'Porção boa']);
+  const [marcas, setMarcas] = useState<string[]>([]);
   const {enviar, enviando, erro, folhaLogin} = useEnviarAvaliacao();
   const hoje = new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'});
   const fechar = () => voltar('ru');
+  // Foto da bandeja: o Gemini diz quais itens do cardápio de hoje vieram; vira sugestão de marcas.
+  const {usuario} = useConta();
+  const entradaFoto = useRef<HTMLInputElement>(null);
+  const [bandeja, setBandeja] = useState<{texto: string; carregando?: boolean} | null>(null);
+  const olharBandeja = async (f: File) => {
+    if (!usuario) { setBandeja({texto: 'Entre com Google para eu olhar a foto.'}); return; }
+    setBandeja({texto: 'Olhando a bandeja…', carregando: true});
+    try {
+      const corpo = new FormData();
+      corpo.append('imagem', f, 'bandeja.jpg');
+      corpo.append('consentimento', 'true');
+      const r = await fetch('/api/ru/bandeja', await comConta({method: 'POST', body: corpo}));
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { setBandeja({texto: d.detail || 'Não consegui olhar a foto agora.'}); return; }
+      setMarcas((m) => [...new Set([...m, ...(d.marcas_sugeridas as string[])])]);
+      setBandeja({texto: d.itens.length ? `Vi na bandeja: ${(d.itens as string[]).join(', ')}.${d.faltou.length ? ` Não vi: ${(d.faltou as string[]).join(', ')}.` : ''} (IA, pode errar)` : 'Não reconheci itens do cardápio de hoje nessa foto.'});
+    } catch { setBandeja({texto: 'Não consegui olhar a foto agora.'}); }
+  };
   return (
     <>
       <Ru tela="ru" />
@@ -99,8 +119,11 @@ function DepoisDoAlmoco() {
         <h2 className="t-h1">Como tava o almoço?</h2>
         <Rostos valor={nota} aoMudar={setNota} />
         <p className="t-legenda">Quer contar mais? (opcional)</p>
-        <Marcas opcoes={['Frango macio', 'Feijão salgado', 'Porção boa', 'Fila rápida']} sel={marcas} setSel={setMarcas} />
-        <button type="button" className="linha linha--sutil"><Icone nome="acoes/camera" tamanho={24} /><span className="linha-texto"><small>Foto do prato: mostra pra galera como veio de verdade</small></span></button>
+        <Marcas opcoes={['Porção boa', 'Porção pequena', 'Comida quente', 'Fila rápida', 'Fila longa']} sel={marcas} setSel={setMarcas} />
+        <input ref={entradaFoto} type="file" accept="image/*" capture="environment" hidden
+          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void olharBandeja(f); }} />
+        <button type="button" className="linha linha--sutil" disabled={bandeja?.carregando} onClick={() => entradaFoto.current?.click()}><Icone nome="acoes/camera" tamanho={24} /><span className="linha-texto"><small>Foto da bandeja: eu confiro com o cardápio de hoje. Vai ao Gemini com rostos borrados e não fica guardada.</small></span></button>
+        {bandeja && <p className="t-legenda" role="status">{bandeja.texto}</p>}
         {erro && <p className="t-legenda erro-envio" role="alert">{erro}</p>}
         <Botao bloco disabled={!nota || enviando} onClick={() => nota && void enviar({alvo_tipo: 'ru', alvo_id: `almoco-${hoje}`, nota: NOTA_DO_ROSTO[nota], marcas})}>{enviando ? 'Enviando…' : 'Enviar'}</Botao>
         <p className="t-legenda centro">Leva 5 segundos · entra no resumo do RU</p>

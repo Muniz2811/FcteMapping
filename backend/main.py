@@ -1,6 +1,7 @@
 from collections import deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
+import asyncio
 import json
 import logging
 import threading
@@ -24,6 +25,11 @@ from .images import ImageError, Sanitized, censor_regions, sanitize_image, suppo
 from .limits import RateLimiter
 from .identidade import Identidade, dono_ou_admin, ip_real
 from .providers import ProviderError, get_provider
+from .ia import IA
+from .moderacao import registrar as registrar_moderacao
+from .visao_app import registrar as registrar_visao
+from .objetos import registrar as registrar_objetos
+from .ru_ia import registrar as registrar_ru_ia
 from .records import (STATUSES, RecordEdit, RecordInput, ReviewInput, add_history, apply_edit, apply_review,
                       coverage, filter_records, geojson, nearby, public_gallery, suggestions)
 from .schemas import AnalysisResponse, Privacy
@@ -120,7 +126,7 @@ DOCS_POLICY = '; '.join([
 
 
 def create_app(settings: Settings | None = None, *, tile_transport=None, chat_transport=None, sigaa_transport=None,
-               auth_transport=None) -> FastAPI:
+               auth_transport=None, ia_gerador=None) -> FastAPI:
     settings = settings or Settings()
     store = get_store(settings)
     form = load_form(settings.form_config_path)
@@ -142,13 +148,28 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
             log.info('Expurgo: %s coleta(s) com mais de %s dias apagada(s).', removed, settings.retention_days)
         return removed
 
+    async def moderar_sempre():
+        """Rede de segurança da moderação: o app já chama /api/moderacao/agora depois de enviar;
+        se a chamada não chegar (sem rede, aba fechada), a pendente é decidida aqui em até 1 min."""
+        while True:
+            await asyncio.sleep(60)
+            try:
+                await app.state.moderador.rodada()
+            except Exception as exc:   # Supabase ou IA fora: tenta na próxima volta
+                log.warning('Moderação em segundo plano falhou: %s', exc)
+
     @asynccontextmanager
     async def lifespan(app):
         await run_in_threadpool(purge_old, True)
+        tarefa = asyncio.create_task(moderar_sempre()) if app.state.moderador.banco.disponivel else None
         yield
+        if tarefa:
+            tarefa.cancel()
 
     app = FastAPI(title='Mapa do campus', version='0.4.0', lifespan=lifespan)
     provider = get_provider(settings)
+    ia = IA(settings, ia_gerador)
+    app.state.ia = ia
     buildings = BuildingCatalog(settings.building_catalog_path)
     tiles = TileCache(settings, tile_transport)
     satelite = SatelliteCache(settings, tile_transport)
@@ -166,7 +187,9 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
               'grade': RateLimiter(6),
               'sigaa': RateLimiter(60),
               # Telas que leem o RUmo (fluxograma, semana, cartão do Milton): rotas sem LLM.
-              'rumo': RateLimiter(120)}
+              'rumo': RateLimiter(120),
+              # Funções de IA do app (cartaz, placa, bandeja, missões): cada uma gasta cota do Gemini.
+              'ia': RateLimiter(settings.rate_limit_ia)}
     client_errors: deque = deque(maxlen=200)
     try:
         consent = json.loads(settings.consent_path.read_text(encoding='utf-8-sig'))
@@ -334,7 +357,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
         return list({**plantas_iniciais, **salvos}.values())
 
     # ---------- assistente (chat: porta de entrada do app) ----------
-    registrar_assistente(app, settings, todas_plantas, throttle, chat_transport)
+    registrar_assistente(app, settings, todas_plantas, throttle, chat_transport, ia)
     # Cardápio do RU para a tela /ru (prato), também pelo RUmo.
     registrar_ru(app, settings, throttle, chat_transport)
     # Rotas determinísticas do RUmo para as telas (grafo, turmas, proativo, semana, saúde).
@@ -345,6 +368,15 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
     registrar_importacao_sigaa(app, settings, sigaa_transport, chat_transport)
     registrar_transporte(app, throttle)
     registrar_propostas(app, get_proposta_store(settings, store), autor=author, throttle=throttle, identidade=identidade)
+    app.state.moderador = registrar_moderacao(app, settings, ia, identidade, throttle, auth_transport)
+
+    async def foto_limpa_para_ia(imagem: UploadFile) -> bytes:
+        """Mesma limpeza da coleta: rostos e placas borrados antes de a foto sair para a IA."""
+        require_detector()
+        return (await clean_photo(imagem)).data
+    registrar_visao(app, ia, identidade, throttle, foto_limpa_para_ia, todas_plantas)
+    registrar_objetos(app, store.list, throttle)
+    registrar_ru_ia(app, ia, identidade, throttle, foto_limpa_para_ia, app.state.moderador.banco)
 
     @app.get('/api/form')
     def form_config():
@@ -626,6 +658,12 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
             await image.close()
 
     # ---------- erros do celular ----------
+
+    @app.get('/api/ia/estado')
+    async def estado_ia(request: Request):
+        """Painel da equipe: chamadas, falhas, latência e tokens de cada função de IA (sem conteúdo)."""
+        await identidade.exigir_admin(request)
+        return ia.estado()
 
     @app.post('/api/client-errors', status_code=204)
     def report_client_error(request: Request, error: ClientError = Body(...)):

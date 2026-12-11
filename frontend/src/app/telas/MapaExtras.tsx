@@ -17,7 +17,7 @@ import {comoInstalar, instalado, instalarPeloNavegador, usePodeInstalar, LOJA_AP
 import {CHAVE_GRADE, DIAS_LONGOS, proximaAula, textoFalta, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
-import {contaDisponivel, entrarComGoogle, listarEventos, resumoDe, useConta, type Resumo} from '../conta.ts';
+import {comConta, contaDisponivel, entrarComGoogle, listarEventos, resumoDe, useConta, type Resumo} from '../conta.ts';
 import {cardapioAgora} from '../../shared/cardapio.ts';
 import {idDaSala, lembrarSala, salaDoDetalhe, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {tipoDoLugar} from './AvaliarLugar.tsx';
@@ -462,9 +462,10 @@ function SugestaoMilton() {
   );
 }
 
-/* ---------- câmera da busca: cartaz, sala ou prato (28/11) ---------- */
+/* ---------- câmera da busca: cartaz, placa, sala ou prato (28/11; placa 10/12) ---------- */
 
-type Foto = 'cartaz' | 'sala' | 'prato';
+type Foto = 'cartaz' | 'placa' | 'sala' | 'prato';
+interface Candidato {predio_id: string; predio: string; id: string; nome: string; andar: string; mapa: string}
 function palpiteDaFoto(): Foto {
   // Palpite do Milton sem IA: hora do almoço/jantar = prato; sala aberta no mapa = sala; senão cartaz.
   const m = new Date().getHours() * 60 + new Date().getMinutes();
@@ -477,6 +478,29 @@ function CameraBusca() {
   const entrada = useRef<HTMLInputElement>(null);
   const [foto, setFoto] = useState('');
   const [tipo, setTipo] = useState<Foto>('cartaz');
+  const {usuario} = useConta();
+  // "Onde eu tô?": a placa da sala, lida pela IA (/api/onde-estou), vira o ponto no mapa.
+  const [lendo, setLendo] = useState(false);
+  const [candidatos, setCandidatos] = useState<Candidato[] | null>(null);
+  const [avisoPlaca, setAvisoPlaca] = useState('');
+  const fecharFolha = () => { URL.revokeObjectURL(foto); setFoto(''); setCandidatos(null); setAvisoPlaca(''); };
+  const lerPlaca = async () => {
+    if (!usuario) { setAvisoPlaca('Entre com Google no Perfil para eu ler a placa: a leitura usa a sua conta.'); return; }
+    setLendo(true); setAvisoPlaca('');
+    try {
+      const corpo = new FormData();
+      corpo.append('imagem', await (await fetch(foto)).blob(), 'placa.jpg');
+      corpo.append('consentimento', 'true');
+      const r = await fetch('/api/onde-estou', await comConta({method: 'POST', body: corpo}));
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { setAvisoPlaca(d.detail || 'Não consegui ler agora. Escolha o lugar no mapa.'); return; }
+      dispatchEvent(new CustomEvent('fcte-acao', {detail: 'placa'}));
+      if (d.confianca === 'alta') { const c = d.candidatos[0] as Candidato; fecharFolha(); abrirNoMapa(c.mapa); return; }
+      setCandidatos(d.candidatos);
+      setAvisoPlaca(d.candidatos.length ? `Li ${(d.lido as string[]).join(', ') || 'a placa'}. Qual destes?` : 'Não achei placa de sala nessa foto. Tenta de mais perto, de frente para a placa.');
+    } catch { setAvisoPlaca('Não consegui ler agora. Escolha o lugar no mapa.'); }
+    finally { setLendo(false); }
+  };
   useEffect(() => {
     const b = el('camera-busca');
     const abrir = () => entrada.current?.click();
@@ -484,16 +508,19 @@ function CameraBusca() {
     return () => b?.removeEventListener('click', abrir);
   }, []);
   const seguir = () => {
+    if (tipo === 'placa') { void lerPlaca(); return; }
     const url = foto;
     setFoto('');
     if (tipo === 'cartaz') { void import('./EventosReais.tsx').then((m) => { m.definirFotoDoCartaz(url); irPara('eventos/confere'); }); return; }
     if (tipo === 'prato') { irPara('avaliar/almoco'); return; }
+    dispatchEvent(new CustomEvent('fcte-acao', {detail: 'foto'}));
     const sala = salaDoDetalhe();
     if (sala) { lembrarSala(sala); irPara(`avaliar/lugar/${idDaSala(sala)}`); }
     else irPara('avaliar/foto-sala');
   };
   const OPCOES: {id: Foto; titulo: string; texto: string; icone: string}[] = [
     {id: 'cartaz', titulo: 'Cartaz de evento', texto: 'Leio título, data e local e você publica', icone: 'badges/evento'},
+    {id: 'placa', titulo: 'Placa de sala', texto: 'Digo onde você está no mapa, com o andar', icone: 'acoes/minha-localizacao'},
     {id: 'sala', titulo: 'Foto de sala', texto: 'Atualiza o mapa: projetor, tomadas, cadeiras', icone: 'badges/aula'},
     {id: 'prato', titulo: 'Prato do RU', texto: 'Mostra como veio de verdade hoje', icone: 'badges/ru'},
   ];
@@ -501,7 +528,7 @@ function CameraBusca() {
     <>
       <input ref={entrada} type="file" accept="image/*" capture="environment" hidden
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setTipo(palpiteDaFoto()); setFoto(URL.createObjectURL(f)); }} />
-      <Folha aberta={Boolean(foto)} aoFechar={() => { URL.revokeObjectURL(foto); setFoto(''); }} rotulo="O que é essa foto?">
+      <Folha aberta={Boolean(foto)} aoFechar={fecharFolha} rotulo="O que é essa foto?">
         <header className="topo"><Milton tamanho={40} humor="pensando" seguir={false} /><div className="topo-texto"><h2 className="t-h1">O que é essa foto?</h2><p>Acho que é {OPCOES.find((o) => o.id === tipo)!.titulo.toLowerCase()}. Confere?</p></div></header>
         {foto && <img className="foto-previa" src={foto} alt="Foto tirada agora" />}
         <div className="lista-opcoes" role="radiogroup" aria-label="Tipo da foto">
@@ -512,7 +539,16 @@ function CameraBusca() {
             </button>
           ))}
         </div>
-        <Botao bloco onClick={seguir}>Continuar</Botao>
+        {tipo === 'placa' && <p className="t-legenda">A foto vai ao Gemini só para ler a placa, com rostos borrados antes, e não fica guardada. Sua localização não sai do celular.</p>}
+        {avisoPlaca && <p className="nota-sutil" role="status">{avisoPlaca}</p>}
+        {candidatos && candidatos.length > 0 && (
+          <div className="lista-opcoes">{candidatos.map((c) => (
+            <button key={`${c.predio_id}/${c.id}`} type="button" className="opcao" onClick={() => { fecharFolha(); abrirNoMapa(c.mapa); }}>
+              <span className="opcao-texto"><strong>{c.nome}</strong><small>{c.predio} · {c.andar}</small></span>
+            </button>
+          ))}</div>
+        )}
+        <Botao bloco disabled={lendo} onClick={seguir}>{lendo ? 'Lendo a placa…' : 'Continuar'}</Botao>
       </Folha>
     </>
   );

@@ -17,6 +17,7 @@ import {AvisoOffline, Notificacoes} from './telas/Estados.tsx';
 import {CHAVES, ler} from './armazem.ts';
 import {iniciarConta} from './conta.ts';
 import {iniciarGatilhos} from './gatilhos.ts';
+import {instalarMissoes} from './missoes_uso.ts';
 import {ehAvaliarAgora} from './telas/AvaliarAgora.tsx';
 import {Ilha} from './ilha/Ilha.tsx';
 import {MODO_DEMO, desligarDemo, ligarDemo} from './demo.ts';
@@ -123,6 +124,7 @@ const raiz = document.getElementById('app-raiz');
 if (raiz) {
   iniciarConta();
   iniciarGatilhos();
+  instalarMissoes();
   // conta.ts pede para abrir uma tela depois de voltar do Google (ex.: "Valeu!").
   addEventListener('fcte-ir', (e) => irPara((e as CustomEvent<string>).detail, {substituir: true}));
   const parametros = new URLSearchParams(location.search);

@@ -26,6 +26,7 @@ export function useEnviarAvaliacao(depois: string | null = 'local/obrigado', aoC
     gravar(CHAVE_ULTIMA, {resultado, alvo_tipo: a.alvo_tipo, alvo_id: a.alvo_id});
     gravar('fcte-ultimo-pedido', new Date().toDateString());
     dispatchEvent(new CustomEvent('milton-humor', {detail: 'feliz'}));
+    if (resultado !== 'repetida') dispatchEvent(new CustomEvent('fcte-acao', {detail: a.alvo_tipo === 'ru' ? 'ru' : 'avaliar'}));
     aoConcluir?.(resultado);
     if (depois) irPara(depois, {substituir: true});
   };

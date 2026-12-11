@@ -141,7 +141,7 @@ function SeuPet() {
       <span className="perfil-pet-cena" aria-hidden="true"><i className="ceu" /><i className="luz" /><i className="chao" /><b /><b /><b /><b /><b /><b /></span>
       <PetVivo key={pet.id} id={pet.id} className="perfil-pet-vivo" gesto={reacao.gesto} vez={1} />
       <span className="linha-texto">
-        <small className="perfil-pet-rotulo">Seu pet · {f.nome}</small><strong>{pet.nome}</strong><small className="perfil-pet-especie">{pet.especie}</small>
+        <small className="perfil-pet-rotulo">Seu pet<span className="sep"> </span>{f.nome}</small><strong>{pet.nome}</strong><small className="perfil-pet-especie">{pet.especie}</small>
         <q className="perfil-pet-frase">{reacao.frase}</q>
         <span className="perfil-pet-xp" role="meter" aria-valuemin={0} aria-valuemax={f.proxima ?? missoes.xp} aria-valuenow={missoes.xp} aria-label={`${missoes.xp} pontos de missão`}>
           <i style={{width: `${f.proxima ? Math.round(100 * (missoes.xp - [0, 100, 300, 700][f.indice]) / (f.proxima - [0, 100, 300, 700][f.indice])) : 100}%`}} />
@@ -165,7 +165,7 @@ function PerfilInicio() {
   const [voz, setVoz] = useGuardado(CHAVES.voz, true);
   const [leve, setLeve] = useState(MODO_LEVE);
   const locais = avaliacoesLocais();
-  const cursoCurto = curso ? `${curso.nome.replace('Engenharia', 'Eng.')} · ${curso.formado || curso.integralizacao === 100 ? 'formado' : `${curso.semestre}º semestre${typeof curso.integralizacao === 'number' ? ` · ${curso.integralizacao}% concluído` : ''}`}` : `Conta seu curso ${g.pro}`;
+  const cursoCurto = curso ? `${curso.nome.replace('Engenharia', 'Eng.')}, ${curso.formado || curso.integralizacao === 100 ? 'formado' : `${curso.semestre}º semestre${typeof curso.integralizacao === 'number' ? `, ${curso.integralizacao}% concluído` : ''}`}` : `Conta seu curso ${g.pro}`;
   const {usuario, carregando} = useConta();
   const [erroLogin, setErroLogin] = useState('');
   return (
@@ -192,20 +192,20 @@ function PerfilInicio() {
         <Item icone="sistema/grade" titulo="Fluxograma do curso" texto="Pré-requisitos, o que já libera e turmas 2026.2" onClick={() => irPara('fluxo')} />
         <Item icone="sistema/faltas" titulo="Contagem de faltas" texto="Quantas ainda cabem em cada disciplina" onClick={() => irPara('perfil/faltas')} />
         <Item icone="badges/ru" titulo="Comida no RU" texto={ru?.feito ? (resumoPerfil(ru) || 'Perfil montado') : 'Me conta como você come'} onClick={() => irPara('ru/entrevista')} />
-        {PROTOTIPO && <Item icone="sistema/interesses" titulo="Interesses" texto={(interesses || ['Tecnologia', 'Bolsas e editais', 'Esporte']).map((i) => i.toLowerCase()).join(' · ').replace(/^./, (c) => c.toUpperCase())} onClick={() => irPara('eventos/interesses')} />}
-        {PROTOTIPO && <Item icone="badges/onibus" titulo="Como você chega" texto="Ônibus 0.110 · rampas" />}
-        {(usuario || locais.length > 0 || (PROTOTIPO && !contaDisponivel)) && <Item icone="acoes/estrela" titulo="Suas contribuições" texto={usuario ? 'O que você avaliou e o que mudou' : locais.length ? `${locais.length} ${locais.length === 1 ? 'avaliação guardada' : 'avaliações guardadas'} neste celular` : `${C.avaliacoes} avaliações · ${C.fotos} fotos · ${C.eventos} eventos`} onClick={() => irPara('perfil/contribuicoes')} />}
+        {PROTOTIPO && <Item icone="sistema/interesses" titulo="Interesses" texto={(interesses || ['Tecnologia', 'Bolsas e editais', 'Esporte']).map((i) => i.toLowerCase()).join(' â ').replace(/^./, (c) => c.toUpperCase())} onClick={() => irPara('eventos/interesses')} />}
+        {PROTOTIPO && <Item icone="badges/onibus" titulo="Como você chega" texto="Ônibus 0.110, rampas" />}
+        {(usuario || locais.length > 0 || (PROTOTIPO && !contaDisponivel)) && <Item icone="acoes/estrela" titulo="Suas contribuições" texto={usuario ? 'O que você avaliou e o que mudou' : locais.length ? `${locais.length} ${locais.length === 1 ? 'avaliação guardada' : 'avaliações guardadas'} neste celular` : `${C.avaliacoes} avaliações, ${C.fotos} fotos, ${C.eventos} eventos`} onClick={() => irPara('perfil/contribuicoes')} />}
       </Grupo>
 
       {modoAvancado() && <Demonstracao />}
 
       <Grupo titulo="Configurações">
         {contaDisponivel && (usuario
-          ? <Item icone="sistema/privacidade" titulo={`Conta Google · ${usuario.nome}`} texto="Seu e-mail não aparece pra ninguém" valor="Sair" onClick={() => void sair()} />
+          ? <Item icone="sistema/privacidade" titulo={`Conta Google, ${usuario.nome}`} texto="Seu e-mail não aparece pra ninguém" valor="Sair" onClick={() => void sair()} />
           : <Item icone="sistema/privacidade" titulo={carregando ? 'Entrando…' : 'Entrar com Google'} texto="Opcional: só pra avaliar e publicar, e guardar suas preferências"
                   onClick={() => { setErroLogin(''); void entrarComGoogle().catch(() => setErroLogin('Não consegui abrir o login do Google.')); }} />)}
         <Item icone="sistema/privacidade" titulo="Termos e privacidade" texto="O que o app guarda, onde e como apagar" onClick={() => window.open('/assets/termos.html', '_blank', 'noopener')} />
-        {PROTOTIPO && <Item icone="sistema/avisos" titulo="Avisos" texto="Aula 15 min antes · fila do RU" chave={{ligado: avisos, aoMudar: setAvisos}} />}
+        {PROTOTIPO && <Item icone="sistema/avisos" titulo="Avisos" texto="Aula 15 min antes, fila do RU" chave={{ligado: avisos, aoMudar: setAvisos}} />}
         <Item icone="sistema/tema" titulo="Tema" valor={NOME_TEMA[tema] || 'Automático'} onClick={() => setEscolherTema(true)} />
         <Item icone="sistema/voz" titulo="Respostas por voz" chave={{ligado: voz, aoMudar: setVoz}} />
         <Item icone="sistema/leve" titulo="Modo leve" texto="Menos detalhe no mapa, para celular mais fraco" chave={{ligado: leve, aoMudar: (v) => { definirModoLeve(v); setLeve(v); setTimeout(() => location.reload(), 250); }}} />
@@ -327,7 +327,7 @@ function Demonstracao() {
     <Grupo titulo="Demonstração">
       <Item icone="abas/perfil-inativo" titulo="Perfil de exemplo" texto={atual ? `Usando ${atual.rotulo}` : 'Três estudantes fictícios, sem dado pessoal'} onClick={() => setAberta(true)} />
       <Item icone="sistema/leve" titulo="RUmo (Grupo 04)"
-        texto={saude ? `No ar · ${NOME_MODO[saude.backend] || saude.backend} · busca ${saude.busca} · ${saude.chunks} trechos${semana ? ` · cardápio ${semana.inicio.slice(8)}/${semana.inicio.slice(5, 7)} a ${semana.fim.slice(8)}/${semana.fim.slice(5, 7)}` : ''}`
+        texto={saude ? `No ar, ${NOME_MODO[saude.backend] || saude.backend}, busca ${saude.busca}, ${saude.chunks} trechos${semana ? `, cardápio ${semana.inicio.slice(8)}/${semana.inicio.slice(5, 7)} a ${semana.fim.slice(8)}/${semana.fim.slice(5, 7)}` : ''}`
           : rumoFora ? 'Fora do ar agora: RU e disciplinas no chat ficam indisponíveis' : 'Verificando…'} />
       <Folha aberta={aberta} aoFechar={() => setAberta(false)} rotulo="Perfil de exemplo">
         <h2 className="t-h1">Perfil de exemplo</h2>
@@ -362,8 +362,8 @@ function OQueSei() {
   const ru = ler<PerfilRu | null>(CHAVES.ru, null);
   const interesses = ler<string[] | null>(CHAVES.interesses, null);
   const [aprendidosDemo, setAprendidos] = useState(PROTOTIPO ? [
-    {titulo: 'Almoça por volta das 12h', onde: 'Aprendi pelo uso · você confirmou'},
-    {titulo: 'Prefere rampas a escadas', onde: 'Aprendi pelo uso · você confirmou'},
+    {titulo: 'Almoça por volta das 12h', onde: 'Aprendi pelo uso, você confirmou'},
+    {titulo: 'Prefere rampas a escadas', onde: 'Aprendi pelo uso, você confirmou'},
   ] : []);
   // Memória de verdade (10/12): o que o app guardou enquanto você usava. Tudo neste aparelho;
   // é isso (e só isso) que pode entrar no "seu dia" do guia.
@@ -371,12 +371,12 @@ function OQueSei() {
   const faltas = ler<RegistroFaltas>(CHAVE_FALTAS, {});
   const nFaltas = Object.values(faltas).reduce((t, r) => t + (r?.faltas?.length || 0), 0);
   const nMarcadas = Object.values(faltas).reduce((t, r) => t + (r?.faltas?.length || 0) + (r?.presencas?.length || 0), 0);
-  if (nMarcadas) aprendidos.push({titulo: `${nFaltas} ${nFaltas === 1 ? 'falta' : 'faltas'} em ${nMarcadas} aulas marcadas`, onde: 'Faltas · conto o ritmo e aviso antes do limite', apagar: apagarChave(CHAVE_FALTAS)});
+  if (nMarcadas) aprendidos.push({titulo: `${nFaltas} ${nFaltas === 1 ? 'falta' : 'faltas'} em ${nMarcadas} aulas marcadas`, onde: 'Faltas, conto o ritmo e aviso antes do limite', apagar: apagarChave(CHAVE_FALTAS)});
   const vou = ler<{id: string; fim: string; titulo?: string}[]>('fcte-eventos-vou-lista', []).filter((e) => new Date(e.fim).getTime() > Date.now());
-  if (vou.length) aprendidos.push({titulo: `Vai a: ${vou.map((e) => e.titulo || 'evento').slice(0, 3).join(', ')}`, onde: 'Eventos · te lembro antes de começar', apagar: apagarChave('fcte-eventos-vou-lista')});
-  if (ler<unknown>('fcte-fluxo', null)) aprendidos.push({titulo: 'Disciplinas já feitas no fluxo', onde: 'Fluxo · uso para sugerir o próximo semestre', apagar: apagarChave('fcte-fluxo')});
-  if (ler<unknown>(CHAVES.localizacao, null)) aprendidos.push({titulo: 'Você deixou eu usar a localização', onde: 'Mapa · a posição não sai do celular', apagar: apagarChave(CHAVES.localizacao)});
-  if (ler<unknown>('fcte-sala-aberta', null)) aprendidos.push({titulo: 'Última sala que você abriu', onde: 'Mapa · para avaliar depois da aula', apagar: apagarChave('fcte-sala-aberta')});
+  if (vou.length) aprendidos.push({titulo: `Vai a: ${vou.map((e) => e.titulo || 'evento').slice(0, 3).join(', ')}`, onde: 'Eventos â te lembro antes de começar', apagar: apagarChave('fcte-eventos-vou-lista')});
+  if (ler<unknown>('fcte-fluxo', null)) aprendidos.push({titulo: 'Disciplinas já feitas no fluxo', onde: 'Fluxo, uso para sugerir o próximo semestre', apagar: apagarChave('fcte-fluxo')});
+  if (ler<unknown>(CHAVES.localizacao, null)) aprendidos.push({titulo: 'Você deixou eu usar a localização', onde: 'Mapa, a posição não sai do celular', apagar: apagarChave(CHAVES.localizacao)});
+  if (ler<unknown>('fcte-sala-aberta', null)) aprendidos.push({titulo: 'Última sala que você abriu', onde: 'Mapa, para avaliar depois da aula', apagar: apagarChave('fcte-sala-aberta')});
   const contou: Saber[] = [];
   if (curso) contou.push({titulo: `${curso.nome.replace('Engenharia', 'Eng.')}, ${curso.semestre}º semestre`, onde: 'No Mapa', apagar: apagarChave(CHAVES.curso)});
   if (ru?.feito) contou.push({titulo: (resumoPerfil(ru) || 'Perfil do RU').replace(/^./, (c) => c.toUpperCase()), onde: 'No RU', apagar: apagarChave(CHAVES.ru)});
@@ -457,8 +457,8 @@ function Contribuicoes() {
         <ul className="lista-simples">
           {lista.map((m) => (
             <li key={m.alvo_tipo + m.alvo_id + m.criado_em} className="cartao mudanca">
-              <strong>{NOME_ALVO[m.alvo_tipo] || m.alvo_tipo} · {m.alvo_id.replace(/[-/]/g, ' ')}</strong>
-              <p>Nota {m.nota} de 5 · {new Date(m.criado_em).toLocaleDateString('pt-BR', {day: 'numeric', month: 'short'})}</p>
+              <strong>{NOME_ALVO[m.alvo_tipo] || m.alvo_tipo}<span className="sep"> </span>{m.alvo_id.replace(/[-/]/g, ' ')}</strong>
+              <p>Nota {m.nota} de 5<span className="sep"> </span>{new Date(m.criado_em).toLocaleDateString('pt-BR', {day: 'numeric', month: 'short'})}</p>
             </li>
           ))}
         </ul>
@@ -478,8 +478,8 @@ function Contribuicoes() {
         <ul className="lista-simples">
           {locais.map((m) => (
             <li key={m.alvo_tipo + m.alvo_id + m.criado_em} className="cartao mudanca">
-              <strong>{NOME_ALVO[m.alvo_tipo] || m.alvo_tipo} · {m.alvo_id.replace(/^almoco-/, 'almoço ').replace(/[-/]/g, ' ')}</strong>
-              <p>{m.nota >= 4 ? 'Bom' : m.nota >= 2.5 ? 'Ok' : 'Ruim'}{m.marcas?.length ? ` · ${m.marcas.join(', ').toLowerCase()}` : ''} · {new Date(m.criado_em).toLocaleDateString('pt-BR', {day: 'numeric', month: 'short'})}</p>
+              <strong>{NOME_ALVO[m.alvo_tipo] || m.alvo_tipo}<span className="sep"> </span>{m.alvo_id.replace(/^almoco-/, 'almoço ').replace(/[-/]/g, ' ')}</strong>
+              <p>{m.nota >= 4 ? 'Bom' : m.nota >= 2.5 ? 'Ok' : 'Ruim'}{m.marcas?.length ? ` â ${m.marcas.join(', ').toLowerCase()}` : ''} â {new Date(m.criado_em).toLocaleDateString('pt-BR', {day: 'numeric', month: 'short'})}</p>
             </li>
           ))}
         </ul>
@@ -527,7 +527,7 @@ function MissoesDaSemana() {
       <ul>
         {lista.map((m) => (
           <li key={m.id} className={m.cumprida ? 'missao missao--feita' : 'missao'}>
-            <span className="linha-texto"><strong>{m.titulo}</strong><small>{m.cumprida ? `Feita · +${m.xp} XP` : `${m.feito}/${m.meta} · +${m.xp} XP`}</small></span>
+            <span className="linha-texto"><strong>{m.titulo}</strong><small>{m.cumprida ? `Feita, +${m.xp} XP` : `${m.feito}/${m.meta}, +${m.xp} XP`}</small></span>
           </li>
         ))}
       </ul>

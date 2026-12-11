@@ -44,7 +44,7 @@ function aberturaNaHora(): Plugin {
         const css = readFileSync(resolve(import.meta.dirname, 'src/styles/abertura.css'), 'utf8')
           .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, ' ');
         // Sem os tokens ainda: cores do tema escuro direto (o tema.js já pôs data-theme).
-        const escuro = ':root[data-theme=dark] .ab{background:#1b1e27;color:#f3eee4;--ab-azul:#8fc1f2}:root[data-theme=dark] .ab-texto{color:#b7b2a8}';
+        const escuro = ':root[data-theme=dark] .ab{background:#1b1e27;color:#f3eee4;--ab-azul:#3089dc}:root[data-theme=dark] .ab-texto{color:#b7b2a8}';
         const folhas: string[] = [];
         let saida = html.replace(/\s*<link rel="stylesheet"[^>]*>/g, (tag) => { folhas.push(tag.trim()); return ''; });
         saida = saida.replace('</head>', `  <style id="abertura-css">${css}${escuro}</style>\n</head>`);

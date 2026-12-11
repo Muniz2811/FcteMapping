@@ -122,7 +122,9 @@ export function secaDoMes(data: Date | number | string): number {
   return [0, 0, 0, 0.1, 0.45, 0.8, 1, 1, 0.9, 0.5, 0.15, 0][m] ?? 0;
 }
 
-export function modoEscuro(a: Ambiente, escuro = document.documentElement.dataset.theme === 'dark'): Ambiente {
+/* (11/12) O mapa segue o sol de verdade em qualquer tema: o modo noturno fixo acendia os
+   postes e pintava o campus de azul em pleno dia. Fica desligado por padrão (escuro = false). */
+export function modoEscuro(a: Ambiente, escuro = false): Ambiente {
   if (!escuro) return a;
   const forca = Math.max(a.tinta.forca, 0.5);
   return {...a, tinta: {cor: a.tinta.forca >= 0.5 ? a.tinta.cor : '#0b1830', forca},
@@ -605,10 +607,10 @@ function criarPainel(topo: Element | null, acoes: AcoesPainel = {}) {
           <span class="cl-min">${graus(dd.temperature_2m_min[i])}</span>
           <span class="cl-barra" aria-hidden="true"><i style="left:${ini.toFixed(1)}%;right:${(100 - fim).toFixed(1)}%"></i></span>
           <strong class="cl-max">${graus(dd.temperature_2m_max[i])}</strong>
-          <small class="cl-solar" aria-label="Nascer do sol ${hhmm(dd.sunrise[i])}, pôr do sol ${hhmm(dd.sunset[i])}">☀ ${hhmm(dd.sunrise[i])} – ${hhmm(dd.sunset[i])}</small></li>`;
+          <small class="cl-solar" aria-label="Nascer do sol ${hhmm(dd.sunrise[i])}, pôr do sol ${hhmm(dd.sunset[i])}">☀ ${hhmm(dd.sunrise[i])}<span class="sep"> </span>${hhmm(dd.sunset[i])}</small></li>`;
       }).join('');
       partes.push(`<section class="cl-bloco"><h3 class="cl-sub">Próximos 7 dias</h3><ol class="cl-dias" aria-label="Previsão para 7 dias">${dias}</ol></section>`);
-      rodape = `<p class="cl-fonte">Atualizado às ${new Date(dados!.quando).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo'})} · Dados <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>`;
+      rodape = `<p class="cl-fonte">Atualizado às ${new Date(dados!.quando).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo'})}, Dados <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>`;
     } else if (!erro) {
       partes.push('<p class="cl-aviso">Buscando a previsão…</p>');
     }

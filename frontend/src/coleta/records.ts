@@ -128,14 +128,14 @@ function card(record: Json): El {
   const privacyText = privacy
     ? `Censura: ${privacy.faces_blurred || 0} rosto(s), ${privacy.plates_blurred || 0} placa(s) automáticos${privacy.manual_regions ? `, ${privacy.manual_regions} área(s) à mão` : ''} (${privacy.engine}).`
     : 'Registro anterior à censura automática.';
-  const who = record.collected_by ? ` · por ${record.collected_by}` : '';
+  const who = record.collected_by ? `, por ${record.collected_by}` : '';
   article.append(...[
     photos,
     el('h2', {}, record.name),
     el('p', {class: 'record-status'}, el('span', {class: `status-pill ${record.status || 'pending'}`}, STATUS_LABELS[record.status] || record.status || 'Pendente')),
-    el('p', {}, `${record.building || 'Prédio não informado'} · ${record.floor || 'Andar não informado'} · ${categoryLabel(record.final_category)}${record.code ? ` · código ${record.code}` : ''}`),
+    el('p', {}, `${record.building || 'Prédio não informado'}, ${record.floor || 'Andar não informado'}, ${categoryLabel(record.final_category)}${record.code ? `, código ${record.code}` : ''}`),
     el('p', {}, `${new Date(record.created_at).toLocaleString('pt-BR')}${who}`),
-    record.location ? el('p', {class: 'note'}, `${record.location.latitude.toFixed(6)}, ${record.location.longitude.toFixed(6)} · ${record.location_source}`) : null,
+    record.location ? el('p', {class: 'note'}, `${record.location.latitude.toFixed(6)}, ${record.location.longitude.toFixed(6)}, ${record.location_source}`) : null,
     record.review?.state === 'returned' ? el('p', {class: 'queue-error'}, `Devolvida por ${record.review.by || 'revisor'}: ${record.review.comment}`) : null,
     el('p', {class: 'note'}, privacyText),
   ].filter((x): x is El => Boolean(x)));
@@ -166,7 +166,7 @@ function card(record: Json): El {
 function historyItem(entry: Json): El {
   const when = new Date(entry.at).toLocaleString('pt-BR');
   const who = entry.by || 'alguém';
-  let text = `${when} · ${who} ${ACTION_LABELS[entry.action] || entry.action}`;
+  let text = `${when}, ${who} ${ACTION_LABELS[entry.action] || entry.action}`;
   if (entry.changes) {
     text += ': ' + (Object.entries(entry.changes) as [string, [unknown, unknown]][]).map(([field, [before, after]]) =>
       `${FIELD_LABELS[field] || field} “${Array.isArray(before) ? before.join(', ') : before}” → “${Array.isArray(after) ? after.join(', ') : after}”`).join('; ');

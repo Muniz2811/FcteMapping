@@ -292,8 +292,10 @@ body.folha-aberta .sugestao-mapa { display:none; }
 .mi-heroi { padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; }
 .cp-sheet-body { overflow-x:hidden; }
 
-/* a logo de abertura só cobre o mapa; nas telas do app ela não aparece */
-body.app-tela-aberta .ab { display:none; }
+/* a logo de abertura só cobre o mapa; nas telas do app ela não aparece. (11/12) Menos nas
+   boas-vindas, que ficam por cima do mapa: ali ela fica até o mapa assentar (antes sumia em meio
+   segundo e sobrava a tela escura). Só a logo da abertura (#abertura), não o carregando das telas. */
+body.app-tela-aberta:not(:has(.app-tela[data-tela^="boas-vindas"])) #abertura { display:none; }
 /* tempo: no celular, à esquerda embaixo dos atalhos (a direita é dos controles) */
 .cl-chip { background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-flutuante); color:var(--cor-texto-primario); }
 @media (max-width:899px) {
@@ -696,7 +698,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
   clip-path:polygon(50% 0, 61.5% 35%, 98% 35.5%, 68.5% 57.5%, 79.5% 92%, 50% 71%, 20.5% 92%, 31.5% 57.5%, 2% 35.5%, 38.5% 35%); }
 .lugar-estrela::after { content:''; position:absolute; inset:0 auto 0 0; width:var(--cheio, 0%); background:#f2b430; }
 .lugar-tipo { display:inline-flex; align-items:center; gap:4px; }
-.lugar-tipo::before { content:'·'; margin-right:4px; }
+.lugar-tipo::before { content:''; margin-left:.6em; }
 .lugar-acesso { display:inline-flex; color:#2f6fb5; }
 .lugar-acesso svg { width:16px; height:16px; }
 
@@ -735,7 +737,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 /* (08/12) nota da sala numa linha, como a do prédio: estrelas, total e os links Avaliar e Foto */
 .sala-nota { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; font:400 14px/20px var(--fonte); color:var(--cor-texto-secundario); }
 .sala-nota-acao { border:0; background:none; padding:0; font:600 14px/20px var(--fonte); color:var(--aba-mapa); cursor:pointer; }
-.sala-nota-acao::before { content:'·'; margin-right:8px; color:var(--cor-texto-secundario); font-weight:400; }
+.sala-nota-acao::before { content:''; margin-left:.6em; color:var(--cor-texto-secundario); font-weight:400; }
 .sala-nota-fotos { display:flex; gap:6px; flex:0 0 100%; overflow-x:auto; padding-top:4px; }
 .sala-nota-fotos img { width:96px; height:72px; object-fit:cover; border-radius:16px; display:block; }
 .sala-nota-fotos button { border:0; padding:0; background:none; flex:none; }

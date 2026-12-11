@@ -273,7 +273,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       if (!['predio', 'quadra'].includes(String(p.tipo)) || !(p.nome || p.predio)) continue;
       const planta = p.predio ? plantas.get(String(p.predio)) : undefined;
       const tipo = tipoDoPredio({...p, nome: `${p.nome || ''} ${planta?.titulo || ''}`});
-      const rotulo = planta ? `${planta.nome}${planta.titulo ? ` · ${planta.titulo}` : ''}` : String(p.nome || p.predio);
+      const rotulo = planta ? `${planta.nome}${planta.titulo ? `, ${planta.titulo}` : ''}` : String(p.nome || p.predio);
       const anel = anelDe(f);
       itens.push({rotulo, extra: planta ? `${planta.andares.length} ${planta.andares.length === 1 ? 'andar' : 'andares'}` : tipo.rotulo,
         icone: tipo.icone, chave: semAcento(`${rotulo} ${p.nome || ''} ${p.predio || ''} ${tipo.rotulo}`), limpa: limpar(`${rotulo} ${p.predio || ''}`),
@@ -285,7 +285,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
         if (s.tipo !== 'ambiente' || !s.nomeado) continue;
         const info = infoDe(s);
         const centro = (s.rotulo as LngLat) || centroDe(anelDe(f));
-        itens.push({rotulo: String(s.nome), extra: `${pl.nome} · ${nomeAndar(pl, Number(s.andar))}`, icone: iconeHtml(info.icone),
+        itens.push({rotulo: String(s.nome), extra: `${pl.nome}, ${nomeAndar(pl, Number(s.andar))}`, icone: iconeHtml(info.icone),
           chave: semAcento(`${s.nome} ${info.um} ${s.id} ${pl.nome} ${pl.titulo || ''}`), limpa: limpar(`${s.nome} ${s.id}`),
           alvo: {tipo: 'sala', predio: pl.id, id: String(s.id), nome: `${s.nome} (${pl.nome})`}, centro, predio: pl.id, sala: String(s.id), andar: Number(s.andar)});
       }
@@ -356,7 +356,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     } catch { /* sem eventos publicados */ }
     if (PROTOTIPO) {
       const {EVENTOS} = await import('../app/dados.ts');
-      eventos.push(...EVENTOS.filter((e) => /UED|UAC|Ginásio|RU/i.test(e.onde)).map((e) => ({id: e.id, titulo: e.titulo.split(' · ')[0], local: e.onde})));
+      eventos.push(...EVENTOS.filter((e) => /UED|UAC|Ginásio|RU/i.test(e.onde)).map((e) => ({id: e.id, titulo: e.titulo.split(', ')[0], local: e.onde})));
     }
     const semana = Date.now() + 7 * 864e5;
     // Um pino por prédio: com vários eventos no mesmo lugar (ex.: auditório da UAC), o primeiro
@@ -364,7 +364,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     const porPredio = new Map<Item, typeof eventos>();
     for (const e of eventos) {
       if (e.inicio && (new Date(e.inicio).getTime() > semana || new Date(e.inicio).getTime() < Date.now() - 864e5)) continue;
-      const lugar = semAcento(e.local.split(/[·,]/)[0]).replace(/ginasio/, 'quadra');
+      const lugar = semAcento(e.local.split(/[·–,]/)[0]).replace(/ginasio/, 'quadra');
       const it = indice.find((x) => x.alvo.tipo === 'predio' && (semAcento(x.rotulo).startsWith(lugar) || x.chave.includes(lugar)));
       if (it) porPredio.set(it, [...(porPredio.get(it) || []), e]);
     }
@@ -393,7 +393,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       },
       origens: () => [...plantas.values()].flatMap((p) => p.doc.features
         .filter((f) => f.properties.tipo === 'ambiente' && f.properties.nomeado && f.properties.id && !['jardim', 'outro'].includes(String(f.properties.categoria)))
-        .map((f) => ({chave: `${p.id}/${f.properties.id}`, predio: p.id, rotulo: `${p.nome} · ${nomeAndar(p, Number(f.properties.andar))} · ${f.properties.nome} (${f.properties.id})`})))
+        .map((f) => ({chave: `${p.id}/${f.properties.id}`, predio: p.id, rotulo: `${p.nome}, ${nomeAndar(p, Number(f.properties.andar))}, ${f.properties.nome} (${f.properties.id})`})))
         .sort((a, b) => a.rotulo.localeCompare(b.rotulo)),
       gps: () => gps.obter(),
       andares: (id) => plantas.get(id)?.andares || [],
@@ -474,7 +474,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     ul.replaceChildren(...comPlanta.map((it) => {
       const pl = plantas.get(it.predio)!;
       const n = pl.doc.features.filter((f) => f.properties.tipo === 'ambiente' && f.properties.nomeado).length;
-      return botaoItem(it.rotulo, `${it.extra} · ${n} ambientes`, it.icone, () => escolher(it));
+      return botaoItem(it.rotulo, `${it.extra}, ${n} ambientes`, it.icone, () => escolher(it));
     }));
   }
 
@@ -495,7 +495,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       else grupos.set(chave, {...x, n: 1});
     }
     for (const {it, m, n} of grupos.values()) {
-      const extra = [it.extra, m !== null ? `${Math.max(1, Math.round(m / 75))} min a pé` : '', n > 1 ? `${n} aqui` : ''].filter(Boolean).join(' · ');
+      const extra = [it.extra, m !== null ? `${Math.max(1, Math.round(m / 75))} min a pé` : '', n > 1 ? `${n} aqui` : ''].filter(Boolean).join(' â ');
       lis.push(botaoItem(it.rotulo, extra, it.icone, () => escolher(it)));
     }
     // Como no Figma (Busca): "Perguntar ao Milton" no fim; sozinho quando nada bate.
@@ -678,7 +678,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     if (pl) partes.push(`${pl.andares.length} ${pl.andares.length === 1 ? 'andar' : 'andares'}`);
     if (pl && !meuPonto) partes.push(`${nomeados.length} ${nomeados.length === 1 ? 'ambiente' : 'ambientes'}`);
     if (!partes.length) partes.push(tipo.rotulo);
-    const nomeCurto = pl?.nome || it.rotulo.split(' · ')[0];
+    const nomeCurto = pl?.nome || it.rotulo.split(', ')[0];
     preencherDestino({
       tipo: 'predio', rotuloTipo: tipo.rotulo, nome: it.rotulo, fatos: partes, badge: tipo.icone, cor: tipo.cor,
       // (08/12) sem a fala do Milton: a ficha fica baixa e o prédio aparece inteiro no mapa
@@ -719,7 +719,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     // nota: avaliações de "local" com id do prédio (as mesmas views públicas das salas)
     nota.hidden = false;
     nota.innerHTML = `<span class="lugar-estrelas lugar-estrelas--vazio" aria-hidden="true">${estrelas(0)}</span><span class="lugar-nota-texto">Sem avaliações ainda</span>`
-      + `<span class="lugar-tipo">${rotuloTipo}${acessivel ? ` · <span class="lugar-acesso" title="Acessível" aria-label="Acessível">${ICONE.acesso}</span>` : ''}</span>`;
+      + `<span class="lugar-tipo">${rotuloTipo}${acessivel ? `<span class="sep"> </span><span class="lugar-acesso" title="Acessível" aria-label="Acessível">${ICONE.acesso}</span>` : ''}</span>`;
     const predio = it.predio;
     void import('../app/conta.ts').then(async ({resumoDe}) => {
       const r = await resumoDe('local', `predio-${predio}`);
@@ -729,10 +729,10 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       nota.querySelector('.lugar-nota-texto')!.textContent = `(${r.total})`;
     }).catch(() => {});
     // características do prédio, só o que a planta tem de verdade
-    const linhas: [string, string][] = [[ICONE.local, 'Campus Gama · FCTE (UnB)']];
-    if (andares) linhas.push([ICONE.andares, `${andares} ${andares === 1 ? 'andar' : 'andares'}${ambientes ? ` · ${ambientes} ambientes` : ''}`]);
+    const linhas: [string, string][] = [[ICONE.local, 'Campus Gama, FCTE (UnB)']];
+    if (andares) linhas.push([ICONE.andares, `${andares} ${andares === 1 ? 'andar' : 'andares'}${ambientes ? `<span class="sep"> </span>${ambientes} ambientes` : ''}`]);
     const tem = [categorias.has('banheiro') && 'Banheiro', categorias.has('convivencia') && 'Cantina ou copa', categorias.has('elevador') && 'Elevador', !categorias.has('elevador') && categorias.has('rampa') && 'Rampa'].filter(Boolean) as string[];
-    if (tem.length) linhas.push([ICONE.itens, tem.join(' · ')]);
+    if (tem.length) linhas.push([ICONE.itens, tem.join(' â ')]);
     caixa.hidden = false;
     caixa.innerHTML = `<button id="d-previa" class="lugar-rota" type="button" aria-busy="true">`
       + `<span class="lugar-rota-ico">${ICONE.ape}</span><span class="lugar-rota-txt"><strong>Calculando a rota…</strong><small></small></span>${ICONE.seta}</button>`
@@ -764,7 +764,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     }
     const {res, origem} = ultimaPrevia;
     b.querySelector('strong')!.textContent = `${res.minutos} min a pé`;
-    b.querySelector('small')!.textContent = `${distTexto(res.metros)} · saindo ${origem.nome === 'Sua localização' ? 'de onde você está' : 'da portaria norte'}`;
+    b.querySelector('small')!.textContent = `${distTexto(res.metros)}, saindo ${origem.nome === 'Sua localização' ? 'de onde você está' : 'da portaria norte'}`;
     b.onclick = () => abrirRota(it.alvo, origem);
     // desenhada no mapa, como a prévia de um app de mapa; some ao sair da ficha (mostrar)
     // (08/12) só o tempo e a distância: o traçado aparece no mapa depois de tocar em "Como chegar"
@@ -863,7 +863,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       const {trechos} = trechosDa(res);
       mapa.rota(trechos);
       $('r-tempo').textContent = `${res.minutos} min`;
-      $('r-distancia').textContent = `${distTexto(res.metros)} a pé${rota.acessivel ? ' · sem escadas' : ''}`;
+      $('r-distancia').textContent = `${distTexto(res.metros)} a pé${rota.acessivel ? ', sem escadas' : ''}`;
     });
   }
   function vigiar() {
@@ -951,7 +951,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       if (!a.predio || !a.sala || vistas.has(`${a.predio}/${a.sala}`)) continue;
       vistas.add(`${a.predio}/${a.sala}`);
       const it = indice.find((x) => x.alvo.tipo === 'sala' && x.predio === a.predio && x.sala === a.sala);
-      if (it) out.push({...it, extra: `Aula · ${a.nome}`});
+      if (it) out.push({...it, extra: `Aula, ${a.nome}`});
     }
     return out;
   }
@@ -1088,7 +1088,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   }
   function mostrarResultado(r: Rota) {
     $('r-tempo').textContent = `${r.minutos} min`;
-    $('r-distancia').textContent = `${distTexto(r.metros)} a pé${rota?.acessivel ? ' · sem escadas' : ''}`;
+    $('r-distancia').textContent = `${distTexto(r.metros)} a pé${rota?.acessivel ? ', sem escadas' : ''}`;
     $('r-resumo').hidden = false;
     $('r-acoes').hidden = false;
     $('r-iniciar').hidden = navegando;

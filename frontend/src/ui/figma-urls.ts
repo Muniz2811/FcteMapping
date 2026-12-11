@@ -15,7 +15,8 @@ export const urlFigma = (nome: string): string => MAPA[nome] || '';
 export function imgFigma(nome: string, px = 24, classe = ''): string {
   // Ações de interface: traço de 2 px na cor do texto (icones-linha.ts).
   if (nome.startsWith('acoes/') && temIconeLinha(nome.slice(6))) return svgLinha(nome.slice(6), px, classe);
-  const url = MAPA[nome];
+  // (11/12) fora do mapa, sem círculo: prefere o desenho solto (figma/glifos)
+  const url = MAPA[`glifos/${nome}`] || MAPA[nome];
   return url ? `<img class="icone-figma ${classe}" src="${url}" width="${px}" height="${px}" alt="" aria-hidden="true" draggable="false">` : '';
 }
 

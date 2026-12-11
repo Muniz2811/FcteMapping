@@ -55,7 +55,7 @@ export function AvisoOffline() {
       </div>
       <section className="salvo-celular" aria-label="Salvo no celular">
         <p className="t-legenda">Salvo no celular</p>
-        {PROTOTIPO && <button type="button" className="salvo-item" onClick={() => abrirNoMapa('#rota=|uac')}><strong>{PROXIMA_AULA.nome} · {PROXIMA_AULA.hora}</strong><small>{PROXIMA_AULA.local} · rota salva</small></button>}
+        {PROTOTIPO && <button type="button" className="salvo-item" onClick={() => abrirNoMapa('#rota=|uac')}><strong>{PROXIMA_AULA.nome}<span className="sep"> </span>{PROXIMA_AULA.hora}</strong><small>{PROXIMA_AULA.local}<span className="sep"> </span>rota salva</small></button>}
         {hojeSalvo && <button type="button" className="salvo-item" onClick={() => irPara('ru')}><strong>Cardápio de hoje</strong><small>Atualizado às {salvoEm!.getHours()}h{String(salvoEm!.getMinutes()).padStart(2, '0')}</small></button>}
         <button type="button" className="salvo-item" onClick={() => irPara('')}><strong>Mapa do campus</strong><small>Prédios, salas e rotas a pé</small></button>
       </section>

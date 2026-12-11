@@ -130,7 +130,7 @@ def parte_do_chat(registros: list[dict], pergunta: str) -> dict | None:
     lugares = buscar(registros, objeto, predio)
     if not lugares:
         return None   # segue para o RAG e o mapa como antes
-    linhas = [f"{l['nome']}{' · ' + l['predio'] if l['predio'] else ''}{' · ' + l['andar'] if l['andar'] else ''}" for l in lugares[:5]]
+    linhas = [f"{l['nome']}{', ' + l['predio'] if l['predio'] else ''}{', ' + l['andar'] if l['andar'] else ''}" for l in lugares[:5]]
     texto = (f"Achei {objeto} nas fotos da coleta destes lugares: " + '; '.join(linhas) +
              '. É o que aparecia na foto revisada; pode ter mudado.')
     return {'grupo': 'grupo09', 'dominio': 'mapa', 'rotulo': 'Fotos da coleta', 'resposta': texto, 'encontrou_base': True,

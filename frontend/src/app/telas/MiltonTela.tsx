@@ -68,9 +68,9 @@ function useRuAgora(): RuAgora | null {
       const itens: Item[] = (d.cardapio?.itens || []).filter((i: Item) => i && typeof i.nome === 'string');
       const nomes = ['proteina', 'feijao', 'legume'].map((g) => itens.find((i) => grupoDe(i.categoria) === g && GRUPOS_PRATO.includes(g))?.nome).filter(Boolean) as string[];
       setRu({
-        quando: `RU · ${d.refeicao.inicio}`,
+        quando: `RU, ${d.refeicao.inicio}`,
         titulo: nomes.length ? nomes.map((n, i) => (i ? n.toLowerCase() : n).split(/ (ao|à|com|de) /)[0]).join(', ').replace(/, ([^,]*)$/, ' e $1') : `${d.refeicao.nome}: cardápio não publicado`,
-        texto: `${d.refeicao.nome} · ${d.refeicao.inicio}–${d.refeicao.fim}`,
+        texto: `${d.refeicao.nome}, ${d.refeicao.inicio}–${d.refeicao.fim}`,
       });
     }).catch(() => {});
     return () => { vivo = false; };
@@ -90,7 +90,7 @@ export function SemIa() {
   return (
     <div className="cartao cartao--grande sem-ia" role="status">
       <header className="topo"><Milton tamanho={40} humor="erro" seguir={false} /><p className="t-pequeno forte">Minha parte de IA está fora do ar agora. Perguntas abertas eu não consigo responder.</p></header>
-      <div className="ainda-funciona"><strong>Ainda funciona:</strong><p>Achar salas e rotas · cardápio do RU · ônibus</p></div>
+      <div className="ainda-funciona"><strong>Ainda funciona:</strong><p>Achar salas e rotas<span className="sep"> </span>cardápio do RU<span className="sep"> </span>ônibus</p></div>
       <div className="chips">
         <Chip onClick={() => { irPara(''); setTimeout(() => document.getElementById('busca')?.focus(), 80); }}>Onde fica…</Chip>
         <Chip onClick={() => irPara('ru/cardapio')}>Cardápio</Chip>
@@ -139,14 +139,14 @@ function Inicio() {
       <CartaoDoMilton />
       <div className="lista-agora entra-escada">{[
 
-        aula ? <CardAgora key="aula" rotulo={aula.hoje ? (aula.faltaMin === 0 ? 'Agora' : `Hoje ${textoFalta(aula.faltaMin)}`) : DIAS_LONGOS[aula.dia]} titulo={aula.aula.nome} texto={`${aula.aula.local || 'Sala não informada'} · ${aula.aula.inicio}`} icone="badges/aula"
+        aula ? <CardAgora key="aula" rotulo={aula.hoje ? (aula.faltaMin === 0 ? 'Agora' : `Hoje ${textoFalta(aula.faltaMin)}`) : DIAS_LONGOS[aula.dia]} titulo={aula.aula.nome} texto={`${aula.aula.local || 'Sala não informada'}, ${aula.aula.inicio}`} icone="badges/aula"
             acao={aula.aula.predio && aula.aula.sala ? 'Rota' : 'Ver'} onClick={() => (aula.aula.predio && aula.aula.sala ? abrirNoMapa(`#rota=|${aula.aula.predio}/${aula.aula.sala}`) : irPara('grade/semana'))} />
           : <CardAgora key="grade" rotulo="Grade" titulo="Me conta suas aulas" texto="Eu aviso da próxima e deixo a rota pronta" icone="sistema/grade" acao="Contar" onClick={() => irPara('grade')} />,
-        almocoAgora && <CardAgora key="almoco" rotulo="RU · hoje" titulo="Como tava o almoço?" texto="Um toque e entra no resumo de todo mundo" icone="badges/ru" acao="Contar" onClick={() => irPara('avaliar/almoco')} />,
+        almocoAgora && <CardAgora key="almoco" rotulo="RU, hoje" titulo="Como tava o almoço?" texto="Um toque e entra no resumo de todo mundo" icone="badges/ru" acao="Contar" onClick={() => irPara('avaliar/almoco')} />,
         ...vou.map((e) => <CardAgora key={e.id} rotulo="Você vai" titulo={e.titulo} texto={new Date(e.fim).toLocaleString('pt-BR', {weekday: 'short', hour: '2-digit', minute: '2-digit'})} icone="badges/evento" acao="Ver" onClick={() => irPara(`eventos/${e.id}`)} />),
         ru && <CardAgora key="ru" rotulo={ru.quando} titulo={ru.titulo} texto={ru.texto} icone="badges/ru" acao="Ver" onClick={() => irPara('ru')} />,
         PROTOTIPO && <CardAgora key="onibus" rotulo="Ônibus" titulo={`${ONIBUS.linha} ${ONIBUS.falta}`} texto={ONIBUS.texto} icone="badges/onibus" acao="Ver" onClick={() => perguntarAoMilton('Qual o próximo ônibus da FCTE?')} />,
-        PROTOTIPO && <CardAgora key="evento" rotulo="Hoje 18h" titulo="Hackathon FCTE" texto="Tecnologia · 32 vão" icone="badges/evento" acao="Quero ir" onClick={() => irPara(`eventos/${evento.id}`)} />,
+        PROTOTIPO && <CardAgora key="evento" rotulo="Hoje 18h" titulo="Hackathon FCTE" texto="Tecnologia, 32 vão" icone="badges/evento" acao="Quero ir" onClick={() => irPara(`eventos/${evento.id}`)} />,
       ].filter(Boolean).slice(0, MAX_CARDS)}</div>
       {PROTOTIPO && sugestao && (
         <div className="sugestao-milton entra entra--atraso">
@@ -201,7 +201,7 @@ function Ouvindo() {
       <Milton tamanho={140} humor={erro ? 'erro' : 'ouvindo'} />
       <div className={`ondas ${erro ? 'paradas' : ''}`} aria-hidden="true">{Array.from({length: 13}, (_, i) => <i key={i} style={{animationDelay: `${(i % 5) * .12}s`}} />)}</div>
       <p className="ouvindo-texto" aria-live="polite">{erro || (texto ? `“${texto}…”` : 'Pode falar…')}</p>
-      <p className="ouvindo-legenda">{erro ? '' : 'Ouvindo · fala que eu respondo curto'}</p>
+      <p className="ouvindo-legenda">{erro ? '' : 'Ouvindo, fala que eu respondo curto'}</p>
       <button type="button" className="ouvindo-fechar" aria-label="Parar de ouvir" onClick={() => { rec.current?.abort(); voltar('milton'); }}>
         <Icone nome="acoes/fechar" tamanho={22} />
       </button>

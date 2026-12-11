@@ -12,7 +12,7 @@ export interface AulaGrade {
   fim: string;           // "11:50"
   predio: string;        // id do prédio ("uac"), vazio se não achou
   sala: string;          // código da sala na planta ("T-007"), vazio se não achou
-  local: string;         // como aparece: "UAC · I1"
+  local: string;         // como aparece: "UAC, I1"
   codigo?: string;       // código do componente ("FGA0083") quando veio do comprovante
   turma?: string;        // "Turma 01"
 }
@@ -120,7 +120,7 @@ export async function aulasDoComprovante(g: GradeImportada): Promise<AulaGrade[]
     }
     const predio = sala?.predio || (loc ? salas.find((s) => normal(s.predioNome) === normal(loc.predio))?.predio || '' : '');
     const declarado = t.locaisDeclarados[0]?.textoOriginal || t.localTextoOriginal || '';
-    const local = sala ? `${sala.predioNome} · ${sala.nome}` : loc ? `${loc.predio} · ${loc.textoOriginal}` : declarado.replace(/^FCTE\s*-\s*/i, '');
+    const local = sala ? `${sala.predioNome}, ${sala.nome}` : loc ? `${loc.predio}, ${loc.textoOriginal}` : declarado.replace(/^FCTE\s*-\s*/i, '');
     const horarios = new Map<string, number[]>();
     for (const e of t.encontros) {
       const k = `${e.inicio}-${e.fim}`;

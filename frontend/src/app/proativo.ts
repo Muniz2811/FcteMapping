@@ -59,4 +59,4 @@ export function telaDaAcao(rota?: string): string {
 
 /** "[1][2]" vira nada no balão; a fonte aparece por extenso logo abaixo. */
 export const semCitacoes = (t: string) => t.replace(/\s*\[\d+\]/g, '').trim();
-export const fonteCurta = (c: CartaoProativo) => [...new Set(c.fontes.map((f) => f.titulo).filter(Boolean))].slice(0, 2).join(' · ');
+export const fonteCurta = (c: CartaoProativo) => [...new Set(c.fontes.map((f) => f.titulo).filter(Boolean))].slice(0, 2).join(' â ');

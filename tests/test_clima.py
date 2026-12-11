@@ -197,7 +197,9 @@ import('node:fs').then(({readFileSync}) => {
 ''')
     assert r['nucleos'] >= 90 + 20       # 90 postes, abrigos e as luminárias dos pátios
     assert r['total'] > r['nucleos']     # mais a luz que sai das vidraças
-    assert r['dia'] == ['get', 'cor_hex']
+    # (11/12) de dia só um véu dourado leve (paleta do sol das 18h): nada de janelas nem postes
+    dia = json.dumps(r['dia'])
+    assert 'janela' not in dia and '#ffcf7a' not in dia
     texto = json.dumps(r['noite'])
     assert '#ffcf7a' in texto and 'janela' in texto and '#ffe9b0' in texto
     assert r['constante'].startswith('#') and r['constante'] != '#e9eef5'

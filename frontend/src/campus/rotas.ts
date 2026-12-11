@@ -1245,7 +1245,7 @@ export function criarMotor(campus: Colecao, plantas: Map<string, Planta>, chao: 
     if (falha) return {erro: falha.erro!};
     const passos: Passo[] = [];
     let metros = 0, trocas = 0;
-    passos.push({icone: 'inicio', texto: a.nome === 'Sua localização' ? 'Saia de onde você está' : `Saia de ${a.nome.split(' · ')[0]}`});
+    passos.push({icone: 'inicio', texto: a.nome === 'Sua localização' ? 'Saia de onde você está' : `Saia de ${a.nome.split(', ')[0]}`});
     for (const p of pernas) {
       if (p.troca) {
         // Rampa: o percurso já entra nos metros (perna de ligação); escada e elevador, tempo fixo.
@@ -1283,7 +1283,7 @@ export function criarMotor(campus: Colecao, plantas: Map<string, Planta>, chao: 
     }
     passos.push({icone: 'chegada', texto: `Chegue em ${b.nome}${lado}`});
     if (semAcesso) {
-      passos.splice(passos.length - 1, 0, {icone: 'reto', texto: `A planta não mostra um acesso completo a ${semAcesso.split(' · ')[0]}: a rota vai até o ponto acessível mais próximo`});
+      passos.splice(passos.length - 1, 0, {icone: 'reto', texto: `A planta não mostra um acesso completo a ${semAcesso.split(', ')[0]}: a rota vai até o ponto acessível mais próximo`});
     }
     const segundos = metros / VELOCIDADE + trocas * TROCA_ANDAR_S;
     const linhas: Linha[] = pernas.filter((p) => p.pontosM).map((p) => ({

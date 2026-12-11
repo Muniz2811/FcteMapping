@@ -21,6 +21,7 @@ import {instalarMissoes} from './missoes_uso.ts';
 import {ehAvaliarAgora} from './telas/AvaliarAgora.tsx';
 import {Ilha} from './ilha/Ilha.tsx';
 import {MODO_DEMO, desligarDemo, ligarDemo} from './demo.ts';
+import {Carregando} from '../ui/Carregando.tsx';
 
 type Tela = ComponentType<{tela: string}>;
 const carregar = <K extends string>(f: () => Promise<Record<K, Tela>>, nome: K) => lazy(() => f().then((m) => ({default: m[nome]})));
@@ -102,7 +103,7 @@ function App() {
       <MapaExtras ativo={!Componente} />
       {Componente && (
         <main className={`app-tela ${SEM_BARRA.test(tela) ? 'sem-barra' : ''}`} data-aba={aba} data-tela={tela}>
-          <Suspense fallback={<div className="app-carregando" aria-busy="true" />}>
+          <Suspense fallback={<Carregando />}>
             <Componente tela={tela} />
           </Suspense>
         </main>
@@ -112,7 +113,7 @@ function App() {
       <AvisoOffline />
       {MODO_DEMO && !SEM_BARRA.test(tela) && (
         <div className="faixa-demo" role="status">
-          <span><strong>Demonstração</strong> · dados fictícios</span>
+          <span><strong>Demonstração</strong><span className="sep"> </span>dados fictícios</span>
           <button type="button" onClick={desligarDemo}>Sair</button>
         </div>
       )}
@@ -131,10 +132,16 @@ if (raiz) {
   // ?demo=1 (link para avaliadores): liga a demonstração direto, sem a introdução.
   if (parametros.get('demo') === '1' && localStorage.getItem('fcte-demo') !== '1') ligarDemo('/');
   if (!parametros.get('tela') && !location.hash && !parametros.has('pergunta') && !parametros.has('code')) {
-    // Primeira vez: a introdução inteira (boas-vindas, preferências, grade) e o pacotinho no fim.
-    // Quem já fez a introdução mas ainda não tem pet abre direto no pacotinho.
-    if (primeiraVisita()) irPara('boas-vindas', {substituir: true});
-    else if (pacotinhoPendente()) irPara('pacotinho', {substituir: true});
+    // Primeira vez: a introdução inteira. (11/12) O pacotinho aparece uma vez só, logo depois do
+    // campus; quem disse "agora não" abre pelo Perfil.
+    if (primeiraVisita()) {
+      // (11/12) baixa a introdução já, junto com o mapa: antes ela só começava a baixar quando a
+      // logo saía, e no primeiro acesso sobrava uma folha vazia até o arquivo chegar
+      void import('./telas/Abertura.tsx');
+      // (11/12) primeiro o começo sem mapa (app, jeito, conta, local, universidade e campus,
+      // Comeco.tsx); com o campus escolhido, o pacotinho e depois "quem é você" com o pet escolhido
+      irPara(!ler<string>(CHAVES.campus, '') ? 'boas-vindas/campus' : pacotinhoPendente() ? 'pacotinho' : 'boas-vindas/quem', {substituir: true});
+    }
   }
   createRoot(raiz).render(<App />);
 }

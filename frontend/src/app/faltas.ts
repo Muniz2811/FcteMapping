@@ -55,7 +55,7 @@ export function marcado(reg: RegistroFaltas, aula: {codigo?: string; nome: strin
 export function textoSituacao(s: Situacao): string {
   if (s.nivel === 'estourou') return `${s.faltas} faltas: passou do limite de ${s.limite}`;
   if (s.restam === 0) return `${s.faltas} de ${s.limite} faltas: nenhuma sobrando`;
-  return `${s.faltas} de ${s.limite} faltas · ainda cabem ${s.restam}`;
+  return `${s.faltas} de ${s.limite} faltas, ainda cabem ${s.restam}`;
 }
 
 /** Frequência lançada no SIGAA substitui as marcações manuais até o último dia lançado; marcações

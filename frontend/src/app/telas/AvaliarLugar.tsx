@@ -1,6 +1,6 @@
 /* 07 · Avaliações (Figma 41:1608) com dados reais, para qualquer lugar clicado no mapa:
    Resumo (41:1609: estrelas, resumo, marcas +/−, recentes) · Avaliar (41:1697: "Como estava
-   agora?", estrelas, marcas, comentário) · Entrar com Google (41:1777) · Obrigado (41:1876).
+   agora?", estrelas, marcas, comentário), Entrar com Google (41:1777), Obrigado (41:1876).
    Rota: local/<predio>/<sala>[/avaliar]. Tudo público sai das views sem autor. */
 import {useEffect, useState} from 'react';
 import {Botao, BotaoRedondo, Milton} from '../../ui/componentes.tsx';
@@ -39,7 +39,7 @@ export function AvaliarLugar({lugar, abrirAvaliar}: {lugar: SalaAberta; abrirAva
 
   useEffect(() => { if (abrirAvaliar) irPara(`avaliar/lugar/${id}`, {substituir: true}); }, [abrirAvaliar, id]);
   const tem = resumo && resumo.total > 0 && resumo.nota !== null;
-  const linha = [lugar.predioNome, lugar.andar].filter(Boolean).join(' · ');
+  const linha = [lugar.predioNome, lugar.andar].filter(Boolean).join(' â ');
   const positiva = (m: string) => tipo.positivas.includes(m);
 
   return (
@@ -82,7 +82,7 @@ export function AvaliarLugar({lugar, abrirAvaliar}: {lugar: SalaAberta; abrirAva
         <h2 className="t-h2">Recentes</h2>
         <ul className="lista-simples">
           {recentes.map((r) => (
-            <li key={r.id} className="cartao"><p className="t-legenda">{r.nota >= 4 ? 'Bom' : r.nota >= 2.5 ? 'Ok' : 'Ruim'} · {quandoFoi(r.criado_em)}</p><p className="t-pequeno forte">{r.comentario}</p></li>
+            <li key={r.id} className="cartao"><p className="t-legenda">{r.nota >= 4 ? 'Bom' : r.nota >= 2.5 ? 'Ok' : 'Ruim'}<span className="sep"> </span>{quandoFoi(r.criado_em)}</p><p className="t-pequeno forte">{r.comentario}</p></li>
           ))}
         </ul>
       </>}

@@ -41,7 +41,7 @@ function AlcaFechar() {
 }
 
 const METRICAS = [['Iluminação', 4.6], ['Silêncio', 4.2], ['Ar-condicionado', 3.4], ['Tomadas', 2.8]] as const;
-const AULAS = [['08:00', 'Cálculo 2', 'Seg e qua'], ['10:00', 'Física 1', 'Ter e qui'], ['14:00', 'Cálculo 2 · turma B', 'Qui']];
+const AULAS = [['08:00', 'Cálculo 2', 'Seg e qua'], ['10:00', 'Física 1', 'Ter e qui'], ['14:00', 'Cálculo 2, turma B', 'Qui']];
 const ABAS = ['Resumo', 'Fotos 14', 'Avaliações', 'Aulas'];
 
 export function Barras({itens}: {itens: readonly (readonly [string, number])[]}) {
@@ -62,7 +62,7 @@ function SalaExemplo() {
       <AlcaFechar />
       <header className="sala-cab">
         <Icone nome="badges/aula" tamanho={42} />
-        <span className="linha-texto"><small className="sala-rotulo">Sala de aula · UED</small><strong className="sala-nome">I-9</strong><small>Térreo · 64 m² · 40 lugares</small></span>
+        <span className="linha-texto"><small className="sala-rotulo">Sala de aula<span className="sep"> </span>UED</small><strong className="sala-nome">I-9</strong><small>Térreo<span className="sep"> </span>64 m²<span className="sep"> </span>40 lugares</small></span>
         <span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />4,3 <small>(38)</small></span>
       </header>
       <div className="segmentado segmentado--pilula" role="tablist" aria-label="Sobre a sala">
@@ -70,7 +70,7 @@ function SalaExemplo() {
       </div>
       {aba === 'Resumo' && (
         <section className="resumo-milton">
-          <header><Milton tamanho={32} seguir={false} /><span><strong>O que dizem da I-9</strong><small>Resumo de 38 avaliações e 14 fotos · hoje</small></span></header>
+          <header><Milton tamanho={32} seguir={false} /><span><strong>O que dizem da I-9</strong><small>Resumo de 38 avaliações e 14 fotos<span className="sep"> </span>hoje</small></span></header>
           <p>Clara e silenciosa, projetor bom. Tomadas só na parede do fundo. Fica cheia na terça de manhã.</p>
           <Barras itens={METRICAS} />
         </section>
@@ -83,12 +83,12 @@ function SalaExemplo() {
       {(aba === 'Resumo' || aba === 'Avaliações') && (
         <ul className="lista-simples">
           <li className="avaliacao-cartao">
-            <span className="avaliacao-cab"><b>Estudante de Software · ontem</b><span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />5</span></span>
+            <span className="avaliacao-cab"><b>Estudante de Software<span className="sep"> </span>ontem</b><span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />5</span></span>
             <p>Cadeiras novas e wi-fi pegou bem. Leva casaco, o ar é forte na frente.</p>
           </li>
           {aba === 'Avaliações' && (
             <li className="avaliacao-cartao">
-              <span className="avaliacao-cab"><b>Estudante de Energia · semana passada</b><span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />4</span></span>
+              <span className="avaliacao-cab"><b>Estudante de Energia<span className="sep"> </span>semana passada</b><span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />4</span></span>
               <p>Boa pra prova, mas as tomadas do fundo estão soltas.</p>
             </li>
           )}
@@ -111,7 +111,7 @@ function SalaReal({sala}: {sala: SalaAberta}) {
   const id = idDaSala(sala);
   const [resumo, setResumo] = useState<Resumo | null | undefined>(undefined);
   useEffect(() => { setResumo(undefined); void resumoDe('sala', id).then(setResumo).catch(() => setResumo(null)); }, [id]);
-  const fatos = [sala.andar, sala.area ? `${sala.area} m²` : ''].filter(Boolean).join(' · ');
+  const fatos = [sala.andar, sala.area ? `${sala.area} m²` : ''].filter(Boolean).join(' â ');
   const tem = resumo && resumo.total > 0 && resumo.nota !== null;
   const quando = resumo?.ultima ? new Date(resumo.ultima).toLocaleDateString('pt-BR', {day: 'numeric', month: 'short'}) : '';
   return (
@@ -119,13 +119,13 @@ function SalaReal({sala}: {sala: SalaAberta}) {
       <AlcaFechar />
       <header className="sala-cab">
         <Icone nome="badges/aula" tamanho={42} />
-        <span className="linha-texto"><small className="sala-rotulo">{sala.categoria} · {sala.predioNome}</small><strong className="sala-nome">{sala.nome}</strong>{fatos && <small>{fatos}</small>}</span>
+        <span className="linha-texto"><small className="sala-rotulo">{sala.categoria}<span className="sep"> </span>{sala.predioNome}</small><strong className="sala-nome">{sala.nome}</strong>{fatos && <small>{fatos}</small>}</span>
         {tem && <span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />{resumo!.nota!.toLocaleString('pt-BR')} <small>({resumo!.total})</small></span>}
       </header>
       <section className="resumo-milton">
         <header><Milton tamanho={32} seguir={false} humor={resumo === undefined ? 'pensando' : 'neutro'} /><span>
           <strong>O que dizem {sala.nome.match(/^(sala|lab)/i) ? 'da' : 'de'} {sala.nome}</strong>
-          <small>{resumo === undefined ? 'Vendo as avaliações…' : tem ? `${resumo!.total} ${resumo!.total === 1 ? 'avaliação' : 'avaliações'} · última em ${quando}` : 'Ninguém avaliou ainda'}</small>
+          <small>{resumo === undefined ? 'Vendo as avaliações…' : tem ? `${resumo!.total} ${resumo!.total === 1 ? 'avaliação' : 'avaliações'}, última em ${quando}` : 'Ninguém avaliou ainda'}</small>
         </span></header>
         <p>{resumo === undefined ? '' : !contaDisponivel ? 'As avaliações ainda não estão ligadas neste site.'
           : tem ? `Nota média ${resumo!.nota!.toLocaleString('pt-BR')} de 5. Eu mostro só o resumo; quem avaliou não aparece.`

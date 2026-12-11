@@ -170,18 +170,18 @@ function ComoTrazer() {
   };
   return (
     <Passo passo={0} titulo={sigaaAtivo ? 'Como trago seus dados?' : 'Manda seu histórico?'}
-           subtitulo={sigaaAtivo ? 'Pelo SIGAA eu preencho curso, semestre, aulas, faltas e o fluxo sozinho. Você só confere. Se preferir, mande o documento ou preencha à mão.' : 'O histórico (ou o comprovante de matrícula) do SIGAA já me diz seu curso, seu semestre e suas aulas. Você só confere.'}
+           subtitulo={sigaaAtivo ? 'Eu preencho tudo pra você. Você só confere.' : 'Com ele eu já sei seu curso, semestre e aulas.'}
            rodape={<><Botao bloco disabled={lendo} onClick={continuar}>{lendo ? 'Lendo o documento…' : modo === 'digitar' ? 'Preencher à mão' : modo === 'sigaa' ? 'Entrar com o SIGAA' : modo === 'foto' ? 'Escolher imagem' : 'Escolher PDF'}</Botao>
              <Botao tipo="texto" onClick={() => { cancelar.current?.abort(); if (jaLida) voltar('grade/semana'); else irDepoisDaIntro(); }}>{jaLida ? 'Voltar' : 'Agora não'}</Botao></>}>
       {/* LGPD: o que acontece com o arquivo aparece antes de escolher, não depois (#132). */}
       {jaLida && modo !== 'digitar' && <p className="nota-sutil" role="note">As aulas do comprovante anterior serão trocadas pelas do novo. As que você digitou ficam.</p>}
-      {(modo === 'doc' || modo === 'foto') && <p className="nota-sutil aviso-privacidade" role="note"><strong>Antes de escolher o arquivo: </strong>ele é lido e descartado na hora, sem ficar guardado no servidor. Fico só com os códigos das disciplinas, turma, horário e sala; nome, matrícula, CPF e notas são ignorados.</p>}
-      <div className="lista-opcoes">
-        {sigaaAtivo && <Opcao figura="sistema/grade" titulo="Entrar com o SIGAA" texto="Com sua matrícula e senha: curso, semestre, aulas, salas, faltas e disciplinas cursadas. A senha não fica guardada." ativo={modo === 'sigaa'} onClick={() => setModo('sigaa')} />}
-        <Opcao figura="grade/documento" titulo="Histórico ou comprovante (PDF)" texto="Baixado do SIGAA. Curso, semestre e aulas de uma vez." ativo={modo === 'doc'} onClick={() => setModo('doc')} />
-        <Opcao figura="grade/foto" titulo="Foto ou print" texto="Print do histórico ou do comprovante de matrícula." ativo={modo === 'foto'} onClick={() => setModo('foto')} />
-        <Opcao figura="grade/digitar" titulo="Prefiro preencher à mão" texto="Curso, semestre (até o 20º) e as aulas." ativo={modo === 'digitar'} onClick={() => setModo('digitar')} />
+            <div className="lista-opcoes">
+        {sigaaAtivo && <Opcao figura="sistema/grade" titulo="Entrar com o SIGAA" texto="Puxa tudo sozinho." ativo={modo === 'sigaa'} onClick={() => setModo('sigaa')} />}
+        <Opcao figura="grade/documento" titulo="PDF do SIGAA" texto="Histórico ou comprovante." ativo={modo === 'doc'} onClick={() => setModo('doc')} />
+        <Opcao figura="grade/foto" titulo="Foto ou print" texto="Do mesmo documento." ativo={modo === 'foto'} onClick={() => setModo('foto')} />
+        <Opcao figura="grade/digitar" titulo="Preencher à mão" texto="Curso, semestre e aulas." ativo={modo === 'digitar'} onClick={() => setModo('digitar')} />
       </div>
+      {(modo === 'doc' || modo === 'foto') && <p className="nota-sutil aviso-privacidade aviso-privacidade--curto" role="note"><Icone nome="sistema/privacidade" tamanho={18} />Lido e descartado na hora. Só as aulas ficam.</p>}
       <input ref={entrada} type="file" hidden accept={modo === 'doc' ? 'application/pdf,.pdf' : 'image/*'}
              onChange={(e) => { void enviar(e.target.files?.[0]); }} />
       {lendo && <p className="nota-sutil" role="status">Lendo as tabelas do comprovante. Pode levar até um minuto.</p>}
@@ -374,8 +374,8 @@ function EditarAula({aula, aoSalvar, aoApagar, aoFechar}: {aula: AulaGrade; aoSa
         <ul className="sugestoes-sala" role="listbox" aria-label="Salas encontradas">
           {achadas.map((s) => (
             <li key={s.predio + s.codigo}><button type="button" role="option" aria-selected={a.sala === s.codigo && a.predio === s.predio}
-              onClick={() => { const local = `${s.predioNome} · ${s.nome}`; setA({...a, predio: s.predio, sala: s.codigo, local}); setBusca(local); setAchadas([]); }}>
-              <strong>{s.nome}</strong><small>{s.predioNome} · {s.andar}</small></button></li>
+              onClick={() => { const local = `${s.predioNome}, ${s.nome}`; setA({...a, predio: s.predio, sala: s.codigo, local}); setBusca(local); setAchadas([]); }}>
+              <strong>{s.nome}</strong><small>{s.predioNome}<span className="sep"> </span>{s.andar}</small></button></li>
           ))}
         </ul>
       )}
@@ -452,7 +452,7 @@ function Semana() {
       <Botao tipo="secundario" bloco icone="sistema/grade" onClick={() => irPara('grade/como')}>
         {grade.some((a) => a.codigo) ? 'Atualizar pelo SIGAA ou comprovante' : 'Trazer do SIGAA ou do comprovante'}
       </Botao>
-      {alertas.porDia.size > 0 && <p className="fonte">{`Alertas do RUmo (Grupo 04) com o calendário 2026.2 e os horários do RU${alertas.fonte ? ` · ${alertas.fonte}` : ''}.`}</p>}
+      {alertas.porDia.size > 0 && <p className="fonte">{`Alertas do RUmo (Grupo 04) com o calendário 2026.2 e os horários do RU${alertas.fonte ? `, ${alertas.fonte}` : ''}.`}</p>}
       {grade.some((a) => faltasDe(a)) && <p className="fonte">Faltas lançadas no SIGAA (se você importou) e as que você marcou depois das aulas, contra 25% dos encontros do semestre (sem descontar feriados). Ficam neste aparelho e, com conta, na sua conta.</p>}
       {grade.length > 0 && <div className="nota-milton"><Milton tamanho={36} seguir={false} petAntes="bia" /><p>Mostro a próxima aula no mapa, com a rota pronta.</p></div>}
       {editando && <EditarAula aula={editando} aoFechar={() => setEditando(null)} aoSalvar={salvar}

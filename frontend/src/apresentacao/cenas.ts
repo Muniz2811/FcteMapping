@@ -241,15 +241,15 @@ export function cenaArquitetura(p: Palco, centro: THREE.Vector3): Estacao {
   plataforma(-16, 54, 6, 34, 0xece3f3);
   const zona = (html: string, classe: string, x: number, z: number) => { const r = rotulo(html, `r3d-zona ${classe}`); r.position.set(x, 1.2, z); ilhas.add(r); return r; };
   zona('<b>Comum aos dois grupos</b>', 'r3d-zona-comum', -35, 22);
-  zona('<b>Grupo 09 · RAG do campus</b>', 'r3d-zona-g09', -6, 0);
-  zona('<b>Grupo 04 · RUmo</b>', 'r3d-zona-g04', -8, 36);
+  zona('<b>Grupo 09, RAG do campus</b>', 'r3d-zona-g09', -6, 0);
+  zona('<b>Grupo 04, RUmo</b>', 'r3d-zona-g04', -8, 36);
 
-  const app = no('App Kampi', 'PWA · mapa 3D · Milton', COR.kampi, [6, 3, 5]); app.g.position.set(-42, .8, -4);
-  const orq = no('Backend do app', 'roteador · login · tokens', COR.milton, [5, 2.4, 4]); orq.g.position.set(-28, .8, -4);
+  const app = no('App Kampi', 'PWA, mapa 3D, Milton', COR.kampi, [6, 3, 5]); app.g.position.set(-42, .8, -4);
+  const orq = no('Backend do app', 'roteador, login, tokens', COR.milton, [5, 2.4, 4]); orq.g.position.set(-28, .8, -4);
   const supa = no('Supabase', 'banco e login', COR.salviaS, [4, 2, 4]); supa.g.position.set(-28, .8, -19);
-  const iaApp = no('Gemini', 'fotos · moderação · dia', COR.lilas, [4, 2, 4]); iaApp.g.position.set(-28, .8, 11);
-  const dbx = no('Databricks · MLflow', 'traces dos dois RAGs', COR.ipeS, [5, 2.2, 4]); dbx.g.position.set(64, .8, 2);
-  const light = no('RAG light · Render', 'reserva do G09', COR.rosa, [4, 1.8, 3.4]); light.g.position.set(-8, .8, -40);
+  const iaApp = no('Gemini', 'fotos, moderação, dia', COR.lilas, [4, 2, 4]); iaApp.g.position.set(-28, .8, 11);
+  const dbx = no('Databricks, MLflow', 'traces dos dois RAGs', COR.ipeS, [5, 2.2, 4]); dbx.g.position.set(64, .8, 2);
+  const light = no('RAG light, Render', 'reserva do G09', COR.rosa, [4, 1.8, 3.4]); light.g.position.set(-8, .8, -40);
   for (const n of [app, orq, supa, iaApp, dbx, light]) ilhas.add(n.g);
 
   // Tampas: caixas fechadas com o resumo de cada RAG.
@@ -259,19 +259,19 @@ export function cenaArquitetura(p: Palco, centro: THREE.Vector3): Estacao {
     const r = rotulo(html, 'r3d-no r3d-tampa'); r.position.y = 6; t.add(r);
     ilhas.add(t); return t;
   };
-  const tampa09 = tampa(19, -17, 68, 28, 0xf1c3a2, '<b>RAG do Grupo 09</b><small>VM Azure · busca híbrida · reranker · Gemini</small>');
-  const tampa04 = tampa(19, 20, 68, 26, 0xd6c4e6, '<b>RAG do Grupo 04 · RUmo</b><small>VM Azure · multiagente · Groq gpt-oss-20b</small>');
+  const tampa09 = tampa(19, -17, 68, 28, 0xf1c3a2, '<b>RAG do Grupo 09</b><small>VM Azure, busca híbrida, reranker, Gemini</small>');
+  const tampa04 = tampa(19, 20, 68, 26, 0xd6c4e6, '<b>RAG do Grupo 04, RUmo</b><small>VM Azure, multiagente, Groq gpt-oss-20b</small>');
 
   // Por dentro do Grupo 09 (apresentação gp 09.md): pedido → Caddy → API → Pesquisador → busca → reranker → Redator → validação.
   const dentro09 = new THREE.Group(); ilhas.add(dentro09);
   const PIPE09: [string, string, number][] = [
     ['Caddy HTTPS', 'Bearer', COR.ceuS], ['API FastAPI', 'systemd', COR.terracota], ['Pesquisador', 'divide e reformula', COR.lilas],
-    ['Busca híbrida', 'E5 + BM25 · RRF', COR.ceu], ['Reranker', 'cross-encoder · 20', COR.salvia], ['Redator', 'cita cada afirmação', COR.lilas],
+    ['Busca híbrida', 'E5 + BM25, RRF', COR.ceu], ['Reranker', 'cross-encoder, 20', COR.salvia], ['Redator', 'cita cada afirmação', COR.lilas],
     ['Validação', 'confere as citações', COR.ipe],
   ];
   const nos09 = PIPE09.map(([t, s2, c], i) => { const n = no(t, s2, c, [4.6, 2, 3.6]); n.g.position.set(-10 + i * 10, .8, i % 2 ? -12 : -22); dentro09.add(n.g); return n; });
   const gem09 = no('Gemini 3.5 Flash-Lite', 'Pesquisador e Redator', COR.lilasS, [4.4, 2, 3.6]); gem09.g.position.set(25, .8, -30.5); dentro09.add(gem09.g);
-  const chroma = no('Chroma', '453 trechos · 57 fontes', COR.terracotaS, [4.4, 2, 3.6]); chroma.g.position.set(25, .8, -4.5); dentro09.add(chroma.g);
+  const chroma = no('Chroma', '453 trechos, 57 fontes', COR.terracotaS, [4.4, 2, 3.6]); chroma.g.position.set(25, .8, -4.5); dentro09.add(chroma.g);
   const fl09 = nos09.slice(1).map((_, i) => fluxo(nos09[i].g.position.clone().setY(2.6), nos09[i + 1].g.position.clone().setY(2.6), COR.terracota, {altura: 2, particulas: 3}));
   fl09.push(fluxo(v(25, 2.6, -28.5), v(10, 2.6, -14), COR.lilasS, {altura: 3, particulas: 2}), fluxo(v(25, 2.6, -28.5), v(40, 2.6, -14), COR.lilasS, {altura: 3, particulas: 2}),
     fluxo(v(25, 2.6, -6.5), v(20, 2.6, -20), COR.terracotaS, {altura: 2, particulas: 2}));
@@ -281,9 +281,9 @@ export function cenaArquitetura(p: Palco, centro: THREE.Vector3): Estacao {
   const dentro04 = new THREE.Group(); ilhas.add(dentro04);
   const n04 = (t: string, s2: string, c: number, x: number, z: number) => { const n = no(t, s2, c, [4.6, 2, 3.6]); n.g.position.set(x, .8, z); dentro04.add(n.g); return n; };
   const orq04 = n04('Orquestrador', 'd1-omni-600M decompõe', COR.perfil, -9, 20);
-  const agRu = n04('Agente RU', 'cardápio · preços · alergênicos', COR.ru, 3, 12);
-  const agFl = n04('Agente Fluxo', 'grafo · turmas · calendário', COR.eventos, 3, 28);
-  const busca04 = n04('Busca híbrida', 'bge-m3 + BM25 · RRF', COR.ceu, 16, 12);
+  const agRu = n04('Agente RU', 'cardápio, preços, alergênicos', COR.ru, 3, 12);
+  const agFl = n04('Agente Fluxo', 'grafo, turmas, calendário', COR.eventos, 3, 28);
+  const busca04 = n04('Busca híbrida', 'bge-m3 + BM25, RRF', COR.ceu, 16, 12);
   const ferr04 = n04('Ferramentas', 'consultas determinísticas', COR.salvia, 16, 28);
   const groq = n04('Groq gpt-oss-20b', 'redação com citação', COR.lilas, 29, 20);
   const valid04 = n04('Validador', 'sem LLM: valores e [n]', COR.ipe, 40, 12);
@@ -315,8 +315,8 @@ export function cenaArquitetura(p: Palco, centro: THREE.Vector3): Estacao {
     ['Trechos', '453', COR.lilas], ['Embeddings E5', 'multilingual-e5-small', COR.ceu], ['Chroma', 'índice local', COR.terracota],
   ], 9, COR.ipeS);
   const consulta = esteira(p, g, v(-27, .6, -72), [
-    ['Pergunta', 'POST /perguntar', COR.mapa], ['Pesquisador', 'Gemini divide e reformula', COR.lilas], ['Busca híbrida', 'E5 + BM25 · RRF', COR.ceu],
-    ['Reranker', '20 candidatos', COR.salvia], ['Redator', 'Gemini · citação por afirmação', COR.lilas], ['Validação', 'confere as citações', COR.ipe],
+    ['Pergunta', 'POST /perguntar', COR.mapa], ['Pesquisador', 'Gemini divide e reformula', COR.lilas], ['Busca híbrida', 'E5 + BM25, RRF', COR.ceu],
+    ['Reranker', '20 candidatos', COR.salvia], ['Redator', 'Gemini, citação por afirmação', COR.lilas], ['Validação', 'confere as citações', COR.ipe],
     ['Resposta', 'com fontes', COR.terracota],
   ], 9, COR.mapa);
   const pergLugar = rotulo('<b>Pergunta de lugar</b><small>“onde fica a I10” vai para o inventário do mapa</small>', 'r3d-nota'); pergLugar.position.set(-27, 7, -64); g.add(pergLugar);
@@ -396,13 +396,13 @@ export function cenaProducao(p: Palco, centro: THREE.Vector3): Estacao {
   const vm = new THREE.Group(); vm.position.set(10, .6, 0); g.add(vm);
   const gab = bloco(9, 9, 7, 0xdfe9ef, .8); gab.position.y = 4.5; vm.add(gab);
   for (let k = 0; k < 4; k++) { const gaveta = bloco(7.6, 1.4, .4, [COR.terracota, COR.lilas, COR.ceu, COR.salvia][k], .3); gaveta.position.set(0, 1.6 + k * 2, 3.6); vm.add(gaveta); }
-  const rv = rotulo('<b>VM Azure · Standard_B2als_v2</b><small>2 vCPU · 4 GB · systemd atrás do Caddy</small>', 'r3d-no'); rv.position.y = 11.5; vm.add(rv);
-  const rend = no('RAG light · Render', 'imagem Docker do perfil light', COR.rosa, [5, 2.6, 4]); rend.g.position.set(-12, .6, 6); g.add(rend.g);
+  const rv = rotulo('<b>VM Azure, Standard_B2als_v2</b><small>2 vCPU, 4 GB, systemd atrás do Caddy</small>', 'r3d-no'); rv.position.y = 11.5; vm.add(rv);
+  const rend = no('RAG light, Render', 'imagem Docker do perfil light', COR.rosa, [5, 2.6, 4]); rend.g.position.set(-12, .6, 6); g.add(rend.g);
   const dbx = no('Databricks', 'MLflow gerenciado', COR.ipeS, [5, 2.4, 4]); dbx.g.position.set(-10, .6, -9); g.add(dbx.g);
 
   // Esteira de CI/CD: um commit (cubo) passa pelos portões; se o /health falhar, volta pelo arco do rollback.
   const ci = new THREE.Group(); ci.position.set(-34, .6, -34); g.add(ci);
-  const PORTOES: [string, number][] = [['Testes 3.12 e 3.13', COR.ceu], ['Catálogo × trechos × gabarito', COR.salvia], ['Portão da busca', COR.ipe], ['Imagem Docker', COR.lilas], ['Segredos e dependências', COR.rosa], ['CD · SSH restrito', COR.terracota], ['/health no commit novo', COR.salviaS], ['Smoke test · 5 perguntas', COR.mapa]];
+  const PORTOES: [string, number][] = [['Testes 3.12 e 3.13', COR.ceu], ['Catálogo × trechos × gabarito', COR.salvia], ['Portão da busca', COR.ipe], ['Imagem Docker', COR.lilas], ['Segredos e dependências', COR.rosa], ['CD, SSH restrito', COR.terracota], ['/health no commit novo', COR.salviaS], ['Smoke test, 5 perguntas', COR.mapa]];
   const esteiraBase = bloco(PORTOES.length * 8 + 6, .6, 4, COR.borda, .3); esteiraBase.position.set(PORTOES.length * 4 - 1, .3, 0); ci.add(esteiraBase);
   const portoes = PORTOES.map(([t, c], k) => {
     const arco = new THREE.Mesh(new THREE.TorusGeometry(2.8, .35, 12, 32, Math.PI), material(c, {emissive: c, emissiveIntensity: 0}));
@@ -420,7 +420,7 @@ export function cenaProducao(p: Palco, centro: THREE.Vector3): Estacao {
 
   // Custos: barras com a mesma escala (US$/mês).
   const custos = new THREE.Group(); custos.position.set(36, .6, -30); g.add(custos);
-  const CUSTOS: [string, number, number, string][] = [['Nossa VM', 27, COR.salviaS, 'US$ 27/mês com tudo dentro'], ['Azure AI Search Basic', 74, COR.rosa, 'US$ 74/mês só a busca'], ['Gemini · mil perguntas', 1.18, COR.lilas, 'US$ 1,18 · US$ 0,0012 por pergunta'], ['Render · Supabase · Databricks · Actions', 0, COR.inativo, 'US$ 0 · planos gratuitos']];
+  const CUSTOS: [string, number, number, string][] = [['Nossa VM', 27, COR.salviaS, 'US$ 27/mês com tudo dentro'], ['Azure AI Search Basic', 74, COR.rosa, 'US$ 74/mês só a busca'], ['Gemini, mil perguntas', 1.18, COR.lilas, 'US$ 1,18, US$ 0,0012 por pergunta'], ['Render, Supabase, Databricks, Actions', 0, COR.inativo, 'US$ 0, planos gratuitos']];
   const barrasCusto = CUSTOS.map(([n, val, c, txt], k) => {
     const alt = Math.max(.2, val / 74 * 16);
     const b = bloco(4.4, alt, 4.4, c, .5); b.geometry.translate(0, alt / 2, 0); b.position.x = k * 7; custos.add(b);
@@ -470,7 +470,7 @@ export function cenaMonitoramento(p: Palco, centro: THREE.Vector3): Estacao {
   g.add(base(28, COR.ipeS));
   // Traces: cada pergunta vira um cartão que sobe do RAG para o Databricks.
   const rag = no('RAG completo', 'cada pergunta é um trace', COR.terracota, [6, 3, 5]); rag.g.position.set(-14, .6, 6); g.add(rag.g);
-  const dbx = no('Databricks · /Shared/fcte-campus-rag', 'passos · tempo · tokens · custo em US$', COR.ipeS, [8, 3, 6]); dbx.g.position.set(12, .6, -4); g.add(dbx.g);
+  const dbx = no('Databricks, /Shared/fcte-campus-rag', 'passos, tempo, tokens, custo em US$', COR.ipeS, [8, 3, 6]); dbx.g.position.set(12, .6, -4); g.add(dbx.g);
   const rota = new THREE.QuadraticBezierCurve3(v(-14, 4, 6), v(-1, 14, 2), v(12, 4.5, -4));
   const traces = Array.from({length: 7}, (_, k) => {
     const c = new THREE.Group();
@@ -478,7 +478,7 @@ export function cenaMonitoramento(p: Palco, centro: THREE.Vector3): Estacao {
     const passos = [COR.ceu, COR.salvia, COR.lilas].map((cor, i) => { const s = bloco(.5 + i * .5, .22, .24, cor, .05); s.position.set(-.5 + i * .25, .35 - i * .35, .02); return s; });
     c.add(placa, ...passos); g.add(c); return {c, fase: k / 7};
   });
-  const etiqueta = rotulo('<b>US$ 0,0012</b><small>por pergunta · ~2.500 tokens</small>', 'r3d-valor r3d-bom'); etiqueta.position.set(-1, 12.5, 2); g.add(etiqueta);
+  const etiqueta = rotulo('<b>US$ 0,0012</b><small>por pergunta, ~2.500 tokens</small>', 'r3d-valor r3d-bom'); etiqueta.position.set(-1, 12.5, 2); g.add(etiqueta);
 
   // Latência: p50 · p95 · p99 do uso real.
   const lat = new THREE.Group(); lat.position.set(-30, .6, -30); g.add(lat);
@@ -495,7 +495,7 @@ export function cenaMonitoramento(p: Palco, centro: THREE.Vector3): Estacao {
   const sino = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [2.6, .1], [2.3, .9], [1.7, 2.6], [1.4, 3.8], [.8, 4.5], [0, 4.7]].map(([x, y]) => new THREE.Vector2(x, y)), 48), material(COR.ipe));
   sino.position.y = 6; sino.castShadow = true; alertas.add(sino);
   const badalo = new THREE.Mesh(new THREE.SphereGeometry(.6, 16, 12), material(COR.ipeS)); badalo.position.y = 5.6; alertas.add(badalo);
-  const GAT: [string, string][] = [['Saúde · a cada 30 min', 'RAG, RUmo e app; fecha sozinha'], ['Drift semanal', 'relatório com a métrica que desviou'], ['Portão de qualidade', 'CI vermelho, sem deploy'], ['Deploy', 'rollback se o /health não subir']];
+  const GAT: [string, string][] = [['Saúde, a cada 30 min', 'RAG, RUmo e app; fecha sozinha'], ['Drift semanal', 'relatório com a métrica que desviou'], ['Portão de qualidade', 'CI vermelho, sem deploy'], ['Deploy', 'rollback se o /health não subir']];
   GAT.forEach(([t, s], k) => {
     const a = k / 4 * Math.PI * 2 + .4;
     const r = rotulo(`<b>${t}</b><small>${s}</small>`, 'r3d-cartao'); r.position.set(Math.cos(a) * 11, 4 + (k % 2) * 3, Math.sin(a) * 6); alertas.add(r);
@@ -514,18 +514,18 @@ export function cenaMonitoramento(p: Palco, centro: THREE.Vector3): Estacao {
   drift.add(fita);
   const bolasDrift = pontosDrift.map((pt, k) => { const b = new THREE.Mesh(new THREE.SphereGeometry(.6, 20, 14), material(k === SEM.length - 1 ? COR.rosa : COR.salviaS)); b.position.copy(pt); drift.add(b); return b; });
   const rd = rotulo('<b>semana atual</b><small>rastreabilidade caiu: alerta</small>', 'r3d-nota r3d-alerta'); rd.position.copy(pontosDrift.at(-1)!).add(v(0, 3, 0)); drift.add(rd);
-  const TIPOS = rotulo('<b>qualidade</b> queda > 0,10 · <b>p95</b> alta > 50% · <b>tokens e custo</b> alta > 50%', 'r3d-legenda'); TIPOS.position.set(10.5, -1, 5); drift.add(TIPOS);
+  const TIPOS = rotulo('<b>qualidade</b> queda > 0,10, <b>p95</b> alta > 50%, <b>tokens e custo</b> alta > 50%', 'r3d-legenda'); TIPOS.position.set(10.5, -1, 5); drift.add(TIPOS);
 
   // Retreino: ciclo de 4 passos (o que fazer quando houver dados).
   const ret = new THREE.Group(); ret.position.set(-44, .6, -72); g.add(ret);
-  const RET: [string, string, number][] = [['1 · Coletar', 'traces + marcação útil/não', COR.ceu], ['2 · Ampliar', 'perguntas sintéticas · teste separado', COR.lilas], ['3 · Treinar', 'ajustar o E5-small', COR.salvia], ['4 · Só publicar se passar', 'experimento · portão · avaliação online', COR.ipe]];
+  const RET: [string, string, number][] = [['1, Coletar', 'traces + marcação útil/não', COR.ceu], ['2, Ampliar', 'perguntas sintéticas, teste separado', COR.lilas], ['3, Treinar', 'ajustar o E5-small', COR.salvia], ['4, Só publicar se passar', 'experimento, portão, avaliação online', COR.ipe]];
   const anel = new THREE.Mesh(new THREE.TorusGeometry(10, .16, 8, 120), material(COR.borda)); anel.rotation.x = Math.PI / 2; anel.position.y = 1.4; ret.add(anel);
   const nosRet = RET.map(([t, s, c], k) => {
     const a = k / 4 * Math.PI * 2 - Math.PI / 2;
     const n = no(t, s, c, [4.6, 2, 4.6]); n.g.position.set(Math.cos(a) * 10, 0, Math.sin(a) * 10); ret.add(n.g); return n;
   });
   const corredor = new THREE.Mesh(new THREE.SphereGeometry(.7, 20, 14), material(COR.mapa, {emissive: COR.mapa, emissiveIntensity: .6})); ret.add(corredor);
-  const hoje = rotulo('<b>Hoje: o que envelhece é a base</b><small>fonte com validade · reindexa no deploy · portão do CI · modelos com revisão fixa</small>', 'r3d-nota'); hoje.position.set(0, 9, 0); ret.add(hoje);
+  const hoje = rotulo('<b>Hoje: o que envelhece é a base</b><small>fonte com validade, reindexa no deploy, portão do CI, modelos com revisão fixa</small>', 'r3d-nota'); hoje.position.set(0, 9, 0); ret.add(hoje);
 
   let modo = 0;
   barrasLat.forEach((b) => { b.scale.y = .001; });
@@ -587,14 +587,14 @@ export function cenaResultados(p: Palco, centro: THREE.Vector3): Estacao {
 
   // Metas × resultados: 5 pilares, 4 verdes e 1 rosa (virou o reranker).
   const metas = new THREE.Group(); metas.position.set(46, .6, -2); g.add(metas);
-  const MR: [string, string, boolean][] = [['Hit@5', '12/12 · 88% multiagente', true], ['Fundamentação', '46/46 fatos', true], ['Rastreabilidade', '16/16 · 1,0 online', true], ['Ausência', '3/3', true], ['Precisão dos trechos', '28% antes do reranker', false]];
+  const MR: [string, string, boolean][] = [['Hit@5', '12/12, 88% multiagente', true], ['Fundamentação', '46/46 fatos', true], ['Rastreabilidade', '16/16, 1,0 online', true], ['Ausência', '3/3', true], ['Precisão dos trechos', '28% antes do reranker', false]];
   const pilares = MR.map(([n, r, ok], k) => {
     const pil = bloco(3.2, ok ? 6 : 2.6, 3.2, ok ? COR.salvia : COR.rosa, .6);
     pil.geometry.translate(0, ok ? 3 : 1.3, 0); pil.position.set((k % 3) * 6 - 6, 0, Math.floor(k / 3) * 7);
     const lb = rotulo(`<span class="r3d-selo ${ok ? 'ok' : 'nao'}">${ok ? '✓' : '✗'}</span><b>${n}</b><small>${r}</small>`, 'r3d-meta'); lb.position.y = (ok ? 6 : 2.6) + 2.2; pil.add(lb);
     metas.add(pil); return pil;
   });
-  const revisor = rotulo('<b>Revisor: 0 correções</b><small>16 perguntas reais · custava 1 a 9 s</small>', 'r3d-nota'); revisor.position.set(10, 12, 6); g.add(revisor);
+  const revisor = rotulo('<b>Revisor: 0 correções</b><small>16 perguntas reais, custava 1 a 9 s</small>', 'r3d-nota'); revisor.position.set(10, 12, 6); g.add(revisor);
 
   let modo = 0, t0 = 0, rel = 0;
   barras.forEach(({b}) => { b.scale.y = .001; });
@@ -643,7 +643,7 @@ export function cenaIA(p: Palco, centro: THREE.Vector3): Estacao {
     const a = new THREE.Mesh(new THREE.TorusGeometry(5 + k * 1.3, .12, 8, 96), material(c, {emissive: c, emissiveIntensity: .5}));
     a.rotation.set(Math.PI / 2 + k * .5, k * .7, 0); nucleo.add(a); return a;
   });
-  const rn = rotulo('<b>Milton + IA</b><small>Gemini · RAG do G09 · RUmo do G04</small>', 'r3d-no'); rn.position.y = 6.4; nucleo.add(rn);
+  const rn = rotulo('<b>Milton + IA</b><small>Gemini, RAG do G09, RUmo do G04</small>', 'r3d-no'); rn.position.y = 6.4; nucleo.add(rn);
   // Faíscas da marca (símbolo da IA) orbitando o núcleo.
   const faiscas = [COR.faisca, COR.kampi, 0x9b59c9].map((c, k) => { const f = faisca3d(c, 1.1 + (k === 0 ? .5 : 0)); nucleo.add(f); return f; });
 
@@ -755,21 +755,21 @@ export function cenaRumo(p: Palco, centro: THREE.Vector3): Estacao {
   // 2 · Produção: VM com 3 containers, imagem em 2 camadas no GHCR e Watchtower puxando a nova.
   const prod = new THREE.Group(); g.add(prod);
   const vm = bloco(16, 1, 10, 0xdfe9ef, .6); vm.position.set(4, .9, 0); prod.add(vm);
-  const rvm = rotulo('<b>VM Azure Standard_B2s_v2</b><small>2 vCPU · 8 GiB · Chile Central</small>', 'r3d-no'); rvm.position.set(4, 9, -5); prod.add(rvm);
-  const CONT: [string, string, number, number][] = [['rumo-api', 'FastAPI · bge-m3 · d1-omni', COR.perfil, -1], ['caddy', 'HTTPS automático', COR.ceuS, 5], ['watchtower', 'checa o GHCR a cada 120 s', COR.salviaS, 10.5]];
+  const rvm = rotulo('<b>VM Azure Standard_B2s_v2</b><small>2 vCPU, 8 GiB, Chile Central</small>', 'r3d-no'); rvm.position.set(4, 9, -5); prod.add(rvm);
+  const CONT: [string, string, number, number][] = [['rumo-api', 'FastAPI, bge-m3, d1-omni', COR.perfil, -1], ['caddy', 'HTTPS automático', COR.ceuS, 5], ['watchtower', 'checa o GHCR a cada 120 s', COR.salviaS, 10.5]];
   CONT.forEach(([t, sub, c, x]) => { const b = bloco(4.4, 3, 4.4, c, .5); b.position.set(x, 2.9, 0); prod.add(b); const r = rotulo(`<b>${t}</b><small>${sub}</small>`, 'r3d-no'); r.position.set(x, 6, 2.2); prod.add(r); });
   const camadas = new THREE.Group(); camadas.position.set(-20, 0, 0); prod.add(camadas);
   const base1 = bloco(7, 2.6, 6, COR.lilasS, .5); base1.position.y = 1.9; camadas.add(base1);
   const app1 = bloco(7, 1.4, 6, COR.ipe, .5); app1.position.y = 4; camadas.add(app1);
-  const rc = rotulo('<b>GHCR · 2 camadas</b><small>base: torch, ChromaDB, pesos · app: código e índice</small>', 'r3d-no'); rc.position.y = 7.4; camadas.add(rc);
+  const rc = rotulo('<b>GHCR, 2 camadas</b><small>base: torch, ChromaDB, pesos, app: código e índice</small>', 'r3d-no'); rc.position.y = 7.4; camadas.add(rc);
   const rc2 = rotulo('<b>publicação: ~60 min → 2–3 min</b>', 'r3d-nota r3d-bom'); rc2.position.set(0, -.4, 5); camadas.add(rc2);
   const puxa = fluxo(v(-16, 4, 0), v(10.5, 4.6, -1), COR.salviaS, {altura: 6, particulas: 5});
   prod.add(puxa.grupo);
 
   // 3 · Monitoramento: logs JSON sem PII e traces no Databricks.
   const mon = new THREE.Group(); g.add(mon);
-  const api = no('rumo-api', 'logs JSON · /saude · ?trace=true', COR.perfil, [6, 3, 5]); api.g.position.set(-14, .6, 0); mon.add(api.g);
-  const dbx = no('Databricks · /Shared/rumo-rag', 'traces: busca, agentes, LLM, tokens', COR.ipeS, [8, 3, 6]); dbx.g.position.set(14, .6, -2); mon.add(dbx.g);
+  const api = no('rumo-api', 'logs JSON, /saude, ?trace=true', COR.perfil, [6, 3, 5]); api.g.position.set(-14, .6, 0); mon.add(api.g);
+  const dbx = no('Databricks, /Shared/rumo-rag', 'traces: busca, agentes, LLM, tokens', COR.ipeS, [8, 3, 6]); dbx.g.position.set(14, .6, -2); mon.add(dbx.g);
   const ci = no('/Shared/rumo-ci', 'p50/p95/p99, custo, avaliação online', COR.ipe, [6, 2.4, 4.6]); ci.g.position.set(14, .6, 12); mon.add(ci.g);
   const log = rotulo('<code>{"path": "/perguntar", "status_code": 200, "latencia_ms": 1439, "backend_efetivo": "openai", "degradado": false}</code><small>sem pergunta, sem perfil, sem token</small>', 'r3d-nota r3d-log'); log.position.set(-14, 9, 0); mon.add(log);
   const flMon = [fluxo(v(-10.5, 3, 0), v(9.5, 3.2, -2), COR.ipeS, {altura: 5, particulas: 6}), fluxo(v(14, 3.8, 1), v(14, 3, 10), COR.ipe, {altura: 3, particulas: 3})];
@@ -781,7 +781,7 @@ export function cenaRumo(p: Palco, centro: THREE.Vector3): Estacao {
   const barrasRes = CFG.map(([n, h1, mrr, c], k) => {
     const alt = (h1 - .8) * 60;
     const b = bloco(3.6, alt, 3.6, c, .45); b.geometry.translate(0, alt / 2, 0); b.position.set((k - 2) * 7, .6, 0); res.add(b);
-    const r = rotulo(`<b>${String(h1).replace('.', ',')}</b><small>Hit@1 · MRR ${String(mrr).replace('.', ',')}</small>`, `r3d-valor r3d-mini2 ${k === 4 ? 'r3d-bom' : ''}`); r.position.set(0, alt + 1.6, 0); b.add(r);
+    const r = rotulo(`<b>${String(h1).replace('.', ',')}</b><small>Hit@1, MRR ${String(mrr).replace('.', ',')}</small>`, `r3d-valor r3d-mini2 ${k === 4 ? 'r3d-bom' : ''}`); r.position.set(0, alt + 1.6, 0); b.add(r);
     const l = rotulo(n, 'r3d-legenda'); l.position.set((k - 2) * 7, .2, 3.4); res.add(l);
     return b;
   });

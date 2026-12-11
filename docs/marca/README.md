@@ -8,7 +8,7 @@ A conferência visual de todas as versões está em `kampi-folha.png`.
 
 | Uso | Cor |
 |---|---|
-| Azul Kampi (capelo e nome) | `#4279B2` |
+| Azul Kampi (capelo e nome) | `#3089DC` |
 | Amarelo faísca (IA) | `#FDC53A` |
 | Negativa | branco `#FFFFFF` com a faísca amarela |
 | Mono preto | `#1B1B1F` |

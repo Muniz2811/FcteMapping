@@ -18,7 +18,7 @@ export interface Passo {
   capa?: boolean;
 }
 
-export const CAPITULOS = ['Problema e proposta', 'IA no app', 'Arquitetura', 'Demonstração', 'Grupo 09 · RAG do campus', 'Grupo 04 · RUmo'];
+export const CAPITULOS = ['Problema e proposta', 'IA no app', 'Arquitetura', 'Demonstração', 'Grupo 09, RAG do campus', 'Grupo 04, RUmo'];
 
 const li = (...itens: string[]) => `<ul>${itens.map((i) => `<li>${i}</li>`).join('')}</ul>`;
 const tabela = (cab: string[], linhas: string[][]) =>
@@ -119,7 +119,7 @@ export const ROTEIRO: Passo[] = [
     fala: 'Agora, o RAG do Grupo 09.'},
   {cap: 5, cena: 1, modo: 2, pos: [0, 15, 38], alvo: [0, 6, 0], selo: 'g09',
     titulo: 'Por que LLM com RAG',
-    corpo: tabela(['Entrega 3 · 15 perguntas', 'Gemini sozinho', 'Nosso RAG'], [
+    corpo: tabela(['Entrega 3, 15 perguntas', 'Gemini sozinho', 'Nosso RAG'], [
       ['Respondíveis cobertas', '4/12', '<b>12/12</b>'], ['Fatos inventados', '3', '<b>0</b>'], ['Citações rastreáveis', '0/9', '<b>16/16</b>']]),
     fala: 'Sozinho, o Gemini inventou 3 fatos.'},
   {cap: 5, cena: 1, modo: 3, pos: [0, 17, 36], alvo: [0, 6, 2], selo: 'g09',
@@ -181,7 +181,7 @@ export const ROTEIRO: Passo[] = [
       '<b>fcte-campus-ci</b>: portão de recuperação a cada push, resumo semanal do uso real e avaliação online com 31 perguntas na API publicada.')},
   {cap: 5, cena: 6, modo: 1, pos: [-23, 18, 8], alvo: [-23, 6, -30], selo: 'g09',
     titulo: 'Uso real da última semana',
-    corpo: li('p50 <b>15 s</b> · p95 <b>29,6 s</b> · p99 <b>32,9 s</b>.', 'Cerca de <b>2.500 tokens</b> por pergunta.')},
+    corpo: li('p50 <b>15 s</b>, p95 <b>29,6 s</b>, p99 <b>32,9 s</b>.', 'Cerca de <b>2.500 tokens</b> por pergunta.')},
   {cap: 5, cena: 6, modo: 2, pos: [4, 14, -8], alvo: [4, 6, -34], selo: 'g09',
     titulo: 'Alertas viram issue no GitHub',
     corpo: li('<b>Saúde, a cada 30 min:</b> RAG, RUmo e app; a issue fecha sozinha quando o serviço volta.', '<b>Drift semanal:</b> relatório com a métrica que desviou.',
@@ -241,7 +241,7 @@ export const ROTEIRO: Passo[] = [
     fala: 'Sem RAG, o preço sai inventado.'},
   {cap: 6, cena: 8, modo: 0, pos: [-30, 26, 36], alvo: [-6, 2, -2], selo: 'g04',
     titulo: 'Critério de sucesso',
-    corpo: tabela(['Meta (Entrega 1)', 'Alvo'], [['Hit@1 · Hit@5 · MRR', '≥ 0,80 · ≥ 0,90 · ≥ 0,85'], ['Citação válida (ALCE)', '≥ 0,95'], ['Fidelidade (RAGAS)', '≥ 0,90'],
+    corpo: tabela(['Meta (Entrega 1)', 'Alvo'], [['Hit@1, Hit@5, MRR', '≥ 0,80, ≥ 0,90, ≥ 0,85'], ['Citação válida (ALCE)', '≥ 0,95'], ['Fidelidade (RAGAS)', '≥ 0,90'],
       ['Valores sem fonte', '0'], ['Recusa fora da base', '1,0'], ['Completude multi-hop', '≥ 0,85']])},
   // RUmo · arquitetura (mesma estação da arquitetura geral, tampa do Grupo 04 aberta)
   {cap: 6, cena: 3, modo: 5, pos: [22, 66, 68], alvo: [22, 0, 20], selo: 'g04',
@@ -276,7 +276,7 @@ export const ROTEIRO: Passo[] = [
     fala: 'Atualiza sozinho a cada push.'},
   {cap: 6, cena: 8, modo: 2, pos: [-8, 26, 42], alvo: [-6, 3, 0], selo: 'g04',
     titulo: 'CI/CD e custos',
-    corpo: li('<b>CI:</b> 415 testes (Python e Node) e o <b>portão de recuperação BM25</b> a cada PR (hit@1 0,906 · hit@5 1,000 · MRR 0,936).',
+    corpo: li('<b>CI:</b> 415 testes (Python e Node) e o <b>portão de recuperação BM25</b> a cada PR (hit@1 0,906, hit@5 1,000, MRR 0,936).',
       '<b>CD:</b> docker-base e docker-api publicam no GHCR; o Watchtower implanta.') +
       tabela(['Item', 'Custo'], [['VM B2s_v2 (Chile Central)', 'US$ 0,116/h ≈ US$ 85/mês, coberta pelo Azure for Students'], ['Groq gpt-oss-20b', 'US$ 0,075 / 0,30 por milhão de tokens (entrada / saída)'],
         ['GHCR, Render, Pages, Actions', 'US$ 0']]) + '<p class="fonte">Compram o LLM (Groq); constroem busca, agentes, validador e deploy.</p>'},
@@ -299,7 +299,7 @@ export const ROTEIRO: Passo[] = [
       ['<b>bge-m3 híbrida (final)</b>', '0,938', '1,000', '0,969']]) + '<p class="fonte">Híbrida mesmo com MRR menor: o vetor puro falha em datas e códigos.</p>'},
   {cap: 6, cena: 8, modo: 4, pos: [24, 14, 30], alvo: [6, 4, 0], selo: 'g04',
     titulo: 'Resultados × metas',
-    corpo: tabela(['Meta', 'Resultado'], [['Hit@1 · Hit@5 · MRR', '0,938 · 1,000 · 0,969 ✅'], ['Fidelidade ≥ 0,90', '0,97 ✅'], ['Valores sem fonte = 0', '0 ✅'],
+    corpo: tabela(['Meta', 'Resultado'], [['Hit@1, Hit@5, MRR', '0,938, 1,000, 0,969 ✅'], ['Fidelidade ≥ 0,90', '0,97 ✅'], ['Valores sem fonte = 0', '0 ✅'],
       ['Completude multi-hop ≥ 0,85', '0,90 ✅ (segundo tema: 0% → 100% com reescrita)'], ['Citação válida ≥ 0,95', '0,92 ❌ ajustar'], ['Recusa fora da base = 1,0', '0,00 ❌ ajustar']]),
     fala: 'Quatro metas batidas, duas a ajustar.'},
   {cap: 6, cena: 8, modo: 4, pos: [-4, 22, 46], alvo: [2, 4, 0], selo: 'g04',
@@ -310,5 +310,5 @@ export const ROTEIRO: Passo[] = [
       '<b>Sem calorias:</b> o RU não publica ficha técnica (confirmado pela DRU).')},
 
   {cap: 7, cena: 0, modo: 0, pos: [10, 60, 110], alvo: [-30, 0, 0], selo: null, capa: true,
-    titulo: 'Obrigado!', corpo: 'Grupo 09 · Grupo 04', fala: 'Valeu, pessoal!'},
+    titulo: 'Obrigado!', corpo: 'Grupo 09, Grupo 04', fala: 'Valeu, pessoal!'},
 ];

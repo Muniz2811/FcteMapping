@@ -126,7 +126,7 @@ export function Fluxo() {
       {lista.length > 0 && (
         <label className="campo-rotulo">Currículo
           <select className="campo" value={curriculoId} onChange={(e) => trocarCurriculo(e.target.value)}>
-            {lista.map((c) => <option key={c.curriculo_id} value={c.curriculo_id}>{`${c.curso} · ${c.vigencia.descricao}`}</option>)}
+            {lista.map((c) => <option key={c.curriculo_id} value={c.curriculo_id}>{`${c.curso}, ${c.vigencia.descricao}`}</option>)}
           </select>
         </label>
       )}
@@ -146,7 +146,7 @@ export function Fluxo() {
               <small className="destaque">{r ? `${Math.round(r.percentual_disciplinas)}%` : ''}</small>
             </div>
             <span className="barra barra--grossa"><i style={{width: `${r?.percentual_disciplinas || 0}%`}} /></span>
-            <small className="t-legenda">{r ? `${r.creditos_concluidos} de ${r.creditos_matriz} créditos marcados · ${r.cursando} cursando agora` : ''}</small>
+            <small className="t-legenda">{r ? `${r.creditos_concluidos} de ${r.creditos_matriz} créditos marcados, ${r.cursando} cursando agora` : ''}</small>
             {!salvo.aprovadas.length && <p className="t-legenda">Toque numa disciplina e marque “Já cursei”. Sem marcação eu não presumo nenhuma aprovação.</p>}
             {(progresso?.destrava_com_cursando?.length || 0) > 0 && (
               <p className="t-pequeno">{`Passando no que você cursa agora, destrava: ${progresso!.destrava_com_cursando.map((n) => n.nome).slice(0, 4).join(', ')}${progresso!.destrava_com_cursando.length > 4 ? '…' : ''}`}</p>
@@ -168,7 +168,7 @@ export function Fluxo() {
                     <li key={n.codigo}>
                       <button type="button" className={`aula-linha aula-linha--botao fluxo-disc fluxo-${st}`} onClick={() => setAberta(n)}>
                         <span className="hora-badge">{n.codigo}</span>
-                        <span className="linha-texto"><strong>{n.nome}</strong><small>{`${n.creditos} créditos${gargalos.has(n.codigo) ? ' · gargalo' : ''}`}</small></span>
+                        <span className="linha-texto"><strong>{n.nome}</strong><small>{`${n.creditos} créditos${gargalos.has(n.codigo) ? ', gargalo' : ''}`}</small></span>
                         <Etiqueta tom={TOM[st]}>{ROTULO[st]}</Etiqueta>
                       </button>
                     </li>
@@ -178,7 +178,7 @@ export function Fluxo() {
             </section>
           ))}
           {grafo.fonte && (
-            <p className="fonte">{'Fonte: '}<a href={grafo.fonte.url} target="_blank" rel="noopener noreferrer">{grafo.fonte.titulo}</a>{` · ${grafo.fonte.orgao}. Confira sempre no SIGAA antes da matrícula.`}</p>
+            <p className="fonte">{'Fonte: '}<a href={grafo.fonte.url} target="_blank" rel="noopener noreferrer">{grafo.fonte.titulo}</a>{`, ${grafo.fonte.orgao}. Confira sempre no SIGAA antes da matrícula.`}</p>
           )}
           <p className="nota-sutil">O que você marca fica só neste celular. Dá pra apagar no Perfil.</p>
         </>
@@ -210,7 +210,7 @@ function DetalheDisciplina({no, situacao, arestas, nomes, cursei, aoAlternar}: {
   const nome = (c: string) => nomes.get(c) || c;
   return (
     <div className="fluxo-detalhe">
-      <small className="t-rotulo">{`${no.codigo} · ${no.creditos} créditos${no.semestre ? ` · ${no.semestre}º semestre` : ''}`}</small>
+      <small className="t-rotulo">{`${no.codigo}, ${no.creditos} créditos${no.semestre ? `, ${no.semestre}º semestre` : ''}`}</small>
       <h2 className="t-h1">{no.nome}</h2>
       <Etiqueta tom={TOM[situacao]}>{ROTULO[situacao]}</Etiqueta>
       <Botao bloco tipo={cursei ? 'secundario' : 'primario'} onClick={aoAlternar}>{cursei ? 'Desmarcar “já cursei”' : 'Já cursei'}</Botao>
@@ -222,7 +222,7 @@ function DetalheDisciplina({no, situacao, arestas, nomes, cursei, aoAlternar}: {
             <li key={i} className={`linha ${a.incerta ? 'fluxo-incerta' : ''}`}>
               <span className="linha-texto">
                 <strong>{`${nome(a.origem)}${a.alternativas?.length ? ` OU ${a.alternativas.map(nome).join(' OU ')}` : ''}`}</strong>
-                <small>{[a.relacao === 'co_requisito' ? 'Co-requisito' : '', a.incerta ? 'Ligação incerta: confirme no SIGAA' : ''].filter(Boolean).join(' · ') || a.origem}</small>
+                <small>{[a.relacao === 'co_requisito' ? 'Co-requisito' : '', a.incerta ? 'Ligação incerta: confirme no SIGAA' : ''].filter(Boolean).join(' â ') || a.origem}</small>
               </span>
             </li>
           ))}
@@ -230,7 +230,7 @@ function DetalheDisciplina({no, situacao, arestas, nomes, cursei, aoAlternar}: {
       ) : <p className="t-pequeno">Nenhum pré-requisito no fluxograma oficial.</p>}
 
       <h3 className="rotulo-secao">Destrava</h3>
-      {abre.length ? <p className="t-pequeno">{abre.map((a) => nome(a.destino)).join(' · ')}</p> : <p className="t-pequeno">Nenhuma disciplina depende desta.</p>}
+      {abre.length ? <p className="t-pequeno">{abre.map((a) => nome(a.destino)).join(' â ')}</p> : <p className="t-pequeno">Nenhuma disciplina depende desta.</p>}
 
       <h3 className="rotulo-secao">{`Turmas ${turmas.periodo || '2026.2'}`}</h3>
       {turmas.carregando && <p className="t-legenda" role="status">Procurando turmas…</p>}
@@ -243,7 +243,7 @@ function DetalheDisciplina({no, situacao, arestas, nomes, cursei, aoAlternar}: {
               <Icone nome="sistema/grade" tamanho={28} />
               <span className="linha-texto">
                 <strong>{`Turma ${t.turma}`}</strong>
-                <small>{[t.aulas.map((a) => `${a.dia.slice(0, 3)} ${a.inicio || ''}–${a.fim || ''}`).join(', '), t.local || t.salas.join(', ')].filter(Boolean).join(' · ')}</small>
+                <small>{[t.aulas.map((a) => `${a.dia.slice(0, 3)} ${a.inicio || ''}–${a.fim || ''}`).join(', '), t.local || t.salas.join(', ')].filter(Boolean).join(' â ')}</small>
               </span>
             </li>
           ))}

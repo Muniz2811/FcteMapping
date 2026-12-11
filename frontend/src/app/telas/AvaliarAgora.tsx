@@ -2,7 +2,7 @@
    Milton (ruim, ok, bom), marcas e foto opcionais, "Pular" sempre. Serve para o lugar tocado no
    mapa e para os pedidos na hora certa (app/gatilhos.ts): depois da aula, do almoço e do evento.
    O "Valeu!" aparece na própria folha e ela fecha sozinha: a pessoa não sai do mapa.
-   Rotas: avaliar/lugar/<prédio>/<sala> · avaliar/aula/<prédio>/<sala> · avaliar/almoco ·
+   Rotas: avaliar/lugar/<prédio>/<sala><span className="sep"> </span>avaliar/aula/<prédio>/<sala><span className="sep"> </span>avaliar/almoco ·
    avaliar/evento/<id>. */
 import {useEffect, useRef, useState} from 'react';
 import {Botao, Chip, Milton, Rostos, type Nota3} from '../../ui/componentes.tsx';
@@ -25,8 +25,8 @@ const hojeISO = () => new Date().toLocaleDateString('sv-SE', {timeZone: 'America
 function pedidoDe(tela: string): Pedido | null {
   const p = tela.split('/');
   if (p[1] === 'almoco') {
-    return {titulo: 'Como tava o almoço?', sub: `RU · ${new Date().toLocaleDateString('pt-BR', {weekday: 'long'})}`, alvo: 'ru', id: `almoco-${hojeISO()}`,
-      marcas: ['Comida boa', 'Porção boa', 'Fila rápida', 'Fila grande', 'Sem sal', 'Frio'], nota: 'Leva 5 segundos · entra no resumo do RU', chavePulo: 'ru',
+    return {titulo: 'Como tava o almoço?', sub: `RU, ${new Date().toLocaleDateString('pt-BR', {weekday: 'long'})}`, alvo: 'ru', id: `almoco-${hojeISO()}`,
+      marcas: ['Comida boa', 'Porção boa', 'Fila rápida', 'Fila grande', 'Sem sal', 'Frio'], nota: 'Leva 5 segundos, entra no resumo do RU', chavePulo: 'ru',
       foto: {titulo: 'Foto do prato?', texto: 'Mostra pra galera como veio de verdade.', tela: 'avaliar/foto-prato'}};
   }
   if (p[1] === 'evento' && p[2]) {
@@ -41,10 +41,10 @@ function pedidoDe(tela: string): Pedido | null {
     const ehSala = tipo.alvo === 'sala';
     return {
       titulo: `Como ${aula ? 'tava' : 'tá'} ${/^(sala|lab)/i.test(sala.nome) ? 'a' : ''} ${sala.nome}?`.replace('  ', ' '),
-      sub: aula ? `${sala.predioNome} · ${ler<{nome?: string}>('fcte-aula-acabou', {}).nome || 'sua aula'} acabou agora` : [sala.predioNome, sala.andar].filter(Boolean).join(' · '),
+      sub: aula ? `${sala.predioNome} â ${ler<{nome?: string}>('fcte-aula-acabou', {}).nome || 'sua aula'} acabou agora` : [sala.predioNome, sala.andar].filter(Boolean).join(' â '),
       alvo: tipo.alvo, id: idDaSala(sala), marcas: [...tipo.positivas, ...tipo.negativas],
       foto: ehSala ? {titulo: 'Tira uma foto da sala?', texto: 'Atualiza o mapa e mostra se tem projetor e tomadas.', tela: `avaliar/foto-sala/${idDaSala(sala)}`} : undefined,
-      nota: aula ? 'Pergunto no máximo 1 vez por dia' : 'Leva 5 segundos · entra no resumo', chavePulo: idDaSala(sala),
+      nota: aula ? 'Pergunto no máximo 1 vez por dia' : 'Leva 5 segundos, entra no resumo', chavePulo: idDaSala(sala),
     };
   }
   return null;
@@ -107,7 +107,7 @@ export function AvaliarAgora({tela}: {tela: string}) {
             <Botao bloco disabled={!nota || enviando}
               onClick={() => nota && void enviar({alvo_tipo: pedido.alvo, alvo_id: pedido.id, nota: NOTA_DO_ROSTO[nota], marcas, comentario: comentario.current?.value || undefined})}>
               {enviando ? 'Enviando…' : nota ? 'Enviar' : 'Toque numa cara'}</Botao>
-            <p className="t-legenda centro">{pedido.nota} · <button type="button" className="link-acao" onClick={pular}>Pular</button></p>
+            <p className="t-legenda centro">{pedido.nota}<span className="sep"> </span><button type="button" className="link-acao" onClick={pular}>Pular</button></p>
           </>
         )}
       </div>

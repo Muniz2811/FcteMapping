@@ -38,8 +38,8 @@ async function cartazDeExemplo(): Promise<Blob> {
   x.fillStyle = '#3b3a36'; x.font = '600 44px "DM Sans", sans-serif';
   x.fillText('com Arduino', 48, 380);
   x.font = '500 38px "DM Sans", sans-serif';
-  x.fillText('Sexta · 14h às 17h', 48, 480); x.fillText('UED · Lab. de Hardware', 48, 540); x.fillText('Inscrições: link na bio', 48, 600);
-  x.fillStyle = '#c0603a'; x.font = '700 34px Outfit, sans-serif'; x.fillText('FCTE · Gama', 48, 880);
+  x.fillText('Sexta, 14h às 17h', 48, 480); x.fillText('UED, Lab. de Hardware', 48, 540); x.fillText('Inscrições: link na bio', 48, 600);
+  x.fillStyle = '#c0603a'; x.font = '700 34px Outfit, sans-serif'; x.fillText('FCTE, Gama', 48, 880);
   return new Promise((ok) => c.toBlob((b) => ok(b!), 'image/png'));
 }
 

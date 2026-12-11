@@ -110,6 +110,30 @@ async function iniciar() {
     }),
     new Promise<void>((ok) => setTimeout(ok, 25000)),
   ]);
+  // (11/12) O primeiro quadro sai antes de o campus aparecer de fato: a GPU ainda está subindo
+  // malhas e texturas e os quadros seguintes travam por alguns segundos. A logo saía ali e sobrava
+  // a tela escura só com os rótulos. Agora espera 4 quadros seguidos rápidos (< 50 ms), até 5 s.
+  // a introdução (Abertura.tsx) já monta por baixo da logo, para não aparecer vazia quando ela sair
+  document.documentElement.classList.add('mapa-desenhou');
+  dispatchEvent(new Event('mapa-desenhou'));
+  if (!coberto()) {
+    const t1 = performance.now();
+    await new Promise<void>((ok) => {
+      let antes = performance.now(), seguidos = 0;
+      const passo = (agora: number) => {
+        seguidos = agora - antes < 50 ? seguidos + 1 : 0;
+        antes = agora;
+        if (seguidos >= 4 || agora - t1 > 5000) ok(); else requestAnimationFrame(passo);
+      };
+      requestAnimationFrame(passo);
+    });
+    console.info(`[mapa3d] assentou em ${Math.round(performance.now() - t1)} ms depois do primeiro quadro`);
+  }
+  // A logo leva ~1,6 s para se montar: fica pelo menos 2,4 s desde a abertura da página. Nas
+  // boas-vindas, espera também a folha entrar e o conteúdo aparecer (até 1,2 s) por baixo dela.
+  const espera = Math.max(0, 2400 - performance.now());
+  const naIntro = /^\?tela=boas-vindas/.test(location.search) || document.querySelector('.bv-intro');
+  await new Promise((ok) => setTimeout(ok, Math.max(espera, naIntro ? 1200 : 0)));
   progresso(1, 'Pronto!');
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const ab = document.getElementById('abertura');

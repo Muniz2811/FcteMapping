@@ -144,7 +144,7 @@ function currentBuilding() {
 function suggestedName() {
   const category = $('final-category').value;
   const parts = [currentBuilding(), currentFloor(), category === 'desconhecido' ? '' : labels[category] || ''].filter(Boolean);
-  return parts.length ? parts.join(' · ') : 'Espaço sem identificação';
+  return parts.length ? parts.join(' â ') : 'Espaço sem identificação';
 }
 
 function autoName() {
@@ -198,8 +198,8 @@ function showStep(step: number, focus = true): void {
   $('step-actions').hidden = currentView !== 'collect' || step === 5 || quickMode;
   if (step === 4) {
     const location = point();
-    $('review-location').textContent = location ? `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)} · ${locationSource === 'gps' ? 'GPS' : locationSource === 'exif' ? 'GPS gravado na foto' : 'ponto manual'}` : 'Selecione uma localização.';
-    $('review-analysis').textContent = analysis ? `${analysis.simulated ? 'Sugestão simulada' : 'Sugestão da IA'} · confira os campos abaixo` : 'Preenchimento manual · sem análise de IA';
+    $('review-location').textContent = location ? `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}, ${locationSource === 'gps' ? 'GPS' : locationSource === 'exif' ? 'GPS gravado na foto' : 'ponto manual'}` : 'Selecione uma localização.';
+    $('review-analysis').textContent = analysis ? `${analysis.simulated ? 'Sugestão simulada' : 'Sugestão da IA'}, confira os campos abaixo` : 'Preenchimento manual, sem análise de IA';
   }
   if (step === 2 && map) requestAnimationFrame(() => map.invalidateSize());
   updateControls();
@@ -246,8 +246,8 @@ function applyConfig(data: Json, fromCache: boolean): void {
   config = data;
   if (config.app_version) document.documentElement.dataset.version = config.app_version;
   $('extra-limit').textContent = 'quantas quiser';
-  $('provider').textContent = `${config.simulated ? 'Simulação' : 'Gemini'} · ${config.model}${fromCache ? ' · cópia local' : ''}`;
-  $('file-hint').textContent = `JPEG, PNG ou WebP · até ${(config.max_image_bytes / 1048576).toLocaleString('pt-BR')} MiB`;
+  $('provider').textContent = `${config.simulated ? 'Simulação' : 'Gemini'}, ${config.model}${fromCache ? ', cópia local' : ''}`;
+  $('file-hint').textContent = `JPEG, PNG ou WebP, até ${(config.max_image_bytes / 1048576).toLocaleString('pt-BR')} MiB`;
   const faces = config.faces || {};
   const notice = config.simulated ? 'Exemplo fictício. Sua foto não será enviada a uma IA externa.' : 'Ao analisar, a foto será enviada ao Gemini. A chamada consome a cota da API.';
   $('analysis-notice').textContent = `${notice} ${faces.message || ''}`.trim();
@@ -264,7 +264,7 @@ async function loadConfig() {
   } catch {
     const cached = await db.setting('config').catch(() => null);
     applyConfig(cached || DEFAULT_CONFIG, true);
-    $('provider').textContent = cached ? `${cached.simulated ? 'Simulação' : 'Gemini'} · cópia local` : 'Sem conexão com o servidor';
+    $('provider').textContent = cached ? `${cached.simulated ? 'Simulação' : 'Gemini'}, cópia local` : 'Sem conexão com o servidor';
     if (!cached) showError('Primeiro acesso sem internet: o app abre, mas confira as configurações quando conectar.');
   }
   initMaps();
@@ -384,7 +384,7 @@ function choosePhoto(file: File | null | undefined, source: string): void {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(selectedFile!);
   for (const id of ['preview', 'analysis-preview', 'review-preview', 'quick-preview']) $(id).src = previewUrl;
-  $('filename').textContent = `${file.name} · ${(file.size / 1024).toLocaleString('pt-BR', {maximumFractionDigits: 0})} KB`;
+  $('filename').textContent = `${file.name}, ${(file.size / 1024).toLocaleString('pt-BR', {maximumFractionDigits: 0})} KB`;
   $('photo-picker').hidden = true;
   $('preview-wrap').hidden = false;
   showError('');
@@ -414,7 +414,7 @@ async function useExif(file: File): Promise<void> {
   $('exif-note').textContent = `Ponto lido da própria foto (${accuracy}, ${when}). Confira no mapa; arraste para corrigir.`;
   $('exif-note').hidden = false;
   $('gps-status').textContent = 'Localização gravada na foto pela câmera.';
-  $('quick-gps').textContent = `Ponto da foto · ${accuracy}.`;
+  $('quick-gps').textContent = `Ponto da foto, ${accuracy}.`;
   if (map) map.setView([fix.latitude, fix.longitude], 18);
   if (quickMode) { confirmedLocation = true; suggestBuilding(); checkNearby(); }
 }
@@ -505,11 +505,11 @@ async function carregarSala() {
     return;
   }
   $('room-name').textContent = sala.nome;
-  $('room-info').textContent = `${sala.predio} · ${sala.andar} · código ${sala.id}`;
+  $('room-info').textContent = `${sala.predio}, ${sala.andar}, código ${sala.id}`;
   const volta = `/planta?predio=${encodeURIComponent(predioId)}#${encodeURIComponent(sala.id)}`;
   $('room-change').href = volta;
   $('next-room').href = volta;
-  $('room-banner').querySelector('.eyebrow')!.textContent = `COLETANDO PELO MAPA INTERNO · ${sala.predio}`;
+  $('room-banner').querySelector('.eyebrow')!.textContent = `COLETANDO PELO MAPA INTERNO, ${sala.predio}`;
   $('room-banner').hidden = false;
   $('next-room').hidden = false;
   aplicarSala();
@@ -582,7 +582,7 @@ function setPoint(lat: number, lng: number, source: string): void {
   locationSource = source;
   confirmedLocation = false;
   invalidateBuildingSuggestion();
-  $('point-summary').textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)} · ${source === 'gps' ? 'GPS' : source === 'exif' ? 'GPS da foto' : 'Ponto manual'}`;
+  $('point-summary').textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}, ${source === 'gps' ? 'GPS' : source === 'exif' ? 'GPS da foto' : 'Ponto manual'}`;
   if (map) {
     if (!marker) {
       marker = L.marker([lat, lng], {draggable: true}).addTo(map);
@@ -594,7 +594,7 @@ function setPoint(lat: number, lng: number, source: string): void {
 
 function describeFix(position: GeolocationPosition): string {
   const accuracy = Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null;
-  return `Precisão ${accuracy === null ? 'desconhecida' : `±${Math.round(accuracy)} m`} · ${new Date(position.timestamp).toLocaleTimeString('pt-BR')}.`;
+  return `Precisão ${accuracy === null ? 'desconhecida' : `±${Math.round(accuracy)} m`}, ${new Date(position.timestamp).toLocaleTimeString('pt-BR')}.`;
 }
 
 function acceptFix(position: GeolocationPosition): void {
@@ -605,7 +605,7 @@ function acceptFix(position: GeolocationPosition): void {
   const accuracy = originalLocation.accuracy;
   const warning = accuracy === null || accuracy > 30 ? ' Precisão baixa ou desconhecida: confira e corrija o ponto.' : '';
   $('gps-status').textContent = `${describeFix(position)}${warning || ' Confira o ponto e confirme para continuar.'}`;
-  $('quick-gps').textContent = `Ponto pronto · ${describeFix(position)}${warning}`;
+  $('quick-gps').textContent = `Ponto pronto, ${describeFix(position)}${warning}`;
   if (map) {
     map.setView([originalLocation.latitude, originalLocation.longitude], 18);
     if (accuracyCircle) accuracyCircle.remove();
@@ -759,13 +759,13 @@ function render(data: Json): void {
   setCategory(suggestion.categoria_sugerida);
   $('final-description').value = suggestion.descricao_visual;
   $('reviewed').checked = false;
-  $('result-meta').textContent = `${data.simulated ? 'SIMULAÇÃO' : 'Gemini'} · ${data.model}`;
+  $('result-meta').textContent = `${data.simulated ? 'SIMULAÇÃO' : 'Gemini'}, ${data.model}`;
   $('category').textContent = labels[suggestion.categoria_sugerida] ?? suggestion.categoria_sugerida;
   $('description').textContent = suggestion.descricao_visual;
   list('objects', suggestion.objetos.map((o: Json) => `${o.tipo} (${labels[o.estado] ?? o.estado}) — ${o.observacao}`), 'Nenhum objeto informado.');
   list('texts', suggestion.textos_visiveis, 'Nenhum texto informado.');
   list('limitations', suggestion.limitacoes, 'A revisão humana continua necessária.');
-  $('usage').textContent = data.usage ? `Tokens totais: ${data.usage.total_tokens ?? '—'} · entrada: ${data.usage.input_tokens ?? '—'} · saída: ${data.usage.output_tokens ?? '—'}` : '';
+  $('usage').textContent = data.usage ? `Tokens totais: ${data.usage.total_tokens ?? '—'}, entrada: ${data.usage.input_tokens ?? '—'}, saída: ${data.usage.output_tokens ?? '—'}` : '';
   $('json').textContent = JSON.stringify(data, null, 2);
   $('result').hidden = false;
 }
@@ -1131,7 +1131,7 @@ async function renderQueue() {
   try { items = await db.all(); } catch { $('queue-status').textContent = 'Não foi possível ler a fila local.'; return; }
   const counts = await db.counts();
   $('queue-status').textContent = items.length
-    ? `${counts.waiting} aguardando envio · ${counts.done} já enviada(s).`
+    ? `${counts.waiting} aguardando envio, ${counts.done} já enviada(s).`
     : 'A fila está vazia. Tudo que você coletou já foi enviado.';
   paintQueueInfo();
   $('queue-list').replaceChildren(...items.slice().reverse().map((item) => {
@@ -1147,9 +1147,9 @@ async function renderQueue() {
     const title = document.createElement('h2');
     title.textContent = item.record.name;
     const info = document.createElement('p');
-    const privacy = item.privacy ? ` · ${(item.privacy as Json).faces_blurred || 0} rosto(s) e ${(item.privacy as Json).plates_blurred || 0} placa(s) borrados` : '';
-    const extras = item.extraPhotos?.length ? ` · +${item.extraPhotos.length} foto(s)` : '';
-    info.textContent = `${QUEUE_LABELS[item.state] || item.state} · ${item.record.building || 'sem prédio'} · ${item.record.floor || 'sem andar'} · ${new Date(item.createdAt).toLocaleString('pt-BR')}${extras}${privacy}`;
+    const privacy = item.privacy ? `, ${(item.privacy as Json).faces_blurred || 0} rosto(s) e ${(item.privacy as Json).plates_blurred || 0} placa(s) borrados` : '';
+    const extras = item.extraPhotos?.length ? `, +${item.extraPhotos.length} foto(s)` : '';
+    info.textContent = `${QUEUE_LABELS[item.state] || item.state}, ${item.record.building || 'sem prédio'}, ${item.record.floor || 'sem andar'}, ${new Date(item.createdAt).toLocaleString('pt-BR')}${extras}${privacy}`;
     article.append(title, info);
     if (item.serverMissing) {
       const note = document.createElement('p');
@@ -1290,7 +1290,7 @@ async function checkNearby() {
     const list = document.createElement('ul');
     for (const record of data.records.slice(0, 5)) {
       const item = document.createElement('li');
-      item.textContent = `${record.name} · ${record.floor || 'sem andar'} · ${record.distance_m} m${record.collected_by ? ` · ${record.collected_by}` : ''}`;
+      item.textContent = `${record.name}, ${record.floor || 'sem andar'}, ${record.distance_m} m${record.collected_by ? `, ${record.collected_by}` : ''}`;
       list.append(item);
     }
     box.replaceChildren(title, list);

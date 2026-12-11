@@ -39,8 +39,8 @@ export function estadoAgora(plano: PlanoDia, hoje: string, agora: number, codigo
   const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   if (plano.data > hoje) {
     if (!aulas.length) return {fase: 'dia-livre', titulo: `${cap(plano.diaSemana)} livre`, detalhe: 'Sem aulas na grade', progresso: 0};
-    return {fase: 'amanha', titulo: `${cap(plano.diaSemana)} · ${aulas.length} aula${aulas.length > 1 ? 's' : ''}`,
-      detalhe: `Começa ${aulas[0].inicio} · ${aulas[0].local}`, progresso: 0};
+    return {fase: 'amanha', titulo: `${cap(plano.diaSemana)}, ${aulas.length} aula${aulas.length > 1 ? 's' : ''}`,
+      detalhe: `Começa ${aulas[0].inicio}, ${aulas[0].local}`, progresso: 0};
   }
   if (!aulas.length) return plano.semGrade ? null : {fase: 'dia-livre', titulo: 'Hoje é dia livre', detalhe: 'Sem aulas na grade', progresso: 0};
 
@@ -60,14 +60,14 @@ export function estadoAgora(plano: PlanoDia, hoje: string, agora: number, codigo
     return {
       fase: ape !== null && falta <= ape + FOLGA_PARADA + 30 ? 'sair' : 'antes',
       titulo: `${primeira.nome} ${textoFalta(falta)}`,
-      detalhe: descer ? `Esteja na ${parada} até ${descer} · ${ape} min a pé até ${primeira.local}` : primeira.local,
+      detalhe: descer ? `Esteja na ${parada} até ${descer}, ${ape} min a pé até ${primeira.local}` : primeira.local,
       progresso: 0, perguntar, link: {rotulo: 'Ônibus', url: DF_NO_PONTO},
     };
   }
   for (let i = 0; i < aulas.length; i++) {
     const a = aulas[i], ini = min(a.inicio), fim = min(a.fim);
     if (agora >= ini && agora < fim) {
-      return {fase: 'aula', titulo: a.nome, detalhe: `até ${a.fim} · ${a.local}`, progresso: (agora - ini) / Math.max(1, fim - ini), perguntar};
+      return {fase: 'aula', titulo: a.nome, detalhe: `até ${a.fim}, ${a.local}`, progresso: (agora - ini) / Math.max(1, fim - ini), perguntar};
     }
     const prox = aulas[i + 1];
     if (prox && agora >= fim && agora < min(prox.inicio)) {
@@ -78,7 +78,7 @@ export function estadoAgora(plano: PlanoDia, hoje: string, agora: number, codigo
       const buraco = plano.blocos.find((b) => b.tipo === 'buraco' && b.inicio === a.fim);
       if (buraco?.tipo === 'buraco') {
         const ideia = buraco.sugestoes[0];
-        return {fase: 'livre', titulo: `Livre até ${prox.inicio}`, detalhe: ideia ? `${ideia.titulo} · ${ideia.detalhe}` : `Depois: ${prox.nome}`,
+        return {fase: 'livre', titulo: `Livre até ${prox.inicio}`, detalhe: ideia ? `${ideia.titulo}, ${ideia.detalhe}` : `Depois: ${prox.nome}`,
           progresso: (agora - fim) / Math.max(1, min(prox.inicio) - fim), perguntar};
       }
       return {fase: 'antes', titulo: `${prox.nome} ${textoFalta(falta)}`, detalhe: prox.local, progresso: 0, perguntar};

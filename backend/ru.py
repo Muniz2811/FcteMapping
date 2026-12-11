@@ -233,13 +233,13 @@ def situacao(agora: datetime, dia: date, r: Refeicao) -> dict:
     if inicio <= agora < fim:
         falta = int((fim - agora).total_seconds() // 60)
         return {'estado': 'aberto', 'minutos': falta,
-                'texto': f'Aberto agora · fecha às {hm(r.fim)}' + (f' (em {minutos_texto(falta)})' if falta <= 45 else '')}
+                'texto': f'Aberto agora, fecha às {hm(r.fim)}' + (f' (em {minutos_texto(falta)})' if falta <= 45 else '')}
     if agora < inicio:
         falta = int((inicio - agora).total_seconds() // 60) + 1
         quando = 'hoje' if dia == agora.date() else 'amanhã' if dia == agora.date() + timedelta(days=1) else DIAS[dia.weekday()]
-        texto = f'Abre em {minutos_texto(falta)} · {hm(r.inicio)} às {hm(r.fim)}' if falta <= 180 else f'Abre {quando} às {hm(r.inicio)}'
+        texto = f'Abre em {minutos_texto(falta)}, {hm(r.inicio)} às {hm(r.fim)}' if falta <= 180 else f'Abre {quando} às {hm(r.inicio)}'
         return {'estado': 'antes', 'minutos': falta, 'texto': texto}
-    return {'estado': 'encerrado', 'minutos': None, 'texto': f'Encerrado · foi das {hm(r.inicio)} às {hm(r.fim)}'}
+    return {'estado': 'encerrado', 'minutos': None, 'texto': f'Encerrado, foi das {hm(r.inicio)} às {hm(r.fim)}'}
 
 
 # ---------------------------------------------------------------- reserva manual
@@ -261,7 +261,7 @@ def carregar_reserva(caminho: Path) -> dict[tuple[str, str], dict]:
             continue
         fonte = c.get('fonte') or {}
         reserva[chave] = {'itens': itens, 'fontes': [{'n': 1, 'doc_id': f'ru-manual-{chave[0]}', 'titulo': fonte.get('titulo') or 'Cardápio do RU Gama',
-                                                     'orgao': fonte.get('orgao') or 'DRU/DAC · UnB', 'pagina': None,
+                                                     'orgao': fonte.get('orgao') or 'DRU/DAC, UnB', 'pagina': None,
                                                      'url': fonte.get('url') or 'https://ru.unb.br/cardapio-refeitorio/'}]}
     return reserva
 

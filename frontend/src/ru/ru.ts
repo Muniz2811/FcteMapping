@@ -186,7 +186,7 @@ function pintarLista(): void {
       onfocus: () => prato3d?.destacar(g), onblur: () => prato3d?.destacar(null)},
     el('span', {class: 'ru-linha-icone'}),
     el('span', {class: 'ru-linha-texto'},
-      el('small', {}, item?.categoria === 'vegetariano' ? 'Proteína · vegetariana' : NOME_GRUPO[g]),
+      el('small', {}, item?.categoria === 'vegetariano' ? 'Proteína, vegetariana' : NOME_GRUPO[g]),
       el('strong', {}, item ? item.nome : `Sem ${NOME_GRUPO[g].toLowerCase()}`),
       item?.tags?.length ? el('span', {class: 'ru-etqs'}, ...item.tags.map(etiqueta)) : null),
     el('span', {class: 'ru-linha-trocar'}, opcoes > 1 ? `${opcoes} opções` : 'Trocar',
@@ -219,12 +219,12 @@ function atualizar(): void {
   $('ru-sugestao-texto').textContent = sugestao();
   const alerg = estado.dados ? alergenos() : [];
   $('ru-alergenos').hidden = !alerg.length;
-  $('ru-alergenos').replaceChildren(el('strong', {}, 'Seu prato contém: '), alerg.join(' · '));
+  $('ru-alergenos').replaceChildren(el('strong', {}, 'Seu prato contém: '), alerg.join(' â '));
 }
 
 function pintar(): void {
   const d = estado.dados!;
-  document.title = `${d.refeicao.nome} · RU Gama`;
+  document.title = `${d.refeicao.nome}, RU Gama`;
   const avisos = [d.cardapio.aviso, d.cardapio.alertas?.length ? `Confira na fonte: ${d.cardapio.alertas.join(', ')} não aparece nos trechos usados.` : ''].filter(Boolean);
   $('ru-aviso').hidden = !avisos.length;
   $('ru-aviso').textContent = avisos.join(' ');
@@ -234,8 +234,8 @@ function pintar(): void {
   $('ru-milton').href = `/?pergunta=${encodeURIComponent(`O que tem no ${d.refeicao.nome.toLowerCase()} do RU ${quando}?`)}`;
   $('ru-fontes').replaceChildren(...d.cardapio.fontes.map((f) => el('li', {value: f.n},
     f.url && /^https?:\/\//.test(f.url) ? el('a', {href: f.url, target: '_blank', rel: 'noopener noreferrer'}, f.titulo || 'Fonte') : (f.titulo || 'Fonte'),
-    [f.orgao, f.pagina ? `p. ${f.pagina}` : ''].filter(Boolean).map((t) => ` · ${t}`).join(''))),
-  ...d.horarios.fontes.map((f) => el('li', {}, el('a', {href: f.url, target: '_blank', rel: 'noopener noreferrer'}, f.titulo), ` · ${f.orgao || ''} (horários)`)));
+    [f.orgao, f.pagina ? `p. ${f.pagina}` : ''].filter(Boolean).map((t) => ` â ${t}`).join(''))),
+  ...d.horarios.fontes.map((f) => el('li', {}, el('a', {href: f.url, target: '_blank', rel: 'noopener noreferrer'}, f.titulo), `, ${f.orgao || ''} (horários)`)));
   const texto = !itens().length && d.cardapio.encontrou_base ? d.cardapio.texto : '';
   $('ru-texto').hidden = !texto;
   $('ru-texto').replaceChildren(...texto.split('\n').filter((l) => l.trim()).map((l) => el('p', {}, l.replace(/\*\*/g, ''))));

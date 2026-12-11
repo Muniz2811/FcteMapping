@@ -704,10 +704,10 @@ function marcaPredio(f: Feicao): MarcaPredio {
   txt.className = 'nome';
   const emObras = p.tipo === 'quadra' && chao.features.some(area=>area.properties.tipo==='area_obra'
     && area.properties.interditada && dentroDe(centro(anelExterno(f)), anelExterno(area)));
-  txt.textContent = emObras ? 'Quadra · em obras' : planta ? planta.nome : nomeCurto(p.nome) || tipo.rotulo;
+  txt.textContent = emObras ? 'Quadra, em obras' : planta ? planta.nome : nomeCurto(p.nome) || tipo.rotulo;
   el.append(txt);
-  el.title = planta ? `${planta.nome} · ${planta.titulo || tipo.rotulo}` : (p.nome || tipo.rotulo);
-  if (emObras) el.title += ' · Em obras, acesso restrito';
+  el.title = planta ? `${planta.nome}, ${planta.titulo || tipo.rotulo}` : (p.nome || tipo.rotulo);
+  if (emObras) el.title += ', Em obras, acesso restrito';
   el.setAttribute('aria-label', `${p.nome || tipo.rotulo}${emObras ? ', em obras, acesso restrito' : ''}${planta ? ', com mapa por dentro' : ''}. Ir até o prédio`);
   el.addEventListener('click', (ev) => { ev.stopPropagation(); selecionarPredio(f, true); });
   const m = new maplibregl.Marker({element: el, anchor: 'bottom', offset: [0, -6]}).setLngLat(centro(anelExterno(f)));
@@ -970,7 +970,7 @@ function montarListaPredios() {
     const li = document.createElement('li');
     const tipo = tipoDoPredio({...p.predio.properties, nome: `${p.nome} ${p.titulo || ''}`});
     const andares = (pl ? pl.andares : p.andares).length === 1 ? '1 andar' : `${(pl ? pl.andares : p.andares).length} andares`;
-    li.append(botaoItem({rotulo: p.titulo ? `${p.nome} · ${p.titulo}` : p.nome, extra: `${andares} · ${n} ${n === 1 ? 'ambiente' : 'ambientes'}`,
+    li.append(botaoItem({rotulo: p.titulo ? `${p.nome}, ${p.titulo}` : p.nome, extra: `${andares}, ${n} ${n === 1 ? 'ambiente' : 'ambientes'}`,
       cor: tipo.cor, icone: tipo.icone, ir: () => selecionarPredio(p.predio, true)}));
     return li;
   }));
@@ -992,7 +992,7 @@ function botaoItem(it: Item, i?: number, atual?: number): HTMLButtonElement {
   const forte = document.createElement('strong');
   forte.textContent = it.rotulo;
   const peq = document.createElement('small');
-  peq.textContent = it.extra + (it.distancia != null ? ` · ${distTexto(it.distancia)}` : '');
+  peq.textContent = it.extra + (it.distancia != null ? `, ${distTexto(it.distancia)}` : '');
   txt.append(forte, peq);
   b.append(txt);
   b.insertAdjacentHTML('beforeend', SVG.seta);
@@ -1006,7 +1006,7 @@ function itemSala(p: Planta, f: Feicao): Item {
   const s = f.properties;
   const info = infoDe(s);
   const alvo: Ponta = {tipo: 'sala', predio: p.id, id: s.id, nome: `${s.nome} (${p.nome})`};
-  return {rotulo: s.nome, extra: `${p.nome} · ${nomeAndar(p, s.andar)}`, cor: info.cor === '#fbf8f1' ? '#2f8f8a' : info.cor,
+  return {rotulo: s.nome, extra: `${p.nome}, ${nomeAndar(p, s.andar)}`, cor: info.cor === '#fbf8f1' ? '#2f8f8a' : info.cor,
     icone: info.icone ? iconeHtml(info.icone) : null, distancia: meuPonto ? metros(meuPonto, rotuloDe(f)) : null,
     chave: semAcento(`${s.nome} ${info.um} ${s.id} ${p.nome} ${p.titulo}`), alvo,
     ir: () => (escolhendo ? definirPonta(alvo) : selecionarSala(p.id, s.id, true))};
@@ -1086,7 +1086,7 @@ function selecionarPredio(f: Feicao, voar = false): void {
   if (planta) fatos.push(fato(SVG.area, `${planta.doc.features.filter((x) => x.properties.tipo === 'ambiente' && x.properties.nomeado).length} ambientes`));
   if (meuPonto) fatos.push(fato(SVG.pino, `a ${distTexto(metros(meuPonto, centro(anelExterno(f))))} de você`));
   detalhe({
-    tipo: planta ? 'Prédio · mapa por dentro' : p.tipo === 'quadra' ? 'Área esportiva' : 'Prédio',
+    tipo: planta ? 'Prédio, mapa por dentro' : p.tipo === 'quadra' ? 'Área esportiva' : 'Prédio',
     nome: nomeDoPredio(f), fatos,
     botoes: {'d-rota': null, ...(planta ? {'d-entrar': null, 'd-ficha': {href: `/planta?predio=${encodeURIComponent(planta.id)}`, texto: 'Mapa interno completo'}} : {'d-coletar': null}), 'd-compartilhar': null,
       ...((planta?.id ?? p.predio) === PREDIO_RU ? {'d-cardapio': null} : {})},
@@ -1099,7 +1099,7 @@ function selecionarPredio(f: Feicao, voar = false): void {
 
 function nomeDoPredio(f: Feicao): string {
   const planta: Planta | undefined = f.properties.predio ? plantas.get(f.properties.predio) : undefined;
-  return planta ? (planta.titulo && planta.titulo !== planta.nome ? `${planta.nome} · ${planta.titulo}` : planta.nome) : (f.properties.nome || 'Prédio sem nome');
+  return planta ? (planta.titulo && planta.titulo !== planta.nome ? `${planta.nome}, ${planta.titulo}` : planta.nome) : (f.properties.nome || 'Prédio sem nome');
 }
 
 function selecionarSala(predioId: string, salaId: string, voar = false): void {
@@ -1115,7 +1115,7 @@ function selecionarSala(predioId: string, salaId: string, voar = false): void {
   mapa.setFeatureState({source: `int-${predioId}`, id: salaId}, {sel: true});
   const s = f.properties;
   const info = infoDe(s);
-  const fatos = [fato(SVG.predio, `${p.nome} · ${nomeAndar(p, s.andar)}`), fato(SVG.area, `${Math.round(s.area_m2)} m²`), fato(SVG.codigo, s.id)];
+  const fatos = [fato(SVG.predio, `${p.nome}, ${nomeAndar(p, s.andar)}`), fato(SVG.area, `${Math.round(s.area_m2)} m²`), fato(SVG.codigo, s.id)];
   if (meuPonto) fatos.push(fato(SVG.pino, `a ${distTexto(metros(meuPonto, rotuloDe(f)))} de você`));
   detalhe({
     tipo: info.um, cor: info.cor, nome: s.nome, fatos,
@@ -1172,7 +1172,7 @@ function montarIndice() {
     // Título curto (o nome) e a explicação embaixo: "Laboratório anexo · Laboratório…" repetia e cortava.
     const titulo = planta ? planta.nome : nome;
     const tipoTxt = planta?.titulo && planta.titulo !== planta.nome ? planta.titulo : (p.tipo === 'quadra' ? 'Área esportiva' : 'Prédio');
-    indice.push({rotulo: titulo, extra: planta ? `${tipoTxt} · tem mapa por dentro` : tipoTxt,
+    indice.push({rotulo: titulo, extra: planta ? `${tipoTxt}, tem mapa por dentro` : tipoTxt,
       cor: planta ? 'var(--azul-700)' : '#8a96a6', icone: SVG.predio, peso: planta ? 3 : 1,
       chave: semAcento(`${nome} ${p.nome || ''}`), alvo,
       ir: () => (escolhendo ? definirPonta(alvo) : selecionarPredio(f, true))});
@@ -1569,7 +1569,7 @@ function erroDaRota(texto: string): void {
 
 function mostrarResultado(r: Rota, mover = true): void {
   $('r-tempo').textContent = `${r.minutos} min`;
-  $('r-distancia').textContent = `${distTexto(r.metros)} a pé${rotaAtual?.acessivel ? ' · sem escadas' : ''}`;
+  $('r-distancia').textContent = `${distTexto(r.metros)} a pé${rotaAtual?.acessivel ? ', sem escadas' : ''}`;
   $('r-resumo').hidden = false;
   $('r-acoes').hidden = false;
   $('r-iniciar').hidden = navegando;
@@ -1977,7 +1977,7 @@ function compartilharSelecao() {
     const sel = selecao;
     const p = plantas.get(sel.predio)!;
     const f = p.doc.features.find((k) => k.properties.id === sel.id && k.properties.tipo === 'ambiente')!;
-    compartilhar(`${f.properties.nome} · ${p.nome}`, `${selecao.predio}/${selecao.id}`);
+    compartilhar(`${f.properties.nome}, ${p.nome}`, `${selecao.predio}/${selecao.id}`);
   } else if (selecao?.tipo === 'predio') {
     compartilhar(nomeDoPredio(selecao.feicao), selecao.feicao.properties.predio || `rota=|b:${selecao.id}`);
   } else if (selecao?.tipo === 'ponto') {
@@ -2185,7 +2185,7 @@ async function iniciar() {
         .filter((f) => f.properties.tipo === 'ambiente' && f.properties.nomeado && f.properties.id
           && !['jardim', 'outro'].includes(f.properties.categoria))
         .map((f) => ({chave: `${p.id}/${f.properties.id}`, predio: p.id,
-          rotulo: `${p.nome} · ${nomeAndar(p, f.properties.andar)} · ${f.properties.nome} (${f.properties.id})`})))
+          rotulo: `${p.nome}, ${nomeAndar(p, f.properties.andar)}, ${f.properties.nome} (${f.properties.id})`})))
         .sort((a, b) => a.rotulo.localeCompare(b.rotulo)),
       gps: obterGpsAtual,
       andares: (id) => plantas.get(id)?.andares || [],

@@ -50,7 +50,9 @@ export const CHAVES = {
   pet: 'fcte-pet',
   /** Quem usa (08/12, introdução): 'aluno', 'professor' ou 'externo' (visitante: sem grade). */
   publico: 'fcte-publico',
+  /** (11/12) Universidade e campus escolhidos na introdução (ex.: 'unb/gama'); o mapa só carrega depois. */
+  campus: 'kampi-campus',
 } as const;
 
-/** "Agora não" no pacotinho: não abre de novo nesta sessão (sessionStorage; volta na próxima, até escolher). */
+/** "Agora não" no pacotinho: (11/12) não abre de novo sozinho (localStorage); fica no Perfil. */
 export const CHAVE_PACOTINHO_DEPOIS = 'fcte-pacotinho-depois';

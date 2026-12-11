@@ -16,7 +16,10 @@ export function Icone({nome, tamanho = 24, rotulo = '', className = ''}: {nome: 
         aria-hidden={rotulo ? undefined : true} focusable="false" dangerouslySetInnerHTML={{__html: miolo(acao)}} />
     );
   }
-  const url = urlFigma(nome);
+  // (11/12) Fora do mapa, nada de círculo em volta: usa o desenho solto na cor do badge
+  // (figma/glifos, gerado dos originais). Os badges do mapa usam imgFigma/imgIlustracao e
+  // continuam com o círculo.
+  const url = urlFigma(`glifos/${nome}`) || urlFigma(nome);
   if (!url) return null;
   return <img className={`icone ${className}`} src={url} width={tamanho} height={tamanho} alt={rotulo} aria-hidden={rotulo ? undefined : true} draggable={false} />;
 }

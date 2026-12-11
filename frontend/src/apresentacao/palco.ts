@@ -8,7 +8,7 @@ export const COR = {
   fundo: 0xf4ebd9, superficie: 0xfbf6ec, sutil: 0xefe4cf, borda: 0xe6dac3, tinta: 0x3b3a36,
   ipe: 0xf3d27a, ipeS: 0xd9ae4e, rosa: 0xeda9a6, salvia: 0xa9c98f, salviaS: 0x7fa567,
   lilas: 0xb9aedc, lilasS: 0x9487bf, ceu: 0x9ccbe3, ceuS: 0x73a8c6, terracota: 0xe9a271, terracotaS: 0xc97c4c,
-  mapa: 0x3e79b4, ru: 0xec7e45, eventos: 0x5aa8c5, milton: 0xa7734a, perfil: 0xa368b4, kampi: 0x4279b2, faisca: 0xfdc53a, inativo: 0xcbbfa8,
+  mapa: 0x3e79b4, ru: 0xec7e45, eventos: 0x5aa8c5, milton: 0xa7734a, perfil: 0xa368b4, kampi: 0x3089dc, faisca: 0xfdc53a, inativo: 0xcbbfa8,
 };
 
 export interface Tomada {pos: [number, number, number]; alvo: [number, number, number]; fov?: number}
@@ -203,8 +203,8 @@ export async function simboloKampi(largura = 24): Promise<THREE.Group> {
   const dados = await new SVGLoader().loadAsync('/assets/marca/kampi-simbolo-cor.svg');
   const g = new THREE.Group();
   for (const caminho of dados.paths) {
-    const cor = new THREE.Color(caminho.userData?.style?.fill || '#4279B2');
-    const amarelo = cor.getHex() !== 0x4279b2;
+    const cor = new THREE.Color(caminho.userData?.style?.fill || '#3089DC');
+    const amarelo = cor.getHex() !== 0x3089dc;
     for (const forma of SVGLoader.createShapes(caminho)) {
       const geo = new THREE.ExtrudeGeometry(forma, {depth: amarelo ? 70 : 110, bevelEnabled: true, bevelThickness: 18, bevelSize: 12, bevelSegments: 3, curveSegments: 24});
       const m = new THREE.Mesh(geo, material(cor.getHex(), {roughness: .45, emissive: cor.getHex(), emissiveIntensity: amarelo ? .3 : .08}));

@@ -489,7 +489,7 @@ h1, h2, h3, .cp-titulo, .cp-detalhe h2 { letter-spacing:var(--entreletra-titulo)
 :root[data-theme=dark] .cp-room { color:#f3eee4; }
 :root[data-theme=dark] .cp-room.discreto { color:#b7b2a8; }
 :root[data-theme=dark] .cp-mira-balao { background:#252935; color:#f3eee4; }
-:root[data-theme=dark] .cp-opcao .ico.azul { background:#2f3442; color:#8fc1f2; }
+:root[data-theme=dark] .cp-opcao .ico.azul { background:#2f3442; color:#3089dc; }
 :root[data-theme=dark] .cp-route-field.vazio .rotulo { color:#b7b2a8; }
 
 /* Hierarquia de texto (iOS): número 28/700 · título de tela 22/700 · título de painel/item

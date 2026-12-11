@@ -188,7 +188,7 @@ kbd { font:600 12px var(--fonte); background:#fff; border:1px solid #e6dac3; bor
 .r3d-apagado { opacity:0 !important; }
 
 /* ---------- marca Kampi (docs/marca): logo e adesivos ---------- */
-:root { --kampi:#4279b2; --faisca:#fdc53a; }
+:root { --kampi:#3089dc; --faisca:#fdc53a; }
 .ap-marca img { height:22px; display:block; }
 .ap-ponto { display:none; }
 .ap-capa h1.logo { background:none; -webkit-background-clip:initial; background-clip:initial; }
@@ -209,7 +209,7 @@ kbd { font:600 12px var(--fonte); background:#fff; border:1px solid #e6dac3; bor
 .ap-flash span { color:var(--faisca); -webkit-text-stroke:2px #e0a91f; }
 .ap-selo[data-selo="comum"] { background:#dde8f4; color:var(--kampi); }
 .ap-capitulos button.ativo i { background:var(--faisca); }
-.ap-progresso i { background:linear-gradient(90deg,#4279b2,#5aa8c5,#fdc53a,#ec7e45,#a368b4); }
+.ap-progresso i { background:linear-gradient(90deg,#3089dc,#5aa8c5,#fdc53a,#ec7e45,#a368b4); }
 .demo-legenda { position:relative; }
 .demo-faisca { width:44px; right:-14px; top:-18px; opacity:0; scale:.3; transition:opacity .3s, scale .45s cubic-bezier(.3,1.6,.5,1); }
 .demo-faisca.ligada { opacity:1; scale:1; animation:faisca-pisca 2.4s ease-in-out infinite; }

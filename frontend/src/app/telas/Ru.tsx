@@ -217,7 +217,7 @@ export function resumoPerfil(p: PerfilRu): string {
   if (p.objetivo === 'leve') partes.push('leve');
   if (p.dieta !== 'tudo') partes.push(p.dieta === 'sem-carne' ? 'sem carne' : p.dieta);
   for (const a of p.alergias) partes.push(`sem ${a.toLowerCase()}`);
-  return partes.join(' · ');
+  return partes.join(' â ');
 }
 
 const diaCurto = (d: Cardapio) => {
@@ -267,7 +267,7 @@ function RuHoje() {
       <header className="topo">
         <div className="topo-texto">
           <h1>Seu RU hoje</h1>
-          <p>{dados ? diaCurto(dados) : 'Restaurante Universitário'}{perfil.feito && resumoPerfil(perfil) ? ` · ${resumoPerfil(perfil)}` : ''}</p>
+          <p>{dados ? diaCurto(dados) : 'Restaurante Universitário'}{perfil.feito && resumoPerfil(perfil) ? `, ${resumoPerfil(perfil)}` : ''}</p>
         </div>
         <Milton tamanho={48} humor={carregando ? 'pensando' : erro ? 'erro' : 'neutro'} />
       </header>
@@ -361,7 +361,7 @@ function CardapioCompleto({refeicao}: {refeicao: string | null}) {
     <div className="pagina">
       <header className="topo">
         <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" onClick={() => voltar('ru')} />
-        <div className="topo-texto"><h1 className="t-h1">Cardápio de hoje</h1><p>{dados ? `${dados.refeicao.nome} · ${dados.refeicao.inicio}–${dados.refeicao.fim}` : '…'}</p></div>
+        <div className="topo-texto"><h1 className="t-h1">Cardápio de hoje</h1><p>{dados ? `${dados.refeicao.nome}, ${dados.refeicao.inicio}–${dados.refeicao.fim}` : '…'}</p></div>
       </header>
       <Abas refeicoes={dados?.refeicoes || []} atual={dados?.refeicao.id || atual || 'almoco'} aoEscolher={setAtual} />
       {erro && <p className="t-pequeno">{erro}</p>}
@@ -373,7 +373,7 @@ function CardapioCompleto({refeicao}: {refeicao: string | null}) {
               <i className="ponto" style={{background: COR_PONTO[grupo] || 'var(--p-inativo-luz)'}} aria-hidden="true" />
               <span className="linha-texto">
                 <small className="t-rotulo">{grupo === 'acompanha' ? 'Acompanha' : NOME_GRUPO[grupo] || grupo}</small>
-                <strong className="cardapio-nome">{grupo === 'acompanha' ? lista.map((i) => i.nome).join(' · ') : lista[0].nome}</strong>
+                <strong className="cardapio-nome">{grupo === 'acompanha' ? lista.map((i) => i.nome).join(' â ') : lista[0].nome}</strong>
                 {grupo !== 'acompanha' && lista.slice(1).map((i) => <small key={i.nome}>ou {i.nome.toLowerCase()}{i.categoria === 'vegetariano' ? ' (veg.)' : ''}</small>)}
                 {(lista[0].tags || []).filter((t) => !/vegan|vegetar/.test(t)).map((t) => <small key={t} className="aviso-tag">contém {t}</small>)}
               </span>

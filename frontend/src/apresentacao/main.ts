@@ -74,7 +74,7 @@ function falar(t?: string) {
 }
 
 const ADESIVO: Record<number, string> = {1: 'estrela-azul', 2: 'faisca-amarela', 3: 'respingo-azul', 4: 'risquinhos-amarelos', 5: 'estrela-laranja', 6: 'faisca-roxa', 7: 'combo-coracao'};
-const SELOS = {comum: 'Comum aos dois grupos', g09: 'Grupo 09 · RAG do campus', g04: 'Grupo 04 · RUmo'} as const;
+const SELOS = {comum: 'Comum aos dois grupos', g09: 'Grupo 09, RAG do campus', g04: 'Grupo 04, RUmo'} as const;
 const cartao = $('.ap-cartao'), capa = $('.ap-capa'), demoEl = $('.demo'), flash = $('.ap-flash');
 const legenda = $('.demo-legenda p'), legendaN = $('.demo-n'), legendaBarra = $('.demo-barra i');
 const tour = criarTour(demoEl, (texto, i, total) => {

@@ -54,11 +54,11 @@
   --fonte-titulo:"Kampi Titulo","DynaPuff",system-ui,sans-serif;
 
   /* ---------- tokens antigos, apontando para a paleta nova ---------- */
-  --unb-azul:#2878c8;
+  --unb-azul:#3089dc;
   --unb-verde:#4f7a3a;
   --azul-900:#1d3e58;
   --azul-800:#24506f;
-  --azul-700:#2878c8;   /* ação principal do mapa (azul da logo, fechado p/ texto branco) */
+  --azul-700:#3089dc;   /* ação principal do mapa (azul da logo, fechado p/ texto branco) */
   --azul-600:#2b7fd4;
   --azul-500:#3089dc;
   --azul-300:#9ccbe3;
@@ -142,15 +142,15 @@
   --cor-status-alerta-fundo:#4a3420;
   --cor-status-alerta-texto:#f3cf9e;
   --cor-sombra:0 0 0;
-  --aba-mapa:#8fc1f2; --aba-ru:#ee8b58; --aba-eventos:#65aec9; --aba-milton:#c59c7b; --aba-perfil:#bf96cb;
+  --aba-mapa:#3089dc; --aba-ru:#ee8b58; --aba-eventos:#65aec9; --aba-milton:#c59c7b; --aba-perfil:#bf96cb;
   --cor-acao-texto:#1b1e27;
 
-  --unb-azul:#8fc1f2;
+  --unb-azul:#3089dc;
   --azul-900:#e6f1fc;
   --azul-800:#d0e5fa;
-  --azul-700:#8fc1f2;
+  --azul-700:#3089dc;
   --azul-600:#a9cff5;
-  --azul-500:#8fc1f2;
+  --azul-500:#3089dc;
   --azul-300:#3c6a99;
   --azul-100:#2f3442;
   --azul-50:#252935;
@@ -172,9 +172,10 @@
 /* cor de ação por aba (Botão primário = cor da aba) */
 /* (11/12) Mesma cor do capelo de cada aba, só mais fechada no claro (texto creme com contraste
    4.6:1) e mais aberta no escuro (texto grafite com 7:1). Mapa: azul da logo (#3089dc), fechado em #2878c8 p/ AA. */
-:root { --acao-mapa:#2878c8; --acao-ru:#bf4e14; --acao-eventos:#337992; --acao-milton:#956742; --acao-perfil:#9957ac; }
-:root[data-theme=dark] { --acao-mapa:#8fc1f2; --acao-ru:#ee8b58; --acao-eventos:#65aec9; --acao-milton:#c59c7b; --acao-perfil:#bf96cb; }
-[data-aba=mapa] { --cor-acao-fundo:var(--acao-mapa); --tema:var(--aba-mapa); --tema-forca:0; }
+:root { --acao-mapa:#3089dc; --acao-ru:#bf4e14; --acao-eventos:#337992; --acao-milton:#956742; --acao-perfil:#9957ac; }
+:root[data-theme=dark] { --acao-mapa:#3089dc; --acao-ru:#ee8b58; --acao-eventos:#65aec9; --acao-milton:#c59c7b; --acao-perfil:#bf96cb; }
+/* (11/12) azul vivo da marca (#3089dc) nos dois temas, sempre com texto branco */
+[data-aba=mapa] { --cor-acao-texto:#fff; --cor-acao-fundo:var(--acao-mapa); --tema:var(--aba-mapa); --tema-forca:0; }
 [data-aba=ru] { --cor-acao-fundo:var(--acao-ru); --tema:var(--aba-ru); }
 [data-aba=eventos] { --cor-acao-fundo:var(--acao-eventos); --tema:var(--aba-eventos); }
 [data-aba=milton] { --cor-acao-fundo:var(--acao-milton); --tema:var(--aba-milton); }

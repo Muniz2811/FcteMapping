@@ -22,7 +22,7 @@ async function preencher(): Promise<void> {
     const itens = (d.cardapio?.itens || []).filter((i) => i && typeof i.nome === 'string');
     const ehHoje = d.data === hoje();
     // Cabeçalho: a refeição; à direita, um selo com a situação (aberto até / abre às).
-    $('ru-cartao-quando').textContent = `RU · ${d.refeicao.nome}`;
+    $('ru-cartao-quando').textContent = `RU, ${d.refeicao.nome}`;
     const status = $('ru-cartao-status');
     const aberto = d.situacao?.estado === 'aberto';
     status.textContent = aberto ? `Aberto até ${d.refeicao.fim}` : `${ehHoje ? 'Abre' : d.dia_semana.split('-')[0].replace(/^./, (c) => c.toUpperCase())} ${d.refeicao.inicio}`;
@@ -32,7 +32,7 @@ async function preencher(): Promise<void> {
     // Prato principal primeiro: é o que a pessoa quer saber.
     const ordem = ['proteina', 'feijao', 'guarnicao', 'salada', 'pao', 'complemento', 'fruta'];
     const nomes = ordem.map((g) => itens.find((i) => grupoDe(i.categoria) === g && i.categoria !== 'vegetariano')?.nome).filter(Boolean).slice(0, 2);
-    $('ru-cartao-itens').textContent = nomes.join(' · ');
+    $('ru-cartao-itens').textContent = nomes.join(' â ');
     cartao.setAttribute('aria-label', `RU, ${d.refeicao.nome} ${d.refeicao.inicio}: ${nomes.join(', ')}`);
   } catch { /* offline: o cartão continua como atalho para a aba RU */ }
 }

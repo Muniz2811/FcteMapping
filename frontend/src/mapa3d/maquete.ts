@@ -139,7 +139,7 @@ export function instalarMaquete(mapa: Mapa3D): void {
         const ponto = b.sala ? `${b.predio}/${b.sala}` : b.predio;
         const cor = COR[nAula++ % COR.length];
         const ja = [...marcas.values()].find((m) => m.dataset.ponto === ponto && m.dataset.papel === 'aula');
-        if (ja) { const h = ja.querySelector('.maq-hora'); if (h) h.textContent += ` · ${b.inicio}`; continue; }   // mesma sala de novo
+        if (ja) { const h = ja.querySelector('.maq-hora'); if (h) h.textContent += `, ${b.inicio}`; continue; }   // mesma sala de novo
         por(`dia-aula-${ponto}`, ponto, el(`<div class="maq-plaq maq-plaq--${cor}"><span class="maq-hora">${b.inicio}–${b.fim}</span><strong>${esc(b.nome)}</strong><small>${esc(b.local)}</small></div><i class="maq-haste"></i><i class="maq-sombra"></i>`, 'maq-marca'), 'aula');
       }
       if (b.tipo === 'buraco') {

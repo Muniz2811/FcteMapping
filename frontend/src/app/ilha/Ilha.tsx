@@ -79,7 +79,7 @@ function faixasDe(plano: PlanoDia): Faixa[] {
   const f: Faixa[] = [];
   for (const b of plano.blocos) {
     if (b.tipo === 'aula') f.push({tipo: 'aula', ini: min(b.inicio), fim: min(b.fim), rotulo: b.nome});
-    if (b.tipo === 'buraco') f.push({tipo: 'livre', ini: min(b.inicio), fim: min(b.fim), rotulo: `Livre · ${duracao(b.minutos)}`});
+    if (b.tipo === 'buraco') f.push({tipo: 'livre', ini: min(b.inicio), fim: min(b.fim), rotulo: `Livre, ${duracao(b.minutos)}`});
   }
   return f;
 }
@@ -140,7 +140,7 @@ function Linhas({plano, escolhas, faltas, periodo, hoje, aoFalta}: {plano: Plano
             <li key={i} className="ilha-linha ilha-linha--aula" style={{'--k': i} as React.CSSProperties}>
               <span className="ilha-hora">{b.inicio}</span>
               <a className="ilha-cartao" href={b.predio ? `/#${b.sala ? `${b.predio}/${b.sala}` : b.predio}` : undefined}>
-                <strong>{b.nome}</strong><small>{b.local}{s && s.faltas ? ` · ${textoSituacao(s)}` : ''}</small>
+                <strong>{b.nome}</strong><small>{b.local}{s && s.faltas ? `, ${textoSituacao(s)}` : ''}</small>
                 {prev?.estoura && <small className="ilha-alerta-faltas">{prev.texto}</small>}
               </a>
               {hoje && g && ler('fcte-faltas-perguntar', true) && min(b.fim) <= minutoAgora() && min(b.fim) + 600 > minutoAgora() ? (
@@ -160,7 +160,7 @@ function Linhas({plano, escolhas, faltas, periodo, hoje, aoFalta}: {plano: Plano
             <li key={i} className="ilha-linha ilha-linha--livre" style={{'--k': i} as React.CSSProperties}>
               <span className="ilha-hora">{b.inicio}</span>
               <div className="ilha-livre">
-                <strong>{`Livre · ${duracao(b.minutos)}`}{(b.chuva ?? 0) >= 50 ? <em>{` · ${b.chuva}% de chuva`}</em> : null}</strong>
+                <strong>{`Livre, ${duracao(b.minutos)}`}{(b.chuva ?? 0) >= 50 ? <em>{`, ${b.chuva}% de chuva`}</em> : null}</strong>
                 <div className="ilha-sementes">
                   {b.sugestoes.map((s, k) => {
                     const ativo = Boolean(plantado && s.lugar && plantado.predio === s.lugar.predio && plantado.sala === s.lugar.sala);
@@ -277,7 +277,7 @@ export function Ilha() {
             <header className="ilha-cabeca">
               <div>
                 <strong>{`${plano.diaSemana.charAt(0).toUpperCase()}${plano.diaSemana.slice(1)}, ${dia}/${mes}`}</strong>
-                <small>{[plano.aulas ? `${plano.aulas} aula${plano.aulas > 1 ? 's' : ''}` : 'Sem aulas', plano.clima ? `${plano.clima.min}°–${plano.clima.max}° · ${plano.clima.chuva}% chuva` : ''].filter(Boolean).join(' · ')}</small>
+                <small>{[plano.aulas ? `${plano.aulas} aula${plano.aulas > 1 ? 's' : ''}` : 'Sem aulas', plano.clima ? `${plano.clima.min}°–${plano.clima.max}° â ${plano.clima.chuva}% chuva` : ''].filter(Boolean).join(' â ')}</small>
               </div>
               <button type="button" className="ilha-fechar" onClick={() => { setAberta(false); setTocando(false); setRegua(null); setMaquete(false); }} aria-label="Fechar">
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>

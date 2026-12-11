@@ -9,7 +9,7 @@
   background:var(--cor-fundo-pagina, #f4ebd9); color:var(--cor-texto-primario, #3b3a36);
   transition:opacity .5s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1), visibility .6s;
 }
-:root[data-theme=dark] .ab { --ab-azul:var(--aba-mapa, #8fc1f2); }
+:root[data-theme=dark] .ab { --ab-azul:var(--aba-mapa, #3089dc); }
 .ab.saindo { opacity:0; transform:scale(1.04); visibility:hidden; pointer-events:none; }
 .ab-centro { display:flex; flex-direction:column; align-items:center; gap:22px; transform:translateY(-3vh); }
 
@@ -38,7 +38,7 @@
 @keyframes ab-letra { from { opacity:0; transform:translateY(520px); } }
 
 /* ---------- frase ---------- */
-.ab-texto { min-height:20px; margin:0; max-width:300px; padding:0 24px; text-align:center; font:500 15px/1.3 var(--fonte-titulo, system-ui, sans-serif); color:var(--cor-texto-secundario, #6b6a72); animation:ab-sobe .4s 1.1s both; }
+.ab-texto { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; padding:0; }
 .ab-texto.troca { animation:ab-frase .4s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes ab-sobe { from { opacity:0; transform:translateY(8px); } }
 @keyframes ab-frase { from { opacity:0; transform:translateY(6px); } }
@@ -47,3 +47,46 @@
   .ab-k-capelo, .ab-k-faisca, .ab-k-risco path, .ab-k-letra, .ab-texto, .ab-texto.troca { animation:none; }
   .ab.saindo { transform:none; }
 }
+
+/* (11/12) Carregando de uma tela (ui/Carregando.tsx): mesma logo, só entra se a espera passar de
+   200 ms, para não piscar quando a tela já está em cache. */
+.ab--tela { animation:ab-tela-entra .25s .2s both; }
+@keyframes ab-tela-entra { from { opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .ab--tela { animation:none; } }
+
+/* (11/12) Adesivos da marca (public/assets/marca/adesivos) em volta da logo: entram com um "pop"
+   em sequência e ficam balançando. Sem frases: o texto fica só para leitor de tela. */
+.ab-adesivos { position:absolute; inset:0; pointer-events:none; }
+.ab-ad { position:absolute; width:var(--t,52px); height:auto; left:var(--x); top:var(--y); rotate:var(--r,0deg);
+  animation:ab-ad-pop .6s cubic-bezier(.3,1.6,.5,1) both, ab-ad-balanca 3.2s ease-in-out infinite alternate;
+  animation-delay:var(--d,0s), calc(var(--d,0s) + .6s); }
+.ab-ad.a1 { --x:calc(50% - 150px); --y:calc(50% - 170px); --r:-14deg; --d:.15s; --t:58px; }
+.ab-ad.a2 { --x:calc(50% + 96px);  --y:calc(50% - 190px); --r:12deg;  --d:.3s;  --t:54px; }
+.ab-ad.a3 { --x:calc(50% + 128px); --y:calc(50% - 40px);  --r:8deg;   --d:.45s; --t:40px; }
+.ab-ad.a4 { --x:calc(50% - 168px); --y:calc(50% - 30px);  --r:-20deg; --d:.6s;  --t:44px; }
+.ab-ad.a5 { --x:calc(50% - 130px); --y:calc(50% + 70px);  --r:10deg;  --d:.75s; --t:50px; }
+.ab-ad.a6 { --x:calc(50% + 110px); --y:calc(50% + 60px);  --r:-8deg;  --d:.9s;  --t:38px; }
+.ab-ad.a7 { --x:calc(50% - 30px);  --y:calc(50% - 250px); --r:-6deg;  --d:1.05s; --t:40px; }
+.ab-ad.a8 { --x:calc(50% - 40px);  --y:calc(50% + 110px); --r:4deg;   --d:1.2s; --t:70px; }
+/* (11/12) Primeira abertura: com o app pronto (.ab--pronta, Comeco.tsx) os adesivos se afastam da
+   logo para as bordas e abrem espaço para o "Começar". */
+.ab-ad { transition:left 1.8s cubic-bezier(.45,.05,.2,1), top 1.8s cubic-bezier(.45,.05,.2,1); }
+/* depois de se afastar, cada adesivo flutua num caminho próprio (sorteado em Comeco.tsx) */
+.ab--pronta .ab-ad { animation:ab-ad-flutua var(--fd,9s) ease-in-out infinite; animation-delay:var(--fa,0s); }
+@keyframes ab-ad-flutua {
+  0%, 100% { translate:0 0; rotate:var(--r,0deg); }
+  25% { translate:var(--f1x,10px) var(--f1y,-12px); rotate:calc(var(--r,0deg) + var(--fr,8deg)); }
+  50% { translate:var(--f2x,-8px) var(--f2y,10px); rotate:calc(var(--r,0deg) - var(--fr,8deg)); }
+  75% { translate:var(--f3x,12px) var(--f3y,6px); rotate:calc(var(--r,0deg) + var(--fr,8deg) / 2); }
+}
+.ab--pronta .ab-ad.a1 { --x:7%;  --y:13%; }
+.ab--pronta .ab-ad.a2 { --x:calc(93% - 54px); --y:9%; }
+.ab--pronta .ab-ad.a3 { --x:calc(92% - 40px); --y:41%; }
+.ab--pronta .ab-ad.a4 { --x:5%;  --y:44%; }
+.ab--pronta .ab-ad.a5 { --x:9%;  --y:79%; }
+.ab--pronta .ab-ad.a6 { --x:calc(90% - 38px); --y:74%; }
+.ab--pronta .ab-ad.a7 { --x:calc(52% - 20px); --y:5%; }
+.ab--pronta .ab-ad.a8 { --x:calc(58% - 35px); --y:90%; }
+@keyframes ab-ad-pop { from { opacity:0; scale:.2; } }
+@keyframes ab-ad-balanca { to { translate:0 -8px; rotate:calc(var(--r,0deg) + 8deg); } }
+@media (prefers-reduced-motion: reduce) { .ab-ad { animation:none; transition:none; } }

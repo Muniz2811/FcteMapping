@@ -265,4 +265,4 @@ def registrar(app: FastAPI, settings: Settings, throttle, transport=None):
             tarefas.add(t := asyncio.create_task(garantir()))   # vencida: renova por trás, responde a cópia
             t.add_done_callback(tarefas.discard)
         return {'eventos': estado['eventos'], 'lido_em': estado['lido_em'], 'aviso': estado['erro'],
-                'fonte': 'SIGAA UnB · Extensão · Inscrições abertas (campus Gama)'}
+                'fonte': 'SIGAA UnB, Extensão, Inscrições abertas (campus Gama)'}

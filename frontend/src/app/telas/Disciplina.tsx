@@ -19,16 +19,16 @@ export function Disciplina() {
     <div className="pagina">
       <header className="disc-cab">
         <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('perfil')} />
-        <small className="t-rotulo">Disciplina · FGA0030</small>
+        <small className="t-rotulo">Disciplina<span className="sep"> </span>FGA0030</small>
         <span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />4,1 <small>(38)</small></span>
       </header>
-      <div><h1 className="t-h1 grande">{D.nome} 2</h1><p className="t-pequeno">{D.linha} · Turma A</p></div>
+      <div><h1 className="t-h1 grande">{D.nome} 2</h1><p className="t-pequeno">{D.linha}<span className="sep"> </span>Turma A</p></div>
 
       <section className="cartao cartao--grande progresso-disc">
         <div className="progresso-disc-linha"><small>Semana {D.semana} de {D.semanas}</small><small className="destaque">{pct}%</small></div>
         <span className="barra barra--grossa"><i style={{width: `${pct}%`}} /></span>
         <strong className="t-h2">Agora: Árvores AVL e rotações</strong>
-        <div className="chips"><Chip className="chip-contorno">Lista 5 · sex</Chip><Chip className="chip-contorno">Prova 2 · em 12 dias</Chip></div>
+        <div className="chips"><Chip className="chip-contorno">Lista 5<span className="sep"> </span>sex</Chip><Chip className="chip-contorno">Prova 2<span className="sep"> </span>em 12 dias</Chip></div>
       </section>
 
       <div className="segmentado segmentado--pilula disc-abas" role="tablist" aria-label="Disciplina">
@@ -49,7 +49,7 @@ export function Disciplina() {
       )}
       {aba === 'Avaliações' && (
         <section className="cartao cartao--grande">
-          <header className="topo"><Milton tamanho={32} seguir={false} /><div className="topo-texto"><h2 className="t-h2">O que a turma diz</h2><p className="t-legenda">{D.turma.total} avaliações anônimas · {D.turma.periodos}</p></div></header>
+          <header className="topo"><Milton tamanho={32} seguir={false} /><div className="topo-texto"><h2 className="t-h2">O que a turma diz</h2><p className="t-legenda">{D.turma.total} avaliações anônimas<span className="sep"> </span>{D.turma.periodos}</p></div></header>
           <p className="t-pequeno forte">{D.turma.resumo}</p>
           <Barras itens={D.turma.barras.map((b) => [b.nome, b.valor * 5] as const)} />
           <div className="chips">{D.turma.pros.map((p) => <Etiqueta key={p} tom="sucesso">+ {p}</Etiqueta>)}{D.turma.contras.map((c) => <Etiqueta key={c} tom="alerta">− {c}</Etiqueta>)}</div>
@@ -61,7 +61,7 @@ export function Disciplina() {
       <section className="cartao cartao--grande qa">
         <p className="bolha-aluno">O que cai na prova 2?</p>
         <div className="qa-resposta"><Milton tamanho={32} seguir={false} /><p className="t-pequeno forte">AVL, heaps e hash. Vale 35% da nota e costuma seguir as listas 4 e 5.</p></div>
-        <div className="chips"><Chip className="chip-contorno">Plano de ensino · p. 3</Chip><Chip className="chip-contorno">Listas 4 e 5</Chip></div>
+        <div className="chips"><Chip className="chip-contorno">Plano de ensino<span className="sep"> </span>p. 3</Chip><Chip className="chip-contorno">Listas 4 e 5</Chip></div>
       </section>
       <div className="espaco-flex" />
       <div className="disc-pergunte">

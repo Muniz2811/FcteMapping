@@ -557,7 +557,7 @@ self.onmessage = async ({data}) => {
     const obras = chao.features.filter((f) => f.properties.tipo === 'area_obra' && f.properties.interditada);
     for (const e of edificios) {
       if (e.id === 'quadra' || /quadra/i.test(e.nome)) {
-        if (obras.some((o) => contem(aneis(o.geometry)[0][0], e.centro))) e.nome = 'Quadra · em obras';
+        if (obras.some((o) => contem(aneis(o.geometry)[0][0], e.centro))) e.nome = 'Quadra, em obras';
       }
     }
   }

@@ -60,7 +60,7 @@ def test_pergunta_da_falta_so_na_hora_depois_da_aula():
 
 def test_outro_dia_e_dia_passado():
     r = run(plano_js("console.log(JSON.stringify([ilha.estadoAgora(plano, '2026-12-07', 600), ilha.estadoAgora(plano, '2026-12-09', 600)]));"))
-    assert r[0]['fase'] == 'amanha' and r[0]['detalhe'] == 'Começa 08:00 · UAC · I1' and r[1] is None
+    assert r[0]['fase'] == 'amanha' and r[0]['detalhe'] == 'Começa 08:00, UAC · I1' and r[1] is None
 
 
 def test_roteiro_com_lugar_plantado_no_buraco_e_onde_o_pet_esta():
@@ -107,7 +107,7 @@ reg = faltas.marcar(reg, aula, '2026-09-01', true);
 const s = faltas.situacao(reg, aula, periodo);
 console.log(JSON.stringify({s, texto: faltas.textoSituacao(s), dia: faltas.marcado(reg, aula, '2026-09-01'), total: faltas.encontros([2, 4], periodo)}));''')
     assert r['total'] == 36 and r['s']['limite'] == 9 and r['s']['faltas'] == 6 and r['s']['presencas'] == 1
-    assert r['s']['nivel'] == 'atencao' and r['texto'] == '6 de 9 faltas · ainda cabem 3' and r['dia'] == 'foi'
+    assert r['s']['nivel'] == 'atencao' and r['texto'] == '6 de 9 faltas, ainda cabem 3' and r['dia'] == 'foi'
 
 
 def test_projecao_de_faltas_no_ritmo_atual():

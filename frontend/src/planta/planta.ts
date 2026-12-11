@@ -379,7 +379,7 @@ function abrirFicha(id: string, aba = 'fotos'): void {
   $('f-tipo').textContent = info.um;
   $('f-tipo').style.background = info.cor;
   $('f-nome').textContent = p.nome;
-  $('f-info').textContent = `${PREDIO} · ${nomeAndar(p.andar)} · código ${p.id}`;
+  $('f-info').textContent = `${PREDIO}, ${nomeAndar(p.andar)}, código ${p.id}`;
   $('f-adicionar').href = $('fotografar').href;
   $('f-renomear').hidden = !podeEditar;
   $('form-renomear').hidden = true;
@@ -448,7 +448,7 @@ function desenharGaleria() {
     if (coleta.tags?.length) {
       const etiquetas = document.createElement('p');
       etiquetas.className = 'pl-hint';
-      etiquetas.textContent = coleta.tags.join(' · ');
+      etiquetas.textContent = coleta.tags.join(' â ');
       artigo.append(etiquetas);
     }
     return artigo;
@@ -475,13 +475,13 @@ function desenharPropostas() {
     const rodape = document.createElement('div');
     rodape.className = 'linha';
     const quando = document.createElement('span');
-    quando.textContent = `${p.autor ? `${p.autor} · ` : ''}${new Date(p.criado_em).toLocaleDateString('pt-BR')}`;
+    quando.textContent = `${p.autor ? `${p.autor}, ` : ''}${new Date(p.criado_em).toLocaleDateString('pt-BR')}`;
     const apoiar = document.createElement('button');
     apoiar.type = 'button';
     apoiar.className = 'apoiar';
     const ja = apoiadas.has(p.id);
     apoiar.setAttribute('aria-pressed', String(ja));
-    apoiar.textContent = `${ja ? 'Apoiado' : 'Apoiar'} · ${p.apoios}`;
+    apoiar.textContent = `${ja ? 'Apoiado' : 'Apoiar'}, ${p.apoios}`;
     apoiar.addEventListener('click', () => apoiarProposta(p, apoiar));
     rodape.append(quando, apoiar);
     li.append(topo, texto, rodape);
@@ -615,9 +615,9 @@ function selecionar(id: string, voar = false): void {
   $('c-tipo').textContent = info.um;
   $('c-tipo').style.background = info.cor;
   $('c-nome').textContent = p.nome;
-  const area = Number.isFinite(p.area_m2) ? ` · cerca de ${Math.round(p.area_m2)} m²` : '';
-  $('c-info').textContent = `${nomeAndar(p.andar)}${area} · código ${p.id}`;
-  if (p.altura_estimada) $('c-info').textContent += ` · altura visual aproximada: ${p.altura_m} m`;
+  const area = Number.isFinite(p.area_m2) ? `, cerca de ${Math.round(p.area_m2)} m²` : '';
+  $('c-info').textContent = `${nomeAndar(p.andar)}${area}, código ${p.id}`;
+  if (p.altura_estimada) $('c-info').textContent += `, altura visual aproximada: ${p.altura_m} m`;
   $('copiar').textContent = 'Copiar localização';
   const total = feitos.get(p.id) || 0;
   $('c-feito').hidden = !total;
@@ -625,7 +625,7 @@ function selecionar(id: string, voar = false): void {
   $('fotografar').textContent = total ? 'Fotografar de novo' : 'Fotografar este ambiente';
   $('fotografar').href = `/coleta?predio=${encodeURIComponent(predioId)}&sala=${encodeURIComponent(p.id)}`;
   const nFotos = (fotos.get(p.id) || []).length, nProp = (propostas.get(p.id) || []).length;
-  $('ver-ficha').textContent = erroFotos ? `Fotos: atualização indisponível · propostas (${nProp})` : `Fotos (${nFotos}) e propostas (${nProp})`;
+  $('ver-ficha').textContent = erroFotos ? `Fotos: atualização indisponível, propostas (${nProp})` : `Fotos (${nFotos}) e propostas (${nProp})`;
   $('cartao').hidden = false;
   history.replaceState(null, '', `${location.pathname}${location.search}#${id}`);
   marcarRotuloAtivo();
@@ -800,7 +800,7 @@ async function iniciar() {
   }
   PREDIO = dados.properties?.nome || predioId.toUpperCase();
   $('titulo').textContent = dados.properties?.titulo || '';
-  document.title = `Mapa interno · ${PREDIO}`;
+  document.title = `Mapa interno, ${PREDIO}`;
   andares = dados.properties?.andares ?? [{nivel: 0, nome: 'Térreo'}];
   if (dados.properties?.pe_direito > 1) PE_DIREITO = dados.properties!.pe_direito;
   REFERENCIA_VERTICAL = dados.properties?.referencia_vertical_m || 0;

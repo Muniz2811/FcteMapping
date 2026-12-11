@@ -65,16 +65,16 @@ function TraceDoRumo({trace}: {trace: TraceRumo}) {
       <ol>
         {execucoes.map((e, i) => (
           <li key={i}>
-            <strong>{e.agente}</strong>{e.ferramenta ? ` · ferramenta ${e.ferramenta}` : ''}
-            {typeof e.trechos === 'number' ? ` · ${e.trechos} ${e.trechos === 1 ? 'trecho' : 'trechos'}` : ''}
-            {typeof e.tempo_s === 'number' ? ` · ${e.tempo_s < 0.001 ? '<1' : Math.round(e.tempo_s * 1000)} ms` : ''}
-            {e.erro ? ` · falhou: ${e.erro}` : ''}
+            <strong>{e.agente}</strong>{e.ferramenta ? `, ferramenta ${e.ferramenta}` : ''}
+            {typeof e.trechos === 'number' ? `, ${e.trechos} ${e.trechos === 1 ? 'trecho' : 'trechos'}` : ''}
+            {typeof e.tempo_s === 'number' ? `, ${e.tempo_s < 0.001 ? '<1' : Math.round(e.tempo_s * 1000)} ms` : ''}
+            {e.erro ? `, falhou: ${e.erro}` : ''}
             {e.subpergunta ? <small>{` “${e.subpergunta}”`}</small> : null}
           </li>
         ))}
       </ol>
       {validacao.map((v, i) => (
-        <p key={i}>{`Agente Validador (${v.agente}): ${v.aprovado ? 'aprovou, toda afirmação tem fonte' : 'pediu correção'}`}{v.motivos.length ? ` · ${v.motivos.join('; ')}` : ''}</p>
+        <p key={i}>{`Agente Validador (${v.agente}): ${v.aprovado ? 'aprovou, toda afirmação tem fonte' : 'pediu correção'}`}{v.motivos.length ? ` â ${v.motivos.join('; ')}` : ''}</p>
       ))}
       {trace.degradado ? <p>Respondi em modo reduzido: copiei as frases das fontes, sem redação por IA.</p> : null}
     </details>
@@ -131,7 +131,7 @@ function EscolherOpcao({titulo, opcoes, desativado, aoEscolher}: {titulo: string
       <ul className="as-escolher-lista">
         {achadas.map((o) => (
           <li key={o.chave}><button type="button" disabled={desativado} onClick={() => aoEscolher(o.chave)}>
-            {o.rotulo.split(' · ').map((t, i, a) => (i === a.length - 1 ? <strong key={i}>{t}</strong> : <small key={i}>{t} · </small>))}
+            {o.rotulo.split(', ').map((t, i, a) => (i === a.length - 1 ? <strong key={i}>{t}</strong> : <small key={i}>{t}<span className="sep"> </span></small>))}
           </button></li>
         ))}
         {!achadas.length ? <li className="as-escolher-vazio">Nada com esse nome.</li> : null}
@@ -171,7 +171,7 @@ function inline(texto: string, fontes: Fonte[]): ReactNode[] {
       const n = m[2];
       const fonte = fontes.find((f) => Number(f.n) === Number(n));
       if (fonte) {
-        const titulo = [fonte.titulo, fonte.pagina ? `p. ${fonte.pagina}` : ''].filter(Boolean).join(' · ');
+        const titulo = [fonte.titulo, fonte.pagina ? `p. ${fonte.pagina}` : ''].filter(Boolean).join(' â ');
         nos.push(<Link key={m.index} url={fonte.url} className="as-cita" title={titulo} rotuloAria={`Fonte ${n}: ${titulo}`}>{n}</Link>);
       } else nos.push(m[0]);
     }
@@ -227,7 +227,7 @@ function PratoNoChat({prato}: {prato: PratoRU}) {
     <figure className="as-prato">
       <figcaption>
         <strong>{prato.refeicao?.nome || 'Refeição'}</strong>
-        <span>{`${prato.dia_semana || ''}${dia ? `, ${dia}/${mes}` : ''}${prato.refeicao?.inicio ? ` · ${prato.refeicao.inicio}–${prato.refeicao.fim}` : ''}`}</span>
+        <span>{`${prato.dia_semana || ''}${dia ? `, ${dia}/${mes}` : ''}${prato.refeicao?.inicio ? `, ${prato.refeicao.inicio}–${prato.refeicao.fim}` : ''}`}</span>
       </figcaption>
       <div className="as-prato-svg" dangerouslySetInnerHTML={{__html: svg}} />
       <ul className="as-prato-itens">
@@ -270,7 +270,7 @@ function DiaNoChat({plano}: {plano: PlanoDia}) {
     <figure className="as-bilhete" ref={raiz as React.RefObject<HTMLElement & HTMLDivElement>}>
       <div className="as-bilhete-data" aria-hidden="true"><small>{plano.diaSemana.slice(0, 3)}</small><strong>{dia}</strong><small>{`/${mes}`}</small></div>
       <figcaption>
-        <strong>{plano.semGrade ? 'Sem grade ainda' : plano.aulas ? `${plano.aulas} aula${plano.aulas > 1 ? 's' : ''}${plano.buracos ? ` · ${plano.buracos} livre${plano.buracos > 1 ? 's' : ''} (${duracao(plano.maiorBuraco)})` : ''}` : 'Dia livre'}</strong>
+        <strong>{plano.semGrade ? 'Sem grade ainda' : plano.aulas ? `${plano.aulas} aula${plano.aulas > 1 ? 's' : ''}${plano.buracos ? `, ${plano.buracos} livre${plano.buracos > 1 ? 's' : ''} (${duracao(plano.maiorBuraco)})` : ''}` : 'Dia livre'}</strong>
         {aulas.length ? (
           <span className="as-bilhete-regua" aria-hidden="true">
             {plano.blocos.map((b, i) => (b.tipo === 'aula' || b.tipo === 'buraco'
@@ -278,7 +278,7 @@ function DiaNoChat({plano}: {plano: PlanoDia}) {
               : null))}
           </span>
         ) : null}
-        <small>{[aulas.length ? `${aulas[0].inicio}–${aulas[aulas.length - 1].fim}` : '', plano.clima ? `${plano.clima.min}°–${plano.clima.max}° · ${plano.clima.chuva}% chuva` : ''].filter(Boolean).join(' · ')}</small>
+        <small>{[aulas.length ? `${aulas[0].inicio}–${aulas[aulas.length - 1].fim}` : '', plano.clima ? `${plano.clima.min}°–${plano.clima.max}° â ${plano.clima.chuva}% chuva` : ''].filter(Boolean).join(' â ')}</small>
       </figcaption>
       {plano.semGrade
         ? <Link url="/?tela=grade" className="as-bilhete-acao">Enviar grade</Link>
@@ -336,7 +336,7 @@ function CartaoParte({p: inicial, fala}: {p: Parte; fala?: string}) {
   const alertas = Array.isArray(p.alertas) ? p.alertas : [];
   const acoes = (Array.isArray(p.acoes) ? p.acoes : []).slice(0, modoAvancado() ? undefined : 2);
   const registro = [p.request_id ? `Execução: ${p.request_id}` : '', p.base_version ? `Base: ${p.base_version}` : '',
-    p.modelo ? `Modelo: ${p.modelo}` : '', p.backend ? `Modo: ${p.backend}` : ''].filter(Boolean).join(' · ');
+    p.modelo ? `Modelo: ${p.modelo}` : '', p.backend ? `Modo: ${p.backend}` : ''].filter(Boolean).join(' â ');
   return (
     <article className={classes.filter(Boolean).join(' ')}>
       {modoAvancado() ? (
@@ -385,14 +385,14 @@ function CartaoParte({p: inicial, fala}: {p: Parte; fala?: string}) {
       ) : null}
       {fontes.length ? (
         <details className="as-fontes">
-          <summary>{`Fonte${fontes.length > 1 ? 's' : ''}: ${[...new Set(fontes.map((f) => String(f.titulo || f.orgao || f.doc_id || 'Fonte')))].slice(0, 2).join(' · ')}${fontes.length > 2 ? ` e mais ${fontes.length - 2}` : ''}`}</summary>
+          <summary>{`Fonte${fontes.length > 1 ? 's' : ''}: ${[...new Set(fontes.map((f) => String(f.titulo || f.orgao || f.doc_id || 'Fonte')))].slice(0, 2).join(' â ')}${fontes.length > 2 ? ` e mais ${fontes.length - 2}` : ''}`}</summary>
           <ol>
             {fontes.map((f, i) => {
               const extra = [f.orgao, f.pagina ? `p. ${f.pagina}` : '', f.secao, f.versao ? `versão ${f.versao}` : '', f.chunk_id]
-                .filter(Boolean).join(' · ');
+                .filter(Boolean).join(' â ');
               return (
                 <li key={i} value={Number(f.n) || undefined}>
-                  <Link url={f.url}>{f.titulo || f.doc_id || 'Fonte'}</Link>{extra ? ` · ${extra}` : ''}
+                  <Link url={f.url}>{f.titulo || f.doc_id || 'Fonte'}</Link>{extra ? `, ${extra}` : ''}
                   {typeof f.trecho === 'string' && f.trecho ? (
                     <details><summary>Trecho utilizado</summary><p>{f.trecho}</p></details>
                   ) : null}

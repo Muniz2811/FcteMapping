@@ -81,7 +81,7 @@ function Obrigado() {
           : repetida ? 'Você já avaliou aqui hoje. Amanhã dá pra contar de novo.'
           : emAnalise ? 'Uma checagem automática confere o comentário (sem dado pessoal, sem ofensa, sem nome de ninguém). Em instantes ele entra no resumo.'
           : 'Sua avaliação entra no resumo e ajuda quem passa por lá hoje.'}</p>
-        {!falhou && !repetida && !emAnalise && <span className="etiqueta etiqueta--sucesso etiqueta--grande">{total !== null ? `+1 no resumo · ${total} ${total === 1 ? 'avaliação' : 'avaliações'}` : '+1 no resumo'}</span>}
+        {!falhou && !repetida && !emAnalise && <span className="etiqueta etiqueta--sucesso etiqueta--grande">{total !== null ? `+1 no resumo, ${total} ${total === 1 ? 'avaliação' : 'avaliações'}` : '+1 no resumo'}</span>}
       </div>
       <div className="fluxo-rodape"><Botao bloco onClick={() => irPara('', {substituir: true})}>Voltar ao mapa</Botao></div>
     </div>
@@ -126,7 +126,7 @@ function DepoisDoAlmoco() {
         {bandeja && <p className="t-legenda" role="status">{bandeja.texto}</p>}
         {erro && <p className="t-legenda erro-envio" role="alert">{erro}</p>}
         <Botao bloco disabled={!nota || enviando} onClick={() => nota && void enviar({alvo_tipo: 'ru', alvo_id: `almoco-${hoje}`, nota: NOTA_DO_ROSTO[nota], marcas})}>{enviando ? 'Enviando…' : 'Enviar'}</Botao>
-        <p className="t-legenda centro">Leva 5 segundos · entra no resumo do RU</p>
+        <p className="t-legenda centro">Leva 5 segundos<span className="sep"> </span>entra no resumo do RU</p>
       </Folha>
       {folhaLogin}
     </>
@@ -142,7 +142,7 @@ function DepoisDaAula({sala}: {sala: SalaAberta | null}) {
     <Folha aberta aoFechar={() => voltar('')} rotulo={sala ? `Como tá ${sala.nome}?` : 'Como tava a sala 12?'}>
       <header className="topo"><Milton tamanho={32} seguir={false} /><div className="topo-texto">
         <h2 className="t-h1">{sala ? `Como tá ${sala.nome}?` : 'Como tava a sala 12?'}</h2>
-        <p>{sala ? [sala.predioNome, sala.andar].filter(Boolean).join(' · ') : 'UED · Cálculo 2 acabou agora'}</p></div></header>
+        <p>{sala ? [sala.predioNome, sala.andar].filter(Boolean).join(' â ') : 'UED â Cálculo 2 acabou agora'}</p></div></header>
       <Rostos valor={nota} aoMudar={setNota} />
       <Marcas opcoes={['Ar funcionando', 'Projetor falhou', 'Poucas tomadas', 'Cadeiras ruins', 'Barulho']} sel={marcas} setSel={setMarcas} />
       <button type="button" className="cartao-foto" onClick={() => irPara(sala ? `avaliar/foto-sala/${idDaSala(sala)}` : 'avaliar/foto-sala')}>
@@ -151,7 +151,7 @@ function DepoisDaAula({sala}: {sala: SalaAberta | null}) {
       </button>
       {erro && <p className="t-legenda erro-envio" role="alert">{erro}</p>}
       <Botao bloco disabled={!nota || enviando} onClick={() => nota && void enviar({alvo_tipo: 'sala', alvo_id: sala ? idDaSala(sala) : 'ued/sala-12', nota: NOTA_DO_ROSTO[nota], marcas})}>{enviando ? 'Enviando…' : 'Enviar'}</Botao>
-      <p className="t-legenda centro">Pergunto no máximo 1 vez por dia · <button type="button" className="link-acao" onClick={() => voltar('')}>Pular</button></p>
+      <p className="t-legenda centro">Pergunto no máximo 1 vez por dia<span className="sep"> </span><button type="button" className="link-acao" onClick={() => voltar('')}>Pular</button></p>
     </Folha>
     {folhaLogin}
     </>

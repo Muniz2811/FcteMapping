@@ -150,8 +150,10 @@ const PALETA: Cor[] = [
   [-1, '#ff9a6a', 0.35, '#3a5490', '#f08a5d'],
   [2, '#ffad6b', 0.4, '#5b82c4', '#ffb37a'],
   [8, '#ffd5a0', 0.45, '#6fa0dd', '#ffd9b0'],
-  [20, '#fff2df', 0.5, '#79acea', '#d7e8f7'],
-  [45, '#ffffff', 0.55, '#6aa6ec', '#d4e7f8'],
+  // (11/12) Dia inteiro na paleta do fim de tarde (o sol das 18h): luz amarelada e horizonte
+  // creme em vez do branco frio do meio-dia.
+  [20, '#ffe0ad', 0.5, '#78a9e4', '#f6dfba'],
+  [45, '#ffe6bb', 0.55, '#72a8e6', '#f1e1c3'],
 ];
 
 function naPaleta(elev: number): Cor {
@@ -199,15 +201,16 @@ export function ambiente({sol, lua = null, tempo = null}: {sol: Astro; lua?: Lua
     intensidade = 0.18 + 0.14 * lua.fracao;
   }
   // Céu encoberto: luz difusa, sem cor e com pouco contraste (sombra quase some).
-  cor = misturar(cor, elev > 0 ? '#e6e9ee' : '#b3bbcc', encoberto * 0.75);
-  intensidade = intensidade * (1 - encoberto * 0.45);
+  // (11/12) nublado tira menos a cor (antes 0,75: o campus ficava cinza e frio)
+  cor = misturar(cor, elev > 0 ? '#f1e6d2' : '#b3bbcc', encoberto * 0.35);
+  intensidade = intensidade * (1 - encoberto * 0.25);
   if (encoberto > 0.5) posicao = [posicao[0], posicao[1], Math.min(posicao[2], 25)];
 
   // Céu e horizonte: cinza com nuvens, branco-acinzentado com neblina.
   const cinzaCeu = misturar('#9aa3ad', '#1a1f29', noite);
   const cinzaHorizonte = misturar('#c3c8cd', '#262c36', noite);
-  let ceu = misturar(ceuSol, cinzaCeu, encoberto * 0.85);
-  let horizonte = misturar(horizonteSol, cinzaHorizonte, encoberto * 0.85);
+  let ceu = misturar(ceuSol, cinzaCeu, encoberto * 0.5);
+  let horizonte = misturar(horizonteSol, cinzaHorizonte, encoberto * 0.5);
   const corNeblina = misturar('#d9dde1', '#3a414c', noite);
   ceu = misturar(ceu, corNeblina, neblina * 0.8);
   horizonte = misturar(horizonte, corNeblina, neblina);
@@ -215,10 +218,12 @@ export function ambiente({sol, lua = null, tempo = null}: {sol: Astro; lua?: Lua
   // Tinta do chão e dos blocos (cores originais misturadas com um alvo): noite, nuvem, chuva, neblina, ouro.
   const componentes = ([
     [noite * 0.8, '#0a1222'],
-    [encoberto * 0.22 * (1 - noite), '#6f777f'],
+    [encoberto * 0.08 * (1 - noite), '#7a756b'],
     [chuva * 0.25, '#23282e'],
     [neblina * 0.35 * (1 - noite * 0.6), '#cfd4d8'],
     [dourada * 0.16, '#ff8a3d'],
+    // (11/12) de dia, um véu dourado leve no campus todo (a cara do sol das 18h)
+    [(1 - noite) * (1 - dourada) * (1 - encoberto * 0.5) * 0.045, '#ffb24d'],
   ] as [number, string][]).filter(([w]) => w > 0.001);
   let resto = 1, soma = 0;
   let rgb = [0, 0, 0];

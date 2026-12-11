@@ -970,7 +970,8 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     // ver de onde sai e para onde vai, como num app de mapa.
     const percurso = de.distanceTo(alvo), vista = Math.max(camDe.distanceTo(de), camPara.distanceTo(alvo));
     const arco = percurso > vista * 1.8 ? Math.min(400, percurso * .22) : 0;
-    const dur = Math.round(Math.min(1700, duracao * (1 + Math.min(.8, percurso / 1500))));
+    // (11/12) voos pedidos com mais de 1,7 s (passeio das boas-vindas) respeitam a duração pedida
+    const dur = Math.round(duracao > 1700 ? duracao : Math.min(1700, duracao * (1 + Math.min(.8, percurso / 1500))));
     zoomPendente = 0;
     voo = {de, para: alvo, camDe, camPara, t0: performance.now(), dur, arco};
     acordar();
@@ -1221,22 +1222,67 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     const id = (e as CustomEvent<string>).detail;
     const ed = id ? geo.edificios.find((x) => x.id === id) : null;
     if (!ed) return;
-    controles.autoRotate = false;
-    irPara({centro: ed.centro, zoom: container.clientWidth >= 900 ? 17.6 : 17.2, inclinacao: 55, duracao: 1300});
+    // pausa o passeio das boas-vindas: o prédio escolhido fica girando devagar e o passeio
+    // retoma depois de um tempo
+    clearTimeout(passeioTimer);
+    controles.autoRotateSpeed = .6;
+    controles.autoRotate = passeioAtivo && !REDUZIDO;
+    irPara({centro: ed.centro, zoom: container.clientWidth >= 900 ? 18 : 17.6, inclinacao: 58, duracao: 1300});
     destacarPredio(id);
+    if (passeioAtivo) passeioTimer = window.setTimeout(passoDoPasseio, 9000);
   });
+  /* (11/12) Passeio das boas-vindas: a câmera visita os prédios um a um (chega perto, girando em
+     volta de cada um) e de tempos em tempos abre para o campus inteiro. Trocar de passo da
+     introdução desmonta e monta a tela de novo: o passeio continua de onde estava. Tocar num
+     atalho (mapa-mostrar) pausa o passeio enquanto o prédio escolhido aparece. */
+  const ROTEIRO = ['uac', 'ru', 'ldtea', '', 'ued', 'lab-foguetes', 'quadra', '']
+    .map((id) => id ? geo.edificios.find((x) => x.id === id) ?? null : null);
+  let passeioAtivo = false, passeioPasso = 0, passeioTimer = 0, passeioFim = 0;
+  const rumoDaCamera = () => THREE.MathUtils.radToDeg(Math.atan2(-(camera.position.x - controles.target.x), camera.position.z - controles.target.z));
+  function passoDoPasseio() {
+    if (!passeioAtivo) return;
+    const ed = ROTEIRO[passeioPasso++ % ROTEIRO.length];
+    const largo = container.clientWidth >= 900;
+    const rumo = rumoDaCamera() + 55;
+    if (ed) {
+      // perto do prédio, girando mais rápido em volta dele
+      controles.autoRotateSpeed = .7;
+      irPara({centro: ed.centro, zoom: largo ? 18.2 : 17.8, inclinacao: 60, rumo, duracao: 3200});
+    } else {
+      // respiro: abre para o campus inteiro e gira devagar
+      controles.autoRotateSpeed = .45;
+      centroOptico();
+      irPara({centro: CENTRO_BORDA, zoom: largo ? 16.6 : 16.2, inclinacao: 52, rumo, duracao: 3200});
+    }
+    controles.autoRotate = true;
+    passeioTimer = window.setTimeout(passoDoPasseio, ed ? 9500 : 6500);
+  }
   addEventListener('mapa-passeio', (e) => {
     const sim = Boolean((e as CustomEvent<boolean>).detail);
-    controles.autoRotate = sim && !REDUZIDO;
-    controles.autoRotateSpeed = .35;
-    // Gira em volta do meio do campus (antes: de onde a câmera estivesse, e a faixa do celular
-    // mostrava quase só a rodovia). centroOptico() já põe esse ponto no meio da parte à vista.
-    if (sim) {
-      centroOptico();
-      irPara({centro: CENTRO_BORDA, zoom: container.clientWidth >= 900 ? 16.6 : 16.2, inclinacao: 52, duracao: 1200});
+    clearTimeout(passeioFim);
+    if (!sim) {
+      // a próxima tela da introdução liga de novo logo em seguida: só para se ninguém ligar
+      passeioFim = window.setTimeout(() => {
+        passeioAtivo = false; clearTimeout(passeioTimer); controles.autoRotate = false; acordar();
+      }, 400);
+      return;
     }
+    if (passeioAtivo || REDUZIDO) {
+      if (REDUZIDO) { centroOptico(); irPara({centro: CENTRO_BORDA, zoom: container.clientWidth >= 900 ? 16.6 : 16.2, inclinacao: 52, duracao: 0}); }
+      return;
+    }
+    passeioAtivo = true;
+    // começa no campus inteiro e logo vai ao primeiro prédio
+    controles.autoRotateSpeed = .45; controles.autoRotate = true;
+    centroOptico();
+    irPara({centro: CENTRO_BORDA, zoom: container.clientWidth >= 900 ? 16.6 : 16.2, inclinacao: 52, duracao: 1200});
+    clearTimeout(passeioTimer);
+    passeioTimer = window.setTimeout(passoDoPasseio, 3000);
     acordar();
   });
+  // A introdução pode abrir antes do mapa (limite de 10 s em Abertura.tsx): o aviso de começar o
+  // passeio já passou, então o mapa confere sozinho se a tela de boas-vindas está aberta.
+  if (document.querySelector('.abertura-mapa--vivo')) dispatchEvent(new CustomEvent('mapa-passeio', {detail: true}));
   /* Tela parada: depois de 20 s sem toque, rolagem ou tecla, e só no mapa livre (sem busca,
      folha, prédio aberto, rota ou outra tela por cima), a câmera abre um pouco e passa a girar
      devagar em volta do campus, como vitrine. Qualquer toque para na hora, onde estiver.
@@ -1405,7 +1451,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     irPara({centro: paraLngLat((x0 + x1) / 2, (z0 + z1) / 2), zoom: zoomDaDistancia(dist, h), rumo, inclinacao, duracao});
   };
   const CORES_TEMA = {
-    claro: {cima: '#7fb8e0', meio: '#bfe0ef', horizonte: '#f8e6c6', nevoa: '#dfe6c9', ceuLuz: '#dcecf5', chaoLuz: '#b89a6c', hemi: 1.05, sol: 2.1, corSol: '#ffe9c7'},
+    claro: {cima: '#7fb8e0', meio: '#bfe0ef', horizonte: '#f8e6c6', nevoa: '#dfe6c9', ceuLuz: '#dcecf5', chaoLuz: '#b89a6c', hemi: 1.05, sol: 2.1, corSol: '#ffe0b0'},
     // noite "Azul profundo" do Figma: céu marinho, luz fria e mais fraca
     escuro: {cima: '#0f1830', meio: '#1b2849', horizonte: '#36466e', nevoa: '#1b2849', ceuLuz: '#8fa5d6', chaoLuz: '#2a2a3a', hemi: .75, sol: .9, corSol: '#b9c8f0'},
   };
@@ -1420,8 +1466,9 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     ceuVivo.tema(escuro);
     acordar();
   };
-  aplicarTema(document.documentElement.dataset.theme === 'dark');
-  addEventListener('tema', (e) => aplicarTema((e as CustomEvent<{tema: string}>).detail.tema === 'escuro'));
+  // (11/12) o mapa segue o sol (clima.ts), não o tema do app: base sempre clara; a noite vem da hora
+  aplicarTema(false);
+
 
   // compila os shaders antes do primeiro quadro (evita o engasgo na primeira imagem)
   renderer.compile(cena, camera);

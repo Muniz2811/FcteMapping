@@ -15,7 +15,7 @@ type Fase = 'fechado' | 'abrindo' | 'cartas' | 'escolhido';
 
 const CONFETE = ['#ffc639', '#ec7e45', '#a368b4', '#3e79b4', '#5aa8c5', '#94ac5f', '#f97e96', ...PETS.map((p) => p.carta.fundo2), '#fffaf0'];
 const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const destino = (tela: string) => (tela === 'pacotinho/perfil' ? 'perfil' : ler(CHAVES.boasVindas, false) ? '' : 'boas-vindas');
+const destino = (tela: string) => (tela === 'pacotinho/perfil' ? 'perfil' : ler(CHAVES.boasVindas, false) ? '' : 'boas-vindas/quem');
 
 /* Mesma linguagem dos selos do app (ícones do Figma): cores chapadas, contorno marrom-escuro e
    profundidade em camadas (2.5D), sem degradê. */
@@ -95,7 +95,7 @@ function ArtePacote({progresso}: {progresso: number}) {
         <ellipse cx="115" cy="110" rx="4.8" ry="6.2" fill={TINTA} transform="rotate(6 115 110)" />
         <ellipse cx="124" cy="117" rx="4.6" ry="5.8" fill={TINTA} transform="rotate(20 124 117)" />
         <text x="110" y="184" textAnchor="middle" className="pacote-titulo">Pacotinho</text>
-        <text x="110" y="205" textAnchor="middle" className="pacote-sub">5 pets · escolha 1</text>
+        <text x="110" y="205" textAnchor="middle" className="pacote-sub">5 pets<tspan dx="10">escolha 1</tspan></text>
       </g>
 
       {/* cinco selinhos misteriosos (camada mais à frente) */}
@@ -244,7 +244,7 @@ export function Pacotinho({tela}: {tela: string}) {
   };
   const depois = () => {
     if (doPerfil) { irPara('perfil', {substituir: true}); return; }
-    try { sessionStorage.setItem(CHAVE_PACOTINHO_DEPOIS, '1'); } catch { /* ok */ }
+    gravar(CHAVE_PACOTINHO_DEPOIS, true);
     irPara(destino(tela), {substituir: true});
   };
 
@@ -301,7 +301,7 @@ export function Pacotinho({tela}: {tela: string}) {
           <div className="pacotinho-final" style={{'--fundo': escolhido.carta.fundo, '--fundo2': escolhido.carta.fundo2} as CSSProperties}>
             <div className="pacotinho-final-pet"><PetVivo id={escolhido.id} gesto="emote-celebrate" vez={1} /></div>
             <h1 className="t-h1">{escolhido.nome} vai com você!</h1>
-            <p>{escolhido.especie} · {escolhido.frase}</p>
+            <p>{escolhido.especie}<span className="sep"> </span>{escolhido.frase}</p>
           </div>
         )}
       </div>

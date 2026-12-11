@@ -111,14 +111,14 @@ export function sugerir(ini: number, fim: number, proxima: string, refeicoes: Re
   const s: Sugestao[] = [];
   const livre = fim - ini;
   const ref = refeicoes.find((r) => r.servida && r.id !== 'desjejum' && Math.min(fim, min(r.fim)) - Math.max(ini, min(r.inicio)) >= 35);
-  if (ref) s.push({tipo: 'ru', titulo: `${ref.nome} no RU`, detalhe: `${ref.inicio}–${ref.fim}${pratos[ref.id] ? ` · ${pratos[ref.id]}` : ''}`, lugar: LUGARES.ru});
+  if (ref) s.push({tipo: 'ru', titulo: `${ref.nome} no RU`, detalhe: `${ref.inicio}–${ref.fim}${pratos[ref.id] ? `, ${pratos[ref.id]}` : ''}`, lugar: LUGARES.ru});
   if (livre >= 50) s.push({tipo: 'estudo', titulo: 'Estudar na biblioteca', detalhe: 'Cabines individuais e mesas para grupo', lugar: LUGARES.biblioteca});
   if (!ref && livre >= 30) { const c = perto(LUGARES.cantinas, proxima); s.push({tipo: 'lanche', titulo: 'Lanchar na cantina', detalhe: c.nome, lugar: c}); }
   if (livre >= 30) { const d = perto(LUGARES.descansos, proxima); s.push({tipo: 'descanso', titulo: 'Descansar ao ar livre', detalhe: d.nome, lugar: d}); }
   for (const e of eventos) {
     if (!e.inicio || e.inicio.slice(0, 10) !== data) continue;
     const ei = min(e.inicio.slice(11, 16)), ef = e.fim && e.fim.slice(0, 10) === data ? min(e.fim.slice(11, 16)) : ei + 60;
-    if (ei < fim && ef > ini) s.push({tipo: 'evento', titulo: e.titulo, detalhe: `${e.inicio.slice(11, 16)} · ${e.local}`, url: e.url || undefined});
+    if (ei < fim && ef > ini) s.push({tipo: 'evento', titulo: e.titulo, detalhe: `${e.inicio.slice(11, 16)}, ${e.local}`, url: e.url || undefined});
   }
   return s.slice(0, 5);
 }

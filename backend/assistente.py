@@ -38,7 +38,7 @@ from . import persona
 log = logging.getLogger('coleta.assistente')
 FUSO = ZoneInfo('America/Sao_Paulo')
 DIAS = ('segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo')
-ROTULOS = {'grupo09': 'Serviços e infraestrutura · FCTE', 'grupo04': 'RUmo · RU e disciplinas',
+ROTULOS = {'grupo09': 'Serviços e infraestrutura, FCTE', 'grupo04': 'RUmo, RU e disciplinas',
            'assistente': 'Assistente', 'transporte': 'Ônibus até a FCTE'}
 NAO_ENCONTREI = 'Não encontrei esse ambiente nos mapas internos.'
 
@@ -376,9 +376,9 @@ def resposta_mapa_regras(pergunta: str, achado: dict) -> str:
         return persona.SEM_LUGAR
     if len(ambientes) == 1:
         a = ambientes[0]
-        texto = f"**{a['nome']}** fica na {a['predio']}, {a['andar']} · {a['id']}. [1]"
+        texto = f"**{a['nome']}** fica na {a['predio']}, {a['andar']}, {a['id']}. [1]"
     else:
-        linhas = [f"- **{a['nome']}**: {a['predio']}, {a['andar']} · {a['id']} [{i}]"
+        linhas = [f"- **{a['nome']}**: {a['predio']}, {a['andar']}, {a['id']} [{i}]"
                   for i, a in enumerate(ambientes, 1)]
         # A contagem já está na fala do Milton (persona.py); aqui fica só a lista.
         extra = f'\nE mais {achado["total"] - len(ambientes)} parecidos: me fala o andar ou o prédio que eu filtro.' if achado['total'] > len(ambientes) else ''
@@ -391,10 +391,10 @@ def resposta_mapa_regras(pergunta: str, achado: dict) -> str:
 def fontes_mapa(achado: dict) -> list[dict]:
     if achado['predio']:
         p = achado['predio']['properties']
-        return [{'n': 1, 'doc_id': f"planta-{p['id']}", 'titulo': f"Mapa interno · {p['nome']}",
-                 'orgao': 'Grupo 09 · mapeamento da FCTE', 'pagina': None, 'url': link_mapa(p['id'])}]
-    return [{'n': i, 'doc_id': f"planta-{a['predio_id']}", 'titulo': f"Mapa interno · {a['predio']} · {a['nome']}",
-             'orgao': 'Grupo 09 · mapeamento da FCTE', 'pagina': None, 'url': link_mapa(a['predio_id'], a['id'])}
+        return [{'n': 1, 'doc_id': f"planta-{p['id']}", 'titulo': f"Mapa interno, {p['nome']}",
+                 'orgao': 'Grupo 09, mapeamento da FCTE', 'pagina': None, 'url': link_mapa(p['id'])}]
+    return [{'n': i, 'doc_id': f"planta-{a['predio_id']}", 'titulo': f"Mapa interno, {a['predio']}, {a['nome']}",
+             'orgao': 'Grupo 09, mapeamento da FCTE', 'pagina': None, 'url': link_mapa(a['predio_id'], a['id'])}
             for i, a in enumerate(achado['ambientes'], 1)]
 
 
@@ -407,8 +407,8 @@ ou salas que não estão na lista. Se a lista não responde, diga: "Não encontr
 async def redigir_mapa(llm: LLM, pergunta: str, achado: dict, padrao: str) -> str:
     if not achado['ambientes']:
         return padrao
-    lista = '\n'.join(f"[{i}] {a['nome']} · prédio {a['predio']} {('(' + a['predio_titulo'] + ')') if a['predio_titulo'] else ''}"
-                      f" · {a['andar']} · código {a['id']} · tipo {a['categoria']}"
+    lista = '\n'.join(f"[{i}] {a['nome']}, prédio {a['predio']} {('(' + a['predio_titulo'] + ')') if a['predio_titulo'] else ''}"
+                      f", {a['andar']}, código {a['id']}, tipo {a['categoria']}"
                       for i, a in enumerate(achado['ambientes'], 1))
     try:
         texto = await llm.completar([{'role': 'system', 'content': REDATOR_MAPA},

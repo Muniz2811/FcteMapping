@@ -7,9 +7,9 @@ export interface Acao {rotulo?: string; ir: () => void}
 
 export interface Destino {
   tipo: 'predio' | 'sala';
-  rotuloTipo: string;          // "Ensino", "Sala de aula · UED"
+  rotuloTipo: string;          // "Ensino", "Sala de aula, UED"
   nome: string;
-  fatos: string[];             // uma linha: "3 min a pé · 220 m · 2 andares"
+  fatos: string[];             // uma linha: "3 min a pé, 220 m, 2 andares"
   badge: string;               // HTML do ícone (badge ilustrado do Figma)
   cor?: string;                // cor da pastilha
   dica?: string;               // a dica do Milton (uma frase); vazia esconde
@@ -40,7 +40,7 @@ export function preencherDestino(d: Destino): void {
   $('d-rotulo').textContent = d.rotuloTipo;
   $('d-nome').textContent = d.nome;
   const linha = document.createElement('li');
-  linha.textContent = d.fatos.filter(Boolean).join(' · ');
+  linha.textContent = d.fatos.filter(Boolean).join(' â ');
   $('d-fatos').replaceChildren(linha);
   const av = $('d-avatar');
   av.innerHTML = d.badge;

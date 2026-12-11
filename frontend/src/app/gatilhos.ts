@@ -47,8 +47,8 @@ async function conferir() {
     // 1) aula que acabou agora
     const aula = aulaQueAcabou(undefined, agora);
     if (aula && aula.predio && aula.sala && !desistiu(`${aula.predio}/${aula.sala}`)) {
-      const [, nomeSala] = aula.local.split(' · ');
-      lembrarSala({predio: aula.predio, codigo: aula.sala, nome: nomeSala || aula.sala, predioNome: aula.local.split(' · ')[0] || aula.predio.toUpperCase(), andar: '', area: null, categoria: 'Sala de aula'});
+      const [, nomeSala] = aula.local.split(', ');
+      lembrarSala({predio: aula.predio, codigo: aula.sala, nome: nomeSala || aula.sala, predioNome: aula.local.split(', ')[0] || aula.predio.toUpperCase(), andar: '', area: null, categoria: 'Sala de aula'});
       gravar('fcte-aula-acabou', {nome: aula.nome});
       gravar(CHAVE_DIA, agora.toDateString());
       irPara(`avaliar/aula/${aula.predio}/${aula.sala}`);

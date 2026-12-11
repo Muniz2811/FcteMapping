@@ -29,11 +29,11 @@ const aula = (id: string, nome: string, codigo: string, dias: number[], inicio: 
 /** Semana do estudante fictício: Eng. de Software (currículo 2024.2 do RUmo), 5º semestre,
     salas que existem nas plantas. Códigos conferidos no grafo do RUmo em 10/12/2026. */
 export const GRADE_DEMO: AulaGrade[] = [
-  aula('demo-eda', 'Estruturas de Dados 2', 'FGA0030', [1, 3], '08:00', '09:50', 'uac', 'T-001', 'UAC · I2'),
-  aula('demo-req', 'Requisitos de Software', 'FGA0313', [1, 3], '10:00', '11:50', 'uac', 'T-003', 'UAC · I6'),
-  aula('demo-fso', 'Fundamentos de Sistemas Operacionais', 'FGA0170', [2, 4], '14:00', '15:50', 'ued', 'T-007', 'UED · Lab. de Software e Simulação'),
-  aula('demo-bd', 'Sistemas de Banco de Dados 1', 'FGA0137', [2, 4], '16:00', '17:50', 'uac', 'T-002', 'UAC · I3'),
-  aula('demo-ihc', 'Interação Humano Computador', 'FGA0173', [5], '10:00', '11:50', 'ued', 'T-004', 'UED · Lab. de Hardware'),
+  aula('demo-eda', 'Estruturas de Dados 2', 'FGA0030', [1, 3], '08:00', '09:50', 'uac', 'T-001', 'UAC, I2'),
+  aula('demo-req', 'Requisitos de Software', 'FGA0313', [1, 3], '10:00', '11:50', 'uac', 'T-003', 'UAC, I6'),
+  aula('demo-fso', 'Fundamentos de Sistemas Operacionais', 'FGA0170', [2, 4], '14:00', '15:50', 'ued', 'T-007', 'UED, Lab. de Software e Simulação'),
+  aula('demo-bd', 'Sistemas de Banco de Dados 1', 'FGA0137', [2, 4], '16:00', '17:50', 'uac', 'T-002', 'UAC, I3'),
+  aula('demo-ihc', 'Interação Humano Computador', 'FGA0173', [5], '10:00', '11:50', 'ued', 'T-004', 'UED, Lab. de Hardware'),
 ];
 
 /** Fluxo do estudante fictício: 1º ao 4º semestre cursados (software-2024-2). */
@@ -60,9 +60,9 @@ export function eventosDemo() {
     return {id: `demo-ev-${id}`, titulo, inicio, fim, local, inscricao_url: null, temas, cartaz: null};
   };
   return [
-    ev('robotica', 'Oficina de robótica com Arduino', 1, 14, 3, 'UED · Lab. de Hardware', ['Tecnologia', 'Robótica']),
-    ev('hackathon', 'Hackathon FCTE: soluções para o campus', 3, 9, 8, 'UAC · Auditório', ['Tecnologia', 'Bolsas e editais']),
-    ev('palestra-ia', 'Palestra: IA generativa na engenharia', 5, 19, 2, 'UAC · Auditório', ['Tecnologia']),
+    ev('robotica', 'Oficina de robótica com Arduino', 1, 14, 3, 'UED, Lab. de Hardware', ['Tecnologia', 'Robótica']),
+    ev('hackathon', 'Hackathon FCTE: soluções para o campus', 3, 9, 8, 'UAC, Auditório', ['Tecnologia', 'Bolsas e editais']),
+    ev('palestra-ia', 'Palestra: IA generativa na engenharia', 5, 19, 2, 'UAC, Auditório', ['Tecnologia']),
     ev('feira', 'Feira de extensão e projetos', 7, 10, 6, 'Praça dos Containers', ['Festas', 'Bolsas e editais']),
   ];
 }

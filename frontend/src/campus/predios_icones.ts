@@ -2,7 +2,7 @@
    O tipo sai do id (predio) ou do nome; o que não for reconhecido vira "prédio". */
 
 import type {Props} from '../shared/tipos.ts';
-import {FIGMA_DE, imgFigma} from '../ui/figma-urls.ts';
+import {FIGMA_DE, imgIlustracao} from '../ui/figma-urls.ts';
 
 export interface TipoPredio {rotulo: string; cor: string; icone: string}
 
@@ -40,7 +40,7 @@ const semAcento = (t: string) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, 
 export function tipoDoPredio(props: Props = {}): TipoPredio & {tipo: string} {
   const chave = semAcento(`${props.predio || ''}`);
   const nome = semAcento(`${props.nome || ''} ${props.titulo || ''}`);
-  const comFigma = (tipo: string) => ({tipo, ...TIPOS_PREDIO[tipo], icone: imgFigma(FIGMA_DE[tipo], 24) || TIPOS_PREDIO[tipo].icone});
+  const comFigma = (tipo: string) => ({tipo, ...TIPOS_PREDIO[tipo], icone: imgIlustracao(FIGMA_DE[tipo], 24) || TIPOS_PREDIO[tipo].icone});
   for (const [re, tipo] of REGRAS) if (re.test(chave) || re.test(nome)) return comFigma(tipo);
   if (props.tipo === 'quadra') return comFigma('esporte');
   return comFigma('predio');

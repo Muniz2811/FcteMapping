@@ -22,7 +22,7 @@ const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 /** Selo dos eventos do SIGAA na lista: prazo da inscrição e vagas que sobram. */
 const seloSigaa = (e: EventoComSigaa) => {
   const s = e.sigaa!;
-  return ['SIGAA', s.inscricao_fim ? `inscrição até ${ddmm(s.inscricao_fim)}` : '', s.vagas_restantes != null ? `${s.vagas_restantes} vagas` : ''].filter(Boolean).join(' · ');
+  return ['SIGAA', s.inscricao_fim ? `inscrição até ${ddmm(s.inscricao_fim)}` : '', s.vagas_restantes != null ? `${s.vagas_restantes} vagas` : ''].filter(Boolean).join(' â ');
 };
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', {timeZone: ZONA, hour: '2-digit', minute: '2-digit'}).replace(':00', 'h').replace(':', 'h');
 
@@ -31,7 +31,7 @@ function quando(e: {inicio: string; fim: string | null} & Partial<EventoComSigaa
   const amanha = new Date(Date.now() + 864e5).toLocaleDateString('sv-SE', {timeZone: ZONA});
   const dia = d === hojeLocal() ? 'Hoje' : d === amanha ? 'Amanhã'
     : new Date(e.inicio).toLocaleDateString('pt-BR', {timeZone: ZONA, weekday: 'long', day: 'numeric', month: 'short'}).replace(/^./, (c) => c.toUpperCase());
-  if (e.sigaa?.semHora) return e.sigaa.turno ? `${dia} · ${e.sigaa.turno.toLowerCase()}` : dia;
+  if (e.sigaa?.semHora) return e.sigaa.turno ? `${dia}, ${e.sigaa.turno.toLowerCase()}` : dia;
   return `${dia}, ${hora(e.inicio)}${e.fim ? ` às ${hora(e.fim)}` : ''}`;
 }
 
@@ -117,7 +117,7 @@ export function ListaReal() {
       <header className="topo-pagina">
         <h1 className="t-h1 grande">Eventos</h1>
         <button type="button" className="subtitulo-botao" onClick={() => irPara('eventos/interesses')} aria-label="Mudar meus interesses">
-          {interesses.length ? `Para você · ${interesses.map((i) => i.toLowerCase()).join(', ')}` : 'Do campus · toque pra escolher seus interesses'}</button>
+          {interesses.length ? `Para você â ${interesses.map((i) => i.toLowerCase()).join(', ')}` : 'Do campus â toque pra escolher seus interesses'}</button>
       </header>
       <div className="chips chips--rolar">
         {FILTROS.map((f) => <Chip key={f} className="chip-contorno chip-filtro" ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}
@@ -129,7 +129,7 @@ export function ListaReal() {
       {destaque && (
         <button type="button" className="evento-destaque" onClick={() => irPara(`eventos/${destaque.id}`)}>
           <Milton tamanho={44} seguir={false} humor="feliz" />
-          <span><small>Esse é a sua cara</small><strong>{destaque.titulo}</strong><span>{quando(destaque)} · {destaque.local}</span></span>
+          <span><small>Esse é a sua cara</small><strong>{destaque.titulo}</strong><span>{quando(destaque)}<span className="sep"> </span>{destaque.local}</span></span>
         </button>
       )}
       <ul className="lista-eventos">
@@ -137,8 +137,8 @@ export function ListaReal() {
           <li key={e.id}>
             <button type="button" className="evento-linha" onClick={() => irPara(`eventos/${e.id}`)}>
               <DataBadge iso={e.inicio} />
-              <span className="linha-texto"><strong>{e.titulo}</strong><small>{e.sigaa?.periodo || (e.sigaa?.semHora ? e.sigaa.turno || 'Dia todo' : hora(e.inicio))} · {e.local}</small>
-                {e.sigaa ? <em className="selo-sigaa">{seloSigaa(e)}</em> : e.temas[0] && <em>{e.temas.join(' · ')}</em>}</span>
+              <span className="linha-texto"><strong>{e.titulo}</strong><small>{e.sigaa?.periodo || (e.sigaa?.semHora ? e.sigaa.turno || 'Dia todo' : hora(e.inicio))}<span className="sep"> </span>{e.local}</small>
+                {e.sigaa ? <em className="selo-sigaa">{seloSigaa(e)}</em> : e.temas[0] && <em>{e.temas.join(' â ')}</em>}</span>
             </button>
           </li>
         ))}
@@ -180,9 +180,9 @@ function DetalheSigaa({e}: {e: EventoComSigaa}) {
   return (
     <>
       <dl className="tabela-info">
-        <div><dt>Quando</dt><dd>{s.periodo ? `${s.periodo}${s.turno ? ` · ${s.turno.toLowerCase()}` : ''}` : quando(e)}</dd></div>
+        <div><dt>Quando</dt><dd>{s.periodo ? `${s.periodo}${s.turno ? `, ${s.turno.toLowerCase()}` : ''}` : quando(e)}</dd></div>
         <div><dt>Onde</dt><dd>{e.local}</dd></div>
-        {s.tipo && <div><dt>Tipo</dt><dd>{s.tipo}{s.carga_horaria ? ` · ${s.carga_horaria}h` : ''}</dd></div>}
+        {s.tipo && <div><dt>Tipo</dt><dd>{s.tipo}{s.carga_horaria ? `, ${s.carga_horaria}h` : ''}</dd></div>}
         {s.inscricao_fim && <div><dt>Inscrição</dt><dd>até {ddmm(s.inscricao_fim)}</dd></div>}
         {s.vagas_restantes != null && <div><dt>Vagas</dt><dd>{s.vagas_restantes} de {s.vagas ?? '?'} restantes</dd></div>}
       </dl>
@@ -233,8 +233,8 @@ export function DetalheReal({id}: {id: string}) {
           <Botao tipo="secundario" onClick={() => { irPara(''); setTimeout(() => { const b = document.getElementById('busca') as HTMLInputElement | null; if (b) { b.value = e.local.split(/[·,]/)[0].trim(); b.dispatchEvent(new Event('input', {bubbles: true})); } }, 120); }}>Ver no mapa</Botao>
         </div>
         {e.sigaa
-          ? <p className="t-legenda rodape-evento"><span>Fonte: SIGAA UnB · Extensão (inscrições abertas no campus Gama)</span></p>
-          : <p className="t-legenda rodape-evento"><span>Publicado por um aluno · conferido por quem publicou</span>
+          ? <p className="t-legenda rodape-evento"><span>Fonte: SIGAA UnB<span className="sep"> </span>Extensão (inscrições abertas no campus Gama)</span></p>
+          : <p className="t-legenda rodape-evento"><span>Publicado por um aluno<span className="sep"> </span>conferido por quem publicou</span>
               <button type="button" className="link-acao" onClick={() => setDenuncia('perguntar')}>Denunciar</button></p>}
       </div>
       <Folha aberta={denuncia === 'perguntar' || denuncia === 'feito'} aoFechar={() => setDenuncia('')} rotulo="Denunciar evento">
@@ -358,7 +358,7 @@ export function ConfereReal() {
           <label><span>Começa</span><input className="campo" type="time" value={r.inicio} onChange={(e) => mudar({inicio: e.target.value})} /></label>
           <label><span>Termina</span><input className="campo" type="time" value={r.fim} onChange={(e) => mudar({fim: e.target.value})} /></label>
         </div>
-        <label><span>Local</span><input className="campo" value={r.local} maxLength={120} placeholder="UED · auditório" onChange={(e) => mudar({local: e.target.value})} /></label>
+        <label><span>Local</span><input className="campo" value={r.local} maxLength={120} placeholder="UED, auditório" onChange={(e) => mudar({local: e.target.value})} /></label>
         <label><span>Link de inscrição (opcional)</span><input className="campo" type="url" inputMode="url" value={r.link} maxLength={300} placeholder="https://…" onChange={(e) => mudar({link: e.target.value})} /></label>
         <span className="form-rotulo">Temas</span>
         <div className="chips">{INTERESSES.map((t) => <Chip key={t} className="chip-contorno" ativo={r.temas.includes(t)} onClick={() => mudar({temas: r.temas.includes(t) ? r.temas.filter((x) => x !== t) : [...r.temas, t].slice(0, 6)})}>{t}</Chip>)}</div>

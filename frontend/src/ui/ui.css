@@ -15,7 +15,7 @@
 .botao {
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
   min-height:44px; padding:12px 24px; border-radius:var(--raio-pill); border:0; cursor:pointer;
-  font:600 14px/20px var(--fonte-titulo); text-decoration:none; white-space:nowrap;
+  font:700 15px/20px var(--fonte); text-decoration:none; white-space:nowrap;
   transition:transform var(--rapido) var(--curva), filter var(--rapido), background var(--rapido);
 }
 .botao:active { transform:scale(.97); }

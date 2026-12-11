@@ -97,8 +97,8 @@ def navegacao_pelo_mapa(pedido: dict, ambientes: list[dict]) -> dict | None:
             n = len(fontes) + 1
             numeros[unidade] = n
             fontes.append({'n': n, 'doc_id': f"planta-{a['predio_id']}-{a['nivel']}",
-                'titulo': f"Mapa interno · {a['predio']} · {a['andar']}",
-                'orgao': 'Grupo 09 · mapeamento da FCTE', 'pagina': None,
+                'titulo': f"Mapa interno, {a['predio']}, {a['andar']}",
+                'orgao': 'Grupo 09, mapeamento da FCTE', 'pagina': None,
                 'url': f"/#{a['predio_id']}/{a['id']}"})
         destinos.append({'predio_id': a['predio_id'], 'predio': a['predio'], 'ambiente_id': a['id'],
             'nome': a['nome'], 'andar': a['nivel'], 'andar_nome': a['andar'],

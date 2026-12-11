@@ -97,10 +97,10 @@ export function abrirNoMapa(hash: string): void {
 /** Ainda sem pet e sem "agora não" nesta sessão: o pacotinho (telas/Pacotinho.tsx) está esperando. */
 export function pacotinhoPendente(): boolean {
   if (ler(CHAVES.pet, null)) return false;
-  try { return !sessionStorage.getItem(CHAVE_PACOTINHO_DEPOIS); } catch { return true; }
+  return !ler(CHAVE_PACOTINHO_DEPOIS, false);
 }
 
-/** Fim da introdução (boas-vindas, preferências e grade): o pacotinho fecha o cadastro antes do mapa. */
+/** Fim da introdução: vai pro mapa. (11/12) O pacotinho já passou no começo, logo depois do campus. */
 export function irDepoisDaIntro(): void {
-  irPara(pacotinhoPendente() ? 'pacotinho' : '', {substituir: true});
+  irPara('', {substituir: true});
 }

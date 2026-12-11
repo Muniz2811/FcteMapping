@@ -5,7 +5,7 @@
    - #hoje-extra: evento do dia (protótipo);
    - #detalhe-extra: nota real da sala (resumo público) e Avaliações · Avaliar · Tirar foto, com a
      sala clicada (shared/sala-aberta.ts);
-   - #nav-extra: faixa da instrução no topo e "Chega 9:56 · Encerrar" na rota em andamento (real);
+   - #nav-extra: faixa da instrução no topo e "Chega 9:56, Encerrar" na rota em andamento (real);
    - cartão de sugestão do Milton sob a busca (protótipo). */
 import {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -111,7 +111,7 @@ function useRecomendacao(): Recomendacao {
       for (const e of proximos) {
         const dia = diaLocal(new Date(e.inicio));
         const qual = dia === hoje ? 'Hoje' : dia === amanha ? 'Amanhã' : new Date(e.inicio).toLocaleDateString('pt-BR', {timeZone: ZONA, weekday: 'long'}).replace(/^./, (c) => c.toUpperCase());
-        opcoes.push({rotulo, titulo: e.titulo, texto: `${qual}${'sigaa' in e && e.sigaa?.semHora ? '' : `, ${horaLocal(e.inicio)}`}${e.local ? ` · ${e.local}` : ''}`, ir: {rotulo: 'Ver evento', tela: `eventos/${e.id}`}});
+        opcoes.push({rotulo, titulo: e.titulo, texto: `${qual}${'sigaa' in e && e.sigaa?.semHora ? '' : `, ${horaLocal(e.inicio)}`}${e.local ? `, ${e.local}` : ''}`, ir: {rotulo: 'Ver evento', tela: `eventos/${e.id}`}});
       }
       if (d) {
         const m = agora.getHours() * 60 + agora.getMinutes();
@@ -135,7 +135,7 @@ function useRecomendacao(): Recomendacao {
           const livre = minDoDia(proxima.inicio) - m;
           if (proxima.predio && proxima.sala && livre <= 240) {
             const de = anterior?.predio && anterior.sala ? `${anterior.predio}/${anterior.sala}` : '';
-            livres.push({rotulo, titulo: `${proxima.nome} às ${proxima.inicio}`, texto: `${proxima.local}${de ? ' · rota saindo da sua última sala' : ''}`,
+            livres.push({rotulo, titulo: `${proxima.nome} às ${proxima.inicio}`, texto: `${proxima.local}${de ? ', rota saindo da sua última sala' : ''}`,
               ir: {rotulo: 'Como chegar', tela: '', mapa: `#rota=${de}|${proxima.predio}/${proxima.sala}`}});
           }
           if (livre >= 40) {
@@ -210,7 +210,7 @@ function MiltonRecados() {
   if (prox?.hoje && prox.faltaMin <= 180) {
     const {aula} = prox;
     recados.push({
-      id: 'aula', fixo: true, rotulo: prox.faltaMin === 0 ? 'Aula agora' : `Próxima aula · ${aula.inicio}, ${textoFalta(prox.faltaMin)}`,
+      id: 'aula', fixo: true, rotulo: prox.faltaMin === 0 ? 'Aula agora' : `Próxima aula, ${aula.inicio}, ${textoFalta(prox.faltaMin)}`,
       titulo: aula.nome, texto: aula.local || 'Sala não informada',
       acoes: aula.predio && aula.sala ? <Botao onClick={() => abrirNoMapa(`#rota=|${aula.predio}/${aula.sala}`)}>Me leva pra aula</Botao> : undefined,
     });
@@ -242,7 +242,7 @@ function MiltonRecados() {
       acoes: <Botao onClick={() => irPara('eventos/interesses')}>Escolher temas</Botao>});
   }
   // Por último, a recomendação, que fica (o X tira até a próxima visita).
-  recados.push({id: 'recomenda', fixo: true, fechavel: true, rotulo: rec.rotulo, titulo: rec.titulo, texto: rec.texto,
+  recados.push({id: 'recomenda', fixo: true, fechavel: true, rotulo: '', titulo: rec.titulo, texto: rec.texto,
     acoes: rec.ir ? <Botao onClick={() => (rec.ir!.mapa ? abrirNoMapa(rec.ir!.mapa) : irPara(rec.ir!.tela))}>{rec.ir.rotulo}</Botao> : undefined});
   const fila = recados.filter((r) => !saiu.has(r.id) && ((r.fixo && !r.fechavel) || !visto(r.id)));
   const atual = fila[0];
@@ -272,7 +272,7 @@ function MiltonRecados() {
         <Milton tamanho={72} humor={atual.humor || 'neutro'} gesto="acenar" global />
       </button>
       <div className="milton-cartao-balao">
-        <small className="milton-cartao-rotulo">{atual.rotulo}</small>
+        {atual.rotulo && <small className="milton-cartao-rotulo">{atual.rotulo}</small>}
         <strong>{atual.titulo}</strong>
         <small className="milton-cartao-texto">{atual.texto}</small>
         {atual.id === 'recomenda' ? (
@@ -425,7 +425,7 @@ function NavegacaoAtiva() {
         </button>
       )}
       <div className="nav-rodape">
-        <span><strong className="t-h1">Chega {chega}</strong><small>{el('r-tempo')?.textContent} · {el('r-distancia')?.textContent?.replace(' a pé', '')}{destino ? ` · ${destino}` : ''}</small></span>
+        <span><strong className="t-h1">Chega {chega}</strong><small>{el('r-tempo')?.textContent}<span className="sep"> </span>{el('r-distancia')?.textContent?.replace(' a pé', '')}{destino ? `, ${destino}` : ''}</small></span>
         <Botao tipo="secundario" onClick={() => el('r-parar')?.click()}>Encerrar</Botao>
       </div>
     </>
@@ -452,7 +452,7 @@ function SugestaoMilton() {
     <aside className="sugestao-mapa" aria-label={`Sugestão ${g.do}`}>
       <div className="sugestao-mapa-cab">
         <Milton tamanho={40} humor="feliz" />
-        <span><small className="t-rotulo">{h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'} · pra você</small><strong>Hackathon hoje às 18h no UED</strong>
+        <span><small className="t-rotulo">{h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}<span className="sep"> </span>pra você</small><strong>Hackathon hoje às 18h no UED</strong>
           <small>Você curtiu 3 eventos de programação e sai da aula às 17h50, ali do lado.</small></span>
       </div>
       <div className="botoes-linha"><Botao onClick={fechar}>Me lembra às 17h50</Botao><Botao tipo="secundario" onClick={fechar}>Agora não</Botao></div>
@@ -544,7 +544,7 @@ function CameraBusca() {
         {candidatos && candidatos.length > 0 && (
           <div className="lista-opcoes">{candidatos.map((c) => (
             <button key={`${c.predio_id}/${c.id}`} type="button" className="opcao" onClick={() => { fecharFolha(); abrirNoMapa(c.mapa); }}>
-              <span className="opcao-texto"><strong>{c.nome}</strong><small>{c.predio} · {c.andar}</small></span>
+              <span className="opcao-texto"><strong>{c.nome}</strong><small>{c.predio}<span className="sep"> </span>{c.andar}</small></span>
             </button>
           ))}</div>
         )}

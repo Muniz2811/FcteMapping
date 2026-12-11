@@ -34,7 +34,9 @@ function iniciarMapaVisivel() {
   // O chat também consulta o mapa para localizar salas e calcular rotas.
   const usaMapa = !document.body.hasAttribute('data-mapa-encoberto')
     || document.body.dataset.aba === 'milton' || perguntaDireta;
-  if (mapaSolicitado || !usaMapa) return;
+  // (11/12) na escolha do campus o mapa ainda não carrega: ao escolher, a página recarrega
+  const escolhendoCampus = new URLSearchParams(location.search).get('tela') === 'boas-vindas/campus';
+  if (mapaSolicitado || !usaMapa || escolhendoCampus) return;
   mapaSolicitado = true;
   // Motor único: Three.js (o motor MapLibre 2D foi retirado em 10/12/2026).
   void abrirMapa3D();

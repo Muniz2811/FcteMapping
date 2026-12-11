@@ -31,7 +31,7 @@ function paraEvento(e: EventoSigaa): EventoComSigaa | null {
   const dia = longo ? hoje() : e.inicio;
   const inicio = `${dia}T${e.hora_inicio || '08:00'}:00-03:00`;
   const fim = e.hora_fim ? `${longo ? dia : e.fim || dia}T${e.hora_fim}:00-03:00` : null;
-  const local = e.local ? (e.predio && !e.local.includes(e.predio) ? `${e.predio} · ${e.local}` : e.local) : 'Campus Gama';
+  const local = e.local ? (e.predio && !e.local.includes(e.predio) ? `${e.predio}, ${e.local}` : e.local) : 'Campus Gama';
   return {
     id: e.id, titulo: e.titulo, inicio, fim, local, inscricao_url: e.url_inscricao, cartaz: null,
     temas: TEMA.filter(([r]) => r.test(e.area || '')).map(([, t]) => t),

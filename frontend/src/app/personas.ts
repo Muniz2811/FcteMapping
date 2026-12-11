@@ -22,15 +22,15 @@ interface Persona {
 }
 
 export const PERSONAS: Persona[] = [
-  {id: 'completo', rotulo: 'A · perfil completo', descricao: 'Eng. de Software, 6º semestre, vegana, sem leite e soja. Grade cheia: intervalo apertado na segunda e janela de almoço na terça.',
+  {id: 'completo', rotulo: 'A, perfil completo', descricao: 'Eng. de Software, 6º semestre, vegana, sem leite e soja. Grade cheia: intervalo apertado na segunda e janela de almoço na terça.',
     curso: {nome: 'Engenharia de Software', semestre: 6}, curriculo: 'software-2024-2', dieta: 'vegano', alergias: ['Lactose', 'Soja'],
     turmas: [{codigo: 'FGA0208', turma: '01'}, {codigo: 'FGA0124', turma: '01'}, {codigo: 'FGA0314', turma: '01'}, {codigo: 'FGA0060', turma: '02'}, {codigo: 'FGA0315', turma: '02'}],
     cursadasAte: 5},
-  {id: 'so-comprovante', rotulo: 'B · só comprovante', descricao: 'Eng. de Energia, 4º semestre, come de tudo. Sem histórico; quinta e sexta sem aula.',
+  {id: 'so-comprovante', rotulo: 'B, só comprovante', descricao: 'Eng. de Energia, 4º semestre, come de tudo. Sem histórico; quinta e sexta sem aula.',
     curso: {nome: 'Engenharia de Energia', semestre: 4}, curriculo: '', dieta: 'tudo', alergias: [],
     turmas: [{codigo: 'FGA0104', turma: '01'}, {codigo: 'FGA0119', turma: '01'}, {codigo: 'FGA0120', turma: '02'}],
     cursadasAte: 0},
-  {id: 'sem-documentos', rotulo: 'C · sem documentos', descricao: 'Eng. Aeroespacial, vegetariana, sem glúten. Sem grade: semana vazia e fluxograma em modo exploração.',
+  {id: 'sem-documentos', rotulo: 'C, sem documentos', descricao: 'Eng. Aeroespacial, vegetariana, sem glúten. Sem grade: semana vazia e fluxograma em modo exploração.',
     curso: {nome: 'Engenharia Aeroespacial', semestre: 1}, curriculo: '', dieta: 'vegetariano', alergias: ['Glúten'],
     turmas: [], cursadasAte: 0},
 ];
@@ -58,7 +58,7 @@ async function aulasDa(p: Persona): Promise<AulaGrade[]> {
     for (const [k, dias] of porHorario) {
       const [inicio, fim] = k.split('-');
       aulas.push({id: `${codigo}-${k}`.toLowerCase().replace(/[^a-z0-9-]/g, ''), nome: t.nome.slice(0, 80), dias: [...new Set(dias)].sort(), inicio, fim,
-        predio: sala?.predio || '', sala: sala?.codigo || '', local: sala ? `${sala.predioNome} · ${sala.nome}` : (t.local || codSala).replace(/^FCTE\s*-\s*/i, ''),
+        predio: sala?.predio || '', sala: sala?.codigo || '', local: sala ? `${sala.predioNome}, ${sala.nome}` : (t.local || codSala).replace(/^FCTE\s*-\s*/i, ''),
         codigo, turma: `Turma ${t.turma}`});
     }
   }

@@ -17,7 +17,7 @@ function quando(inicio?: string, semHora = false, turno?: string | null): string
   const hoje = new Date(), amanha = new Date(Date.now() + 864e5);
   const hora = d.toLocaleTimeString('pt-BR', {timeZone: ZONA, hour: '2-digit', minute: '2-digit'}).replace(':00', 'h').replace(':', 'h');
   // Evento do SIGAA sem hora marcada: o dia e o turno, nunca uma hora inventada.
-  const resto = semHora ? (turno ? ` · ${turno.toLowerCase()}` : '') : ` ${hora}`;
+  const resto = semHora ? (turno ? `, ${turno.toLowerCase()}` : '') : ` ${hora}`;
   if (dia(d) === dia(hoje)) return `Hoje${resto}`;
   if (dia(d) === dia(amanha)) return `Amanhã${resto}`;
   const semana = d.toLocaleDateString('pt-BR', {timeZone: ZONA, weekday: 'short'}).replace('.', '');
@@ -41,7 +41,7 @@ export function mostrarEventosNoTopo(eventos: EventoTopo[], abrir: (destino: str
     ev.hidden = !naVez;
     if (!naVez) return;
     document.getElementById('evento-cartao-cab')!.textContent = naVez.titulo;
-    const detalhe = [quando(naVez.inicio, Boolean(naVez.sigaa?.semHora), naVez.sigaa?.turno), naVez.local.split(/[·,]/)[0].trim()].filter(Boolean).join(' · ');
+    const detalhe = [quando(naVez.inicio, Boolean(naVez.sigaa?.semHora), naVez.sigaa?.turno), naVez.local.split(/[â,]/)[0].trim()].filter(Boolean).join(' â ');
     document.getElementById('evento-cartao-itens')!.textContent = detalhe || 'Evento no campus';
     ev.href = `/?tela=eventos/${encodeURIComponent(naVez.id)}`;
     ev.setAttribute('aria-label', `Evento: ${naVez.titulo}${detalhe ? `, ${detalhe}` : ''}`);

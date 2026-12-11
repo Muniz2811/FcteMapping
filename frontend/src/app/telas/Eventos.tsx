@@ -62,7 +62,7 @@ function Lista() {
       <header className="topo-pagina">
         <h1 className="t-h1 grande">Eventos</h1>
         <button type="button" className="subtitulo-botao" onClick={() => irPara('eventos/interesses')} aria-label="Mudar meus interesses">
-          Para você · {interesses.map((i) => i.toLowerCase()).join(', ') || 'tudo'}</button>
+          Para você â {interesses.map((i) => i.toLowerCase()).join(', ') || 'tudo'}</button>
       </header>
       <div className="chips chips--rolar">
         {['Para você', 'Hoje', 'Semana', 'Editais'].map((f) => <Chip key={f} className="chip-contorno chip-filtro" ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}
@@ -95,7 +95,7 @@ function AvaliarEvento({aberta, aoFechar}: {aberta: boolean; aoFechar: () => voi
   return (
     <>
     <Folha aberta={aberta} aoFechar={aoFechar} rotulo="Como foi o Hackathon?">
-      <div><h2 className="t-h1">Como foi o Hackathon?</h2><p className="t-pequeno">Você marcou que ia · ontem 18h</p></div>
+      <div><h2 className="t-h1">Como foi o Hackathon?</h2><p className="t-pequeno">Você marcou que ia<span className="sep"> </span>ontem 18h</p></div>
       <Rostos valor={nota} aoMudar={setNota} />
       <div className="linha-pergunta">
         <p className="t-pequeno">Indicaria pra quem curte tecnologia?</p>
@@ -118,7 +118,7 @@ function Detalhe({e}: {e: Evento}) {
     <div className="pagina pagina--sem-margem">
       <div className="evento-capa"><CapaTema temas={e.interesses.length ? e.interesses : [e.tema]} /><BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={36} className="sobre-capa" onClick={() => voltar('eventos')} /></div>
       <div className="pagina-miolo">
-        <h1 className="t-h1">{e.titulo.replace(' · hoje 18h', '')}</h1>
+        <h1 className="t-h1">{e.titulo.replace(', hoje 18h', '')}</h1>
         <dl className="tabela-info">
           <div><dt>Quando</dt><dd>{e.quando}</dd></div>
           <div><dt>Onde</dt><dd>{e.onde}</dd></div>
@@ -137,7 +137,7 @@ function Detalhe({e}: {e: Evento}) {
             <button type="button" className="fechar-x" aria-label="Dispensar" onClick={() => setLembrete(false)}>×</button>
           </div>
         )}
-        <p className="t-legenda rodape-evento"><span>Publicado por um aluno · conferido {g.o.startsWith("a ") ? "pela" : "pelo"} {g.nome}</span><button type="button" className="link-acao">Denunciar</button></p>
+        <p className="t-legenda rodape-evento"><span>Publicado por um aluno<span className="sep"> </span>conferido {g.o.startsWith("a ") ? "pela" : "pelo"} {g.nome}</span><button type="button" className="link-acao">Denunciar</button></p>
       </div>
     </div>
   );
@@ -157,7 +157,7 @@ function FotoCartaz() {
 }
 
 function Confere() {
-  const linhas = [['Título', 'Hackathon FCTE'], ['Data', 'Hoje, 27/11'], ['Hora', '18h às 23h'], ['Local', 'UED · auditório']];
+  const linhas = [['Título', 'Hackathon FCTE'], ['Data', 'Hoje, 27/11'], ['Hora', '18h às 23h'], ['Local', 'UED, auditório']];
   return (
     <div className="fluxo">
       <header className="topo topo--confere"><BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('eventos')} /><Milton tamanho={48} humor="feliz" /><div className="topo-texto"><h1 className="t-h1">Li o cartaz!</h1><p>Confere antes de publicar</p></div></header>
@@ -181,7 +181,7 @@ function Publicado() {
       <Milton tamanho={96} humor="feliz" />
       <h1 className="publicado-titulo">Publicado!</h1>
       <p className="publicado-texto">O Hackathon FCTE já aparece em Eventos e no mapa. Aviso quem curte tecnologia.</p>
-      <div className="mapa-mini"><img src={fotoMapa} alt="" /><span className="mapa-mini-pino"><Icone nome="badges/evento" tamanho={36} /><small>Hackathon · hoje 18h</small></span></div>
+      <div className="mapa-mini"><img src={fotoMapa} alt="" /><span className="mapa-mini-pino"><Icone nome="badges/evento" tamanho={36} /><small>Hackathon<span className="sep"> </span>hoje 18h</small></span></div>
       <div className="espaco-flex" />
       <div className="botoes-dupla"><Botao onClick={() => irPara('')}>Ver no mapa</Botao><Botao tipo="secundario"
         onClick={() => { void navigator.share?.({title: 'Hackathon FCTE', url: location.origin}).catch(() => {}); }}>Compartilhar</Botao></div>

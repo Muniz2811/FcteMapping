@@ -9,6 +9,7 @@ import {createPortal, flushSync} from 'react-dom';
 import {MODO_LEVE, altoContraste, definirAltoContraste, definirModoLeve, definirTextoMaior, textoMaior} from '../../shared/modo.ts';
 import {Botao} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
+import {MODO_DEMO, prepararDemo} from '../demo.ts';
 import {CHAVES, gravar} from '../armazem.ts';
 import {irPara} from '../navegacao.ts';
 import {trocarTemaDe} from '../tema-transicao.ts';
@@ -170,6 +171,9 @@ export function Comeco() {
   const carregar = () => {
     gravar(CHAVES.campus, `${uni}/${campus}`);
     try { sessionStorage.removeItem(CHAVE_PASSO); } catch { /* ok */ }
+    // (11/12) demonstração ligada (o padrão): o estudante de exemplo entra aqui e o pacotinho
+    // leva direto pro mapa, sem o "quem é você"
+    if (MODO_DEMO) prepararDemo({comPet: false});
     // (11/12) segue pro pacotinho sem recarregar, com a mesma transição das outras telas; o mapa
     // do campus escolhido só carrega depois do pet. A logo de abertura volta ao estado de
     // carregando (adesivos perto da logo) para cobrir o mapa carregando em "quem é você".

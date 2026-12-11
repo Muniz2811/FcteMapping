@@ -20,7 +20,12 @@ export const MODO_DEMO = (() => {
   try {
     const q = new URLSearchParams(location.search).get('demo');
     if (q === '1') return true;   // ?demo=1 liga pelo link (ligarDemo roda no main)
-    return localStorage.getItem(CHAVE_DEMO) === '1';
+    if (q === '0') return false;
+    const guardado = localStorage.getItem(CHAVE_DEMO);
+    // (11/12) Ligada por padrão na primeira abertura: os dados de exemplo entram quando o campus
+    // é escolhido (Comeco.tsx) e o "quem é você" fica de fora. Quem desliga no Perfil fica com '0'.
+    if (guardado === null) return !localStorage.getItem(CHAVES.boasVindas);
+    return guardado === '1';
   } catch { return false; }
 })();
 
@@ -133,7 +138,7 @@ const CHAVES_DEMO = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.publico,
   'fcte-avaliacoes-locais', 'fcte-eventos-vou-lista', CHAVE_PROTOTIPO, CHAVE_CASA, CHAVE_MISSOES];
 
 /** Grava o estudante fictício sem recarregar (a apresentação liga antes de abrir o app). */
-export function prepararDemo(): void {
+export function prepararDemo({comPet = true}: {comPet?: boolean} = {}): void {
   const antes: Record<string, string | null> = {};
   try { for (const k of CHAVES_DEMO) antes[k] = localStorage.getItem(k); } catch { /* ok */ }
   if (!ler(CHAVE_ANTES, null)) gravar(CHAVE_ANTES, antes);
@@ -149,7 +154,8 @@ export function prepararDemo(): void {
   gravar(CHAVES.boasVindas, true);
   gravar(CHAVES.ruPerguntado, true);
   gravar(CHAVES.eventosPerguntado, true);
-  if (!ler(CHAVES.pet, null)) gravar(CHAVES.pet, 'bia');
+  // na primeira abertura o pet sai do pacotinho, logo depois do campus
+  if (comPet && !ler(CHAVES.pet, null)) gravar(CHAVES.pet, 'bia');
   gravar(CHAVE_GRADE, GRADE_DEMO);
   gravar(CHAVE_FALTAS, faltasDemo());
   gravar(CHAVE_FLUXO, FLUXO_DEMO);
@@ -186,7 +192,7 @@ export function desligarDemo(): void {
       if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v);
     }
     localStorage.removeItem(CHAVE_ANTES);
-    localStorage.removeItem(CHAVE_DEMO);
+    localStorage.setItem(CHAVE_DEMO, '0');   // '0' e não vazio: vazio liga de novo na primeira abertura
   } catch { /* ok */ }
   location.href = '/?prototipo=0';
 }

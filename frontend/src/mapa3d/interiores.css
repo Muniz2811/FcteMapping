@@ -21,7 +21,7 @@
 /* Marcadores presos ao mapa (navegar.ts): você está aqui, origem, destino e a prévia andando. */
 .tres-marcas { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .tres-marcas > * { position:absolute; left:0; top:0; }
-.tres-eu { width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:var(--aba-mapa, #3e79b4); border:3px solid #fff;
+.tres-eu { width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:var(--aba-mapa, #3089dc); border:3px solid #fff;
   box-shadow:0 0 0 6px rgb(47 102 144 / .25), 0 2px 6px rgb(0 0 0 / .3); }
 .tres-pino.origem { width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#a9c98f; border:3px solid #4a3426; }
 .tres-pino.destino { width:36px; height:36px; margin:-34px 0 0 -18px; }
@@ -46,8 +46,8 @@
 /* Milton (Wobnimo) andando na rota */
 /* quem anda na rota: um ponto azul com borda branca e um halo que pulsa (29/11) */
 .tres-ponto-rota { position:relative; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; pointer-events:none;
-  background:var(--aba-mapa, #2f6690); border:3px solid #fff; box-sizing:border-box; box-shadow:0 2px 6px rgb(0 0 0 / .35); }
-.tres-ponto-rota::after { content:""; position:absolute; inset:-9px; border-radius:50%; background:color-mix(in srgb, var(--aba-mapa, #2f6690) 35%, transparent);
+  background:var(--aba-mapa, #3089dc); border:3px solid #fff; box-sizing:border-box; box-shadow:0 2px 6px rgb(0 0 0 / .35); }
+.tres-ponto-rota::after { content:""; position:absolute; inset:-9px; border-radius:50%; background:color-mix(in srgb, var(--aba-mapa, #3089dc) 35%, transparent);
   animation:ponto-rota 1.6s ease-out infinite; z-index:-1; }
 @keyframes ponto-rota { from { transform:scale(.5); opacity:.9; } to { transform:scale(1.6); opacity:0; } }
 @media (prefers-reduced-motion: reduce) { .tres-ponto-rota::after { animation:none; opacity:.4; } }
@@ -55,7 +55,7 @@
 /* o lugar aberto na folha (29/11): o único nome no mapa, um pouco maior e com anel */
 /* O destaque cresce pelo --escala, que entra no fim do transform montado em interiores.ts. A
    propriedade `scale` multiplicava também o translate da posição e jogava o rótulo para longe. */
-.tres-predio.foco, .tres-sala.foco { z-index:2; --escala:1.12; box-shadow:0 0 0 3px color-mix(in srgb, var(--tipo, #2f6690) 55%, transparent), 0 6px 16px rgb(0 0 0 / .3); }
+.tres-predio.foco, .tres-sala.foco { z-index:2; --escala:1.12; box-shadow:0 0 0 3px color-mix(in srgb, var(--tipo, #3089dc) 55%, transparent), 0 6px 16px rgb(0 0 0 / .3); }
 
 /* (29/11) Nomes discretos no mapa: sem o fundo branco. Fica o ícone colorido e o nome em
    texto claro com contorno escuro (lê no chão claro de dia e no escuro de noite). O lugar

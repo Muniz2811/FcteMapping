@@ -107,16 +107,16 @@ html:root .as-painel .as-log { gap:14px; }
 html:root .as-painel .as-respostas { gap:8px; }
 html:root .as-painel :is(.as-bolha-bot, .as-parte, .as-pensando, .as-sem-ia) {
   background:var(--ch-cartao); color:var(--ch-texto); border:0; box-shadow:var(--ch-sombra);
-  border-radius:22px 22px 22px 8px; padding:14px 16px;
+  border-radius:24px 24px 24px 10px; padding:14px 16px;
 }
 html:root .as-painel .as-fala { background:var(--ch-cartao); }
 html:root .as-painel .as-bolha {
-  background:var(--ch-acao); color:var(--ch-acao-texto); border-radius:22px 22px 8px 22px;
+  background:var(--ch-acao); color:var(--ch-acao-texto); border-radius:24px 24px 10px 24px;
   padding:10px 16px; font-size:15px; line-height:21px; box-shadow:none; max-width:80%;
 }
 html:root .as-painel .as-texto ul { padding-left:18px; }
 html:root .as-painel .as-texto li::marker { color:var(--ch-acao); }
-html:root .as-painel .as-erro { border-radius:22px 22px 22px 8px; }
+html:root .as-painel .as-erro { border-radius:24px 24px 24px 10px; }
 
 /* botões das respostas: o principal cheio, os outros macios, sem contorno */
 html:root .as-painel .as-acoes { gap:8px; margin-top:12px; }
@@ -155,7 +155,7 @@ html:root .as-painel .as-enviar:disabled { opacity:.35; }
    Ícone do assunto com anel pulsando + frase brilhando + barrinha de progresso. */
 html:root .as-painel .as-carregando {
   display:flex; align-items:center; gap:14px; width:100%; padding:14px 16px;
-  border-radius:22px 22px 22px 8px; background:var(--ch-cartao); box-shadow:var(--ch-sombra);
+  border-radius:24px 24px 24px 10px; background:var(--ch-cartao); box-shadow:var(--ch-sombra);
   animation:milton-entra .35s var(--mola, cubic-bezier(.3,1.35,.5,1)) both;
 }
 .as-carregando-icone {
@@ -210,7 +210,7 @@ html:root .as-painel {
 /* topo como .topo das telas: título 26 px, subtítulo, Milton 48 px à direita, botões redondos */
 html:root .as-painel .as-topo { background:var(--ch-fundo); color:var(--ch-texto); border-bottom:0; box-shadow:none;
   padding:calc(20px + env(safe-area-inset-top, 0px)) var(--margem, 16px) 8px; gap:10px; align-items:center; }
-html:root .as-painel .as-titulo h2 { font:600 26px/30px var(--fonte-titulo); color:var(--ch-texto); }
+html:root .as-painel .as-titulo h2 { font:600 23px/30px var(--fonte-titulo); color:var(--ch-texto); }
 html:root .as-painel .as-titulo small { font:400 14px/20px var(--fonte); color:var(--ch-suave); }
 html:root .as-painel .as-titulo small::before { display:none; }
 html:root .as-painel .as-topo[data-humor=thinking] .as-titulo small { color:var(--ch-texto); }
@@ -225,7 +225,7 @@ html:root .as-painel .as-corpo { padding-left:var(--margem, 16px) !important; pa
 .as-inicio-milton { width:104px; height:104px; border-radius:50%; background:var(--ch-circulo);
   display:grid; place-items:center; overflow:hidden; animation:milton-entra .5s var(--mola, cubic-bezier(.3,1.35,.5,1)) both, milton-flutua 3s .6s ease-in-out infinite; }
 .as-inicio-milton svg { width:100%; height:100%; }
-.as-inicio-titulo { margin:10px 0 0; font:600 22px/28px var(--fonte-titulo); color:var(--ch-texto); }
+.as-inicio-titulo { margin:10px 0 0; font:600 20px/28px var(--fonte-titulo); color:var(--ch-texto); }
 .as-inicio-texto { margin:0 0 14px; font:400 14px/20px var(--fonte); color:var(--ch-suave); }
 .as-inicio-sugestoes { display:grid; gap:8px; width:100%; }
 /* Teclado aberto (teclado.js): sobra pouca tela, então a abertura encolhe e os atalhos ficam à vista. */
@@ -233,26 +233,26 @@ body.teclado-aberto .as-inicio { padding:4px 0; }
 body.teclado-aberto .as-inicio-milton, body.teclado-aberto .as-inicio-texto { display:none; }
 body.teclado-aberto .as-inicio-titulo { margin:0 0 6px; font-size:18px; line-height:24px; }
 .as-inicio-sugestoes button {
-  display:flex; align-items:center; gap:14px; width:100%; padding:12px 14px; border:1px solid var(--ch-linha); border-radius:20px;
+  display:flex; align-items:center; gap:14px; width:100%; padding:12px 14px; border:1px solid var(--ch-linha); border-radius:24px;
   background:var(--ch-cartao); color:var(--ch-texto); text-align:left; cursor:pointer;
 }
 .as-inicio-sugestoes button:hover { border-color:var(--ch-acao); }
 .as-inicio-linha { display:grid; gap:2px; min-width:0; }
-.as-inicio-linha strong { font:600 16px/22px var(--fonte-titulo); }
+.as-inicio-linha strong { font:600 15px/22px var(--fonte-titulo); }
 .as-inicio-linha small { font:400 13px/18px var(--fonte); color:var(--ch-suave); }
 
 /* conversa: cartões como .cartao--grande, balão da pessoa na cor da aba */
 html:root .as-painel :is(.as-bolha-bot, .as-parte, .as-sem-ia, .as-carregando) {
   background:var(--ch-cartao); border:1px solid var(--ch-linha); border-radius:24px; box-shadow:var(--ch-sombra); padding:14px 16px;
 }
-html:root .as-painel .as-bolha { background:var(--ch-acao); color:var(--ch-acao-texto); border-radius:20px; }
+html:root .as-painel .as-bolha { background:var(--ch-acao); color:var(--ch-acao-texto); border-radius:24px; }
 html:root .as-painel .as-texto, html:root .as-painel .as-texto p { font:400 15px/22px var(--fonte); color:var(--ch-texto); }
-html:root .as-painel .as-fala-dentro { font:600 16px/22px var(--fonte-titulo); color:var(--ch-texto); }
+html:root .as-painel .as-fala-dentro { font:600 15px/22px var(--fonte-titulo); color:var(--ch-texto); }
 html:root .as-painel .as-ver-mais { color:var(--ch-acao); text-decoration:none; padding-left:0; }
 
 /* botões como .botao: primário na cor da aba, secundário no fundo sutil */
 html:root .as-painel :is(.as-acoes, .as-localizacao) .u-btn {
-  min-height:44px; padding:0 20px; border:0; border-radius:var(--raio-pill); font:600 15px/20px var(--fonte-titulo);
+  min-height:44px; padding:0 20px; border:0; border-radius:var(--raio-pill); font:600 14px/20px var(--fonte-titulo);
   background:var(--ch-sutil); color:var(--ch-texto);
 }
 html:root .as-painel :is(.as-acoes, .as-localizacao) .u-btn--principal,
@@ -266,7 +266,7 @@ html:root .as-painel .as-carregando-barra i { background:var(--ch-acao); }
 
 /* caixa de texto como .caixa-milton */
 html:root .as-painel .as-rodape { background:var(--ch-fundo); border-top:0; padding:8px var(--margem, 16px) 12px; }
-html:root .as-painel .as-form { background:var(--ch-cartao); border:1px solid var(--ch-linha); border-radius:20px;
+html:root .as-painel .as-form { background:var(--ch-cartao); border:1px solid var(--ch-linha); border-radius:24px;
   box-shadow:0 4px 14px rgb(74 51 38 / .1); padding:6px 6px 6px 16px; }
 html:root .as-painel .as-form:focus-within { border-color:var(--ch-acao); box-shadow:0 4px 14px rgb(74 51 38 / .1); }
 html:root .as-painel .as-form textarea { font:400 16px/24px var(--fonte); color:var(--ch-texto); }

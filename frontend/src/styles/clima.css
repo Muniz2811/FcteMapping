@@ -64,7 +64,7 @@
 /* Herói: a cor acompanha o céu. Texto sempre claro sobre o degradê. */
 .cl-hero {
   --ceu:linear-gradient(155deg, #3f8fe0 0%, #6fb6f2 55%, #f3c46d 130%);
-  position:relative; overflow:hidden; flex:none; padding:var(--e-3) var(--e-4) var(--e-4); border-radius:20px;
+  position:relative; overflow:hidden; flex:none; padding:var(--e-3) var(--e-4) var(--e-4); border-radius:24px;
   background:var(--ceu); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.18);
 }
 .cl-hero[data-ceu=tarde] { --ceu:linear-gradient(155deg, #4b6fc2 0%, #e28a6a 80%, #f5c26b 130%); }
@@ -98,7 +98,7 @@
 }
 
 .cl-fatos { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:var(--e-2); margin:0; }
-.cl-fatos div { display:flex; flex-direction:column; gap:4px; padding:var(--e-2) 10px; border-radius:14px; background:var(--superficie-2); min-width:0; }
+.cl-fatos div { display:flex; flex-direction:column; gap:4px; padding:var(--e-2) 10px; border-radius:20px; background:var(--superficie-2); min-width:0; }
 .cl-fatos dt { display:flex; align-items:center; gap:4px; font-size:var(--t-xs); color:var(--suave); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .cl-fatos dt svg { flex:none; width:14px; height:14px; color:var(--azul-500); }
 .cl-fatos dd { display:flex; align-items:center; gap:2px; margin:0; font-size:var(--t-lg); font-weight:var(--peso-titulo); white-space:nowrap; }
@@ -106,7 +106,7 @@
 .cl-seta { width:14px; height:14px; margin-left:4px; color:var(--azul-500); flex:none; }
 @media (max-width:459px) { .cl-fatos { grid-template-columns:1fr 1fr; } .cl-fatos div { flex-direction:row; align-items:center; justify-content:space-between; } }
 
-.cl-bloco { padding:var(--e-3); border-radius:18px; background:var(--superficie-2); }
+.cl-bloco { padding:var(--e-3); border-radius:20px; background:var(--superficie-2); }
 .cl-sub { margin:0 0 var(--e-2); font-size:var(--t-xs); font-weight:var(--peso-forte); color:var(--suave); text-transform:uppercase; letter-spacing:.06em; }
 
 .cl-horas {
@@ -116,7 +116,7 @@
 .cl-horas::-webkit-scrollbar { display:none; }
 .cl-horas li {
   flex:none; display:flex; flex-direction:column; align-items:center; gap:4px; width:54px; padding:var(--e-2) 0;
-  border-radius:14px; scroll-snap-align:start; font-size:var(--t-sm); font-variant-numeric:tabular-nums;
+  border-radius:20px; scroll-snap-align:start; font-size:var(--t-sm); font-variant-numeric:tabular-nums;
 }
 .cl-horas li.cl-agora-h { background:linear-gradient(180deg, #2f78d6, #1f5fb8); color:#fff; box-shadow:0 4px 12px rgba(31,95,184,.35); }
 .cl-horas li.cl-agora-h :is(.cl-h, .cl-prob) { color:#fff; }
@@ -175,7 +175,7 @@
 .cl-sim-clima button[aria-pressed=true] { background:var(--azul-700); border-color:var(--azul-700); color:#fff; }
 .cl-sim-voltar { align-self:flex-start; border:0; background:none; color:var(--azul-500); font:var(--peso-forte) var(--t-sm)/1 var(--fonte); cursor:pointer; padding:4px 0; }
 .cl-chave { display:flex; align-items:flex-start; gap:var(--e-3); margin:var(--e-3) 0 var(--e-2); cursor:pointer; }
-.cl-chave input { flex:none; width:40px; height:24px; margin:0; appearance:none; -webkit-appearance:none; border-radius:12px; background:var(--linha-forte); position:relative; cursor:pointer; transition:background var(--rapido); }
+.cl-chave input { flex:none; width:40px; height:24px; margin:0; appearance:none; -webkit-appearance:none; border-radius:16px; background:var(--linha-forte); position:relative; cursor:pointer; transition:background var(--rapido); }
 .cl-chave input::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:var(--sombra-1); transition:transform var(--rapido) var(--curva); }
 .cl-chave input:checked { background:var(--verde-500); }
 .cl-chave input:checked::after { transform:translateX(16px); }

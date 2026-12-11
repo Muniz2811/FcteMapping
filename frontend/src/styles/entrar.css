@@ -2,7 +2,7 @@
 * { box-sizing:border-box; }
 html, body { min-height:100%; margin:0; }
 body {
-  background:radial-gradient(120% 90% at 50% 20%, #0a4a85 0%, #003366 55%, #001a33 100%);
+  background:radial-gradient(120% 90% at 50% 20%, #1f5f9e 0%, #1b4f86 55%, #001a33 100%);
   display:grid; place-items:center; padding:max(24px, env(safe-area-inset-top)) 16px 24px;
 }
 .en { width:100%; max-width:400px; display:flex; flex-direction:column; align-items:center; gap:28px; }

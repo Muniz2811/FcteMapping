@@ -2,7 +2,7 @@
    antigo saiu (02/12): quem aparece é o pet escolhido no pacotinho ou, antes da escolha, o Milton (a baratinha)
    (src/pets/mascote.ts). Os nomes antigos (miltonSvg, montarCapivara) ficam para quem já usava. */
 import './milton.css';
-import {montarPet, retratoPet} from '../pets/mascote.ts';
+import {ICONE_PET_MAX, iconePet, montarPet, retratoPet} from '../pets/mascote.ts';
 
 export interface MiltonVivo {
   humor(h: string, ms?: number): void;
@@ -19,7 +19,13 @@ export function miltonSvg(tamanho = 40, _humor: string = 'neutro'): string {
 export function montarCapivara(el: HTMLElement, {humor = 'neutro', rotulo = '', seguir = false}: {humor?: string; seguir?: boolean; rotulo?: string} = {}): MiltonVivo {
   el.classList.add('milton');
   if (rotulo) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', rotulo); }
-  const pequeno = Math.max(el.clientWidth, el.clientHeight) < 36;
+  const lado = Math.max(el.clientWidth, el.clientHeight);
+  // Pequeno: o ícone do pet de capelo (troca sozinho quando a pessoa escolhe outro pet).
+  if (lado && lado <= ICONE_PET_MAX) {
+    el.innerHTML = iconePet(lado);
+    return {humor() {}, destruir() { el.replaceChildren(); }};
+  }
+  const pequeno = lado < 36;
   const pet = montarPet(el, {humor, interativo: seguir && !pequeno, parado: pequeno});
   let volta: ReturnType<typeof setTimeout> | undefined;
   return {

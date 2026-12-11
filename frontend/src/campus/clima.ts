@@ -574,7 +574,7 @@ function criarPainel(topo: Element | null, acoes: AcoesPainel = {}) {
     if (simulado) partes.push('<p class="cl-aviso">Simulação ligada: o mapa mostra outra hora ou outro tempo, não o agora.</p>');
     if (erro) partes.push(`<p class="cl-aviso">${escapar(erro)}</p>`);
     if (c) {
-      const ic = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+      const ic = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
       const seta = `<svg class="cl-seta" style="transform:rotate(${Math.round(c.wind_direction_10m + 180)}deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`;
       partes.push(`<dl class="cl-fatos">
         <div><dt>${ic('<path d="M12 3.5s6 6.4 6 10.5a6 6 0 01-12 0c0-4.1 6-10.5 6-10.5z"/>')}Umidade</dt><dd>${Math.round(c.relative_humidity_2m)}%</dd></div>

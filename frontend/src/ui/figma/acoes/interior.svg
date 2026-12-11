@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="1062 136 24 24" fill="none"><g data-parte="Acao/Interior">
-<path data-parte="borda_10" d="M1073.16 137.411C1073.7 137.196 1074.3 137.196 1074.84 137.411L1082.34 140.411C1083.19 140.753 1083.75 141.58 1083.75 142.5V156.5C1083.75 157.742 1082.74 158.75 1081.5 158.75H1078.94C1078.26 159.631 1077.2 160.2 1076 160.2C1075.26 160.2 1074.58 159.983 1074 159.611C1073.42 159.983 1072.74 160.2 1072 160.2C1070.8 160.2 1069.74 159.631 1069.06 158.75H1066.5C1065.26 158.75 1064.25 157.742 1064.25 156.5V142.5C1064.25 141.58 1064.81 140.753 1065.66 140.411L1073.16 137.411Z" fill="#F2EAD8"/>
-<g data-parte="desenho_10">
-<path data-parte="Vector_23" d="M1066.5 156.5V142.5L1074 139.5L1081.5 142.5V156.5H1066.5Z" fill="#A9C98F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#4A3426"/>
-<path data-parte="Vector_24" d="M1072 156.5V151H1076V156.5" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" stroke="#4A3426"/>
-<path data-parte="Vector_25" d="M1072 156.5V151H1076V156.5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke="#A9C98F"/>
-</g>
-</g></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A4256" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" style="color:#3A4256"><g transform="scale(.5)" stroke="none"><path fill="#3A4256" fill-rule="evenodd" d="M41.922 7.416c.284 3.002.578 8.145.578 16.584s-.294 13.582-.578 16.584c-.277 2.925-2.486 5.117-5.396 5.406c-2.578.256-6.62.51-12.526.51s-9.948-.254-12.526-.51c-2.91-.29-5.119-2.481-5.396-5.406C5.794 37.582 5.5 32.439 5.5 24s.294-13.582.578-16.584C6.355 4.491 8.564 2.3 11.474 2.01c2.578-.256 6.62-.51 12.526-.51s9.948.254 12.526.51c2.91.29 5.119 2.481 5.396 5.406M29 21a3 3 0 1 0 0 6h4a3 3 0 1 0 0-6z" clip-rule="evenodd"/></g></svg>

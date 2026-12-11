@@ -3,6 +3,7 @@
    Os humores e gestos que o app já emite (milton-humor, milton-gesto) viram animações da
    biblioteca do OpenMascot. O robô antigo saiu de vez: antes da escolha (introdução, carregamento
    da primeira visita), quem aparece é o Milton (a baratinha), ou o bicho que a tela pedir (prévia do pacotinho). */
+import {urlFigma} from '../ui/figma-urls.ts';
 import {CHAVES, ler} from '../app/armazem.ts';
 import {carregarPet, carregarPlayer, petPorId, type PetId} from './index.ts';
 import type {MascotPlayer} from './openmascot.js';
@@ -128,8 +129,18 @@ function prepararRetrato(id: PetId): Promise<void> {
   return p;
 }
 
+/* (12/12) Ícone do pet de capelo (src/ui/figma/pets): onde o guia aparece pequeno, como ícone
+   (busca, cabeçalhos, avatar da conversa, listas), entra o ícone no lugar do bicho animado. O
+   personagem animado continua nos tamanhos grandes (pacotinho, conversa vazia, rota no mapa). */
+export const ICONE_PET_MAX = 48;
+export const urlIconePet = (id: PetId = petDoGuia()): string => urlFigma(`pets/${id}`);
+export function iconePet(tamanho: number, id: PetId = petDoGuia()): string {
+  return `<img class="pet-icone" data-pet="${id}" src="${urlIconePet(id)}" width="${tamanho}" height="${tamanho}" alt="" aria-hidden="true" draggable="false">`;
+}
+
 /** Retrato parado do pet (ou do Milton, antes da escolha) para `innerHTML`. */
 export function retratoPet(tamanho: number): string {
+  if (tamanho <= ICONE_PET_MAX) return iconePet(tamanho);
   const id = petDoGuia();
   const svg = retratos.get(id);
   if (svg === undefined) void prepararRetrato(id);
@@ -140,6 +151,7 @@ export function retratoPet(tamanho: number): string {
 addEventListener('fcte-preferencia', (e) => {
   if ((e as CustomEvent<string>).detail !== CHAVES.pet) return;
   const id = petDoGuia();
+  for (const el of document.querySelectorAll<HTMLImageElement>(`img.pet-icone:not([data-pet="${id}"])`)) { el.src = urlIconePet(id); el.dataset.pet = id; }
   for (const el of document.querySelectorAll<HTMLElement>(`.pet-retrato:not([data-pet="${id}"]), img.milton-retrato`)) {
     el.outerHTML = retratoPet(Number(el.getAttribute('width')) || el.clientWidth || 40);
   }

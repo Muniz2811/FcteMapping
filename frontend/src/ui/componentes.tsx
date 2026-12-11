@@ -2,7 +2,7 @@
    Estilos em src/ui/ui.css; cores pelos tokens (src/styles/tokens.css). */
 import {useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
-import {montarPet, type PetMontado} from '../pets/mascote.ts';
+import {ICONE_PET_MAX, montarPet, petDoGuia, urlIconePet, type PetMontado} from '../pets/mascote.ts';
 import {petPorId, type PetId} from '../pets/index.ts';
 import {CHAVES, useGuardado} from '../app/armazem.ts';
 import {Icone} from './Icone.tsx';
@@ -21,7 +21,7 @@ export function Milton({tamanho = 40, humor = 'neutro', seguir = true, rotulo = 
   const [pet] = useGuardado<string | null>(CHAVES.pet, null);
   const id = petPorId(pet)?.id ?? petAntes;
   useEffect(() => {
-    if (!el.current) return;
+    if (!el.current || tamanho <= ICONE_PET_MAX) return;
     const alvo = el.current;
     vivo.current = montarPet(alvo, {humor, global, interativo: seguir, parado: tamanho < 36, ...(id ? {id} : {})});
     return () => { vivo.current?.destruir(); vivo.current = null; alvo.replaceChildren(); };
@@ -29,6 +29,12 @@ export function Milton({tamanho = 40, humor = 'neutro', seguir = true, rotulo = 
   }, [seguir, global, id]);
   useEffect(() => { vivo.current?.humor(humor); }, [humor]);
   useEffect(() => { if (gesto) vivo.current?.gesto(gesto); }, [gesto]);
+  if (tamanho <= ICONE_PET_MAX) {
+    // (12/12) pequeno = ícone do pet de capelo, não o bicho animado
+    return <span className={`milton milton--icone ${className}`} style={{width: tamanho, height: tamanho}} role={rotulo ? 'img' : undefined} aria-label={rotulo || undefined} aria-hidden={rotulo ? undefined : true}>
+      <img src={urlIconePet(id ?? petDoGuia())} width={tamanho} height={tamanho} alt="" draggable={false} />
+    </span>;
+  }
   return <span ref={el} className={`milton ${tamanho >= 44 ? 'milton--grande' : ''} ${className}`} style={{width: tamanho, height: tamanho}} role={rotulo ? 'img' : undefined} aria-label={rotulo || undefined} aria-hidden={rotulo ? undefined : true} />;
 }
 

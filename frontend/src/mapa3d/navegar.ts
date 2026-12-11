@@ -697,7 +697,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
      desenhada no mapa (de você, se o GPS está no campus; senão da portaria norte) e as
      características do prédio em linhas com ícone. Só para prédio; a sala segue a ficha dela. */
   const PORTARIA_NORTE: Ponta = {tipo: 'ponto', lngLat: [-48.043939, -15.9882964], nome: 'Portaria norte'};
-  const svg = (d: string) => `<svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+  const svg = (d: string) => `<svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
   const ICONE = {
     local: svg('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/>'),
     andares: svg('<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/>'),

@@ -189,7 +189,7 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
         const fora = document.createElement('button');
         fora.type = 'button'; fora.dataset.nivel = 'fora';
         fora.setAttribute('aria-label', 'Ver de fora');
-        fora.innerHTML = '<span class="laje laje--fora" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/><path d="M2 21h20"/></svg></span><span class="laje-nome">Fora</span>';
+        fora.innerHTML = '<span class="laje laje--fora" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/><path d="M2 21h20"/></svg></span><span class="laje-nome">Fora</span>';
         fora.onclick = () => {
           if (!(ativo === id && pisos.length)) return;
           bloqueio = id; pedido = ''; automatico = '';

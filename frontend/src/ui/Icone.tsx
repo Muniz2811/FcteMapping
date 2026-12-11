@@ -12,7 +12,7 @@ export function Icone({nome, tamanho = 24, rotulo = '', className = ''}: {nome: 
   if (acao && temIconeLinha(acao)) {
     return (
       <svg className={`icone ic-linha ${className}`} width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" role={rotulo ? 'img' : undefined} aria-label={rotulo || undefined}
+        strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" role={rotulo ? 'img' : undefined} aria-label={rotulo || undefined}
         aria-hidden={rotulo ? undefined : true} focusable="false" dangerouslySetInnerHTML={{__html: miolo(acao)}} />
     );
   }

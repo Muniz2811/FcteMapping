@@ -6,7 +6,7 @@ import {FIGMA_DE, imgFigma} from '../ui/figma-urls.ts';
 
 export interface TipoPredio {rotulo: string; cor: string; icone: string}
 
-const svg = (d: string, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
+const svg = (d: string, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
 
 export const TIPOS_PREDIO: Record<string, TipoPredio> = {
   ensino: {rotulo: 'Ensino', cor: '#1767b3', icone: svg('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>')},

@@ -2,7 +2,6 @@
    nome, a aba ativa num fundo na cor dela. Mapa · RU · Milton · Eventos · Perfil.
    O Milton é uma aba como as outras (07/12): tocar abre a conversa; tocar de novo, ou em outra
    aba, fecha. */
-import {Milton} from '../ui/componentes.tsx';
 import {useGuia} from '../pets/usarGuia.ts';
 import {Icone} from '../ui/Icone.tsx';
 import {irPara, type Aba} from './navegacao.ts';
@@ -42,9 +41,8 @@ export function BarraAbas({aba, conversa}: {aba: Aba; humor?: string; conversa: 
         return (
           <button key={a.id} type="button" className={`aba aba-${a.id} ${ativa ? 'ativa' : ''}`}
             aria-current={ativa ? 'page' : undefined} aria-expanded={a.id === 'milton' ? conversa : undefined} onClick={ir}>
-            {a.id === 'milton'
-              ? <span key={g.id} className={`aba-pet ${conversa ? 'aba-pet--ativo' : ''}`}><Milton tamanho={28} seguir={false} /></span>
-              : <Icone nome={`abas/${a.id}-${ativa ? 'ativo' : 'inativo'}`} tamanho={26} />}
+            {/* (12/12, Kampi) a aba do Milton é a faísca da logo; o pet escolhido continua na conversa */}
+            <Icone nome={`abas/${a.id}-${ativa || (a.id === 'milton' && conversa) ? 'ativo' : 'inativo'}`} tamanho={26} />
             <span className="aba-rotulo">{a.id === 'milton' ? g.nome : a.rotulo}</span>
           </button>
         );

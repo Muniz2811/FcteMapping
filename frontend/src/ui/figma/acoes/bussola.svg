@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="732 136 24 24" fill="none"><g data-parte="Acao/Bússola">
-<path data-parte="borda_7" d="M744 137.25C749.937 137.25 754.75 142.063 754.75 148C754.75 153.937 749.937 158.75 744 158.75C738.063 158.75 733.25 153.937 733.25 148C733.25 142.063 738.063 137.25 744 137.25Z" fill="#F2EAD8"/>
-<g data-parte="desenho_7">
-<path data-parte="Vector_14" d="M744 156.5C748.694 156.5 752.5 152.694 752.5 148C752.5 143.306 748.694 139.5 744 139.5C739.306 139.5 735.5 143.306 735.5 148C735.5 152.694 739.306 156.5 744 156.5Z" fill="#B9AEDC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#4A3426"/>
-<path data-parte="Vector_15" d="M744 142L746.6 148.5H741.4L744 142Z" fill="#E9A271" stroke-width="1.4" stroke-linejoin="round" stroke="#4A3426"/>
-<path data-parte="Vector_16" d="M744 154L741.4 148.5H746.6L744 154Z" fill="#FBF5E8" stroke-width="1.4" stroke-linejoin="round" stroke="#4A3426"/>
-</g>
-</g></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A4256" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" style="color:#3A4256"><g transform="scale(.5)" stroke="none"><path fill="#3A4256" fill-rule="evenodd" d="M41.615 1.272a4.364 4.364 0 0 1 5.13 5.111c-.756 4.04-2.061 10.457-3.717 16.412c-.827 2.976-1.75 5.867-2.748 8.3c-.977 2.385-2.096 4.512-3.384 5.8s-3.415 2.407-5.8 3.385c-2.434.997-5.325 1.92-8.3 2.748c-5.956 1.656-12.373 2.96-16.413 3.717a4.364 4.364 0 0 1-5.11-5.13c.774-4.053 2.105-10.5 3.767-16.465c.83-2.98 1.752-5.872 2.738-8.297c.965-2.371 2.066-4.487 3.327-5.749s3.378-2.362 5.75-3.327c2.424-.987 5.315-1.908 8.296-2.738c5.965-1.662 12.412-2.992 16.464-3.767M17 24a7 7 0 1 1 14 0a7 7 0 0 1-14 0" clip-rule="evenodd"/></g></svg>

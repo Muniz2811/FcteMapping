@@ -21,7 +21,7 @@ preencherGuia();
     el.textContent = frases[i++ % frases.length];
     // cada frase entra deslizando (abertura.css: .ab-texto.troca)
     el.classList.remove('troca'); void el.offsetWidth; el.classList.add('troca');
-  }, 1400);
+  }, 2000);
 }
 
 const parametros = new URLSearchParams(location.search);

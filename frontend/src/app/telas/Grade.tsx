@@ -11,8 +11,6 @@ import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
 import {CHAVE_GRADE, CHAVE_ORIGEM_GRADE, CHAVE_SEMESTRE_GRADE, DIAS, aulasDoComprovante, atualizarDoSigaa, estadoImportacaoSigaa, importarDoSigaa, type ImportacaoSigaa, juntarGrade, lerComprovante, lerGrade, gravarGrade, turmasSemHorario, type AulaGrade} from '../grade.ts';
 import {CHAVE_FLUXO} from './Fluxo.tsx';
 import {procurarSalas, type SalaIndice} from '../../shared/salas.ts';
-import {rumoPost} from '../../shared/rumo.ts';
-import {turmasDoPerfil} from '../proativo.ts';
 import {CHAVE_FALTAS, juntarFrequenciaSigaa, situacao, textoSituacao, type RegistroFaltas} from '../faltas.ts';
 import {carregarOferta} from '../salas_livres.ts';
 import {AgendaDia} from './AgendaDia.tsx';
@@ -21,36 +19,8 @@ import {deduzirCurso} from '../curso_do_documento.ts';
 /* Alertas da semana pelo RUmo (Grupo 04, #64, POST /minha-semana): feriado e recesso do calendário
    oficial, intervalo apertado entre aulas e janela para o RU. Vai só código e turma de cada
    disciplina; o RUmo não guarda nada nem manda a um LLM. */
-interface InsightSemana {tipo: string; severidade?: string; mensagem?: string; dados?: {mensagem?: string}}
-interface DiaSemana {dia: string; data_br: string; tem_aula: boolean; dia_sem_aula: boolean; mensagem_dia_sem_aula: string | null; insights: InsightSemana[];
-  calendario?: {feriado?: {nome?: string} | null; status?: string}}
-const NUM_DIA_RUMO: Record<string, number> = {'segunda-feira': 1, 'terça-feira': 2, 'quarta-feira': 3, 'quinta-feira': 4, 'sexta-feira': 5, 'sábado': 6};
-
-function useAlertasSemana(grade: AulaGrade[]): {porDia: Map<number, {data: string; textos: string[]}>; fonte: string} {
-  const [res, setRes] = useState<{porDia: Map<number, {data: string; textos: string[]}>; fonte: string}>({porDia: new Map(), fonte: ''});
-  const chave = grade.map((a) => `${a.codigo}:${a.turma}`).sort().join('|');
-  useEffect(() => {
-    const turmas = turmasDoPerfil();
-    if (!turmas.length) { setRes({porDia: new Map(), fonte: ''}); return; }
-    const controle = new AbortController();
-    rumoPost<{dias: DiaSemana[]; fonte_ru?: {titulo?: string}}>('minha-semana', {perfil: {turmas}, data: new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'})}, controle.signal)
-      .then((d) => {
-        const porDia = new Map<number, {data: string; textos: string[]}>();
-        for (const dia of d.dias || []) {
-          const n = NUM_DIA_RUMO[dia.dia];
-          if (!n) continue;
-          const textos = (dia.insights || []).map((i) => i.mensagem || i.dados?.mensagem || '').filter(Boolean).map((t) => t.replace(/\s*\[\d+\]/g, ''));
-          if (dia.dia_sem_aula && dia.mensagem_dia_sem_aula && grade.some((a) => a.dias.includes(n))) textos.unshift(dia.mensagem_dia_sem_aula);
-          if (textos.length) porDia.set(n, {data: dia.data_br, textos: [...new Set(textos)]});
-        }
-        setRes({porDia, fonte: d.fonte_ru?.titulo || ''});
-      })
-      .catch(() => { /* sem RUmo, a semana continua sem os alertas */ });
-    return () => controle.abort();
-  }, [chave]);   // eslint-disable-line react-hooks/exhaustive-deps
-  return res;
-}
-
+/* (11/12, pedido) os avisos do RUmo por dia (intervalos, dia sem aula) saíram da Sua semana: as
+   sugestões da agenda (AgendaDia.tsx) já cobrem o que importa. */
 
 function Passo({passo, titulo, subtitulo, children, rodape}: {passo: number; titulo: string; subtitulo?: React.ReactNode; children: React.ReactNode; rodape: React.ReactNode}) {
   return (
@@ -410,7 +380,6 @@ function Semana() {
   const sigaa = useAtualizarSigaa();
   const [gradeBruta, setGrade] = useGuardado<AulaGrade[]>(CHAVE_GRADE, []);
   const grade = gradeBruta || [];
-  const alertas = useAlertasSemana(grade);
   const [editando, setEditando] = useState<AulaGrade | null>(null);
   // Contador de faltas (marcadas na Ilha do Dia depois da aula): só aparece com alguma resposta.
   const [faltas] = useGuardado<RegistroFaltas>(CHAVE_FALTAS, {});
@@ -427,7 +396,7 @@ function Semana() {
       rodape={<Botao bloco onClick={irDepoisDaIntro}>{grade.length ? 'Pronto' : 'Fazer depois'}</Botao>}>
       {avisosDaLeitura.map((t) => <p key={t} className="nota-sutil">{t}</p>)}
       {/* (11/12) um dia por vez, como uma agenda, com as sugestões do guia (AgendaDia.tsx) */}
-      {grade.length > 0 && <AgendaDia grade={grade} alertas={alertas.porDia} abrirAula={(id) => setEditando(grade.find((a) => a.id === id) || null)}
+      {grade.length > 0 && <AgendaDia grade={grade} abrirAula={(id) => setEditando(grade.find((a) => a.id === id) || null)}
         faltasDe={(a) => { const f = faltasDe(a); return f ? {texto: textoSituacao(f), nivel: f.nivel} : null; }} />}
       <Botao tipo="secundario" bloco icone="acoes/aproximar" onClick={() => setEditando(novaAula())}>Adicionar aula</Botao>
       {/* Semestre novo, troca de turma ou leitura errada: dá para mandar o comprovante de novo a qualquer hora. */}

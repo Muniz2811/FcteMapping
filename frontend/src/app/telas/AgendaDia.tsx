@@ -115,7 +115,7 @@ function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; r
   return <div className={classe}>{corpo}</div>;
 }
 
-export function AgendaDia({grade, alertas, abrirAula, faltasDe}: {grade: AulaGrade[]; alertas: Map<number, {textos: string[]}>;
+export function AgendaDia({grade, abrirAula, faltasDe}: {grade: AulaGrade[];
   abrirAula: (id: string) => void; faltasDe: (a: AulaGrade) => {texto: string; nivel: string} | null}) {
   const [data, setData] = useState(primeiroDia);
   const [respostasTodas, setRespostas] = useGuardado<Respostas>(CHAVE_AGENDA, {});
@@ -205,7 +205,6 @@ export function AgendaDia({grade, alertas, abrirAula, faltasDe}: {grade: AulaGra
         })}
       </div>
 
-      {alertas.get(dia)?.textos.filter((t) => !/almo[cç]o|\bRU\b|caf[eé]|jantar/i.test(t)).map((t) => <p key={t} className="ag-alerta">{t}</p>)}
 
       {!itens ? <p className="ag-vazio">Montando o seu dia…</p>
         : !itens.length ? <p className="ag-vazio">Nada marcado neste dia.</p>

@@ -9,6 +9,8 @@ const PAGINAS: Record<string, string> = {
   '/coleta': '/coleta.html',
   '/planta': '/planta.html',
   '/ru': '/ru.html',
+  // Apresentação do Grupo 09: rota sem link em lugar nenhum (noindex).
+  '/palco-g09-7q2m': '/apresentacao.html',
 };
 
 function rotasDasPaginas(): Plugin {
@@ -72,6 +74,7 @@ export default defineConfig({
         entrar: resolve(import.meta.dirname, 'entrar.html'),
         planta: resolve(import.meta.dirname, 'planta.html'),
         ru: resolve(import.meta.dirname, 'ru.html'),
+        apresentacao: resolve(import.meta.dirname, 'apresentacao.html'),
       },
     },
   },

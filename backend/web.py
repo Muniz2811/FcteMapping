@@ -25,7 +25,9 @@ log = logging.getLogger(__name__)
 FRONTEND = Path(__file__).resolve().parents[1] / 'frontend'
 # Rota -> HTML do build (vite.config.ts, rolldownOptions.input).
 HTML = {'/': 'index.html', '/entrar': 'entrar.html', '/coleta': 'coleta.html',
-        '/planta': 'planta.html', '/ru': 'ru.html'}
+        '/planta': 'planta.html', '/ru': 'ru.html',
+        # Apresentação do Grupo 09: rota sem link em lugar nenhum (noindex no HTML).
+        '/palco-g09-7q2m': 'apresentacao.html'}
 # Páginas do app: o navegador pode guardar, mas confere com o servidor antes de usar.
 PAGINAS = frozenset({*HTML, '/manifest.webmanifest'})
 # Já comprimidos (foto, mosaico, planilha) ou binários: gzip só gastaria CPU.
@@ -116,6 +118,13 @@ def mount_frontend(app: FastAPI, settings: Settings | None = None):
     def ru():
         """Cardápio do RU da refeição da vez, desenhado num prato visto de cima."""
         return pagina('/ru')
+
+    @app.get('/palco-g09-7q2m', include_in_schema=False)
+    def apresentacao():
+        """Apresentação 3D do Grupo 09 (rota secreta, fora de qualquer link)."""
+        resposta = pagina('/palco-g09-7q2m')
+        resposta.headers['X-Robots-Tag'] = 'noindex, nofollow'
+        return resposta
 
     @app.get('/manifest.webmanifest', include_in_schema=False)
     def manifest():

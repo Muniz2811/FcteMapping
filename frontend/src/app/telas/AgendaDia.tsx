@@ -2,7 +2,7 @@
    próximo, e o dia em cartões na ordem da hora: sair de casa, aulas, o que o guia sugere nos vãos
    (café, almoço, estudo, evento, jantar) com "Aceitar" ou "Agora não", e a volta pra casa.
    A lógica fica em app/agenda.ts; aqui só os dados do dia e a tela. */
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
 import {CHAVES, ler, useGuardado} from '../armazem.ts';
 import {DIAS_LONGOS, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa} from '../navegacao.ts';
@@ -78,7 +78,10 @@ function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; r
   const sugestao = it.tipo === 'sugestao';
   const corpo = (
     <>
-      <img className="ag-ico" src={urlFigma(icone) || ico(icone)} alt="" width={28} height={28} />
+      {/* aula: o glifo (uma cor só) vira máscara e pega o azul do cartão */}
+      {v === 'aula'
+        ? <span className="ag-ico ag-ico--cor" aria-hidden="true" style={{'--ic': `url("${urlFigma(icone)}")`} as CSSProperties} />
+        : <img className="ag-ico" src={urlFigma(icone) || ico(icone)} alt="" width={28} height={28} />}
       <span className="ag-corpo">
         <span className="ag-topo">
           <span className="ag-hora">{quando}</span>

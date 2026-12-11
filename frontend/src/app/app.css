@@ -1299,6 +1299,7 @@ p.aviso-privacidade--curto { display:flex; align-items:center; justify-content:c
 :root[data-theme=dark] .ag-c--evento { --ag-cor:#c9a3ec; --ag-fundo:#2f2540; }
 :root[data-theme=dark] .ag-c--estudo { --ag-cor:#86d2a8; --ag-fundo:#1f3329; }
 .ag-ico { width:28px; height:28px; margin-top:2px; }
+.ag-ico--cor { display:block; background:var(--ag-cor); -webkit-mask:var(--ic) center/contain no-repeat; mask:var(--ic) center/contain no-repeat; }
 .ag-corpo { display:grid; gap:4px; min-width:0; }
 .ag-topo { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .ag-hora { font:700 14px/20px var(--fonte); color:var(--ag-cor, #2878c8); font-variant-numeric:tabular-nums; }

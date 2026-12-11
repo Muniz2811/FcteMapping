@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     ia_model: str = Field(default='', pattern=r'^[a-zA-Z0-9.-]*$')
     ia_timeout_seconds: int = Field(default=20, ge=3, le=120)
     rate_limit_ia: int = Field(default=20, ge=0, le=1000)
+    # Traces das IAs no MLflow do Grupo 09 (telemetria_ia.py). Vazio: desligado.
+    mlflow_tracking_uri: str = ''
+    databricks_host: str = ''
+    databricks_token: SecretStr = SecretStr('')
+    ia_mlflow_experimento: str = Field(default='coleta-ia', pattern=r'^[A-Za-z0-9/_.-]{1,120}$')
+    ia_mlflow_pasta: str = ''
     max_image_bytes: int = Field(default=10 * 1024 * 1024, ge=1, le=20 * 1024 * 1024)
     # Fotos que vão junto no envio da coleta. As demais seguem uma a uma depois.
     max_photos_per_record: int = Field(default=4, ge=1, le=10)

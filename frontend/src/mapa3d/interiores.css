@@ -21,7 +21,7 @@
 /* Marcadores presos ao mapa (navegar.ts): você está aqui, origem, destino e a prévia andando. */
 .tres-marcas { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .tres-marcas > * { position:absolute; left:0; top:0; }
-.tres-eu { width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:#2f6690; border:3px solid #fff;
+.tres-eu { width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:var(--aba-mapa, #3e79b4); border:3px solid #fff;
   box-shadow:0 0 0 6px rgb(47 102 144 / .25), 0 2px 6px rgb(0 0 0 / .3); }
 .tres-pino.origem { width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#a9c98f; border:3px solid #4a3426; }
 .tres-pino.destino { width:36px; height:36px; margin:-34px 0 0 -18px; }

@@ -1,6 +1,6 @@
 /* Confete num <canvas> que cobre a tela: estoura de um ponto e cai com gravidade. Pedacinhos
-   retangulares e bolinhas nas cores dadas; some sozinho. Com movimento reduzido, não faz nada. */
-interface Pedaco {x: number; y: number; vx: number; vy: number; giro: number; vg: number; cor: string; w: number; h: number; redondo: boolean; vida: number}
+   retangulares, bolinhas e algumas faíscas de 4 pontas (a faísca da logo Kampi) nas cores dadas; some sozinho. Com movimento reduzido, não faz nada. */
+interface Pedaco {x: number; y: number; vx: number; vy: number; giro: number; vg: number; cor: string; w: number; h: number; redondo: boolean; faisca: boolean; vida: number}
 
 export function confete(canvas: HTMLCanvasElement, origem: {x: number; y: number}, cores: string[], quantidade = 110): void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -12,7 +12,7 @@ export function confete(canvas: HTMLCanvasElement, origem: {x: number; y: number
   const pedacos: Pedaco[] = Array.from({length: quantidade}, () => {
     const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.25, vel = 7 + Math.random() * 9;
     return {x: origem.x, y: origem.y, vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel, giro: Math.random() * 6, vg: (Math.random() - 0.5) * 0.4,
-      cor: cores[Math.floor(Math.random() * cores.length)], w: 5 + Math.random() * 6, h: 3 + Math.random() * 4, redondo: Math.random() < 0.3, vida: 1};
+      cor: cores[Math.floor(Math.random() * cores.length)], w: 5 + Math.random() * 6, h: 3 + Math.random() * 4, redondo: Math.random() < 0.25, faisca: Math.random() < 0.18, vida: 1};
   });
   let ultimo = performance.now();
   const quadro = (agora: number) => {
@@ -28,7 +28,11 @@ export function confete(canvas: HTMLCanvasElement, origem: {x: number; y: number
       if (p.vida <= 0) continue;
       vivos++;
       ctx.save(); ctx.globalAlpha = Math.min(1, p.vida * 1.5); ctx.translate(p.x, p.y); ctx.rotate(p.giro); ctx.fillStyle = p.cor;
-      if (p.redondo) { ctx.beginPath(); ctx.arc(0, 0, p.h * 0.7, 0, Math.PI * 2); ctx.fill(); }
+      if (p.faisca) { // faísca de 4 pontas, um pouco maior que os outros pedaços
+        const r = p.w * 0.9, c = r * 0.22;
+        ctx.beginPath(); ctx.moveTo(0, -r); ctx.quadraticCurveTo(c, -c, r, 0); ctx.quadraticCurveTo(c, c, 0, r);
+        ctx.quadraticCurveTo(-c, c, -r, 0); ctx.quadraticCurveTo(-c, -c, 0, -r); ctx.fill();
+      } else if (p.redondo) { ctx.beginPath(); ctx.arc(0, 0, p.h * 0.7, 0, Math.PI * 2); ctx.fill(); }
       else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.giro * 1.7)) + 1);
       ctx.restore();
     }

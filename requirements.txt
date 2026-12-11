@@ -16,3 +16,5 @@ shapely>=2.0,<3
 # Importação do SIGAA com login (backend/sigaa): HTML das telas e o PDF do histórico.
 beautifulsoup4>=4.13,<5
 pypdf>=6,<8
+# Traces das IAs no MLflow do Grupo 09 (backend/telemetria_ia.py). Sem MLFLOW_TRACKING_URI fica desligado.
+mlflow-tracing>=3.17,<4

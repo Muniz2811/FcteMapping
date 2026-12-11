@@ -175,6 +175,11 @@ html:root .as-painel .as-carregando {
   background-size:250% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
   animation:milton-entra .35s var(--mola, cubic-bezier(.3,1.35,.5,1)) both, milton-brilho-texto 1.8s linear infinite;
 }
+/* faísca da IA (11/12): o mesmo amarelo da logo Kampi */
+.as-carregando-linha { display:flex; align-items:center; gap:8px; min-width:0; }
+.as-faisca { width:16px; height:16px; flex:none; fill:#fdc53a; stroke:#fdc53a; stroke-width:1.5; stroke-linejoin:round; animation:as-faisca 1.6s ease-in-out infinite; }
+@keyframes as-faisca { 0%, 100% { transform:scale(1) rotate(0); } 50% { transform:scale(.7) rotate(25deg); } }
+@media (prefers-reduced-motion: reduce) { .as-faisca { animation:none; } }
 .as-carregando-barra { position:relative; display:block; height:4px; border-radius:4px; overflow:hidden;
   background:color-mix(in srgb, var(--ch-acao, #8a5a3b) 12%, transparent); }
 .as-carregando-barra i { position:absolute; top:0; bottom:0; left:-40%; width:40%; border-radius:4px; background:var(--ch-acao, #8a5a3b);

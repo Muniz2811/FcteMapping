@@ -2,7 +2,7 @@
    seção 03 do Figma. Duas partes:
    - meia folha (#inicio-extra, dentro do trilho que mede a altura recolhida): a aula que vem
      (selo amarelo hoje, lilás quando é amanhã ou outro dia), a dica da faísca com a fonte, o
-     botão principal e dois ladrilhos (RU e o próximo evento, ou o ônibus de volta à noite);
+     botão principal (os ladrilhos de RU e evento saíram em 11/12; os do semestre ficam na folha puxada);
    - folha puxada (#inicio-mais, abaixo do trilho): sua semana, no seu caminho, pergunte ao guia
      e seu semestre (faltas e o pet).
    Tudo vem de dado que o app já tem: grade no aparelho, RUmo (proativo), cardápio da DRU, eventos
@@ -12,14 +12,11 @@ import {useEffect, useState} from 'react';
 import {CHAVES, ler, useGuardado} from '../armazem.ts';
 import {CHAVE_GRADE, DIAS, DIAS_LONGOS, proximaAula, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
-import {chegadaNoCampus, comoVem, horaDeSair, horaDeVolta, lerCasa, linkMaps, modoDe} from '../casa.ts';
-import {pratoQueCurte} from '../gostos.ts';
+import {chegadaNoCampus, comoVem, horaDeSair, lerCasa, modoDe} from '../casa.ts';
 import {salasVazias} from '../ilha/lugares.ts';
-import {cardapioAgora} from '../../shared/cardapio.ts';
 import {minutosAPe} from '../../campus/navegacao_chat.ts';
 import type {Alvo} from '../../campus/rotas.ts';
 import {cartaoProativo, fonteCurta, semCitacoes} from '../proativo.ts';
-import {listarEventos} from '../conta.ts';
 import {carregarObstaculos, type Obstaculo} from '../../campus/obstaculos.ts';
 import {carregarOferta} from '../salas_livres.ts';
 import {CHAVE_FALTAS, situacao, type RegistroFaltas} from '../faltas.ts';
@@ -28,7 +25,6 @@ import {CHAVE_MISSOES} from '../missoes_uso.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
 import {urlFigma} from '../../ui/figma-urls.ts';
-import type {PerfilRu} from './Ru.tsx';
 
 const ZONA = 'America/Sao_Paulo';
 const diaLocal = (d: Date) => d.toLocaleDateString('sv-SE', {timeZone: ZONA});
@@ -50,8 +46,6 @@ interface Heroi {
 }
 interface Dica {texto: string; fonte: string}
 interface Ladrilho {id: string; icone: string; titulo: string; sub: string; fazer: () => void}
-
-interface Ru {data: string; refeicao: {nome: string; inicio: string; fim: string}; situacao?: {estado: string}; cardapio?: {itens?: {nome: string; categoria?: string; tags?: string[]}[]}}
 
 function posicao(): Promise<Alvo | null> {
   if (!ler<boolean | null>(CHAVES.localizacao, null) || !navigator.geolocation) return Promise.resolve(null);
@@ -119,58 +113,6 @@ async function montarDica(heroiTipoAula: boolean): Promise<Dica | null> {
   const texto = c.tipo === 'aula' && heroiTipoAula ? semCitacoes(c.mensagem) : `${c.titulo.replace(/[.!]$/, '')}.`;
   const fonte = fonteCurta(c);
   return {texto, fonte: `${fonte ? `${fonte} · ` : ''}RUmo`};
-}
-
-async function montarLadrilhos(grade: AulaGrade[], agora: Date): Promise<Ladrilho[]> {
-  const m = agora.getHours() * 60 + agora.getMinutes();
-  const hoje = diaLocal(agora);
-  const out: Ladrilho[] = [];
-  const [ru, evs] = await Promise.all([cardapioAgora<Ru>().catch(() => null), listarEventos().catch(() => [])]);
-  const amanha = diaLocal(new Date(agora.getTime() + 864e5));
-  // a próxima refeição servida: hoje, amanhã ou até 3 dias (sexta à noite mostra a de segunda)
-  if (ru && ru.data >= hoje && ru.data <= diaLocal(new Date(agora.getTime() + 3 * 864e5))) {
-    const aberto = ru.situacao?.estado === 'aberto';
-    const perfil = ler<PerfilRu | null>(CHAVES.ru, null);
-    const itens = ru.cardapio?.itens || [];
-    // o que a pessoa curte e pode comer vem primeiro (entrevista do RU: dieta, alergias e gostos)
-    const curte = pratoQueCurte(itens, perfil);
-    const vegano = itens.some((i) => (i.tags || []).includes('vegano'));
-    const vegetariano = itens.some((i) => i.categoria === 'vegetariano');
-    const principal = itens.find((i) => i.categoria === 'principal')?.nome;
-    const sub = curte ? `Tem ${curte.nome.charAt(0).toLowerCase()}${curte.nome.slice(1)}`
-      : aberto ? `Até ${ru.refeicao.fim}`
-        : perfil?.dieta === 'vegano' && vegano ? 'Tem opção vegana'
-          : perfil && perfil.dieta !== 'tudo' && vegetariano ? 'Tem opção vegetariana'
-            : principal || `${ru.refeicao.nome} às ${ru.refeicao.inicio}`;
-    const titulo = aberto ? `${ru.refeicao.nome}${curte ? ` · ${ru.refeicao.fim.replace(/^0/, '')}` : ''}`
-      : ru.data === hoje ? `RU · ${ru.refeicao.inicio.replace(/^0/, '')}`
-        : `${ru.refeicao.nome.replace(" da manhã", "")} · ${ru.data === amanha ? 'amanhã' : DIAS[new Date(`${ru.data}T12:00`).getDay()].toLowerCase()}`;
-    out.push({id: 'ru', icone: 'badges/ru', titulo, sub, fazer: () => irPara('ru')});
-  }
-  // depois da última aula do dia, à noite: o ônibus de volta; senão, o próximo evento
-  const aindaTemAula = grade.some((a) => a.dias.includes(agora.getDay()) && minDoDia(a.fim) > m);
-  const prox = evs.filter((e) => new Date(e.fim || e.inicio) > agora && new Date(e.inicio).getTime() - agora.getTime() < 7 * 864e5)
-    .sort((x, y) => x.inicio.localeCompare(y.inicio))[0];
-  // a volta pra casa aparece 90 min antes do fim da última aula do dia (é quando a pessoa vai
-  // embora, pela grade) e fica até 3 h depois; sem casa contada, à noite depois da última aula
-  const casa = lerCasa();
-  const volta = casa ? horaDeVolta(grade, agora.getDay()) : null;
-  const pertoDaVolta = volta !== null ? m >= volta - 90 && m < volta + 180 : m >= 17 * 60 && !aindaTemAula;
-  if (pertoDaVolta) {
-    out.push(casa
-      ? {id: 'casa', icone: modoDe(casa).icone, titulo: 'Voltar pra casa', fazer: () => window.open(linkMaps(casa, true), '_blank', 'noopener'),
-        sub: volta !== null && volta > m ? `Sai ${hora(volta)}, chega ${hora((volta + casa.minutos + 5) % 1440)}` : `${modoDe(casa).rotulo} · ${casa.minutos} min`}
-      : {id: 'casa', icone: 'glifos/onibus', titulo: 'Voltar pra casa', sub: 'Diga onde mora', fazer: () => irPara('perfil/casa')});
-  } else if (prox) {
-    const ini = new Date(prox.inicio);
-    const dia = diaLocal(ini) === hoje ? 'hoje' : ini.toLocaleDateString('pt-BR', {timeZone: ZONA, weekday: 'short'}).replace('.', '');
-    const semHora = 'sigaa' in prox && prox.sigaa?.semHora;
-    const h = ini.toLocaleTimeString('pt-BR', {timeZone: ZONA, hour: '2-digit', minute: '2-digit'}).replace(':00', 'h').replace(/^0/, '');
-    const origem = 'sigaa' in prox && prox.sigaa ? 'SIGAA' : '';
-    out.push({id: 'evento', icone: 'badges/evento', titulo: `${prox.titulo.split(/[\s:–-]/)[0]} · ${dia}`,
-      sub: [prox.local?.split(',')[0], semHora ? '' : h, origem].filter(Boolean).join(' · '), fazer: () => irPara(`eventos/${prox.id}`)});
-  }
-  return out;
 }
 
 /* ---------------------------------------------------------------- folha puxada */
@@ -271,19 +213,18 @@ export function FolhaInicial({aoMudar, aoTer}: {aoMudar?: () => void; aoTer?: (t
   const minuto = Math.floor(agora.getTime() / 60000);
   const [heroi, setHeroi] = useState<Heroi | null>(null);
   const [dica, setDica] = useState<Dica | null>(null);
-  const [ladrilhos, setLadrilhos] = useState<Ladrilho[]>([]);
   useEffect(() => {
     let vivo = true;
     // espera o mapa montar (as rotas a pé vêm dele) antes da primeira conta
     const t = setTimeout(() => void (async () => {
       const h = await montarHeroi(grade, new Date()).catch(() => null);
-      const [d, l] = await Promise.all([montarDica(Boolean(h && !h.heroi.noite)), montarLadrilhos(grade, new Date())]);
+      const d = await montarDica(Boolean(h && !h.heroi.noite));
       if (!vivo) return;
-      setHeroi(h?.heroi ?? null); setDica(d || h?.dicaRota || null); setLadrilhos(l);
+      setHeroi(h?.heroi ?? null); setDica(d || h?.dicaRota || null);
     })(), 600);
     return () => { vivo = false; clearTimeout(t); };
   }, [grade, minuto]);
-  useEffect(() => { aoTer?.(Boolean(heroi)); aoMudar?.(); }, [heroi, dica, ladrilhos.length]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { aoTer?.(Boolean(heroi)); aoMudar?.(); }, [heroi, dica]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!heroi) return null;
   return (
     <section className="fi" aria-label="Seu dia">
@@ -293,8 +234,8 @@ export function FolhaInicial({aoMudar, aoTer}: {aoMudar?: () => void; aoTer?: (t
           {heroi.sair && <p className="fi-sair"><img src={ico(heroi.sair.icone)} alt="" width={16} height={16} />{heroi.sair.texto}</p>}</div>
       </div>
       {dica && <DicaFaisca dica={dica} />}
+      {/* (11/12, pedido) sem os ladrilhos de RU e evento aqui: a meia folha fica só com a aula */}
       <button type="button" className="fi-botao" onClick={heroi.botao.fazer}>{heroi.botao.rotulo}</button>
-      <Ladrilhos lista={ladrilhos} />
     </section>
   );
 }

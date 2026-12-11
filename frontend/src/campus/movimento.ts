@@ -122,6 +122,31 @@ export function movimentoDaSala(dados: TurmasSigaa, predio: string, sala: string
   return {agora, proxima};
 }
 
+/** (11/12) Grade da semana de uma sala: para cada dia (1 = segunda … 6 = sábado), as aulas em
+    ordem de horário. Mapa vazio: a sala não tem turma no SIGAA. */
+export function gradeDaSala(dados: TurmasSigaa, predio: string, sala: string): Map<number, AulaAgora[]> {
+  const nesta = (s: string) => { const l = lugarDaSala(s); return l?.predio === predio && l.sala === sala; };
+  const grade = new Map<number, AulaAgora[]>();
+  for (const t of dados.turmas) {
+    for (const [dia, ini, fim] of t.encontros) {
+      const salas = salasNoDia(t, dia);
+      const aqui = salas.filter(nesta);
+      if (!aqui.length) continue;
+      const lista = grade.get(dia) || [];
+      lista.push({turma: t, ini, fim, salas: aqui, outras: salas.filter((x) => !aqui.includes(x))});
+      grade.set(dia, lista);
+    }
+  }
+  for (const l of grade.values()) l.sort((a, b) => a.ini - b.ini);
+  return grade;
+}
+
+/** Alunos na sala em cada hora (7h…22h) de um dia da grade. */
+export const alunosPorHora = (aulas: AulaAgora[]) =>
+  Array.from({length: HORA_FIM - HORA_INI}, (_, i) => { const m = (HORA_INI + i) * 60 + 20; return aulas.filter((a) => a.ini <= m && a.fim > m).reduce((n, a) => n + a.turma.ocupadas, 0); });
+
+export const noSemestre = noPeriodo;
+
 /** "SERGIO ANTONIO ANDRADE DE FREITAS" -> "Sergio Freitas". */
 export function nomeCurto(nome: string): string {
   const p = nome.toLowerCase().split(/\s+/).filter(Boolean).map((x) => x.charAt(0).toUpperCase() + x.slice(1));

@@ -650,7 +650,8 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
    embaixo ("Como chegar" cheio, as outras claras); a fala do Milton; a prévia da rota já
    desenhada no mapa; e as características em linhas com ícone (navegar.ts, fichaDeLugar).
    (08/12) A ficha de sala usa o mesmo desenho (data-tipo=sala). */
-#v-detalhe:not([data-tipo=predio]) :is(#d-lugar, #d-lugar-nota) { display:none !important; }
+#v-detalhe:not([data-tipo=predio]):not([data-tipo=sala]) #d-lugar, #v-detalhe:not([data-tipo=predio]) #d-lugar-nota { display:none !important; }
+#v-detalhe #d-lugar[hidden] { display:none; }
 .cp-destino-acoes #d-rota .ic-rota { display:none; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]):not([hidden]) { display:flex; flex-direction:row; flex-wrap:wrap; align-items:flex-start; column-gap:8px; row-gap:12px; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > * { flex:0 0 100%; min-width:0; }
@@ -683,6 +684,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-entrar { animation:none; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota :is(.rotulo, svg) { color:#fff !important; font:700 15px/1 var(--fonte); }
 :root[data-theme=dark] #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota :is(.rotulo, svg) { color:#1b1e27 !important; }
+#v-detalhe :is(#d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) > svg { box-sizing:content-box; width:20px !important; height:20px !important; padding:0 !important; background:none !important; box-shadow:none !important; border-radius:0 !important; color:var(--cor-texto-primario); }
 #v-detalhe .ic-app { box-sizing:content-box; width:20px !important; height:20px !important; padding:0 !important; background:none !important; box-shadow:none !important; border-radius:0 !important; }
 #v-detalhe .ic-mascara { background:currentColor !important; }
 .ic-mascara { display:inline-block; background:currentColor; -webkit-mask:var(--ic) center/contain no-repeat; mask:var(--ic) center/contain no-repeat; }
@@ -914,3 +916,34 @@ html:root :is(.cp-search-milton, .caixa-milton .milton) :is(img, svg) { width:10
 .lugar-aula-rot { font:700 11px/14px var(--fonte); letter-spacing:.06em; text-transform:uppercase; color:var(--cor-texto-secundario); }
 .lugar-aulas strong { font:600 14px/18px var(--fonte); }
 .lugar-aulas small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
+
+/* ---------- (11/12) ficha da sala: movimento e aulas na semana (campus/aula_na_sala.ts) ---------- */
+.lugar-mov { gap:8px; padding:14px 16px; }
+.lugar-mov-cab strong { font:500 16px/22px var(--fonte-titulo); }
+.lugar-mov-cab small { font:500 13px/18px var(--fonte); margin-left:auto; }
+.lugar-mov-txt { font:400 14px/20px var(--fonte); }
+.lugar-mov-horas { font:600 12px/16px var(--fonte); }
+.lugar-mov-barras i.vazio { opacity:.45; }
+.lugar-mov-aulas li strong { font:600 14px/20px var(--fonte); }
+.lugar-mov-aulas li small, .lugar-mov-aulas li.mais { font:400 13px/18px var(--fonte); }
+.sala-semana { display:grid; gap:12px; margin-top:12px; }
+.sala-semana-tit { margin:0; font:500 17px/22px var(--fonte-titulo); color:var(--cor-texto-primario); }
+.sala-dias { display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; }
+.sala-dia { display:grid; justify-items:center; gap:2px; padding:8px 0; border:0; border-radius:14px; background:var(--cor-fundo-sutil);
+  color:var(--cor-texto-primario); font:600 13px/18px var(--fonte); cursor:pointer; }
+.sala-dia b { font:500 16px/20px var(--fonte-titulo); }
+.sala-dia--livre { background:transparent; color:var(--cor-texto-secundario); box-shadow:inset 0 0 0 1px var(--cor-borda-suave); }
+.sala-dia--hoje { box-shadow:inset 0 0 0 2px #2878c8; }
+.sala-dia[aria-selected=true] { background:#2878c8; color:#fff; box-shadow:none; }
+:root[data-theme=dark] .sala-dia[aria-selected=true] { background:#8fc1f2; color:#1b1e27; }
+.sala-dia:focus-visible { outline:none; box-shadow:var(--foco); }
+.sala-aulas { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.sala-aula { display:grid; gap:2px; padding:12px 14px; border-radius:16px; background:#e8f1fb; }
+:root[data-theme=dark] .sala-aula { background:#1f2c3d; }
+.sala-aula--agora { box-shadow:inset 0 0 0 2px #2878c8; }
+.sala-aula-hora { font:700 14px/20px var(--fonte); color:#2878c8; font-variant-numeric:tabular-nums; }
+:root[data-theme=dark] .sala-aula-hora { color:#8fc1f2; }
+.sala-aula strong { font:500 16px/21px var(--fonte-titulo); color:var(--cor-texto-primario); }
+.sala-aula small { font:400 14px/20px var(--fonte); color:var(--cor-texto-secundario); }
+.sala-aulas-vazio { padding:12px 0; font:500 14px/20px var(--fonte); color:var(--cor-texto-secundario); }
+.sala-fonte { margin:0; font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }

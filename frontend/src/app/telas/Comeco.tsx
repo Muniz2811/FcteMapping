@@ -253,7 +253,6 @@ export function Comeco() {
               </button>
             ))}
           </div>
-          <p className="esc-nota">Os outros campi chegam em breve</p>
           <div className="esc-rodape"><Botao bloco disabled={!campus} onClick={carregar}>Avançar</Botao></div>
         </>
       )}

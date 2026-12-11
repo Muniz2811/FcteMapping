@@ -206,7 +206,6 @@ export function Comeco() {
           <h1 className="esc-titulo">Onde você está?</h1>
           <p className="esc-legenda">Pra achar a universidade e o campus mais perto de você.</p>
           <div className="esc-ilustra esc-ilustra--mapa" aria-hidden="true"><MapaDesenhado /><span className="ab-radar"><i /><i /><i /><b /></span></div>
-          <p className="nota-sutil aviso-privacidade aviso-privacidade--curto" role="note"><Icone nome="sistema/privacidade" tamanho={18} />Fica só no seu celular. Dá pra desligar no Perfil.</p>
           <div className="esc-rodape">
             <Botao bloco onClick={usarLocalizacao} disabled={pedindo}>{pedindo ? 'Esperando o celular…' : 'Usar minha localização'}</Botao>
             <Botao tipo="texto" onClick={seguir}>Escolher na mão</Botao>

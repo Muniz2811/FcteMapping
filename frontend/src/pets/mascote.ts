@@ -129,11 +129,11 @@ function prepararRetrato(id: PetId): Promise<void> {
   return p;
 }
 
-/* (12/12) Ícone do pet de capelo (src/ui/figma/pets): onde o guia aparece pequeno, como ícone
-   (busca, cabeçalhos, avatar da conversa, listas), entra o ícone no lugar do bicho animado. O
-   personagem animado continua nos tamanhos grandes (pacotinho, conversa vazia, rota no mapa). */
+/* (12/12) Ícone da IA: onde o guia aparece pequeno, como ícone (busca, cabeçalhos, avatar da
+   conversa, listas), entra o capelo da logo da Kampi (src/ui/figma/destaques/ia.svg), o mesmo para
+   todos os pets. O bicho animado continua nos tamanhos grandes (pacotinho, conversa vazia, rota). */
 export const ICONE_PET_MAX = 48;
-export const urlIconePet = (id: PetId = petDoGuia()): string => urlFigma(`pets/${id}`);
+export const urlIconePet = (_id?: PetId): string => urlFigma('destaques/ia');
 export function iconePet(tamanho: number, id: PetId = petDoGuia()): string {
   return `<img class="pet-icone" data-pet="${id}" src="${urlIconePet(id)}" width="${tamanho}" height="${tamanho}" alt="" aria-hidden="true" draggable="false">`;
 }

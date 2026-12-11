@@ -7,6 +7,7 @@ import {CHAVES, gravar, ler} from './armazem.ts';
 import {lerGrade} from './grade.ts';
 import {rumoPost, type CartaoProativo} from '../shared/rumo.ts';
 import type {PerfilRu} from './telas/Ru.tsx';
+import {MODO_DEMO} from './demo.ts';
 
 const CHAVE_DISPENSADOS = 'fcte-proativo-dispensados';
 const ZONA = 'America/Sao_Paulo';
@@ -44,9 +45,19 @@ export async function cartaoProativo(): Promise<CartaoProativo | null> {
       perfil: turmas.length || curso ? {...(curso ? {curso: curso.nome} : {}), ...(turmas.length ? {turmas} : {})} : null,
       dispensados: dispensados(),
     });
-    return r.cartao || null;
-  } catch { return null; }
+    return r.cartao || (MODO_DEMO ? CARTAO_DEMO : null);
+  } catch { return MODO_DEMO ? CARTAO_DEMO : null; }
 }
+
+/* (11/12) Demonstração: o cartão do RUmo depende da hora e da rede (no celular às vezes não vem).
+   Na demonstração sempre há um, o mesmo do fluxograma de exemplo que o RUmo devolve. */
+const CARTAO_DEMO: CartaoProativo = {
+  tipo: 'fluxo', chave_dispensa: 'demo-fluxo', dispensavel: false, prioridade: 'media',
+  titulo: 'Passando neste semestre, você destrava 5 disciplinas',
+  mensagem: 'Passando neste semestre, você destrava 5 disciplinas.',
+  acao_sugerida: {rotulo: 'Ver o fluxo', rota: '/fluxo'},
+  fontes: [{titulo: 'Fluxograma de exemplo de Engenharia de Software'}],
+};
 
 /** Para onde leva a ação do cartão, nas telas deste app. */
 export function telaDaAcao(rota?: string): string {

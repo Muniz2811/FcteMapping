@@ -947,3 +947,19 @@ html:root :is(.cp-search-milton, .caixa-milton .milton) :is(img, svg) { width:10
 .sala-aula small { font:400 14px/20px var(--fonte); color:var(--cor-texto-secundario); }
 .sala-aulas-vazio { padding:12px 0; font:500 14px/20px var(--fonte); color:var(--cor-texto-secundario); }
 .sala-fonte { margin:0; font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
+
+/* (11/12, pedido) proporção entre o topo e a folha: a folha ficou com letras maiores, então a busca
+   e o tempo sobem junto (busca 58 px e texto 17 px; tempo 54 px, 17/13 px; botões do mapa 48 px). */
+.cp-search, .caixa-milton { height:58px; min-height:58px; padding:7px 7px 7px 12px; gap:12px; border-radius:22px; }
+.cp-search-milton, .caixa-milton .milton { width:38px !important; height:38px !important; }
+.cp-search input, .caixa-milton input { font:400 17px/24px var(--fonte); }
+.cp-search .cp-search-mic, .caixa-milton .redondo { width:44px !important; height:44px !important; }
+.cp-search .cp-search-mic svg, .caixa-milton .redondo :is(svg, img) { width:22px; height:22px; }
+.hoje-cartao { height:54px; min-height:54px; border-radius:27px; }
+.hoje-cartao .inicio-dia { padding:0 16px 0 10px; gap:8px; border-radius:27px; }
+.inicio-dia-ico, .inicio-dia-ico svg, .inicio-dia-ico img { width:30px; height:30px; }
+.inicio-dia-txt strong { font:700 17px/21px var(--fonte); }
+.inicio-dia-txt small { font-size:13px; line-height:16px; }
+/* botões do mapa à direita no mesmo passo da busca (48 px, ícone 24) */
+#mapa-app .cp-ferr, .cp-ferramentas .cp-ferr, #bussola, #perspectiva, #localizar { width:48px; height:48px; }
+:is(#bussola, #perspectiva, #localizar, #interiores) svg { width:24px; height:24px; }

@@ -1,7 +1,7 @@
 /* (11/12) Começo da introdução, antes do mapa (rota boas-vindas/campus; o mapa 3D não carrega
    aqui, campus/main.ts). Ordem: abertura (logo animada e "Começar"), baixar o app, do seu jeito
    (tema e acessibilidade), entrar com o Google, onde você está, universidade e campus. Escolhido o
-   campus, a página recarrega no pacotinho (escolher o pet, ainda sem mapa); depois o mapa daquele
+   campus, segue (sem recarregar) pro pacotinho (escolher o pet, ainda sem mapa); depois o mapa daquele
    campus carrega e segue "quem é você" (Abertura.tsx), já com o pet escolhido em cima. O passo atual fica na sessão para
    a volta do Google cair no mesmo lugar. */
 import {useEffect, useState, type CSSProperties} from 'react';
@@ -10,6 +10,8 @@ import {MODO_LEVE, altoContraste, definirAltoContraste, definirModoLeve, definir
 import {Botao} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
 import {CHAVES, gravar} from '../armazem.ts';
+import {irPara} from '../navegacao.ts';
+import {Pacotinho} from './preguica.ts';
 import {contaDisponivel, entrarComGoogle, useConta} from '../conta.ts';
 import {comoInstalar, ehIos, instalado, instalarPeloNavegador, usePodeInstalar, LOJA_APPLE, LOJA_PLAY} from '../instalar.ts';
 
@@ -145,11 +147,18 @@ export function Comeco() {
     );
   };
 
+  // o pacotinho (próxima tela) já vai baixando enquanto a pessoa escolhe universidade e campus
+  useEffect(() => { if (passo === 'uni' || passo === 'campus') Pacotinho.preCarregar(); }, [passo]);
+
   const carregar = () => {
     gravar(CHAVES.campus, `${uni}/${campus}`);
     try { sessionStorage.removeItem(CHAVE_PASSO); } catch { /* ok */ }
-    // recarrega no pacotinho (sem mapa); o mapa do campus escolhido só carrega depois do pet
-    location.replace('/?tela=pacotinho');
+    // (11/12) segue pro pacotinho sem recarregar, com a mesma transição das outras telas; o mapa
+    // do campus escolhido só carrega depois do pet. A logo de abertura volta ao estado de
+    // carregando (adesivos perto da logo) para cobrir o mapa carregando em "quem é você".
+    const ab = document.getElementById('abertura');
+    ab?.classList.remove('ab--pronta', 'saindo');
+    irPara('pacotinho', {substituir: true});
   };
 
   if (passo === 'inicio') {
@@ -214,7 +223,7 @@ export function Comeco() {
       {passo === 'campus' && (
         <>
           <h1 className="esc-titulo">Seu campus</h1>
-          <p className="esc-legenda">O mapa 3D dele carrega logo em seguida.</p>
+          <p className="esc-legenda">Onde você passa a maior parte do tempo.</p>
           <div className="esc-grade" role="radiogroup" aria-label={`Campi da ${universidade.nome}`}>
             {universidade.campi.map((c, i) => (
               <button key={c.id} type="button" role="radio" aria-checked={campus === c.id} disabled={!c.pronto}

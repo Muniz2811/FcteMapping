@@ -122,7 +122,7 @@ html:root .as-painel .as-erro { border-radius:24px 24px 24px 10px; }
 html:root .as-painel .as-acoes { gap:8px; margin-top:12px; }
 html:root .as-painel :is(.as-acoes, .as-localizacao) .u-btn {
   min-height:40px; padding:0 16px; border:0; border-radius:999px; background:var(--ch-sutil); color:var(--ch-texto);
-  font:600 14px/20px var(--fonte-titulo, inherit); box-shadow:none;
+  font:700 14px/20px var(--fonte); box-shadow:none;
 }
 html:root .as-painel :is(.as-acoes, .as-localizacao) .u-btn--principal { background:var(--ch-acao); color:var(--ch-acao-texto); }
 html:root .as-painel :is(.as-acoes, .as-localizacao) .u-btn:hover { filter:brightness(.96); }
@@ -252,7 +252,7 @@ html:root .as-painel .as-ver-mais { color:var(--ch-acao); text-decoration:none; 
 
 /* botões como .botao: primário na cor da aba, secundário no fundo sutil */
 html:root .as-painel :is(.as-acoes, .as-localizacao) .u-btn {
-  min-height:44px; padding:0 20px; border:0; border-radius:var(--raio-pill); font:600 14px/20px var(--fonte-titulo);
+  min-height:44px; padding:0 20px; border:0; border-radius:var(--raio-pill); font:700 14px/20px var(--fonte);
   background:var(--ch-sutil); color:var(--ch-texto);
 }
 html:root .as-painel :is(.as-acoes, .as-localizacao) .u-btn--principal,

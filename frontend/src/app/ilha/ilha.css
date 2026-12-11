@@ -47,7 +47,7 @@ body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; tran
 .ilha-txt small { font-size:12px; line-height:16px; color:var(--cor-texto-secundario); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ilha-chip {
   flex:none; display:inline-flex; align-items:center; gap:4px; height:34px; padding:0 10px; border-radius:20px;
-  background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:600 12px/1 var(--fonte-titulo); text-decoration:none;
+  background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:700 12px/1 var(--fonte); text-decoration:none;
 }
 
 .ilha-anel { flex:none; width:38px; height:38px; rotate:-90deg; }
@@ -66,7 +66,7 @@ body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; tran
 .ilha-pergunta span { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ilha-pergunta button, .ilha-presenca button {
   height:30px; padding:0 12px; border-radius:16px; border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-superficie);
-  color:var(--cor-texto-primario); font:600 12px/1 var(--fonte-titulo); cursor:pointer;
+  color:var(--cor-texto-primario); font:700 12px/1 var(--fonte); cursor:pointer;
 }
 .ilha-presenca button[aria-pressed=true] { background:var(--fase); border-color:var(--fase); color:var(--cor-fundo-superficie); }
 @keyframes ilha-desce { from { opacity:0; translate:0 -6px; } }
@@ -137,7 +137,7 @@ body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; tran
 .ilha-acoes { display:flex; gap:8px; padding:10px 12px 12px; border-top:1px solid var(--cor-borda-suave); }
 .ilha-btn {
   flex:1; height:42px; border-radius:20px; border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-superficie);
-  color:var(--cor-texto-primario); font:600 12px/1 var(--fonte-titulo); cursor:pointer;
+  color:var(--cor-texto-primario); font:700 12px/1 var(--fonte); cursor:pointer;
 }
 .ilha-btn--principal { flex:1.6; background:var(--cor-texto-primario); border-color:var(--cor-texto-primario); color:var(--cor-fundo-superficie); }
 

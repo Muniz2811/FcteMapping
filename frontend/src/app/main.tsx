@@ -22,6 +22,7 @@ import {ehAvaliarAgora} from './telas/AvaliarAgora.tsx';
 import {Ilha} from './ilha/Ilha.tsx';
 import {MODO_DEMO, desligarDemo, ligarDemo} from './demo.ts';
 import {Carregando} from '../ui/Carregando.tsx';
+import {Pacotinho} from './telas/preguica.ts';
 
 type Tela = ComponentType<{tela: string}>;
 const carregar = <K extends string>(f: () => Promise<Record<K, Tela>>, nome: K) => lazy(() => f().then((m) => ({default: m[nome]})));
@@ -36,7 +37,6 @@ const Avaliacoes = carregar(() => import('./telas/Avaliacoes.tsx'), 'Avaliacoes'
 const Disciplina = carregar(() => import('./telas/Disciplina.tsx'), 'Disciplina');
 const Sala = carregar(() => import('./telas/Sala.tsx'), 'Sala');
 const AvaliarAgora = carregar(() => import('./telas/AvaliarAgora.tsx'), 'AvaliarAgora');
-const Pacotinho = carregar(() => import('./telas/Pacotinho.tsx'), 'Pacotinho');
 const Fluxo = carregar(() => import('./telas/Fluxo.tsx'), 'Fluxo');
 
 function telaDe(tela: string): Tela | null {

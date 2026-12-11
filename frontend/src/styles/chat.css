@@ -569,5 +569,5 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
 .as-bilhete-faixa--buraco { background:repeating-linear-gradient(-45deg, var(--acao-eventos) 0 2px, transparent 2px 5px); opacity:.6; }
 .as-bilhete-acao {
   flex:none; height:36px; padding:0 12px; border-radius:16px; border:0; background:var(--tinta, #2b2118); color:var(--superficie, #fff);
-  font:700 12px/36px var(--fonte-titulo); text-decoration:none; cursor:pointer;
+  font:700 12px/36px var(--fonte); text-decoration:none; cursor:pointer;
 }

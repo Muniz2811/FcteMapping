@@ -10,7 +10,9 @@
 .pacotinho-cab p { margin:0; color:var(--cor-texto-secundario); font:400 15px/22px var(--fonte); }
 .pacotinho--cartas .pacotinho-cab { animation:pac-sobe .45s var(--mola) both; }
 
-.pacotinho-palco { flex:1; width:100%; display:grid; place-items:center; position:relative; z-index:1; }
+/* (11/12) coluna limitada à tela (minmax 0): sem isso a fileira de cartas crescia até a largura
+   das cinco juntas, não rolava e as cartas sobravam pra fora da tela */
+.pacotinho-palco { flex:1; width:100%; display:grid; grid-template-columns:minmax(0, 1fr); place-items:center; position:relative; z-index:1; }
 .pacotinho-palco > * { grid-area:1 / 1; }
 
 /* ------------------------------------------------------------ o pacote (2.5D)
@@ -201,3 +203,25 @@
   .pacotinho .pacote { width:min(30vh, 280px); }
   .carta { width:clamp(196px, 15vw, 228px); }
 }
+
+/* (11/12) Fileira de cartas: arrastar com o mouse, setas nas laterais (só onde há mouse) e
+   pontinhos embaixo mostrando qual pet está no meio e que tem mais pro lado. */
+.cartas-area { position:relative; width:100%; min-width:0; }
+.cartas { cursor:grab; user-select:none; -webkit-user-select:none; }
+.cartas img, .cartas svg { -webkit-user-drag:none; }
+.cartas--puxando { cursor:grabbing; scroll-snap-type:none; scroll-behavior:auto; }
+.cartas--puxando .carta { pointer-events:none; }
+.cartas-pontos { display:flex; justify-content:center; gap:7px; margin-top:-14px; animation:pac-pontos-entra .4s var(--mola) both; }
+.cartas-pontos button { width:8px; height:8px; padding:0; border:0; border-radius:99px; cursor:pointer;
+  background:color-mix(in srgb, var(--cor-texto-secundario) 30%, transparent); transition:width .3s var(--curva), background .3s; }
+.cartas-pontos button.agora { width:22px; background:var(--aba-mapa); }
+.cartas-seta { position:absolute; top:calc(50% - 26px); z-index:2; display:none; place-items:center; width:44px; height:44px; padding:0;
+  border:0; border-radius:50%; cursor:pointer; color:var(--cor-texto-primario); background:var(--cor-fundo-superficie);
+  box-shadow:0 6px 18px -6px rgb(0 0 0 / .35); transition:opacity .2s, scale .15s; }
+.cartas-seta svg { width:22px; height:22px; }
+.cartas-seta:active { scale:.92; }
+.cartas-seta:disabled { opacity:0; pointer-events:none; }
+.cartas-seta--esq { left:10px; } .cartas-seta--dir { right:10px; }
+@media (hover:hover) and (pointer:fine) { .cartas-seta { display:grid; } }
+@keyframes pac-pontos-entra { from { opacity:0; translate:0 6px; } }
+@media (prefers-reduced-motion: reduce) { .cartas-pontos { animation:none; } }

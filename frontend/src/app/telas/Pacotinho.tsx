@@ -141,6 +141,61 @@ export function Pacotinho({tela}: {tela: string}) {
   const papel = useRef<HTMLCanvasElement>(null);
   const centro = useRef({x: 0, y: 0});
   const arraste = useRef<{x0: number; largura: number; moveu: boolean} | null>(null);
+  // (11/12) Fileira de cartas: com o mouse dá pra arrastar pro lado (no toque a rolagem já é
+  // nativa); arrastar não conta como toque na carta. Pontinhos e setas mostram que tem mais pets.
+  const [atual, setAtual] = useState(0);
+  const puxando = useRef<{x: number; inicio: number; moveu: boolean} | null>(null);
+  const [puxandoAgora, setPuxandoAgora] = useState(false);
+  const irParaCarta = (i: number) => {
+    const ul = lista.current, li = ul?.children[Math.max(0, Math.min(PETS.length - 1, i))] as HTMLElement | undefined;
+    if (!ul || !li) return;
+    ul.scrollTo({left: li.offsetLeft + li.offsetWidth / 2 - ul.clientWidth / 2, behavior: reduzido() ? 'auto' : 'smooth'});
+  };
+  const aoRolar = () => {
+    const ul = lista.current; if (!ul) return;
+    const meio = ul.scrollLeft + ul.clientWidth / 2;
+    let melhor = 0, dist = Infinity;
+    Array.from(ul.children).forEach((li, i) => {
+      const el = li as HTMLElement, d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - meio);
+      if (d < dist) { dist = d; melhor = i; }
+    });
+    setAtual(melhor);
+  };
+  const comecarPuxar = (e: EventoPonteiro<HTMLUListElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !lista.current) return;
+    puxando.current = {x: e.clientX, inicio: lista.current.scrollLeft, moveu: false};
+  };
+  const puxar = (e: EventoPonteiro<HTMLUListElement>) => {
+    const p = puxando.current, ul = lista.current; if (!p || !ul) return;
+    const dx = e.clientX - p.x;
+    if (!p.moveu && Math.abs(dx) < 6) return;
+    // a classe entra na hora (sem esperar o React): com o encaixe ligado a rolagem voltaria pro lugar
+    if (!p.moveu) { p.moveu = true; ul.classList.add('cartas--puxando'); setPuxandoAgora(true); ul.setPointerCapture(e.pointerId); }
+    ul.scrollLeft = p.inicio - dx;
+  };
+  const soltar = () => {
+    const p = puxando.current; if (!p) return;
+    // guarda o "moveu" até o clique que vem logo depois do soltar (ele não deve escolher a carta)
+    setTimeout(() => { puxando.current = null; }, 0);
+    if (!p.moveu) return;
+    const ul = lista.current;
+    if (ul) { const i = atualDe(ul); ul.classList.remove('cartas--puxando'); irParaCarta(i); }
+    setPuxandoAgora(false);
+  };
+  const atualDe = (ul: HTMLUListElement) => {
+    const meio = ul.scrollLeft + ul.clientWidth / 2;
+    let melhor = 0, dist = Infinity;
+    Array.from(ul.children).forEach((li, i) => { const el = li as HTMLElement, d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - meio); if (d < dist) { dist = d; melhor = i; } });
+    return melhor;
+  };
+  // um "empurrãozinho" quando as cartas assentam: a fileira anda um pouco e volta, mostrando que rola
+  useEffect(() => {
+    if (fase !== 'cartas' || voando || reduzido()) return;
+    const ul = lista.current; if (!ul || ul.scrollWidth <= ul.clientWidth + 4) return;
+    const ida = setTimeout(() => ul.scrollBy({left: 70, behavior: 'smooth'}), 250);
+    const volta = setTimeout(() => ul.scrollBy({left: -70, behavior: 'smooth'}), 750);
+    return () => { clearTimeout(ida); clearTimeout(volta); };
+  }, [fase, voando]);
 
   // Baixa os bichos enquanto a pessoa olha o pacote fechado.
   useEffect(() => { void carregarPlayer(); for (const p of PETS) void carregarPet(p.id); }, []);
@@ -270,7 +325,11 @@ export function Pacotinho({tela}: {tela: string}) {
         )}
 
         {fase === 'cartas' && (
-          <ul ref={lista} className={`cartas ${voando ? 'cartas--voando' : ''}`} aria-label="Pets do pacotinho">
+          <div className="cartas-area">
+          <ul ref={lista} className={`cartas ${voando ? 'cartas--voando' : ''} ${puxandoAgora ? 'cartas--puxando' : ''}`} aria-label="Pets do pacotinho"
+            onScroll={aoRolar} onPointerDown={comecarPuxar} onPointerMove={puxar} onPointerUp={soltar} onPointerCancel={soltar}
+            onClickCapture={(e) => { if (puxando.current?.moveu) { e.preventDefault(); e.stopPropagation(); } }}
+            onDragStart={(e) => e.preventDefault()}>
             {PETS.map((p, i) => (
               <li key={p.id} style={{'--i': i, '--fundo': p.carta.fundo, '--fundo2': p.carta.fundo2, '--tinta': p.carta.tinta} as CSSProperties}>
                 <button type="button" className="carta" aria-pressed={escolha === p.id} aria-label={`${p.nome}, ${p.especie}. ${p.frase}`}
@@ -295,6 +354,18 @@ export function Pacotinho({tela}: {tela: string}) {
               </li>
             ))}
           </ul>
+          {!voando && <>
+            <button type="button" className="cartas-seta cartas-seta--esq" aria-label="Pet anterior" disabled={atual === 0} onClick={() => irParaCarta(atual - 1)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5 8 12l7 7" /></svg>
+            </button>
+            <button type="button" className="cartas-seta cartas-seta--dir" aria-label="Próximo pet" disabled={atual === PETS.length - 1} onClick={() => irParaCarta(atual + 1)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
+            </button>
+            <div className="cartas-pontos" aria-hidden="true">
+              {PETS.map((p, i) => <button key={p.id} type="button" tabIndex={-1} className={i === atual ? 'agora' : ''} onClick={() => irParaCarta(i)} />)}
+            </div>
+          </>}
+          </div>
         )}
 
         {fase === 'escolhido' && escolhido && (

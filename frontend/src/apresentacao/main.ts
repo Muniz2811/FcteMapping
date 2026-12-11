@@ -7,7 +7,7 @@ import '../ui/milton.css';
 import '../styles/apresentacao.css';
 import * as THREE from 'three';
 import {Palco, rotulo} from './palco.ts';
-import {cenaArquitetura, cenaCampus, cenaDemo, cenaMonitoramento, cenaProblema, cenaProducao, cenaResultados, tomada, type Estacao} from './cenas.ts';
+import {cenaArquitetura, cenaCampus, cenaDemo, cenaIA, cenaMonitoramento, cenaProblema, cenaProducao, cenaResultados, cenaRumo, tomada, type Estacao} from './cenas.ts';
 import {CAPITULOS, ROTEIRO, type Passo} from './roteiro.ts';
 import {criarTour} from './tour.ts';
 import {montarPet} from '../pets/mascote.ts';
@@ -18,17 +18,19 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySele
 const palco = new Palco($('#palco'));
 // Estações num anel em volta do campus: a névoa esconde as vizinhas.
 const RAIO = 230;
-const centroDe = (k: number) => k === 0 ? new THREE.Vector3() : new THREE.Vector3(Math.sin((k - 1) / 6 * Math.PI * 2 + .5) * RAIO, 0, Math.cos((k - 1) / 6 * Math.PI * 2 + .5) * RAIO);
+const centroDe = (k: number) => k === 0 ? new THREE.Vector3() : new THREE.Vector3(Math.sin((k - 1) / 8 * Math.PI * 2 + .5) * RAIO, 0, Math.cos((k - 1) / 8 * Math.PI * 2 + .5) * RAIO);
 
 const campus = await cenaCampus(palco);
 const estacoes: Estacao[] = [
   campus,
   cenaProblema(palco, centroDe(1)),
-  cenaArquitetura(palco, centroDe(2)),
-  cenaDemo(palco, centroDe(3)),
-  cenaProducao(palco, centroDe(4)),
-  cenaMonitoramento(palco, centroDe(5)),
-  cenaResultados(palco, centroDe(6)),
+  cenaIA(palco, centroDe(2)),
+  cenaArquitetura(palco, centroDe(3)),
+  cenaDemo(palco, centroDe(4)),
+  cenaProducao(palco, centroDe(5)),
+  cenaMonitoramento(palco, centroDe(6)),
+  cenaResultados(palco, centroDe(7)),
+  cenaRumo(palco, centroDe(8)),
 ];
 
 // Mascotes passeando pelo campus da capa.
@@ -71,12 +73,15 @@ function falar(t?: string) {
   falaTimer = window.setTimeout(() => fala.classList.remove('visivel'), 5200);
 }
 
-const SELOS = {comum: 'Comum aos dois grupos', g09: 'Grupo 09 · FCTE Campus', g04: 'Grupo 04 · RUmo'} as const;
+const ADESIVO: Record<number, string> = {1: 'estrela-azul', 2: 'faisca-amarela', 3: 'respingo-azul', 4: 'risquinhos-amarelos', 5: 'estrela-laranja', 6: 'faisca-roxa', 7: 'combo-coracao'};
+const SELOS = {comum: 'Comum aos dois grupos', g09: 'Grupo 09 · RAG do campus', g04: 'Grupo 04 · RUmo'} as const;
 const cartao = $('.ap-cartao'), capa = $('.ap-capa'), demoEl = $('.demo'), flash = $('.ap-flash');
 const legenda = $('.demo-legenda p'), legendaN = $('.demo-n'), legendaBarra = $('.demo-barra i');
 const tour = criarTour(demoEl, (texto, i, total) => {
   legenda.classList.remove('entra'); void legenda.offsetWidth; legenda.classList.add('entra');
   legenda.textContent = texto;
+  // Faísca (símbolo da IA na marca) quando o passo do tour mostra IA.
+  $('.demo-faisca').classList.toggle('ligada', /\b(IA|RAG|Gemini|Milton|RUmo|roteador)\b/.test(texto));
   legendaN.textContent = i ? `${i} / ${total}` : '';
   legendaBarra.style.width = `${(i / total) * 100}%`;
 });
@@ -104,7 +109,8 @@ function mostrar(i: number, imediato = false) {
   // Com o cartão à esquerda, o centro óptico vai para a direita (o 3D não fica atrás do texto).
   palco.desvio = p.capa || p.demo ? 0 : .13;
   campus.subir(1);
-  raioFoco = p.capa ? 90 : p.cap === 4 && p.modo === 1 ? 44 : p.cena === 2 && p.modo === 0 ? 34 : 30;
+  // Cada estação só mostra a área do passo; o raio só evita etiquetas de longe.
+  raioFoco = p.capa ? 90 : p.cena === 3 ? 80 : 50;
   const dist = antes ? estacoes[antes.cena].centro.distanceTo(est.centro) : 0;
   palco.irPara(tomada(est.centro, p.pos, p.alvo, p.fov), imediato ? .01 : dist > 1 ? 2.8 : 1.5);
 
@@ -114,12 +120,14 @@ function mostrar(i: number, imediato = false) {
 
   // Troca de capítulo: título grande passando pela tela.
   if (!imediato && p.cap !== antes?.cap && p.cap >= 1 && p.cap <= 6) {
-    flash.innerHTML = `<span>${p.cap}</span><b>${CAPITULOS[p.cap - 1]}</b>`;
+    flash.innerHTML = `<img src="/assets/marca/adesivos/${ADESIVO[p.cap]}.png" alt=""><span>${p.cap}</span><b>${CAPITULOS[p.cap - 1]}</b>`;
     flash.classList.remove('passa'); void flash.offsetWidth; flash.classList.add('passa');
   }
 
   capa.classList.toggle('visivel', Boolean(p.capa));
-  capa.querySelector('h1')!.textContent = p.titulo;
+  const h1 = capa.querySelector('h1')!;
+  if (p.titulo === 'Kampi') h1.innerHTML = '<img src="/assets/marca/kampi-horizontal-cor.svg" alt="Kampi">'; else h1.textContent = p.titulo;
+  h1.classList.toggle('logo', p.titulo === 'Kampi');
   capa.querySelector('.ap-capa-sub')!.textContent = p.corpo || '';
   capa.classList.toggle('fim', p.cap === 7);
 
@@ -133,6 +141,11 @@ function mostrar(i: number, imediato = false) {
     cartao.querySelector('.ap-corpo')!.innerHTML = p.corpo || '';
     cartao.classList.toggle('visivel', !p.capa);
     cartao.classList.toggle('lateral', Boolean(p.demo));
+    // Um adesivo da marca por tela (docs/marca): faísca no que é IA, estrela no Grupo 09, faísca roxa no Grupo 04.
+    const adesivo = cartao.querySelector('.ap-cartao-adesivo') as HTMLImageElement;
+    const nome = ADESIVO[p.cap] || '';
+    adesivo.hidden = !nome;
+    if (nome) { adesivo.src = `/assets/marca/adesivos/${nome}.png`; adesivo.classList.remove('cola'); void adesivo.offsetWidth; adesivo.classList.add('cola'); }
   }, imediato ? 0 : 520);
 
   nav.querySelectorAll('button').forEach((b) => b.classList.toggle('ativo', Number(b.dataset.cap) === p.cap));

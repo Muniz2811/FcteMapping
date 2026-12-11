@@ -8,7 +8,7 @@ export const COR = {
   fundo: 0xf4ebd9, superficie: 0xfbf6ec, sutil: 0xefe4cf, borda: 0xe6dac3, tinta: 0x3b3a36,
   ipe: 0xf3d27a, ipeS: 0xd9ae4e, rosa: 0xeda9a6, salvia: 0xa9c98f, salviaS: 0x7fa567,
   lilas: 0xb9aedc, lilasS: 0x9487bf, ceu: 0x9ccbe3, ceuS: 0x73a8c6, terracota: 0xe9a271, terracotaS: 0xc97c4c,
-  mapa: 0x2f6690, ru: 0xc0603a, eventos: 0x2b8ca3, milton: 0x8a5a3b, perfil: 0x6e4a86, inativo: 0xcbbfa8,
+  mapa: 0x3e79b4, ru: 0xec7e45, eventos: 0x5aa8c5, milton: 0xa7734a, perfil: 0xa368b4, kampi: 0x4279b2, faisca: 0xfdc53a, inativo: 0xcbbfa8,
 };
 
 export interface Tomada {pos: [number, number, number]; alvo: [number, number, number]; fov?: number}
@@ -177,4 +177,47 @@ export function fluxo(de: THREE.Vector3, para: THREE.Vector3, cor: number, {altu
 /** Aproxima um número de um alvo a cada quadro (animações suaves sem biblioteca). */
 export function seguir(atual: number, alvo: number, dt: number, rapidez = 4) {
   return atual + (alvo - atual) * Math.min(1, dt * rapidez);
+}
+
+/* ---------- marca Kampi em 3D (docs/marca) ---------- */
+
+import {SVGLoader} from 'three/examples/jsm/loaders/SVGLoader.js';
+
+/** Faísca de 4 pontas, o símbolo da IA na marca Kampi, extrudada e com bisel macio. */
+export function faisca3d(cor: number = COR.faisca, tamanho = 2): THREE.Mesh {
+  const s = new THREE.Shape(), r = tamanho, c = tamanho * .16;
+  s.moveTo(0, r);
+  s.quadraticCurveTo(c, c, r, 0);
+  s.quadraticCurveTo(c, -c, 0, -r);
+  s.quadraticCurveTo(-c, -c, -r, 0);
+  s.quadraticCurveTo(-c, c, 0, r);
+  const g = new THREE.ExtrudeGeometry(s, {depth: tamanho * .22, bevelEnabled: true, bevelThickness: tamanho * .12, bevelSize: tamanho * .1, bevelSegments: 4, curveSegments: 16});
+  g.center();
+  const m = new THREE.Mesh(g, material(cor, {emissive: cor, emissiveIntensity: .25, roughness: .5}));
+  m.castShadow = true;
+  return m;
+}
+
+/** Símbolo Kampi (capelo azul, faísca e risquinhos amarelos) extrudado a partir do SVG oficial. */
+export async function simboloKampi(largura = 24): Promise<THREE.Group> {
+  const dados = await new SVGLoader().loadAsync('/assets/marca/kampi-simbolo-cor.svg');
+  const g = new THREE.Group();
+  for (const caminho of dados.paths) {
+    const cor = new THREE.Color(caminho.userData?.style?.fill || '#4279B2');
+    const amarelo = cor.getHex() !== 0x4279b2;
+    for (const forma of SVGLoader.createShapes(caminho)) {
+      const geo = new THREE.ExtrudeGeometry(forma, {depth: amarelo ? 70 : 110, bevelEnabled: true, bevelThickness: 18, bevelSize: 12, bevelSegments: 3, curveSegments: 24});
+      const m = new THREE.Mesh(geo, material(cor.getHex(), {roughness: .45, emissive: cor.getHex(), emissiveIntensity: amarelo ? .3 : .08}));
+      m.castShadow = true;
+      if (amarelo) m.position.z = 30;
+      g.add(m);
+    }
+  }
+  // SVG tem y para baixo: vira, centraliza e escala para a largura pedida.
+  g.scale.set(1, -1, 1);
+  const caixa = new THREE.Box3().setFromObject(g), centro = caixa.getCenter(new THREE.Vector3()), tam = caixa.getSize(new THREE.Vector3());
+  g.children.forEach((m) => m.position.sub(new THREE.Vector3(centro.x, -centro.y, 0)));
+  const k = largura / tam.x;
+  const raiz = new THREE.Group(); raiz.add(g); g.scale.multiplyScalar(k); g.scale.z = k;
+  return raiz;
 }

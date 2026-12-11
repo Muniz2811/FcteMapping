@@ -8,9 +8,11 @@ export const ADESIVOS = document.querySelector('#abertura .ab-adesivos')?.outerH
 export function Carregando({texto = 'Carregando…'}: {texto?: string}) {
   return (
     <div className="ab ab--tela" role="status" aria-live="polite" aria-busy="true">
-      {ADESIVOS ? <span dangerouslySetInnerHTML={{__html: ADESIVOS}} /> : null}
+      {/* display:contents: o invólucro não pode virar item da grade do .ab (place-items:center);
+          senão a grade ganha uma segunda linha e a logo desce para a metade de baixo */}
+      {ADESIVOS ? <span style={{display: 'contents'}} dangerouslySetInnerHTML={{__html: ADESIVOS}} /> : null}
       <div className="ab-centro">
-        {LOGO ? <span dangerouslySetInnerHTML={{__html: LOGO}} /> : null}
+        {LOGO ? <span style={{display: 'contents'}} dangerouslySetInnerHTML={{__html: LOGO}} /> : null}
         <p className="ab-texto">{texto}</p>
       </div>
     </div>

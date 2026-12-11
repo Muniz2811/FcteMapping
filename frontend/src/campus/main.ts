@@ -1,5 +1,5 @@
 import '../styles/tokens.css';
-import '../styles/abertura.css';
+// abertura.css vai embutido no index.html (vite.config.ts, aberturaNaHora): a logo aparece antes de tudo.
 import '../styles/campus.css';
 import '../styles/clima.css';
 import '../styles/chat.css';

@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {defineConfig, type Plugin} from 'vite';
 import react from '@vitejs/plugin-react';
@@ -26,12 +27,40 @@ function rotasDasPaginas(): Plugin {
   };
 }
 
+
+/* A abertura (logo Kampi animada) aparece na hora, inclusive no primeiro acesso sem cache:
+   1) o CSS dela vai embutido no <head> do index.html (antes dependia do bundle de JS/CSS);
+   2) as folhas de estilo do app (campus.css tem ~230 kB) saem do <head> e entram logo depois
+      da abertura no <body>: assim só bloqueiam o que vem depois dela, e a logo pinta antes.
+   Os módulos (deferidos) continuam esperando essas folhas carregarem antes de rodar. */
+function aberturaNaHora(): Plugin {
+  const MARCA = '<!-- /abertura';
+  return {
+    name: 'abertura-na-hora',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        if (!html.includes(MARCA)) return html;
+        const css = readFileSync(resolve(import.meta.dirname, 'src/styles/abertura.css'), 'utf8')
+          .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, ' ');
+        // Sem os tokens ainda: cores do tema escuro direto (o tema.js já pôs data-theme).
+        const escuro = ':root[data-theme=dark] .ab{background:#1b1e27;color:#f3eee4;--ab-azul:#8fc1f2}:root[data-theme=dark] .ab-texto{color:#b7b2a8}';
+        const folhas: string[] = [];
+        let saida = html.replace(/\s*<link rel="stylesheet"[^>]*>/g, (tag) => { folhas.push(tag.trim()); return ''; });
+        saida = saida.replace('</head>', `  <style id="abertura-css">${css}${escuro}</style>\n</head>`);
+        return saida.replace(MARCA, `${folhas.join('\n  ')}\n  ${MARCA}`);
+      },
+    },
+  };
+}
+
 const BACKEND = process.env.BACKEND_URL || 'http://127.0.0.1:8000';
 
 export default defineConfig({
   plugins: [
     react(),
     rotasDasPaginas(),
+    aberturaNaHora(),
     // Só injeta a lista de arquivos do build no service worker (src/sw.ts); o resto é nosso.
     VitePWA({
       strategies: 'injectManifest',

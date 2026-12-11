@@ -15,6 +15,7 @@ import {rumoPost} from '../../shared/rumo.ts';
 import {turmasDoPerfil} from '../proativo.ts';
 import {CHAVE_FALTAS, juntarFrequenciaSigaa, situacao, textoSituacao, type RegistroFaltas} from '../faltas.ts';
 import {carregarOferta} from '../salas_livres.ts';
+import {AgendaDia} from './AgendaDia.tsx';
 import {deduzirCurso} from '../curso_do_documento.ts';
 
 /* Alertas da semana pelo RUmo (Grupo 04, #64, POST /minha-semana): feriado e recesso do calendário
@@ -421,29 +422,13 @@ function Semana() {
     return s.faltas || s.presencas ? s : null;
   };
   const salvar = (a: AulaGrade) => { setGrade(grade.some((x) => x.id === a.id) ? grade.map((x) => (x.id === a.id ? a : x)) : [...grade, a]); setEditando(null); };
-  const porDia = [1, 2, 3, 4, 5, 6].map((d) => ({d, aulas: grade.filter((a) => a.dias.includes(d)).sort((x, y) => x.inicio.localeCompare(y.inicio))})).filter((x) => x.aulas.length);
   return (
-    <Passo passo={2} titulo="Sua semana" subtitulo={grade.length ? 'Toque numa aula para corrigir.' : 'Adicione as disciplinas do semestre. Leva um minuto.'}
+    <Passo passo={2} titulo="Sua semana" subtitulo={grade.length ? 'Passe os dias nas setas. Toque numa aula para corrigir.' : 'Adicione as disciplinas do semestre. Leva um minuto.'}
       rodape={<Botao bloco onClick={irDepoisDaIntro}>{grade.length ? 'Pronto' : 'Fazer depois'}</Botao>}>
       {avisosDaLeitura.map((t) => <p key={t} className="nota-sutil">{t}</p>)}
-      {porDia.map(({d, aulas}) => (
-        <section key={d} className="dia-grade">
-          <h2 className="rotulo-secao">{DIAS[d]}</h2>
-          {alertas.porDia.get(d)?.textos.map((t) => <p key={t} className="nota-sutil alerta-semana">{t}</p>)}
-          <ul className="lista-aulas">
-            {aulas.map((a) => (
-              <li key={a.id + d}>
-                <button type="button" className="aula-linha aula-linha--botao" onClick={() => setEditando(a)}>
-                  <span className="hora-badge">{a.inicio}</span>
-                  <span className="linha-texto"><strong>{a.nome}</strong><small>{a.local || 'Sala não informada'}</small>
-                    {faltasDe(a) ? <small className={`faltas-linha faltas-linha--${faltasDe(a)!.nivel}`}>{textoSituacao(faltasDe(a)!)}</small> : null}</span>
-                  <Icone nome="acoes/editar" tamanho={18} className="item-seta" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {/* (11/12) um dia por vez, como uma agenda, com as sugestões do guia (AgendaDia.tsx) */}
+      {grade.length > 0 && <AgendaDia grade={grade} alertas={alertas.porDia} abrirAula={(id) => setEditando(grade.find((a) => a.id === id) || null)}
+        faltasDe={(a) => { const f = faltasDe(a); return f ? {texto: textoSituacao(f), nivel: f.nivel} : null; }} />}
       <Botao tipo="secundario" bloco icone="acoes/aproximar" onClick={() => setEditando(novaAula())}>Adicionar aula</Botao>
       {/* Semestre novo, troca de turma ou leitura errada: dá para mandar o comprovante de novo a qualquer hora. */}
       {sigaa.conectado && <Botao tipo="secundario" bloco icone="sistema/grade" disabled={sigaa.carregando} onClick={() => { void sigaa.atualizar(); }}>

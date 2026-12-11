@@ -244,21 +244,6 @@ body.navegando .cp-fabs { bottom:calc(112px + env(safe-area-inset-bottom, 0px));
 /* navegando, o aviso sai de baixo da faixa da instrução */
 body.navegando .cp-toast { top:calc(104px + env(safe-area-inset-top, 0px)) !important; bottom:auto !important; }
 
-/* ---------------------------------------------------------------- sugestão do Milton no mapa */
-.sugestao-mapa {
-  position:fixed; z-index:8; left:12px; right:12px; top:calc(76px + env(safe-area-inset-top, 0px)); max-width:420px;
-  display:grid; gap:10px; padding:14px; border-radius:24px;
-  background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-flutuante);
-  animation:tela-entra .3s var(--curva);
-}
-.sugestao-mapa-cab { display:flex; gap:10px; align-items:flex-start; }
-.sugestao-mapa-cab > span { display:grid; gap:2px; }
-.sugestao-mapa-cab strong { font:600 15px/22px var(--fonte-titulo); }
-.sugestao-mapa-cab small:not(.t-rotulo) { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
-.sugestao-mapa .botao { min-height:36px; padding:8px 14px; font-size:14px; }
-.sugestao-mapa .link-acao { justify-self:start; font-size:12px; color:var(--p-terracota-sombra); }
-:root[data-theme=dark] .sugestao-mapa .link-acao { color:var(--p-ipe-luz); }
-body.folha-aberta .sugestao-mapa { display:none; }
 
 /* abertura (splash): estilo todo em styles/abertura.css (11/12, logo Kampi animada) */
 
@@ -282,7 +267,6 @@ body.folha-aberta .sugestao-mapa { display:none; }
   .app-tela:is([data-tela="avaliar/aula"], [data-tela^="avaliar/aula/"], [data-tela^="avaliar/lugar/"], [data-tela="avaliar/almoco"], [data-tela^="avaliar/evento/"]) { border:0; box-shadow:none; background:transparent; }
   body.app-tela-aberta .cp-top, body.app-tela-aberta #painel { visibility:hidden; }
   body.app-tela-aberta .cp-fabs { visibility:visible; }
-  .sugestao-mapa { left:428px; top:12px; }
   .nav-faixa { left:428px; right:auto; width:420px; margin:0; }
   .nav-rodape { left:12px; right:auto; width:400px; bottom:12px; border-radius:24px; }
   .nav-falar { left:428px; bottom:12px; }
@@ -839,3 +823,84 @@ html:root :is(.cp-search-milton, .caixa-milton .milton) :is(img, svg) { width:10
   background:color-mix(in srgb, var(--aba-mapa) 20%, var(--cor-fundo-superficie));
   box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--aba-mapa) 35%, transparent);
 }
+
+/* (11/12) Movimento do prédio na ficha (navegar.ts, mostrarMovimento): nível com bolinha de cor,
+   uma frase com a fonte do dado e, para salas de aula, as barras do dia com a hora atual em destaque. */
+.lugar-mov { display:grid; gap:6px; padding:12px 14px; margin-bottom:10px; border-radius:16px; background:var(--cor-fundo-sutil); }
+.lugar-mov-cab { display:flex; align-items:center; gap:8px; }
+.lugar-mov-cab strong { font:500 15px/20px var(--fonte-titulo); color:var(--cor-texto-primario); }
+.lugar-mov-cab small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
+.lugar-mov-ponto { width:10px; height:10px; border-radius:50%; background:var(--mov-cor); box-shadow:0 0 0 4px color-mix(in srgb, var(--mov-cor) 22%, transparent); }
+.lugar-mov--calmo { --mov-cor:#5f9a3f; } .lugar-mov--moderado { --mov-cor:#d9ae4e; } .lugar-mov--cheio { --mov-cor:#d9663a; }
+.lugar-mov-txt { margin:0; font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
+.lugar-mov-barras { display:flex; align-items:flex-end; gap:3px; height:44px; margin-top:4px; }
+.lugar-mov-barras i { flex:1; border-radius:4px 4px 2px 2px; background:color-mix(in srgb, var(--aba-mapa) 28%, var(--cor-fundo-superficie)); }
+.lugar-mov-barras i.agora { background:var(--mov-cor); }
+.lugar-mov-horas { display:flex; justify-content:space-between; font:600 11px/14px var(--fonte); color:var(--cor-texto-secundario); }
+
+/* ---------- (11/12) folha inicial do protótipo (prototipos/folha-mapa.html; FolhaInicial.tsx) ----------
+   Mesmos números do protótipo: selo 76×60 r14, dica r14 com faísca 24, botão 44 em pílula,
+   ladrilhos r16 em duas colunas, semana em cinco dias, chips de 32. */
+/* (11/12, pedido) blocos de conteúdo com espaço: a meia folha, depois cada seção da folha puxada
+   num bloco próprio, com título, separado por uma linha. Letra mínima: a do app (12/13 px). */
+.fi, .fi-mais, .fi-secao { display:grid; gap:12px; }
+.fi { gap:14px; }
+.fi-mais { gap:0; margin-top:12px; }
+/* a folha tem 1 px de borda: o conteúdo volta 1 px para bater os 16 px do protótipo */
+.fi, .fi-mais { margin-inline:-1px; }
+.fi-mais:empty { display:none; }
+.fi-secao { gap:12px; padding:20px 0; border-top:1px solid var(--cor-borda-suave); }
+.fi-secao:last-child { padding-bottom:8px; }
+.fi-secao > .fi-rotulo { font:500 17px/22px var(--fonte-titulo); letter-spacing:0; text-transform:none; color:var(--cor-texto-primario); }
+.fi p { margin:0; }
+.fi-rotulo { font:700 12px/16px var(--fonte); letter-spacing:.06em; text-transform:uppercase; color:var(--cor-texto-secundario); margin:0; }
+.fi-titulo { font:500 17px/22px var(--fonte-titulo); color:var(--cor-texto-primario); }
+.fi-sub { font:400 14px/20px var(--fonte); color:var(--cor-texto-secundario); }
+.fi-heroi { display:flex; gap:14px; align-items:center; }
+.fi-heroi > div:last-child { display:grid; gap:2px; }
+.fi-heroi > div:last-child { min-width:0; }
+.fi-selo { flex:none; width:76px; height:60px; border-radius:14px; background:var(--p-ipe-luz); color:#4a3426; display:grid; place-content:center; text-align:center; }
+.fi-selo b { font:500 17px/20px var(--fonte-titulo); }
+.fi-selo span { font:600 13px/16px var(--fonte); }
+.fi-selo--noite { background:color-mix(in srgb, var(--p-lilas-luz) 70%, var(--cor-fundo-superficie)); color:#3a2f5c; }
+.fi-dica { display:flex; gap:12px; align-items:flex-start; padding:12px 14px; border-radius:16px; background:var(--cor-fundo-sutil);
+  font:500 14px/20px var(--fonte); color:var(--cor-texto-primario); }
+.fi-dica img { width:24px; height:24px; flex:none; }
+.fi-fonte { display:block; margin-top:6px; font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
+.fi-dica--alerta { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); }
+.fi-dica--alerta .fi-fonte { color:inherit; opacity:.8; }
+.fi-botao { min-height:48px; font-size:15px !important; border:0; border-radius:999px; background:#2878c8; color:#fff; font:500 14px/1 var(--fonte-titulo); cursor:pointer; }
+:root[data-theme=dark] .fi-botao { background:#8fc1f2; color:#1b1e27; }
+.fi-ladrilhos { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.fi-ladrilho { display:flex; gap:10px; align-items:center; padding:12px; border-radius:16px; border:1px solid var(--cor-borda-suave);
+  background:var(--cor-fundo-superficie); min-width:0; text-align:left; color:var(--cor-texto-primario); font:inherit; cursor:pointer; }
+.fi-ladrilho img { width:24px; height:24px; flex:none; }
+.fi-ladrilho:only-child { grid-column:1 / -1; }
+.fi-ladrilho > span { min-width:0; }
+.fi-ladrilho strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font:500 15px/19px var(--fonte-titulo); overflow:hidden; }
+.fi-ladrilho small { display:block; margin-top:2px; font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fi-semana { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; }
+.fi-dia { border:0; border-radius:12px; padding:6px 0; text-align:center; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario);
+  font:600 13px/18px var(--fonte); cursor:pointer; padding:8px 0; }
+.fi-dia b { display:block; font:500 17px/22px var(--fonte-titulo); }
+.fi-dia--hoje { background:#2878c8; color:#fff; }
+.fi-dia--cheio { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); }
+.fi-chips { display:flex; gap:8px; flex-wrap:wrap; }
+.fi-chip { display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 14px 0 10px; border-radius:999px; border:1px solid var(--cor-borda-suave);
+  background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); font:600 14px/1 var(--fonte); white-space:nowrap; cursor:pointer; }
+.fi-chip img { width:20px; height:20px; }
+.fi-botao:focus-visible, .fi-ladrilho:focus-visible, .fi-dia:focus-visible, .fi-chip:focus-visible { outline:none; box-shadow:var(--foco); }
+/* hora de sair de casa (Perfil > Como você chega) */
+.fi-sair { display:flex; align-items:center; gap:6px; margin-top:4px !important; font:700 14px/20px var(--fonte); color:var(--cor-texto-primario); }
+.fi-sair img { width:16px; height:16px; flex:none; }
+/* (11/12) turmas de agora no prédio e aulas da sala (SIGAA) */
+.lugar-mov-aulas, .lugar-aulas { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:6px; }
+.lugar-mov-aulas li { display:grid; grid-template-columns:1fr auto; column-gap:8px; align-items:center; }
+.lugar-mov-aulas li strong { font:600 13px/17px var(--fonte); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lugar-mov-aulas li small { grid-column:1; font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
+.lugar-mov-aulas li b { grid-column:2; grid-row:1 / 3; font:500 15px var(--fonte-titulo); min-width:36px; text-align:right; }
+.lugar-mov-aulas li.mais { font:400 12px var(--fonte); color:var(--cor-texto-secundario); }
+.lugar-aulas li { display:grid; gap:1px; }
+.lugar-aula-rot { font:700 11px/14px var(--fonte); letter-spacing:.06em; text-transform:uppercase; color:var(--cor-texto-secundario); }
+.lugar-aulas strong { font:600 14px/18px var(--fonte); }
+.lugar-aulas small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }

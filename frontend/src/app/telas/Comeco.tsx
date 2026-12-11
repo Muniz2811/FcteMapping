@@ -11,6 +11,7 @@ import {Botao} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
 import {CHAVES, gravar} from '../armazem.ts';
 import {irPara} from '../navegacao.ts';
+import {trocarTemaDe} from '../tema-transicao.ts';
 import {Pacotinho} from './preguica.ts';
 import {contaDisponivel, entrarComGoogle, useConta} from '../conta.ts';
 import {comoInstalar, ehIos, instalado, instalarPeloNavegador, usePodeInstalar, LOJA_APPLE, LOJA_PLAY} from '../instalar.ts';
@@ -19,10 +20,10 @@ import {comoInstalar, ehIos, instalado, instalarPeloNavegador, usePodeInstalar, 
    Coordenadas aproximadas do centro de cada campus, só para achar o mais perto. */
 export const UNIVERSIDADES = [
   {id: 'unb', nome: 'UnB', completo: 'Universidade de Brasília', campi: [
-    {id: 'gama', nome: 'Campus Gama', sigla: 'FCTE', pronto: true, lat: -15.9897, lon: -48.0446},
-    {id: 'darcy', nome: 'Campus Darcy Ribeiro', sigla: '', pronto: false, lat: -15.7631, lon: -47.8706},
-    {id: 'ceilandia', nome: 'Campus Ceilândia', sigla: 'FCE', pronto: false, lat: -15.8446, lon: -48.1006},
-    {id: 'planaltina', nome: 'Campus Planaltina', sigla: 'FUP', pronto: false, lat: -15.6006, lon: -47.6567},
+    {id: 'gama', nome: 'Campus Gama', sigla: 'FCTE', extenso: 'Faculdade de Ciências e Tecnologias em Engenharia', pronto: true, lat: -15.9897, lon: -48.0446},
+    {id: 'darcy', nome: 'Campus Darcy Ribeiro', sigla: '', extenso: 'Asa Norte, campus principal', pronto: false, lat: -15.7631, lon: -47.8706},
+    {id: 'ceilandia', nome: 'Campus Ceilândia', sigla: 'FCE', extenso: 'Faculdade de Ceilândia', pronto: false, lat: -15.8446, lon: -48.1006},
+    {id: 'planaltina', nome: 'Campus Planaltina', sigla: 'FUP', extenso: 'Faculdade UnB Planaltina', pronto: false, lat: -15.6006, lon: -47.6567},
   ]},
 ];
 
@@ -39,22 +40,38 @@ function km(a: {lat: number; lon: number}, b: {lat: number; lon: number}): numbe
 }
 const textoKm = (d: number) => (d < 1 ? `a ${Math.round(d * 1000)} m` : `a ${d.toLocaleString('pt-BR', {maximumFractionDigits: d < 10 ? 1 : 0})} km`);
 
-/* Clareia ou escurece em círculo a partir do toque (View Transitions); sem suporte, troca direto. */
-function trocarTemaDe(el: HTMLElement | null, aplicar: () => void) {
-  const doc = document as Document & {startViewTransition?: (f: () => void) => {ready: Promise<void>; finished: Promise<void>}};
-  if (!el || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { aplicar(); return; }
-  const r = el.getBoundingClientRect();
-  const x = r.left + r.width / 2, y = r.top + r.height / 2;
-  const raiz = document.documentElement;
-  raiz.dataset.vt = 'tema';
-  raiz.style.setProperty('--vt-x', `${x}px`); raiz.style.setProperty('--vt-y', `${y}px`);
-  raiz.style.setProperty('--vt-r', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
-  const limpar = () => { delete raiz.dataset.vt; };
-  try {
-    const t = doc.startViewTransition(aplicar);
-    t.ready.catch(() => {});
-    t.finished.then(limpar, limpar);
-  } catch { limpar(); aplicar(); }
+/* Mapinha desenhado nas cores da interface (tokens), atrás do radar do passo "Onde você está?".
+   Ilustração genérica de bairro: quadras, ruas, praça com árvores, lago e um caminho até você. */
+function MapaDesenhado() {
+  const quadras: [number, number, number, number][] = [
+    [8, 8, 92, 70], [116, 8, 88, 70], [220, 8, 132, 52],
+    [8, 94, 92, 92], [220, 76, 60, 110], [296, 76, 56, 110],
+    [8, 202, 60, 150], [84, 202, 120, 66], [220, 202, 132, 66],
+    [84, 284, 120, 68], [220, 284, 132, 68],
+  ];
+  const predios: [number, number, number, number][] = [
+    [18, 18, 30, 22], [56, 18, 34, 34], [126, 18, 40, 24], [174, 18, 22, 46], [232, 18, 44, 30], [286, 18, 54, 26],
+    [18, 104, 36, 28], [230, 86, 40, 36], [306, 86, 36, 52], [306, 146, 36, 30], [230, 140, 40, 36],
+    [18, 212, 40, 40], [18, 262, 40, 34], [94, 212, 44, 30], [148, 212, 46, 46], [232, 212, 52, 44], [296, 212, 46, 26],
+    [94, 294, 34, 48], [138, 294, 56, 26], [232, 294, 40, 48], [282, 294, 60, 36],
+  ];
+  const arvores: [number, number, number][] = [[132, 112, 9], [150, 128, 7], [190, 110, 8], [128, 168, 8], [196, 172, 9], [176, 150, 6]];
+  return (
+    <svg className="esc-mapa" viewBox="0 0 360 360" preserveAspectRatio="xMidYMid slice">
+      <rect className="esc-mapa-rua" width="360" height="360" />
+      {quadras.map(([x, y, w, h], i) => <rect key={`q${i}`} className="esc-mapa-quadra" x={x} y={y} width={w} height={h} rx="10" />)}
+      <rect className="esc-mapa-praca" x="116" y="94" width="88" height="92" rx="14" />
+      <path className="esc-mapa-lago" d="M20 120c14-12 46-10 56 4 10 16 2 38-16 46-18 8-42 0-46-16-3-12-2-26 6-34z" />
+      {predios.map(([x, y, w, h], i) => <rect key={`p${i}`} className="esc-mapa-predio" x={x} y={y} width={w} height={h} rx="5" />)}
+      <path className="esc-mapa-trilha" d="M126 140c20-14 50-14 68 0" />
+      {arvores.map(([x, y, r], i) => <circle key={`a${i}`} className="esc-mapa-arvore" cx={x} cy={y} r={r} />)}
+      <path className="esc-mapa-avenida" d="M-10 194C80 186 140 196 212 192S320 180 370 186" />
+      <path className="esc-mapa-caminho" d="M180 180C200 230 250 238 268 276" />
+      <g className="esc-mapa-marca esc-mapa-marca--ru" transform="translate(268 276)"><circle r="9" /><circle className="esc-mapa-marca-miolo" r="3.5" /></g>
+      <g className="esc-mapa-marca esc-mapa-marca--eventos" transform="translate(70 230)"><circle r="7" /><circle className="esc-mapa-marca-miolo" r="2.8" /></g>
+      <g className="esc-mapa-marca esc-mapa-marca--perfil" transform="translate(300 40)"><circle r="7" /><circle className="esc-mapa-marca-miolo" r="2.8" /></g>
+    </svg>
+  );
 }
 
 /* Selos das lojas no desenho oficial. */
@@ -188,7 +205,7 @@ export function Comeco() {
         <>
           <h1 className="esc-titulo">Onde você está?</h1>
           <p className="esc-legenda">Pra achar a universidade e o campus mais perto de você.</p>
-          <div className="esc-ilustra" aria-hidden="true"><span className="ab-radar"><i /><i /><i /><b /></span></div>
+          <div className="esc-ilustra esc-ilustra--mapa" aria-hidden="true"><MapaDesenhado /><span className="ab-radar"><i /><i /><i /><b /></span></div>
           <p className="nota-sutil aviso-privacidade aviso-privacidade--curto" role="note"><Icone nome="sistema/privacidade" tamanho={18} />Fica só no seu celular. Dá pra desligar no Perfil.</p>
           <div className="esc-rodape">
             <Botao bloco onClick={usarLocalizacao} disabled={pedindo}>{pedindo ? 'Esperando o celular…' : 'Usar minha localização'}</Botao>
@@ -231,7 +248,8 @@ export function Comeco() {
                 className={`esc-campus ${campus === c.id ? 'esc-ativo' : ''}`} onClick={() => setCampus(c.id)}>
                 <Icone nome={c.pronto ? 'predios/predio-azul' : 'predios/predio'} tamanho={28} />
                 <strong>{c.nome.replace('Campus ', '')}</strong>
-                {c.pronto && <small>{c.sigla}</small>}
+                {c.sigla && <small>{c.sigla}</small>}
+                <span className="esc-campus-extenso">{c.extenso}</span>
                 {onde && <small className="esc-dist">{textoKm(km(onde, c))}</small>}
               </button>
             ))}

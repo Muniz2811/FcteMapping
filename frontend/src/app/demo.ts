@@ -5,6 +5,9 @@
    e o app diz isso numa faixa enquanto o modo estiver ligado. Tudo fica só neste aparelho;
    desligar apaga o que o modo gravou e volta ao app como estava antes (o que a pessoa tinha
    preenchido é guardado e devolvido). */
+import {CHAVE_CASA} from './casa.ts';
+import {semanaDe} from './missoes.ts';
+import {CHAVE_MISSOES} from './missoes_uso.ts';
 import {CHAVES, gravar, ler} from './armazem.ts';
 import {CHAVE_GRADE, type AulaGrade} from './grade.ts';
 import {CHAVE_FALTAS, type RegistroFaltas} from './faltas.ts';
@@ -49,6 +52,8 @@ export const GRADE_DEMO: AulaGrade[] = [
   aula('demo-fso', 'Fundamentos de Sistemas Operacionais', 'FGA0170', [2, 4], '14:00', '15:50', 'ued', 'T-007', 'UED, Lab. de Software e Simulação'),
   aula('demo-bd', 'Sistemas de Banco de Dados 1', 'FGA0137', [2, 4], '16:00', '17:50', 'uac', 'T-002', 'UAC, I3'),
   aula('demo-ihc', 'Interação Humano Computador', 'FGA0173', [5], '10:00', '11:50', 'ued', 'T-004', 'UED, Lab. de Hardware'),
+  // (11/12) quarta à tarde: abre um intervalo de 2 h depois do almoço (a dica "sala vazia" da semana)
+  aula('demo-ads', 'Arquitetura e Desenho de Software', 'FGA0208', [3], '14:00', '15:50', 'ued', 'T-007', 'UED, Lab. de Software e Simulação'),
 ];
 
 /** Fluxo do estudante fictício: 1º ao 4º semestre cursados (software-2024-2). */
@@ -125,7 +130,7 @@ function vouDemo() {
 
 /** Chaves que o modo grava (o que estava nelas antes é guardado para devolver depois). */
 const CHAVES_DEMO = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.publico, CHAVES.boasVindas, CHAVES.ruPerguntado, CHAVES.eventosPerguntado, CHAVES.eventosVou, CHAVES.pet, CHAVE_GRADE, CHAVE_FALTAS, CHAVE_FLUXO,
-  'fcte-avaliacoes-locais', 'fcte-eventos-vou-lista', CHAVE_PROTOTIPO];
+  'fcte-avaliacoes-locais', 'fcte-eventos-vou-lista', CHAVE_PROTOTIPO, CHAVE_CASA, CHAVE_MISSOES];
 
 /** Grava o estudante fictício sem recarregar (a apresentação liga antes de abrir o app). */
 export function prepararDemo(): void {
@@ -133,7 +138,12 @@ export function prepararDemo(): void {
   try { for (const k of CHAVES_DEMO) antes[k] = localStorage.getItem(k); } catch { /* ok */ }
   if (!ler(CHAVE_ANTES, null)) gravar(CHAVE_ANTES, antes);
   gravar(CHAVES.curso, {nome: 'Engenharia de Software', semestre: 5});
-  gravar(CHAVES.ru, {objetivo: 'leve', dieta: 'vegetariano', porcao: 1, alergias: ['Lactose'], refeicoes: ['almoco', 'jantar'], feito: true});
+  gravar(CHAVES.ru, {objetivo: 'leve', dieta: 'vegetariano', porcao: 1, alergias: ['Lactose'], refeicoes: ['desjejum', 'almoco', 'jantar'], feito: true,
+    gostos: ['grao', 'tofu', 'batata', 'massa', 'leguminosas', 'fruta']});
+  // (11/12) como o estudante fictício chega: ônibus do Gama, 30 min de porta a porta
+  gravar(CHAVE_CASA, {bairro: 'Gama', modo: 'onibus', minutos: 30});
+  // missões da semana em andamento (o pet no "Seu semestre" e no Perfil)
+  gravar(CHAVE_MISSOES, {xp: 120, semana: semanaDe(new Date().toLocaleDateString('sv-SE')), contagem: {avaliar: 2, rota: 2, ru: 1}, feitas: []});
   gravar(CHAVES.interesses, ['Tecnologia', 'Robótica', 'Bolsas e editais', 'Festas']);
   gravar(CHAVES.publico, 'aluno');
   gravar(CHAVES.boasVindas, true);
@@ -149,7 +159,18 @@ export function prepararDemo(): void {
   // (11/12) A demonstração usa as telas de verdade, com os dados acima e as respostas de exemplo do
   // backend (backend/demo.py). O protótipo antigo (dados fixos de dados.ts) fica desligado: ele
   // mostrava outro "Hackathon hoje" e telas de exemplo que contradiziam a demonstração.
-  try { localStorage.setItem(CHAVE_DEMO, '1'); localStorage.removeItem(CHAVE_PROTOTIPO); } catch { /* ok */ }
+  try { localStorage.setItem(CHAVE_DEMO, '1'); localStorage.setItem(CHAVE_VERSAO_DEMO, VERSAO_DEMO); localStorage.removeItem(CHAVE_PROTOTIPO); } catch { /* ok */ }
+}
+
+/* (11/12) Versão dos dados de exemplo: quando muda (entrou casa, gostos do RU, missões...), quem já
+   está com a demonstração ligada recebe os dados novos ao abrir o app, sem desligar e ligar. */
+const VERSAO_DEMO = '2026-12-11-agenda';
+const CHAVE_VERSAO_DEMO = 'fcte-demo-versao';
+export function atualizarDemo(): void {
+  try {
+    if (localStorage.getItem(CHAVE_DEMO) !== '1' || localStorage.getItem(CHAVE_VERSAO_DEMO) === VERSAO_DEMO) return;
+    prepararDemo();
+  } catch { /* ok */ }
 }
 
 export function ligarDemo(irPara = '/'): void {

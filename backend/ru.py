@@ -24,6 +24,7 @@ from zoneinfo import ZoneInfo
 from fastapi import FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
+from . import demo
 from .config import Settings
 from .consultas_rag import cardapio_estruturado_rumo, perguntar_rumo
 
@@ -496,6 +497,15 @@ def registrar(app: FastAPI, settings: Settings, throttle, transport=None):
 
     app.state.ru_cardapio_agora = cardapio_agora
 
+    async def cardapio_da_tela(request: Request, dia: date, r: Refeicao, simular: bool, agora: datetime) -> dict:
+        # (11/12) Na demonstração (cabeçalho X-Kampi-Demo) o prato nunca fica vazio: sem o
+        # RUmo, entra o cardápio simulado. Fora dela, só com ?simular=1.
+        if not simular:
+            resultado = await cardapio_de(request, dia, r)
+            if resultado.get('itens') or not demo.eh_demo(request):
+                return resultado
+        return {'encontrou_base': False, 'atualizado_em': agora.isoformat(timespec='seconds')} | simulado(dia, r)
+
     @app.get('/api/ru/cardapio')
     async def cardapio(request: Request,
                        data: date | None = Query(default=None, description='Dia (AAAA-MM-DD). Padrão: o da refeição da vez.'),
@@ -531,8 +541,7 @@ def registrar(app: FastAPI, settings: Settings, throttle, transport=None):
                            'servida': dia.weekday() in x.dias} for x in sorted(unidade.refeicoes, key=lambda x: x.inicio)],
             'categorias': CATEGORIAS,
             'setores': list(DO_DESJEJUM if r.id == 'desjejum' else DAS_REFEICOES),
-            'cardapio': ({'encontrou_base': False, 'atualizado_em': agora.isoformat(timespec='seconds')} | simulado(dia, r))
-                        if simular else await cardapio_de(request, dia, r),
+            'cardapio': await cardapio_da_tela(request, dia, r, simular, agora),
             'horarios': {'aviso': unidade.aviso, 'fontes': unidade.fontes},
             'links': {'mapa': f'/#{unidade.predio}', 'rota': f'/#rota=|{unidade.predio}',
                       'milton': f'/?pergunta={r.nome.lower()} no RU hoje'.replace(' ', '+')},

@@ -18,6 +18,8 @@ import {miltonSvg} from '../ui/milton.ts';
 import type {Colecao, Feicao, LngLat, Planta} from '../shared/tipos.ts';
 import {alturaDoConteudo, alturaFolhaInicio} from '../shared/folha-inicio.ts';
 import {PROTOTIPO} from '../app/prototipo.ts';
+import {trocarTemaDe} from '../app/tema-transicao.ts';
+import {HORA_INI, NOME_NIVEL, carregarTurmas, hhmm, movimentoDaFila, movimentoDoPredio, nomeCurto, nomeDaDisciplina, temMovimento, type Movimento} from '../campus/movimento.ts';
 import {lerGrade} from '../app/grade.ts';
 import {marcarSalaAberta} from '../shared/sala-aberta.ts';
 import {preencherDestino} from '../shared/destino.ts';
@@ -113,7 +115,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   const ajustarInicio = () => {
     if ($('v-inicio').hidden || document.body.classList.contains('app-tela-aberta') || $('painel').classList.contains('arrastando')) return;
     const alt = $('painel').dataset.altura;
-    const vazio = !document.querySelector('#v-inicio .milton-cartao, #v-inicio .ru-cartao, #v-inicio .proxima-aula, #v-inicio .hoje-agora');
+    const vazio = !document.querySelector('#v-inicio .fi, #v-inicio .milton-cartao, #v-inicio .ru-cartao, #v-inicio .proxima-aula, #v-inicio .hoje-agora');
     document.body.classList.toggle('folha-vazia', vazio);
     if (alt === 'baixo' || (vazio && alt === 'meio')) altura('baixo');
   };
@@ -738,6 +740,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       + `<span class="lugar-rota-ico">${ICONE.ape}</span><span class="lugar-rota-txt"><strong>Calculando a rota…</strong><small></small></span>${ICONE.seta}</button>`
       + `<ul class="lugar-info">${linhas.map(([ic]) => `<li>${ic}<span></span></li>`).join('')}</ul>`;
     caixa.querySelectorAll('.lugar-info li span').forEach((s, i) => { s.textContent = linhas[i][1]; });
+    mostrarMovimento(caixa, predio);
     // prévia da rota: uma vez por prédio aberto (a ficha é refeita quando a planta chega)
     if (previaFicha?.predio === predio) { pintarPrevia(); return; }
     const gpsNoCampus = meuPonto && metros(meuPonto, mapa.centro()) < 1500;
@@ -749,6 +752,57 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       if (previaFicha !== minha || predioNaFicha?.predio !== predio || $('v-detalhe').hidden) return;
       ultimaPrevia = res && !('erro' in res) && res.linhas?.length ? {res, origem} : null;
       pintarPrevia();
+    });
+  }
+  /** (11/12) Movimento agora: salas com aula pelo SIGAA (UAC, LDTEA) ou a fila do RU. Sem dado, nada. */
+  function mostrarMovimento(caixa: HTMLElement, predio: string) {
+    if (!temMovimento(predio)) return;
+    const agora = new Date();
+    const data = agora.toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'});
+    const [hh, mm] = agora.toLocaleTimeString('pt-BR', {timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false}).split(':').map(Number);
+    const minuto = hh * 60 + mm;
+    const pedido: Promise<Movimento | null> = predio === 'ru'
+      ? fetch('/api/ru/fila').then((r) => (r.ok ? r.json() : null)).then(movimentoDaFila).catch(() => null)
+      : carregarTurmas().then((d) => (d ? movimentoDoPredio(d, predio, data, minuto) : null));
+    void pedido.then((m) => {
+      if (!m || predioNaFicha?.predio !== predio || !caixa.isConnected) return;
+      caixa.querySelector('.lugar-mov')?.remove();
+      const el = document.createElement('section');
+      el.className = `lugar-mov lugar-mov--${m.nivel}`;
+      el.setAttribute('aria-label', 'Movimento agora');
+      const cab = `<div class="lugar-mov-cab"><span class="lugar-mov-ponto" aria-hidden="true"></span><strong></strong><small>agora</small></div><p class="lugar-mov-txt"></p>`;
+      if (m.tipo === 'fila') {
+        el.innerHTML = cab;
+        el.querySelector('p')!.textContent = m.texto;
+      } else {
+        const max = Math.max(1, ...m.porHora);
+        const barras = m.porHora.map((n, i) => `<i class="${HORA_INI + i === m.horaAgora ? 'agora' : ''}" style="height:${Math.max(6, Math.round((n / max) * 100))}%"></i>`).join('');
+        el.innerHTML = `${cab}<div class="lugar-mov-barras" role="img"></div><div class="lugar-mov-horas" aria-hidden="true"><span>7h</span><span>12h</span><span>17h</span><span>22h</span></div>`;
+        el.querySelector('.lugar-mov-barras')!.innerHTML = barras;
+        el.querySelector('.lugar-mov-barras')!.setAttribute('aria-label', `Pessoas previstas em aula por hora hoje: o pico é às ${HORA_INI + m.porHora.indexOf(max)}h, com ${max}`);
+        el.querySelector('p')!.textContent = m.pessoas
+          ? `Cerca de ${m.pessoas} pessoas em aula agora, em ${m.comAula} de ${m.total} salas (matriculados no SIGAA).`
+          : `Nenhuma aula agora nas ${m.total} salas, pela agenda do SIGAA.`;
+        // as turmas de agora: disciplina, sala(s), professor e alunos; turma em duas salas diz isso
+        if (m.aulas.length) {
+          const ul = document.createElement('ul');
+          ul.className = 'lugar-mov-aulas';
+          for (const a of m.aulas.slice(0, 4)) {
+            const li = document.createElement('li');
+            const salas = [...a.salas, ...a.outras].join(' e ');
+            li.innerHTML = '<strong></strong><small></small><b></b>';
+            li.querySelector('strong')!.textContent = nomeDaDisciplina(a.turma.nome);
+            li.querySelector('small')!.textContent = [`${a.salas.length + a.outras.length > 1 ? 'entre ' : ''}${salas}`, a.turma.docentes.map(nomeCurto).join(', '), `até ${hhmm(a.fim)}`].filter(Boolean).join(' · ');
+            li.querySelector('b')!.textContent = `${a.turma.ocupadas}`;
+            li.querySelector('b')!.title = `${a.turma.ocupadas} alunos matriculados de ${a.turma.vagas} vagas`;
+            ul.append(li);
+          }
+          if (m.aulas.length > 4) { const mais = document.createElement('li'); mais.className = 'mais'; mais.textContent = `e mais ${m.aulas.length - 4} turmas`; ul.append(mais); }
+          el.append(ul);
+        }
+      }
+      el.querySelector('strong')!.textContent = NOME_NIVEL[m.nivel];
+      caixa.prepend(el);
     });
   }
   function pintarPrevia() {
@@ -1370,7 +1424,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   };
   marcarTema();
   addEventListener('tema', marcarTema);
-  temaBtn.addEventListener('click', () => { window.temaFcte?.trocar(); });
+  temaBtn.addEventListener('click', () => { trocarTemaDe(temaBtn, () => { window.temaFcte?.trocar(); }); });
   $('localizar').addEventListener('click', () => { void localizar(); });
   $('compartilhar-local').addEventListener('click', async () => {
     const p = meuPonto || (await gps.obter())?.ponto;

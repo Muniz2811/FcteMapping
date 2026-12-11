@@ -2,21 +2,17 @@
    O mapa é o de sempre (campus.ts, DOM com ids); aqui o React só encaixa as partes novas em
    lugares marcados no index.html:
    - #inicio-extra: o cartão do Milton (próxima aula ou convite da grade);
-   - #hoje-extra: evento do dia (protótipo);
    - #detalhe-extra: nota real da sala (resumo público) e Avaliações · Avaliar · Tirar foto, com a
      sala clicada (shared/sala-aberta.ts);
-   - #nav-extra: faixa da instrução no topo e "Chega 9:56, Encerrar" na rota em andamento (real);
-   - cartão de sugestão do Milton sob a busca (protótipo). */
+   - #nav-extra: faixa da instrução no topo e "Chega 9:56, Encerrar" na rota em andamento (real). */
 import {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Botao, Folha, Milton} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
-import {EVENTOS} from '../dados.ts';
 import {CHAVES, ler, useGuardado} from '../armazem.ts';
 import {comoInstalar, instalado, instalarPeloNavegador, usePodeInstalar, LOJA_APPLE, LOJA_PLAY, ehIos} from '../instalar.ts';
 import {CHAVE_GRADE, DIAS_LONGOS, proximaAula, textoFalta, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
-import {PROTOTIPO} from '../prototipo.ts';
 import {comConta, contaDisponivel, entrarComGoogle, listarEventos, resumoDe, useConta, type Resumo} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
 import {cardapioAgora} from '../../shared/cardapio.ts';
@@ -27,6 +23,7 @@ import {useGuia} from '../../pets/usarGuia.ts';
 import {guia} from '../../pets/guia.ts';
 import {cartaoProativo, dispensarCartao, semCitacoes, telaDaAcao} from '../proativo.ts';
 import {HojeAgora} from './HojeAgora.tsx';
+import {FolhaInicial, FolhaMais} from './FolhaInicial.tsx';
 
 const el = (id: string) => document.getElementById(id);
 
@@ -299,16 +296,6 @@ function MiltonRecados() {
   );
 }
 
-function EventoDoDia() {
-  const e = EVENTOS[0];
-  return (
-    <button type="button" className="ru-cartao" onClick={() => irPara(`eventos/${e.id}`)}>
-      <span className="ru-cartao-prato"><Icone nome="badges/evento" tamanho={28} /></span>
-      <span className="ru-cartao-txt"><strong className="ru-cartao-cab">{e.titulo.split(' ')[0]}</strong><span className="ru-cartao-itens">{e.quando}</span></span>
-    </button>
-  );
-}
-
 /* ---------- detalhe de sala ---------- */
 
 // A sala aberta na folha (marcada pelos motores em shared/sala-aberta.ts).
@@ -435,36 +422,6 @@ function NavegacaoAtiva() {
         <Botao tipo="secundario" onClick={() => el('r-parar')?.click()}>Encerrar</Botao>
       </div>
     </>
-  );
-}
-
-/* ---------- sugestão do Milton sob a busca ---------- */
-
-function SugestaoMilton() {
-  const g = useGuia();
-  const [ver, setVer] = useState(false);
-  const [porque, setPorque] = useState(false);
-  useEffect(() => {
-    let visto = false;
-    try { visto = sessionStorage.getItem('fcte-sugestao') === '1'; } catch { /* ok */ }
-    if (visto) return;
-    const t = setTimeout(() => setVer(true), 3500);
-    return () => clearTimeout(t);
-  }, []);
-  const fechar = () => { setVer(false); try { sessionStorage.setItem('fcte-sugestao', '1'); } catch { /* ok */ } };
-  if (!ver) return null;
-  const h = new Date().getHours();
-  return (
-    <aside className="sugestao-mapa" aria-label={`Sugestão ${g.do}`}>
-      <div className="sugestao-mapa-cab">
-        <Milton tamanho={40} humor="feliz" />
-        <span><small className="t-rotulo">{h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}<span className="sep"> </span>pra você</small><strong>Hackathon hoje às 18h no UED</strong>
-          <small>Você curtiu 3 eventos de programação e sai da aula às 17h50, ali do lado.</small></span>
-      </div>
-      <div className="botoes-linha"><Botao onClick={fechar}>Me lembra às 17h50</Botao><Botao tipo="secundario" onClick={fechar}>Agora não</Botao></div>
-      <button type="button" className="link-acao" onClick={() => setPorque(!porque)} aria-expanded={porque}>Por que estou vendo isso?</button>
-      {porque && <p className="t-legenda">Uso seus interesses e sua grade, que ficam só neste aparelho. Dá pra mudar no Perfil.</p>}
-    </aside>
   );
 }
 
@@ -616,23 +573,25 @@ function BotaoFalarFoto() {
   );
 }
 
-export function MapaExtras({ativo}: {ativo: boolean}) {
+export function MapaExtras() {
   const sala = useSalaAberta();
   const navegando = useNavegando();
   const [linhasDoDia, setLinhasDoDia] = useState<number | null>(null);
+  const [temFolha, setTemFolha] = useState<boolean | null>(null);
   return (
     <>
       {/* (11/12) No mapa, a recomendação é "Seu dia agora". O recado do guia que ficava passando
           só aparece quando não há nada do dia para mostrar (sem grade, à noite): é ele que
           convida a contar a grade, montar o prato do RU, instalar o app. */}
-      <Portal id="inicio-extra"><HojeAgora aoMudar={folhaMudou} aoContar={setLinhasDoDia} />{linhasDoDia === 0 && <MiltonRecados />}</Portal>
-      {PROTOTIPO && <Portal id="hoje-extra"><EventoDoDia /></Portal>}
+      {/* (11/12) Com grade, a folha do protótipo (FolhaInicial); sem grade, o "Seu dia" e o recado do guia de antes. */}
+      <Portal id="inicio-extra"><FolhaInicial aoMudar={folhaMudou} aoTer={setTemFolha} />
+        {temFolha === false && <><HojeAgora aoMudar={folhaMudou} aoContar={setLinhasDoDia} />{linhasDoDia === 0 && <MiltonRecados />}</>}</Portal>
+      <Portal id="inicio-mais"><FolhaMais /></Portal>
       {sala && <Portal id="detalhe-extra"><DetalheExtra key={idDaSala(sala)} sala={sala} /></Portal>}
       {navegando && <Portal id="nav-extra"><NavegacaoAtiva /></Portal>}
       <CameraBusca />
       <Portal id="inicio-dia"><InicioDia /></Portal>
       <BotaoFalarFoto />
-      {PROTOTIPO && ativo && !navegando && <SugestaoMilton />}
     </>
   );
 }

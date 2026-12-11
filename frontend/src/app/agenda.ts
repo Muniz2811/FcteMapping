@@ -1,0 +1,128 @@
+/* (11/12) Agenda de um dia, no jeito do Google Agenda: o que vai acontecer, na ordem, e o que o
+   guia sugere nos vãos (café no RU antes da primeira aula, almoço, estudar numa sala vazia, um
+   evento, jantar antes de ir embora). Cada sugestão espera "Aceitar" ou "Agora não"; a resposta
+   fica no aparelho, por dia (CHAVE_AGENDA). Só com dado que o app tem: grade, casa (Perfil > Como
+   você chega), cardápio e horários do RU, salas vazias do SIGAA e eventos. Lógica pura. */
+
+export type TipoItem = 'casa' | 'aula' | 'sugestao' | 'volta';
+export type TipoSugestao = 'cafe' | 'almoco' | 'jantar' | 'estudo' | 'evento';
+
+export interface ItemAgenda {
+  id: string; tipo: TipoItem; ini: number; fim?: number;
+  titulo: string; sub: string;
+  sugestao?: TipoSugestao;
+  /** aula: o id da grade (para editar); evento: o id do evento */
+  ref?: string;
+  /** onde fica (prédio/sala), para "ver no mapa" */
+  lugar?: string;
+}
+
+export interface AulaDoDia {id: string; nome: string; inicio: string; fim: string; local: string; predio: string; sala: string}
+export interface RefeicaoDoDia {id: 'desjejum' | 'almoco' | 'jantar'; nome: string; inicio: string; fim: string; servida: boolean; prato?: string | null}
+export interface EventoDoDia {id: string; titulo: string; ini: number; local: string}
+export interface SalaLivre {nome: string; ate: number | null; lugar?: string}
+
+export const CHAVE_AGENDA = 'fcte-agenda-respostas';
+export type Respostas = Record<string, Record<string, 'sim' | 'nao'>>;
+
+export const min = (hhmm: string) => { const [h, m] = String(hhmm || '').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+export const hora = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}` : `${m} min`);
+
+export interface Entrada {
+  aulas: AulaDoDia[];
+  casa?: {minutos: number; como: string} | null;
+  refeicoes?: RefeicaoDoDia[];
+  /** refeições que a pessoa marcou na entrevista do RU (vazio: todas) */
+  querRefeicoes?: string[];
+  eventos?: EventoDoDia[];
+  /** salas vazias num intervalo (ini, fim) */
+  livres?: (ini: number, fim: number) => SalaLivre[];
+  respostas?: Record<string, 'sim' | 'nao'>;
+}
+
+/** Os itens do dia na ordem da hora. As sugestões aceitas mudam a hora de sair de casa (café). */
+export function montarAgenda(e: Entrada): ItemAgenda[] {
+  const aulas = [...e.aulas].sort((a, b) => min(a.inicio) - min(b.inicio));
+  const resp = e.respostas || {};
+  const quer = (id: string) => !e.querRefeicoes?.length || e.querRefeicoes.includes(id);
+  const ref = (id: string) => (e.refeicoes || []).find((r) => r.id === id && r.servida);
+  const itens: ItemAgenda[] = [];
+  const comPrato = (r: RefeicaoDoDia, padrao: string) => (r.prato ? `Tem ${r.prato.charAt(0).toLowerCase()}${r.prato.slice(1)}` : padrao);
+
+  if (aulas.length) {
+    const primeira = min(aulas[0].inicio);
+    // café da manhã no RU antes da primeira aula (RU abre às 7h; 25 min de café)
+    const cafe = ref('desjejum');
+    let chegada = primeira;
+    if (cafe && quer('desjejum') && primeira - min(cafe.inicio) >= 30 && primeira <= min(cafe.fim) + 30) {
+      const ini = Math.max(min(cafe.inicio), primeira - 35);
+      itens.push({id: 'cafe', tipo: 'sugestao', sugestao: 'cafe', ini, fim: ini + 25, titulo: 'Café da manhã no RU',
+        sub: `${comPrato(cafe, `Até ${cafe.fim}`)}. Chegando às ${hora(ini)} dá tempo antes da aula`, lugar: 'ru'});
+      if (resp.cafe === 'sim') chegada = ini;
+    }
+    if (e.casa && e.casa.minutos > 0) {
+      const sair = chegada - e.casa.minutos - 5;
+      itens.push({id: 'casa', tipo: 'casa', ini: sair, titulo: 'Sair de casa', sub: `${e.casa.como}, ${e.casa.minutos} min até o campus${chegada < primeira ? ', com o café' : ''}`});
+    }
+    aulas.forEach((a, i) => {
+      itens.push({id: `aula-${a.id}`, tipo: 'aula', ini: min(a.inicio), fim: min(a.fim), titulo: a.nome, sub: a.local || 'Sala não informada', ref: a.id,
+        lugar: a.predio && a.sala ? `${a.predio}/${a.sala}` : undefined});
+      const prox = aulas[i + 1];
+      if (!prox) return;
+      const ini = min(a.fim), fim = min(prox.inicio), livre = fim - ini;
+      const almoco = ref('almoco');
+      // almoço: o vão cruza o horário do RU (11h–14h30) e cabe 40 min
+      if (almoco && quer('almoco') && livre >= 40 && ini < min(almoco.fim) && fim > min(almoco.inicio)) {
+        const comeca = Math.max(ini + 5, min(almoco.inicio));
+        itens.push({id: `almoco-${i}`, tipo: 'sugestao', sugestao: 'almoco', ini: comeca, fim: Math.min(fim - 10, comeca + 45), titulo: 'Almoçar no RU',
+          sub: `${comPrato(almoco, 'Almoço aberto')}. ${comeca < 11 * 60 + 45 || comeca >= 13 * 60 ? 'Nesse horário a fila costuma ser menor' : 'Das 12h às 13h costuma encher'}`, lugar: 'ru'});
+      }
+      // estudo: sobra 1 h ou mais fora do almoço
+      const resto = almoco && ini < min(almoco.fim) && fim > min(almoco.inicio) ? livre - 50 : livre;
+      if (resto >= 60) {
+        const sala = e.livres?.(ini, fim).find((s) => s.lugar);
+        itens.push({id: `estudo-${i}`, tipo: 'sugestao', sugestao: 'estudo', ini: fim - resto, fim: fim - 10,
+          titulo: sala ? `Estudar na ${sala.nome}` : 'Estudar na Biblioteca',
+          sub: sala ? `${dur(resto)} livres; a sala fica vazia${sala.ate ? ` até ${hora(sala.ate)}` : ''}, pela oferta do SIGAA` : `${dur(resto)} livres; a Biblioteca da UAC é silenciosa`,
+          lugar: sala?.lugar || 'uac/T-005'});
+      }
+    });
+    const ultima = min(aulas[aulas.length - 1].fim);
+    let vai = ultima;
+    // a última aula acaba na hora do almoço: almoçar antes de ir pra casa
+    const almocoFim = ref('almoco');
+    if (almocoFim && quer('almoco') && ultima >= min(almocoFim.inicio) - 30 && ultima < min(almocoFim.fim) - 30) {
+      const ini = Math.max(ultima + 5, min(almocoFim.inicio));
+      itens.push({id: 'almoco-fim', tipo: 'sugestao', sugestao: 'almoco', ini, fim: ini + 40, titulo: 'Almoçar no RU antes de ir',
+        sub: `${comPrato(almocoFim, `Até ${almocoFim.fim}`)}. ${ini < 11 * 60 + 45 || ini >= 13 * 60 ? 'Nesse horário a fila costuma ser menor' : 'Das 12h às 13h costuma encher'}`, lugar: 'ru'});
+      if (resp['almoco-fim'] === 'sim') vai = ini + 40;
+    }
+    const jantar = ref('jantar');
+    if (jantar && quer('jantar') && ultima >= min(jantar.inicio) - 30 && ultima < min(jantar.fim)) {
+      const ini = Math.max(ultima + 5, min(jantar.inicio));
+      itens.push({id: 'jantar', tipo: 'sugestao', sugestao: 'jantar', ini, fim: ini + 35, titulo: 'Jantar no RU antes de ir',
+        sub: `${comPrato(jantar, `Até ${jantar.fim}`)}. Chega em casa já jantado`, lugar: 'ru'});
+      if (resp.jantar === 'sim') vai = ini + 35;
+    }
+    // evento aceito depois da última aula: a volta fica pra depois dele (1 h, se não diz o fim)
+    for (const ev of e.eventos || []) if (resp[`evento-${ev.id}`] === 'sim' && ev.ini >= ultima) vai = Math.max(vai, ev.ini + 60);
+    if (e.casa && e.casa.minutos > 0) {
+      itens.push({id: 'volta', tipo: 'volta', ini: vai, titulo: 'Ir pra casa', sub: `${e.casa.como}, chega lá pelas ${hora(vai + e.casa.minutos + 5)}`});
+    }
+  } else {
+    const almoco = ref('almoco');
+    if (almoco && quer('almoco')) itens.push({id: 'almoco-livre', tipo: 'sugestao', sugestao: 'almoco', ini: min(almoco.inicio), fim: min(almoco.inicio) + 45,
+      titulo: 'Almoçar no RU', sub: `${comPrato(almoco, `De ${almoco.inicio} às ${almoco.fim}`)}`, lugar: 'ru'});
+  }
+  // eventos do dia que não batem com aula
+  for (const ev of e.eventos || []) {
+    const choca = aulas.some((a) => ev.ini >= min(a.inicio) && ev.ini < min(a.fim));
+    itens.push({id: `evento-${ev.id}`, tipo: 'sugestao', sugestao: 'evento', ini: ev.ini, titulo: ev.titulo, ref: ev.id,
+      sub: `${ev.local ? `${ev.local}. ` : ''}${choca ? 'Bate com uma aula' : aulas.length && ev.ini >= min(aulas[aulas.length - 1].fim) ? 'Depois da última aula: aceitando, a volta fica pra depois' : 'Cabe no seu dia'}`});
+  }
+  // a volta pra casa fecha o dia (as sugestões de almoço, jantar ou evento depois da aula vêm antes)
+  return itens.sort((a, b) => Number(a.tipo === 'volta') - Number(b.tipo === 'volta') || a.ini - b.ini || ordem(a) - ordem(b));
+}
+
+const ordem = (i: ItemAgenda) => ({casa: 0, sugestao: 1, aula: 2, volta: 3})[i.tipo];

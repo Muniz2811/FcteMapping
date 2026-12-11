@@ -482,6 +482,16 @@ class ClimaResumo(BaseModel):
     chuva_saida: int | None = Field(default=None, ge=0, le=100)
 
 
+class CasaResumo(BaseModel):
+    """(11/12) Como a pessoa chega (Perfil > Como você chega): sair de casa antes da 1ª aula, ir embora no
+    fim da última (pela grade) e a hora em que chega em casa. Sem endereço: só horários e o meio."""
+    model_config = ConfigDict(extra='forbid')
+    sair_de_casa: str = Field(pattern=r'^\d{2}:\d{2}$')
+    ir_embora: str = Field(pattern=r'^\d{2}:\d{2}$')
+    chega_em_casa: str = Field(pattern=r'^\d{2}:\d{2}$')
+    como: str = Field(default='', max_length=30)
+
+
 class DiaResumo(BaseModel):
     """O que o cartão "seu dia" mostra (frontend/src/app/dia.ts, resumoParaFala). A grade fica no aparelho;
     só este resumo vem para a fala do guia."""
@@ -494,6 +504,7 @@ class DiaResumo(BaseModel):
     buracos: list[BuracoResumo] = Field(default_factory=list, max_length=12)
     extras: list[str] = Field(default_factory=list, max_length=6)
     clima: ClimaResumo | None = None
+    casa: CasaResumo | None = None
 
 
 class FalaDiaInput(BaseModel):
@@ -510,13 +521,17 @@ Nada de "Prepare-se", "Que tal", exclamações em série ou resumo formal.
 Use SOMENTE as aulas, horários, locais e sugestões do JSON; não invente horários, salas, pratos nem eventos.
 Escreva horários como 8h ou 9h50. Se não houver aula, anime a pessoa para o dia livre. Sem listas e sem títulos.
 Se houver previsão do tempo, inclua-a numa frase curta com as temperaturas: chuva provável (50% ou mais) pede guarda-chuva
-e lugares cobertos; calor de 31° ou mais pede água; frio de 14° ou menos pede casaco. Use só os números do JSON."""
+e lugares cobertos; calor de 31° ou mais pede água; frio de 14° ou menos pede casaco. Use só os números do JSON.
+Se houver "casa", a pessoa vai embora quando a última aula termina (ir_embora): pode dizer a hora de sair de casa
+(sair_de_casa) para chegar na primeira aula, ou que chega em casa às chega_em_casa. Use só esses horários."""
 
 _HORA_FALA = re.compile(r'\b(\d{1,2})(?:h(\d{2})?|:(\d{2}))\b')
 
 
 def horas_permitidas(dia: DiaResumo) -> set[int]:
     hs = {a.inicio for a in dia.aulas} | {a.fim for a in dia.aulas} | {b.inicio for b in dia.buracos} | {b.fim for b in dia.buracos}
+    if dia.casa:
+        hs |= {dia.casa.sair_de_casa, dia.casa.ir_embora, dia.casa.chega_em_casa}
     return {int(h[:2]) * 60 + int(h[3:]) for h in hs}
 
 

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {mostrarAulaNaSala} from '../campus/aula_na_sala.ts';
 import {alturaEm} from './relevo.ts';
 import {tipoDoPredio} from '../campus/predios_icones.ts';
 import {paraLocal, type LngLat} from './geo.ts';
@@ -78,6 +79,8 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
         else void navigator.clipboard?.writeText(url);
       }},
     });
+    // (11/12) a aula de agora e a próxima nesta sala (SIGAA), com professor e alunos
+    mostrarAulaNaSala(ativo, sala.codigo);
     for (const v of ['v-inicio', 'v-lista', 'v-rota', 'v-mira']) elId(v).hidden = true;
     elId('v-detalhe').hidden = false;
     elId('painel').dataset.altura = 'meio';

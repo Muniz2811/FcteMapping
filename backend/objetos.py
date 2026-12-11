@@ -157,9 +157,12 @@ def registrar(app: FastAPI, listar, throttle):
         """Barreiras fotografadas e revisadas: o mapa avisa quando a rota passa perto de uma."""
         from datetime import datetime
         from zoneinfo import ZoneInfo
+        from . import demo
         throttle(request, 'chat')
-        return {'obstaculos': obstaculos(listar(), datetime.now(ZoneInfo('America/Sao_Paulo')).date().isoformat()),
-                'validade_dias': VALIDADE_OBSTACULO_DIAS}
+        achados = obstaculos(listar(), datetime.now(ZoneInfo('America/Sao_Paulo')).date().isoformat())
+        if not achados and demo.eh_demo(request):
+            achados = demo.obstaculos()
+        return {'obstaculos': achados, 'validade_dias': VALIDADE_OBSTACULO_DIAS}
 
     # Só lista as coletas quando a pergunta é mesmo de objeto (o chat chama isto em toda pergunta do mapa).
     app.state.objetos_no_chat = lambda pergunta: parte_do_chat(listar(), pergunta) if objeto_da_pergunta(pergunta) else None

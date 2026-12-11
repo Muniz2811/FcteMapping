@@ -10,6 +10,7 @@ import {EXTRAS, GRUPOS_DESJEJUM, GRUPOS_PRATO, NOME_GRUPO, desenharPrato, grupoD
 import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
 import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
+import {GOSTOS} from '../gostos.ts';
 import type {Prato3D} from '../../ru/prato3d.ts';
 
 /* Prato em 3D (o mesmo do /ru): gira com o dedo; tocar numa porção abre o "Montar do meu jeito".
@@ -51,7 +52,7 @@ interface Cardapio {
   links?: {mapa: string; rota: string; milton: string};
 }
 
-export interface PerfilRu {objetivo: string; dieta: string; porcao: number; alergias: string[]; refeicoes: string[]; feito: boolean}
+export interface PerfilRu {objetivo: string; dieta: string; porcao: number; alergias: string[]; refeicoes: string[]; feito: boolean; gostos?: string[]}
 const PERFIL_PADRAO: PerfilRu = {objetivo: 'leve', dieta: 'tudo', porcao: 1, alergias: [], refeicoes: ['almoco', 'jantar'], feito: false};
 const PORCOES = ['Pequena', 'Normal', 'Grande'];
 // Alergias da entrevista -> etiquetas que o backend põe nos itens.
@@ -397,11 +398,11 @@ function Entrevista() {
   const [outra, setOutra] = useState<string | null>(null);
   const mudar = (parte: Partial<PerfilRu>) => setP({...p, ...parte});
   const avancar = () => setPasso(passo + 1);
-  const terminar = () => { salvar({...p, feito: true}); setPasso(4); };
+  const terminar = () => { salvar({...p, feito: true}); setPasso(5); };
 
-  if (passo === 4) {
+  if (passo === 5) {
     const resumo = [p.objetivo === 'leve' ? 'Mais leve' : p.objetivo === 'massa' ? 'Mais massa' : p.objetivo === 'bem' ? 'Comer bem' : 'Praticidade',
-      ...p.alergias.map((a) => `Sem ${a.toLowerCase()}`), p.refeicoes.map((r) => ROTULO_REFEICAO[r].toLowerCase()).join(' e ').replace(/^./, (c) => c.toUpperCase())].filter(Boolean);
+      ...p.alergias.map((a) => `Sem ${a.toLowerCase()}`), ...GOSTOS.filter((g) => p.gostos?.includes(g.id)).slice(0, 3).map((g) => g.rotulo), p.refeicoes.map((r) => ROTULO_REFEICAO[r].toLowerCase()).join(' e ').replace(/^./, (c) => c.toUpperCase())].filter(Boolean);
     return (
       <div className="fluxo fluxo-fim">
         <div className="fluxo-fim-miolo">
@@ -423,8 +424,9 @@ function Entrevista() {
     'Marquei "de tudo". Confere?',
     'Se tiver alguma, eu tiro do seu prato e te aviso.',
     'Almoço e jantar costumam bater com os horários de aula.',
+    'Quando tiver no cardápio, eu te aviso no mapa.',
   ];
-  const TITULOS = ['Qual seu objetivo?', 'Como você come?', 'Alguma alergia?', 'Quais refeições?'];
+  const TITULOS = ['Qual seu objetivo?', 'Como você come?', 'Alguma alergia?', 'Quais refeições?', 'Do que você mais gosta?'];
   const tile = (id: string, rotulo: string, icone: string, campo: 'objetivo' | 'dieta') => (
     <button key={id} type="button" role="radio" aria-checked={p[campo] === id} className={`tile-opcao ${p[campo] === id ? 'ativo' : ''}`} onClick={() => mudar({[campo]: id})}>
       <img src={urlIcone(`ru/${icone}`)} width={56} height={56} alt="" /><span>{rotulo}</span>
@@ -435,7 +437,7 @@ function Entrevista() {
     <div className="fluxo">
       <div className="fluxo-topo">
         <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => (passo ? setPasso(passo - 1) : voltar('ru'))} />
-        <Progresso total={4} atual={passo} />
+        <Progresso total={5} atual={passo} />
         <span style={{width: 40}} />
       </div>
       <h1 className="t-h1 fluxo-titulo">{TITULOS[passo]}</h1>
@@ -475,9 +477,15 @@ function Entrevista() {
             </label>
           ))}
         </div>}
+        {passo === 4 && <div className="chips chips-grandes" role="group" aria-label="Pratos de que você gosta">
+          {GOSTOS.filter((g) => p.dieta === 'tudo' || !['frango', 'carne', 'peixe'].includes(g.id)).map((g) => (
+            <Chip key={g.id} className="chip-contorno" ativo={Boolean(p.gostos?.includes(g.id))}
+                  onClick={() => mudar({gostos: p.gostos?.includes(g.id) ? p.gostos.filter((x) => x !== g.id) : [...(p.gostos || []), g.id]})}>{g.rotulo}</Chip>
+          ))}
+        </div>}
       </div>
       <div className="fluxo-rodape">
-        <Botao bloco onClick={passo === 3 ? terminar : avancar}>{passo === 3 ? 'Pronto' : 'Continuar'}</Botao>
+        <Botao bloco onClick={passo === 4 ? terminar : avancar}>{passo === 4 ? 'Pronto' : 'Continuar'}</Botao>
         {passo === 2 && <Botao tipo="texto" onClick={() => { mudar({alergias: []}); avancar(); }}>Não tenho</Botao>}
       </div>
     </div>

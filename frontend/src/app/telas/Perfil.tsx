@@ -4,10 +4,12 @@
    editar e apagar. Real: curso, RU, interesses, tema, voz. Grade, mobilidade, rotina aprendida
    e contribuições são de exemplo (modo protótipo). */
 import {useEffect, useState, type CSSProperties, type ReactNode} from 'react';
+import {flushSync} from 'react-dom';
 import {Botao, BotaoRedondo, Folha, Milton} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
 import {CONTRIBUICOES as C} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
+import {trocarTemaDe} from '../tema-transicao.ts';
 import {PROTOTIPO, desligarPrototipo} from '../prototipo.ts';
 import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
 import {resumoPerfil, type PerfilRu} from './Ru.tsx';
@@ -16,6 +18,8 @@ import {MODO_DEMO, desligarDemo, ligarDemo} from '../demo.ts';
 import {Faltas} from './Faltas.tsx';
 import {avaliacoesLocais} from '../avaliar.tsx';
 import {CHAVE_GRADE, estadoImportacaoSigaa, lerGrade, sairDoSigaa} from '../grade.ts';
+import {CHAVE_CASA, comoVem, modoDe, type Casa} from '../casa.ts';
+import {ComoChega} from './ComoChega.tsx';
 import {CHAVE_FALTAS, projecao, situacao, type RegistroFaltas} from '../faltas.ts';
 import {fase, progresso, reacaoDoPet, VAZIO, type EstadoMissoes} from '../missoes.ts';
 import {CHAVE_CONQUISTA, CHAVE_MISSOES, type Conquista} from '../missoes_uso.ts';
@@ -33,17 +37,16 @@ declare global {
 
 const NOME_TEMA: Record<string, string> = {auto: 'Automático', claro: 'Claro', escuro: 'Escuro'};
 
-function useTema(): [string, (p: string) => void] {
+function useTema(): [string, (p: string, el?: Element | null, depois?: () => void) => void] {
   const [pref, setPref] = useState(() => window.temaFcte?.preferencia() || 'auto');
   useEffect(() => {
     const f = (e: Event) => setPref((e as CustomEvent<{preferencia: string}>).detail.preferencia);
     addEventListener('tema', f);
     return () => removeEventListener('tema', f);
   }, []);
-  const mudar = (p: string) => {
+  const mudar = (p: string, el?: Element | null, depois?: () => void) => {
     try { localStorage.setItem('tema', p); } catch { /* ok */ }
-    window.temaFcte?.aplicar(p);
-    setPref(p);
+    trocarTemaDe(el ?? null, () => { window.temaFcte?.aplicar(p); flushSync(() => { setPref(p); depois?.(); }); });
   };
   return [pref, mudar];
 }
@@ -160,6 +163,7 @@ function PerfilInicio() {
   const [escolherTema, setEscolherTema] = useState(false);
   const [curso] = useGuardado<{nome: string; semestre: number; integralizacao?: number; formado?: boolean} | null>(CHAVES.curso, null);
   const [ru] = useGuardado<PerfilRu | null>(CHAVES.ru, null);
+  const [casa] = useGuardado<Casa | null>(CHAVE_CASA, null);
   const [interesses] = useGuardado<string[] | null>(CHAVES.interesses, null);
   const [avisos, setAvisos] = useGuardado(CHAVES.avisos, true);
   const [voz, setVoz] = useGuardado(CHAVES.voz, true);
@@ -193,7 +197,7 @@ function PerfilInicio() {
         <Item icone="sistema/faltas" titulo="Contagem de faltas" texto="Quantas ainda cabem em cada disciplina" onClick={() => irPara('perfil/faltas')} />
         <Item icone="badges/ru" titulo="Comida no RU" texto={ru?.feito ? (resumoPerfil(ru) || 'Perfil montado') : 'Me conta como você come'} onClick={() => irPara('ru/entrevista')} />
         {(PROTOTIPO || MODO_DEMO) && <Item icone="sistema/interesses" titulo="Interesses" texto={(interesses || ['Tecnologia', 'Bolsas e editais', 'Esporte']).map((i) => i.toLowerCase()).join(', ').replace(/^./, (c) => c.toUpperCase())} onClick={() => irPara('eventos/interesses')} />}
-        {PROTOTIPO && <Item icone="badges/onibus" titulo="Como você chega" texto="Ônibus 0.110, rampas" />}
+        <Item icone="badges/onibus" titulo="Como você chega" texto={casa ? `${modoDe(casa).rotulo} de ${casa.bairro}, ${casa.minutos} min` : 'Para eu dizer a hora de sair de casa'} onClick={() => irPara('perfil/casa')} />
         {(usuario || locais.length > 0 || (PROTOTIPO && !contaDisponivel)) && <Item icone="acoes/estrela" titulo="Suas contribuições" texto={usuario ? 'O que você avaliou e o que mudou' : locais.length ? `${locais.length} ${locais.length === 1 ? 'avaliação guardada' : 'avaliações guardadas'} neste celular` : `${C.avaliacoes} avaliações, ${C.fotos} fotos, ${C.eventos} eventos`} onClick={() => irPara('perfil/contribuicoes')} />}
       </Grupo>
 
@@ -233,7 +237,7 @@ function PerfilInicio() {
         <h2 className="t-h1">Tema</h2>
         <div className="grupo-lista" role="radiogroup" aria-label="Tema">
           {Object.entries(NOME_TEMA).map(([id, nome]) => (
-            <button key={id} type="button" role="radio" aria-checked={tema === id} className="item-perfil item-opcao" onClick={() => { mudarTema(id); setEscolherTema(false); }}>
+            <button key={id} type="button" role="radio" aria-checked={tema === id} className="item-perfil item-opcao" onClick={(e) => { if (id === tema) { setEscolherTema(false); return; } mudarTema(id, e.currentTarget, () => setEscolherTema(false)); }}>
               <span className="linha-texto"><strong>{nome}</strong><small>{id === 'auto' ? 'Igual ao celular' : id === 'claro' ? 'Papel creme' : 'Azul profundo'}</small></span>
               <span className={`radio ${tema === id ? 'radio--ligado' : ''}`} aria-hidden="true" />
             </button>
@@ -371,6 +375,8 @@ function OQueSei() {
   const faltas = ler<RegistroFaltas>(CHAVE_FALTAS, {});
   const nFaltas = Object.values(faltas).reduce((t, r) => t + (r?.faltas?.length || 0), 0);
   const nMarcadas = Object.values(faltas).reduce((t, r) => t + (r?.faltas?.length || 0) + (r?.presencas?.length || 0), 0);
+  const casa = ler<Casa | null>(CHAVE_CASA, null);
+  if (casa?.bairro) aprendidos.push({titulo: `Mora em ${casa.bairro}, vem ${comoVem(casa)} (${casa.minutos} min)`, onde: 'Folha do mapa, a hora de sair de casa', apagar: apagarChave(CHAVE_CASA)});
   if (nMarcadas) aprendidos.push({titulo: `${nFaltas} ${nFaltas === 1 ? 'falta' : 'faltas'} em ${nMarcadas} aulas marcadas`, onde: 'Faltas, conto o ritmo e aviso antes do limite', apagar: apagarChave(CHAVE_FALTAS)});
   const vou = ler<{id: string; fim: string; titulo?: string}[]>('fcte-eventos-vou-lista', []).filter((e) => new Date(e.fim).getTime() > Date.now());
   if (vou.length) aprendidos.push({titulo: `Vai a: ${vou.map((e) => e.titulo || 'evento').slice(0, 3).join(', ')}`, onde: 'Eventos, te lembro antes de começar', apagar: apagarChave('fcte-eventos-vou-lista')});
@@ -510,6 +516,7 @@ export function Perfil({tela}: {tela: string}) {
   if (tela === 'perfil/sabe') return <OQueSei />;
   if (tela === 'perfil/contribuicoes') return <Contribuicoes />;
   if (tela === 'perfil/faltas') return <Faltas />;
+  if (tela === 'perfil/casa') return <ComoChega />;
   if (tela === 'perfil/privacidade') return <Privacidade />;
   return <PerfilInicio />;
 }

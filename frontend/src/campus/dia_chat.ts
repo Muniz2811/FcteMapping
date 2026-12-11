@@ -1,6 +1,7 @@
 /* Cartão "seu dia" no chat: junta a grade (do aparelho), o RU e os eventos, monta a linha do tempo
    (app/dia.ts) e calcula os minutos a pé com o motor de rotas do mapa. A fala do guia vem depois,
    do Gemini (/api/dia/fala), com o texto por regras valendo enquanto isso ou se ele não responder. */
+import {comoVem, lerCasa} from '../app/casa.ts';
 import {lerGrade} from '../app/grade.ts';
 import {LUGARES, PARADAS, min, montarDia, resumoParaFala, sugerirSalas, type Bloco, type ClimaDia, type EventoDia, type PlanoDia, type RefeicaoDia} from '../app/dia.ts';
 import {salasVazias, type SalaVazia} from '../app/ilha/lugares.ts';
@@ -96,7 +97,8 @@ async function tempos(plano: PlanoDia): Promise<void> {
 
 export async function prepararDia(pedido: {data: string; rotulo: string; dia: number}): Promise<PlanoDia> {
   const [cardapio, lista, previsao] = await Promise.all([ru(pedido.data), eventos(), clima(pedido.data)]);
-  const plano = montarDia({grade: lerGrade(), pedido, refeicoes: cardapio.refeicoes, pratos: cardapio.pratos, eventos: lista, clima: previsao});
+  const plano = montarDia({grade: lerGrade(), pedido, refeicoes: cardapio.refeicoes, pratos: cardapio.pratos, eventos: lista, clima: previsao,
+    casa: (() => { const c = lerCasa(); return c ? {minutos: c.minutos, como: comoVem(c), bairro: c.bairro} : null; })()});
   // Salas de aula sem turma no SIGAA durante cada buraco (só as que existem no mapa).
   const vazias = new Map<string, SalaVazia[]>();
   await Promise.all(plano.blocos.map(async (b) => {

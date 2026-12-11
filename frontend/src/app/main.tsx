@@ -21,7 +21,7 @@ import {instalarMissoes} from './missoes_uso.ts';
 import {ehAvaliarAgora} from './telas/AvaliarAgora.tsx';
 import {Ilha} from './ilha/Ilha.tsx';
 // (11/12) sem faixa no topo: o modo demonstração se desliga pela chave no Perfil
-import {ligarDemo} from './demo.ts';
+import {ligarDemo, atualizarDemo} from './demo.ts';
 import {Carregando} from '../ui/Carregando.tsx';
 import {Pacotinho} from './telas/preguica.ts';
 
@@ -101,7 +101,7 @@ function App() {
 
   return (
     <>
-      <MapaExtras ativo={!Componente} />
+      <MapaExtras />
       {Componente && (
         <main className={`app-tela ${SEM_BARRA.test(tela) ? 'sem-barra' : ''}`} data-aba={aba} data-tela={tela}>
           <Suspense fallback={<Carregando />}>
@@ -126,6 +126,7 @@ if (raiz) {
   const parametros = new URLSearchParams(location.search);
   // ?demo=1 (link para avaliadores): liga a demonstração direto, sem a introdução.
   if (parametros.get('demo') === '1' && localStorage.getItem('fcte-demo') !== '1') ligarDemo('/');
+  else atualizarDemo();
   if (!parametros.get('tela') && !location.hash && !parametros.has('pergunta') && !parametros.has('code')) {
     // Primeira vez: a introdução inteira. (11/12) O pacotinho aparece uma vez só, logo depois do
     // campus; quem disse "agora não" abre pelo Perfil.

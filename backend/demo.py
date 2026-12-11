@@ -555,6 +555,11 @@ def fala_do_dia(dia: dict, nome: str) -> str | None:
         b = buracos[0]
         sug = (b.get('sugestoes') or ['dar uma volta'])[0]
         partes.append(f'Entre {b["inicio"]} e {b["fim"]} sobra tempo: dá pra {sug[0].lower() + sug[1:]}.')
+    casa = dia.get('casa') or {}
+    if casa.get('sair_de_casa'):
+        # (11/12) a hora de sair de casa e a volta, pelo fim da última aula
+        partes.insert(1, f'Saindo de casa às {casa["sair_de_casa"]} {casa.get("como") or ""}'.rstrip() + ' você chega com folga.')
+        partes.append(f'A última termina às {casa["ir_embora"]}: em casa lá pelas {casa["chega_em_casa"]}.')
     clima = dia.get('clima') or {}
     if (clima.get('chuva') or 0) >= 50:
         partes.append('Leva guarda-chuva, que a chance de chuva tá alta.')
@@ -585,3 +590,11 @@ def grade_importada() -> dict:
                         'localTextoOriginal': f'FCTE - {sala}', 'locaisDeclarados': [{'textoOriginal': f'FCTE - {sala}', 'situacao': 'ok', 'codigo': sala}],
                         'localizacoes': [], 'pendencias': []})
     return {'grade': {'semestre': '2026.2', 'origem': 'demonstracao', 'turmas': turmas_, 'pendencias': []}}
+
+
+def obstaculos() -> list[dict]:
+    """(11/12) Uma barreira de exemplo para o "No seu caminho" da folha do mapa: o elevador da UED
+    em manutenção, relatado anteontem. Só na demonstração; o app de verdade usa a coleta revisada."""
+    quando = (agora().date() - timedelta(days=2)).isoformat()
+    return [{'id': 'demo-obstaculo-ued', 'tipo': 'elevador parado', 'nome': 'Elevador do hall', 'predio': 'ued', 'andar': 'Térreo',
+             'lat': -15.98958, 'lon': -48.04552, 'quando': quando}]

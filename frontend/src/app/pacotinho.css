@@ -211,7 +211,7 @@
 .cartas img, .cartas svg { -webkit-user-drag:none; }
 .cartas--puxando { cursor:grabbing; scroll-snap-type:none; scroll-behavior:auto; }
 .cartas--puxando .carta { pointer-events:none; }
-.cartas-pontos { display:flex; justify-content:center; gap:7px; order:-1; margin:6px 0 -12px; animation:pac-pontos-entra .4s var(--mola) both; }
+.cartas-pontos { display:flex; justify-content:center; gap:7px; order:-1; margin:6px 0 2px; animation:pac-pontos-entra .4s var(--mola) both; }
 .cartas-pontos button { width:8px; height:8px; padding:0; border:0; border-radius:99px; cursor:pointer;
   background:color-mix(in srgb, var(--cor-texto-secundario) 30%, transparent); transition:width .3s var(--curva), background .3s; }
 .cartas-pontos button.agora { width:22px; background:var(--aba-mapa); }

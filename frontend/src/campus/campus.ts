@@ -6,6 +6,7 @@
      até uma sala, atravessando prédios e andares (rotas.js). Localização e rota podem
      ser compartilhadas por link. */
 
+import {carregarObstaculos, obstaculosNaRota, textoDoObstaculo} from './obstaculos.ts';
 import {MODO_LEVE as MODO_LEVE_PADRAO} from '../shared/modo.ts';
 import {CATEGORIAS, DISCRETOS, infoDe, elevacaoSelecao, alturaDoRotulo} from '../shared/ambientes.ts';
 import {iconeHtml} from '../shared/icone-ambiente.ts';
@@ -1503,6 +1504,13 @@ function calcularRota({mover = true} = {}): void {
     rotaAtual.resultado = r;
     mostrarResultado(r, mover);
     $('r-milton').hidden = false;
+    if (mover) dispatchEvent(new CustomEvent('fcte-acao', {detail: 'rota'}));   // conta nas Missões (app/missoes_uso.ts)
+    // Barreira fotografada e revisada na coleta (obra, rampa bloqueada...) perto do caminho: avisa.
+    void carregarObstaculos().then((lista) => {
+      if (vez !== contaRota || !rotaAtual) return;
+      const perto = obstaculosNaRota(r.linhas, lista);
+      if (perto.length) aviso(textoDoObstaculo(perto[0], acessivel), 9000, 'confuso');
+    });
     history.replaceState(null, '', `#${montarHashRota(origem.nome === 'Sua localização' ? '' : codificar(origem), codificar(destino), acessivel)}`);
   };
   // No Worker (sem travar o mapa); sem ele, no fio principal depois de o "Calculando" aparecer.

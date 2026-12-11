@@ -10,7 +10,7 @@ import {INTERESSES} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
 import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
-import {CHAVE_ULTIMO_EVENTO, contaDisponivel, denunciarEvento, entrarEFazer, listarEventos, publicarEvento, useConta, type EventoPublico, type NovoEvento} from '../conta.ts';
+import {CHAVE_ULTIMO_EVENTO, comConta, contaDisponivel, denunciarEvento, entrarEFazer, listarEventos, publicarEvento, situacaoDoEvento, useConta, type EventoPublico, type NovoEvento} from '../conta.ts';
 import type {EventoComSigaa} from '../eventos-sigaa.ts';
 import {EntrarGoogle} from '../avaliar.tsx';
 import {Cartaz} from './Eventos.tsx';
@@ -256,7 +256,8 @@ export function DetalheReal({id}: {id: string}) {
 
 /* ---------- Foto do cartaz (40:1692) ---------- */
 
-// A foto só ajuda quem publica a conferir os dados; fica no aparelho e não sobe.
+// A foto ajuda quem publica a conferir os dados e fica no aparelho. Só sai se a pessoa tocar em
+// "Ler com IA": vai borrada ao backend (/api/eventos/ler-cartaz), é lida e descartada.
 let fotoDoCartaz = '';
 /** Foto tirada fora da tela do cartaz (câmera da busca do mapa). */
 export function definirFotoDoCartaz(url: string) { if (fotoDoCartaz && fotoDoCartaz !== url) URL.revokeObjectURL(fotoDoCartaz); fotoDoCartaz = url; }
@@ -288,6 +289,28 @@ export function ConfereReal() {
   const [login, setLogin] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erroEnvio, setErroEnvio] = useState('');
+  const [lendo, setLendo] = useState(false);
+  const [avisosIA, setAvisosIA] = useState<string[]>([]);
+  const [lidoPorIA, setLidoPorIA] = useState(false);
+
+  const lerComIA = async () => {
+    if (!fotoDoCartaz || lendo) return;
+    if (!usuario) { setAvisosIA(['Entre com Google para a IA ler o cartaz: a leitura usa a sua conta.']); return; }
+    setLendo(true); setAvisosIA([]);
+    try {
+      const corpo = new FormData();
+      corpo.append('imagem', await (await fetch(fotoDoCartaz)).blob(), 'cartaz.jpg');
+      corpo.append('consentimento', 'true');
+      const resp = await fetch('/api/eventos/ler-cartaz', await comConta({method: 'POST', body: corpo}));
+      const d = await resp.json().catch(() => ({}));
+      if (!resp.ok) { setAvisosIA([d.detail || 'Não consegui ler agora. Preencha à mão.']); return; }
+      mudar({titulo: d.titulo ?? r.titulo, data: d.data ?? r.data, inicio: d.inicio ?? r.inicio, fim: d.fim ?? r.fim,
+        local: d.local ?? r.local, link: d.link ?? r.link, temas: d.temas?.length ? d.temas : r.temas});
+      setAvisosIA(d.avisos || []);
+      setLidoPorIA(Boolean(d.legivel));
+    } catch { setAvisosIA(['Não consegui ler agora. Preencha à mão.']); }
+    finally { setLendo(false); }
+  };
 
   const inicioIso = `${r.data}T${r.inicio || '00:00'}:00-03:00`;
   const fimIso = r.fim ? `${r.data}T${r.fim}:00-03:00` : null;
@@ -307,6 +330,7 @@ export function ConfereReal() {
     setEnviando(true); setErroEnvio('');
     try {
       const id = await publicarEvento(evento);
+      dispatchEvent(new CustomEvent('fcte-acao', {detail: 'evento'}));
       gravar(CHAVE_ULTIMO_EVENTO, {ok: true, ...evento, id});
       gravar(RASCUNHO, null);
       cache = null;
@@ -320,6 +344,13 @@ export function ConfereReal() {
       <header className="topo topo--confere"><BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('eventos')} /><Milton tamanho={48} humor="feliz" /><div className="topo-texto"><h1 className="t-h1">Confere o cartaz</h1><p>Preenche o que está escrito nele</p></div>
         <BotaoRedondo icone="acoes/fechar" rotulo="Cancelar" tamanho={36} onClick={() => voltar('eventos')} /></header>
       {fotoDoCartaz ? <img className="cartaz-foto" src={fotoDoCartaz} alt="Foto do cartaz que você tirou" /> : <div className="cartaz-mini"><Cartaz /></div>}
+      {fotoDoCartaz && (
+        <div className="ler-ia">
+          <Botao tipo="secundario" disabled={lendo} onClick={() => void lerComIA()}>{lendo ? 'Lendo o cartaz…' : lidoPorIA ? 'Ler de novo com IA' : 'Ler com IA'}</Botao>
+          <p className="t-legenda">A foto vai ao Gemini só para ler o texto, com rostos borrados antes, e não fica guardada. Confira cada campo antes de publicar.</p>
+          {avisosIA.map((a) => <p key={a} className="nota-sutil">{a}</p>)}
+        </div>
+      )}
       <div className="form-evento">
         <label><span>Título</span><input className="campo" value={r.titulo} maxLength={120} placeholder="Hackathon FCTE" onChange={(e) => mudar({titulo: e.target.value})} /></label>
         <label><span>Data</span><input className="campo" type="date" value={r.data} min={hojeLocal()} onChange={(e) => mudar({data: e.target.value})} /></label>
@@ -348,6 +379,19 @@ export function ConfereReal() {
 
 export function PublicadoReal() {
   const ultimo = ler<(NovoEvento & {ok: boolean; id?: string}) | null>(CHAVE_ULTIMO_EVENTO, null);
+  // O evento entra pendente e passa pela triagem (backend/moderacao.py); confere como ficou.
+  const [situacao, setSituacao] = useState<{moderacao: string; motivo: string | null} | null | undefined>(undefined);
+  useEffect(() => {
+    if (!ultimo?.ok || !ultimo.id) { setSituacao(null); return; }
+    let vivo = true, tentativas = 0;
+    const ver = () => void situacaoDoEvento(ultimo.id!).then((s) => {
+      if (!vivo) return;
+      setSituacao(s);
+      if (s?.moderacao === 'pendente' && !s.motivo && ++tentativas < 5) setTimeout(ver, 2500);
+    }).catch(() => vivo && setSituacao(null));
+    ver();
+    return () => { vivo = false; };
+  }, [ultimo?.id, ultimo?.ok]);
   if (ultimo && !ultimo.ok) {
     return (
       <div className="fluxo fluxo-fim">
@@ -357,11 +401,16 @@ export function PublicadoReal() {
       </div>
     );
   }
+  const pendente = situacao?.moderacao === 'pendente';
   return (
     <div className="pagina publicado">
-      <Milton tamanho={96} humor="feliz" />
-      <h1 className="publicado-titulo">Publicado!</h1>
-      <p className="publicado-texto">{ultimo ? `${ultimo.titulo} já aparece em Eventos pra todo mundo. ${ultimo.temas[0] ? `Aviso quem curte ${ultimo.temas[0].toLowerCase()}.` : ''}` : 'Seu evento já aparece em Eventos.'}</p>
+      <Milton tamanho={96} humor={situacao === undefined ? 'pensando' : pendente ? 'neutro' : 'feliz'} />
+      <h1 className="publicado-titulo">{situacao === undefined ? 'Conferindo…' : pendente ? 'Quase lá' : 'Publicado!'}</h1>
+      <p className="publicado-texto">{situacao === undefined ? 'Uma checagem automática confere o evento antes de ele aparecer.'
+        : pendente ? (situacao.motivo
+          ? `A checagem automática pediu para alguém da equipe conferir (${situacao.motivo}). Assim que aprovarem, ele aparece em Eventos.`
+          : 'A checagem automática ainda está conferindo. Em até 1 minuto ele aparece em Eventos.')
+        : ultimo ? `${ultimo.titulo} já aparece em Eventos pra todo mundo. ${ultimo.temas[0] ? `Aviso quem curte ${ultimo.temas[0].toLowerCase()}.` : ''}` : 'Seu evento já aparece em Eventos.'}</p>
       <div className="espaco-flex" />
       <div className="botoes-dupla">
         <Botao onClick={() => irPara(ultimo?.id ? `eventos/${ultimo.id}` : 'eventos', {substituir: true})}>Ver evento</Botao>

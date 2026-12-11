@@ -142,7 +142,7 @@ function DepoisDaAula({sala}: {sala: SalaAberta | null}) {
     <Folha aberta aoFechar={() => voltar('')} rotulo={sala ? `Como tá ${sala.nome}?` : 'Como tava a sala 12?'}>
       <header className="topo"><Milton tamanho={32} seguir={false} /><div className="topo-texto">
         <h2 className="t-h1">{sala ? `Como tá ${sala.nome}?` : 'Como tava a sala 12?'}</h2>
-        <p>{sala ? [sala.predioNome, sala.andar].filter(Boolean).join(' â ') : 'UED â Cálculo 2 acabou agora'}</p></div></header>
+        <p>{sala ? [sala.predioNome, sala.andar].filter(Boolean).join(', ') : 'UED, Cálculo 2 acabou agora'}</p></div></header>
       <Rostos valor={nota} aoMudar={setNota} />
       <Marcas opcoes={['Ar funcionando', 'Projetor falhou', 'Poucas tomadas', 'Cadeiras ruins', 'Barulho']} sel={marcas} setSel={setMarcas} />
       <button type="button" className="cartao-foto" onClick={() => irPara(sala ? `avaliar/foto-sala/${idDaSala(sala)}` : 'avaliar/foto-sala')}>

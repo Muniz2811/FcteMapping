@@ -22,7 +22,7 @@ const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 /** Selo dos eventos do SIGAA na lista: prazo da inscrição e vagas que sobram. */
 const seloSigaa = (e: EventoComSigaa) => {
   const s = e.sigaa!;
-  return ['SIGAA', s.inscricao_fim ? `inscrição até ${ddmm(s.inscricao_fim)}` : '', s.vagas_restantes != null ? `${s.vagas_restantes} vagas` : ''].filter(Boolean).join(' â ');
+  return ['SIGAA', s.inscricao_fim ? `inscrição até ${ddmm(s.inscricao_fim)}` : '', s.vagas_restantes != null ? `${s.vagas_restantes} vagas` : ''].filter(Boolean).join(', ');
 };
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', {timeZone: ZONA, hour: '2-digit', minute: '2-digit'}).replace(':00', 'h').replace(':', 'h');
 
@@ -117,7 +117,7 @@ export function ListaReal() {
       <header className="topo-pagina">
         <h1 className="t-h1 grande">Eventos</h1>
         <button type="button" className="subtitulo-botao" onClick={() => irPara('eventos/interesses')} aria-label="Mudar meus interesses">
-          {interesses.length ? `Para você â ${interesses.map((i) => i.toLowerCase()).join(', ')}` : 'Do campus â toque pra escolher seus interesses'}</button>
+          {interesses.length ? `Para você, ${interesses.map((i) => i.toLowerCase()).join(', ')}` : 'Do campus, toque pra escolher seus interesses'}</button>
       </header>
       <div className="chips chips--rolar">
         {FILTROS.map((f) => <Chip key={f} className="chip-contorno chip-filtro" ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}
@@ -138,7 +138,7 @@ export function ListaReal() {
             <button type="button" className="evento-linha" onClick={() => irPara(`eventos/${e.id}`)}>
               <DataBadge iso={e.inicio} />
               <span className="linha-texto"><strong>{e.titulo}</strong><small>{e.sigaa?.periodo || (e.sigaa?.semHora ? e.sigaa.turno || 'Dia todo' : hora(e.inicio))}<span className="sep"> </span>{e.local}</small>
-                {e.sigaa ? <em className="selo-sigaa">{seloSigaa(e)}</em> : e.temas[0] && <em>{e.temas.join(' â ')}</em>}</span>
+                {e.sigaa ? <em className="selo-sigaa">{seloSigaa(e)}</em> : e.temas[0] && <em>{e.temas.join(', ')}</em>}</span>
             </button>
           </li>
         ))}

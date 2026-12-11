@@ -277,7 +277,7 @@ export function Ilha() {
             <header className="ilha-cabeca">
               <div>
                 <strong>{`${plano.diaSemana.charAt(0).toUpperCase()}${plano.diaSemana.slice(1)}, ${dia}/${mes}`}</strong>
-                <small>{[plano.aulas ? `${plano.aulas} aula${plano.aulas > 1 ? 's' : ''}` : 'Sem aulas', plano.clima ? `${plano.clima.min}°–${plano.clima.max}° â ${plano.clima.chuva}% chuva` : ''].filter(Boolean).join(' â ')}</small>
+                <small>{[plano.aulas ? `${plano.aulas} aula${plano.aulas > 1 ? 's' : ''}` : 'Sem aulas', plano.clima ? `${plano.clima.min}°–${plano.clima.max}°, ${plano.clima.chuva}% chuva` : ''].filter(Boolean).join(', ')}</small>
               </div>
               <button type="button" className="ilha-fechar" onClick={() => { setAberta(false); setTocando(false); setRegua(null); setMaquete(false); }} aria-label="Fechar">
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>

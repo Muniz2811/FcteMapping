@@ -39,7 +39,7 @@ export function AvaliarLugar({lugar, abrirAvaliar}: {lugar: SalaAberta; abrirAva
 
   useEffect(() => { if (abrirAvaliar) irPara(`avaliar/lugar/${id}`, {substituir: true}); }, [abrirAvaliar, id]);
   const tem = resumo && resumo.total > 0 && resumo.nota !== null;
-  const linha = [lugar.predioNome, lugar.andar].filter(Boolean).join(' â ');
+  const linha = [lugar.predioNome, lugar.andar].filter(Boolean).join(', ');
   const positiva = (m: string) => tipo.positivas.includes(m);
 
   return (

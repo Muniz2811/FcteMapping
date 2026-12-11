@@ -81,3 +81,11 @@
 .as-fontes summary::-webkit-details-marker { display:none; }
 .as-parte { padding:12px 14px; display:grid; gap:8px; }
 .as-localizacao { display:grid; gap:10px; }
+
+/* (11/12) A caixa da conversa segue o mesmo desenho das barras do Milton (mapa.css): cantos de
+   20px, 52px de altura mínima, texto 15px e o botão redondo de 40px na cor do módulo. */
+html:root body .as-painel .as-form { min-height:52px; padding:6px 6px 6px 16px; border-radius:20px; background:var(--cor-fundo-superficie);
+  border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-flutuante); }
+html:root body .as-painel .as-form:focus-within { border-color:var(--cor-acao-fundo); box-shadow:var(--sombra-flutuante); }
+html:root body .as-painel .as-form textarea { font:400 15px/22px var(--fonte); }
+html:root body .as-painel .as-enviar { width:40px; height:40px; border-radius:50%; background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }

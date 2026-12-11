@@ -222,7 +222,7 @@ function DetalheDisciplina({no, situacao, arestas, nomes, cursei, aoAlternar}: {
             <li key={i} className={`linha ${a.incerta ? 'fluxo-incerta' : ''}`}>
               <span className="linha-texto">
                 <strong>{`${nome(a.origem)}${a.alternativas?.length ? ` OU ${a.alternativas.map(nome).join(' OU ')}` : ''}`}</strong>
-                <small>{[a.relacao === 'co_requisito' ? 'Co-requisito' : '', a.incerta ? 'Ligação incerta: confirme no SIGAA' : ''].filter(Boolean).join(' â ') || a.origem}</small>
+                <small>{[a.relacao === 'co_requisito' ? 'Co-requisito' : '', a.incerta ? 'Ligação incerta: confirme no SIGAA' : ''].filter(Boolean).join(', ') || a.origem}</small>
               </span>
             </li>
           ))}
@@ -230,7 +230,7 @@ function DetalheDisciplina({no, situacao, arestas, nomes, cursei, aoAlternar}: {
       ) : <p className="t-pequeno">Nenhum pré-requisito no fluxograma oficial.</p>}
 
       <h3 className="rotulo-secao">Destrava</h3>
-      {abre.length ? <p className="t-pequeno">{abre.map((a) => nome(a.destino)).join(' â ')}</p> : <p className="t-pequeno">Nenhuma disciplina depende desta.</p>}
+      {abre.length ? <p className="t-pequeno">{abre.map((a) => nome(a.destino)).join(', ')}</p> : <p className="t-pequeno">Nenhuma disciplina depende desta.</p>}
 
       <h3 className="rotulo-secao">{`Turmas ${turmas.periodo || '2026.2'}`}</h3>
       {turmas.carregando && <p className="t-legenda" role="status">Procurando turmas…</p>}
@@ -243,7 +243,7 @@ function DetalheDisciplina({no, situacao, arestas, nomes, cursei, aoAlternar}: {
               <Icone nome="sistema/grade" tamanho={28} />
               <span className="linha-texto">
                 <strong>{`Turma ${t.turma}`}</strong>
-                <small>{[t.aulas.map((a) => `${a.dia.slice(0, 3)} ${a.inicio || ''}–${a.fim || ''}`).join(', '), t.local || t.salas.join(', ')].filter(Boolean).join(' â ')}</small>
+                <small>{[t.aulas.map((a) => `${a.dia.slice(0, 3)} ${a.inicio || ''}–${a.fim || ''}`).join(', '), t.local || t.salas.join(', ')].filter(Boolean).join(', ')}</small>
               </span>
             </li>
           ))}

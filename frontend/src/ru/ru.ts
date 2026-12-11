@@ -219,7 +219,7 @@ function atualizar(): void {
   $('ru-sugestao-texto').textContent = sugestao();
   const alerg = estado.dados ? alergenos() : [];
   $('ru-alergenos').hidden = !alerg.length;
-  $('ru-alergenos').replaceChildren(el('strong', {}, 'Seu prato contém: '), alerg.join(' â '));
+  $('ru-alergenos').replaceChildren(el('strong', {}, 'Seu prato contém: '), alerg.join(', '));
 }
 
 function pintar(): void {
@@ -234,7 +234,7 @@ function pintar(): void {
   $('ru-milton').href = `/?pergunta=${encodeURIComponent(`O que tem no ${d.refeicao.nome.toLowerCase()} do RU ${quando}?`)}`;
   $('ru-fontes').replaceChildren(...d.cardapio.fontes.map((f) => el('li', {value: f.n},
     f.url && /^https?:\/\//.test(f.url) ? el('a', {href: f.url, target: '_blank', rel: 'noopener noreferrer'}, f.titulo || 'Fonte') : (f.titulo || 'Fonte'),
-    [f.orgao, f.pagina ? `p. ${f.pagina}` : ''].filter(Boolean).map((t) => ` â ${t}`).join(''))),
+    [f.orgao, f.pagina ? `p. ${f.pagina}` : ''].filter(Boolean).map((t) => `, ${t}`).join(''))),
   ...d.horarios.fontes.map((f) => el('li', {}, el('a', {href: f.url, target: '_blank', rel: 'noopener noreferrer'}, f.titulo), `, ${f.orgao || ''} (horários)`)));
   const texto = !itens().length && d.cardapio.encontrou_base ? d.cardapio.texto : '';
   $('ru-texto').hidden = !texto;

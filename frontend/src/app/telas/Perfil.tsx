@@ -192,7 +192,7 @@ function PerfilInicio() {
         <Item icone="sistema/grade" titulo="Fluxograma do curso" texto="Pré-requisitos, o que já libera e turmas 2026.2" onClick={() => irPara('fluxo')} />
         <Item icone="sistema/faltas" titulo="Contagem de faltas" texto="Quantas ainda cabem em cada disciplina" onClick={() => irPara('perfil/faltas')} />
         <Item icone="badges/ru" titulo="Comida no RU" texto={ru?.feito ? (resumoPerfil(ru) || 'Perfil montado') : 'Me conta como você come'} onClick={() => irPara('ru/entrevista')} />
-        {PROTOTIPO && <Item icone="sistema/interesses" titulo="Interesses" texto={(interesses || ['Tecnologia', 'Bolsas e editais', 'Esporte']).map((i) => i.toLowerCase()).join(' â ').replace(/^./, (c) => c.toUpperCase())} onClick={() => irPara('eventos/interesses')} />}
+        {PROTOTIPO && <Item icone="sistema/interesses" titulo="Interesses" texto={(interesses || ['Tecnologia', 'Bolsas e editais', 'Esporte']).map((i) => i.toLowerCase()).join(', ').replace(/^./, (c) => c.toUpperCase())} onClick={() => irPara('eventos/interesses')} />}
         {PROTOTIPO && <Item icone="badges/onibus" titulo="Como você chega" texto="Ônibus 0.110, rampas" />}
         {(usuario || locais.length > 0 || (PROTOTIPO && !contaDisponivel)) && <Item icone="acoes/estrela" titulo="Suas contribuições" texto={usuario ? 'O que você avaliou e o que mudou' : locais.length ? `${locais.length} ${locais.length === 1 ? 'avaliação guardada' : 'avaliações guardadas'} neste celular` : `${C.avaliacoes} avaliações, ${C.fotos} fotos, ${C.eventos} eventos`} onClick={() => irPara('perfil/contribuicoes')} />}
       </Grupo>
@@ -373,7 +373,7 @@ function OQueSei() {
   const nMarcadas = Object.values(faltas).reduce((t, r) => t + (r?.faltas?.length || 0) + (r?.presencas?.length || 0), 0);
   if (nMarcadas) aprendidos.push({titulo: `${nFaltas} ${nFaltas === 1 ? 'falta' : 'faltas'} em ${nMarcadas} aulas marcadas`, onde: 'Faltas, conto o ritmo e aviso antes do limite', apagar: apagarChave(CHAVE_FALTAS)});
   const vou = ler<{id: string; fim: string; titulo?: string}[]>('fcte-eventos-vou-lista', []).filter((e) => new Date(e.fim).getTime() > Date.now());
-  if (vou.length) aprendidos.push({titulo: `Vai a: ${vou.map((e) => e.titulo || 'evento').slice(0, 3).join(', ')}`, onde: 'Eventos â te lembro antes de começar', apagar: apagarChave('fcte-eventos-vou-lista')});
+  if (vou.length) aprendidos.push({titulo: `Vai a: ${vou.map((e) => e.titulo || 'evento').slice(0, 3).join(', ')}`, onde: 'Eventos, te lembro antes de começar', apagar: apagarChave('fcte-eventos-vou-lista')});
   if (ler<unknown>('fcte-fluxo', null)) aprendidos.push({titulo: 'Disciplinas já feitas no fluxo', onde: 'Fluxo, uso para sugerir o próximo semestre', apagar: apagarChave('fcte-fluxo')});
   if (ler<unknown>(CHAVES.localizacao, null)) aprendidos.push({titulo: 'Você deixou eu usar a localização', onde: 'Mapa, a posição não sai do celular', apagar: apagarChave(CHAVES.localizacao)});
   if (ler<unknown>('fcte-sala-aberta', null)) aprendidos.push({titulo: 'Última sala que você abriu', onde: 'Mapa, para avaliar depois da aula', apagar: apagarChave('fcte-sala-aberta')});
@@ -479,7 +479,7 @@ function Contribuicoes() {
           {locais.map((m) => (
             <li key={m.alvo_tipo + m.alvo_id + m.criado_em} className="cartao mudanca">
               <strong>{NOME_ALVO[m.alvo_tipo] || m.alvo_tipo}<span className="sep"> </span>{m.alvo_id.replace(/^almoco-/, 'almoço ').replace(/[-/]/g, ' ')}</strong>
-              <p>{m.nota >= 4 ? 'Bom' : m.nota >= 2.5 ? 'Ok' : 'Ruim'}{m.marcas?.length ? ` â ${m.marcas.join(', ').toLowerCase()}` : ''} â {new Date(m.criado_em).toLocaleDateString('pt-BR', {day: 'numeric', month: 'short'})}</p>
+              <p>{m.nota >= 4 ? 'Bom' : m.nota >= 2.5 ? 'Ok' : 'Ruim'}{m.marcas?.length ? `, ${m.marcas.join(', ').toLowerCase()}` : ''}, {new Date(m.criado_em).toLocaleDateString('pt-BR', {day: 'numeric', month: 'short'})}</p>
             </li>
           ))}
         </ul>

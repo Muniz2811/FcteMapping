@@ -62,7 +62,7 @@ function Lista() {
       <header className="topo-pagina">
         <h1 className="t-h1 grande">Eventos</h1>
         <button type="button" className="subtitulo-botao" onClick={() => irPara('eventos/interesses')} aria-label="Mudar meus interesses">
-          Para você â {interesses.map((i) => i.toLowerCase()).join(', ') || 'tudo'}</button>
+          Para você, {interesses.map((i) => i.toLowerCase()).join(', ') || 'tudo'}</button>
       </header>
       <div className="chips chips--rolar">
         {['Para você', 'Hoje', 'Semana', 'Editais'].map((f) => <Chip key={f} className="chip-contorno chip-filtro" ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}

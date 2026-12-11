@@ -74,7 +74,7 @@ function TraceDoRumo({trace}: {trace: TraceRumo}) {
         ))}
       </ol>
       {validacao.map((v, i) => (
-        <p key={i}>{`Agente Validador (${v.agente}): ${v.aprovado ? 'aprovou, toda afirmação tem fonte' : 'pediu correção'}`}{v.motivos.length ? ` â ${v.motivos.join('; ')}` : ''}</p>
+        <p key={i}>{`Agente Validador (${v.agente}): ${v.aprovado ? 'aprovou, toda afirmação tem fonte' : 'pediu correção'}`}{v.motivos.length ? `, ${v.motivos.join('; ')}` : ''}</p>
       ))}
       {trace.degradado ? <p>Respondi em modo reduzido: copiei as frases das fontes, sem redação por IA.</p> : null}
     </details>
@@ -171,7 +171,7 @@ function inline(texto: string, fontes: Fonte[]): ReactNode[] {
       const n = m[2];
       const fonte = fontes.find((f) => Number(f.n) === Number(n));
       if (fonte) {
-        const titulo = [fonte.titulo, fonte.pagina ? `p. ${fonte.pagina}` : ''].filter(Boolean).join(' â ');
+        const titulo = [fonte.titulo, fonte.pagina ? `p. ${fonte.pagina}` : ''].filter(Boolean).join(', ');
         nos.push(<Link key={m.index} url={fonte.url} className="as-cita" title={titulo} rotuloAria={`Fonte ${n}: ${titulo}`}>{n}</Link>);
       } else nos.push(m[0]);
     }
@@ -278,7 +278,7 @@ function DiaNoChat({plano}: {plano: PlanoDia}) {
               : null))}
           </span>
         ) : null}
-        <small>{[aulas.length ? `${aulas[0].inicio}–${aulas[aulas.length - 1].fim}` : '', plano.clima ? `${plano.clima.min}°–${plano.clima.max}° â ${plano.clima.chuva}% chuva` : ''].filter(Boolean).join(' â ')}</small>
+        <small>{[aulas.length ? `${aulas[0].inicio}–${aulas[aulas.length - 1].fim}` : '', plano.clima ? `${plano.clima.min}°–${plano.clima.max}°, ${plano.clima.chuva}% chuva` : ''].filter(Boolean).join(', ')}</small>
       </figcaption>
       {plano.semGrade
         ? <Link url="/?tela=grade" className="as-bilhete-acao">Enviar grade</Link>
@@ -336,7 +336,7 @@ function CartaoParte({p: inicial, fala}: {p: Parte; fala?: string}) {
   const alertas = Array.isArray(p.alertas) ? p.alertas : [];
   const acoes = (Array.isArray(p.acoes) ? p.acoes : []).slice(0, modoAvancado() ? undefined : 2);
   const registro = [p.request_id ? `Execução: ${p.request_id}` : '', p.base_version ? `Base: ${p.base_version}` : '',
-    p.modelo ? `Modelo: ${p.modelo}` : '', p.backend ? `Modo: ${p.backend}` : ''].filter(Boolean).join(' â ');
+    p.modelo ? `Modelo: ${p.modelo}` : '', p.backend ? `Modo: ${p.backend}` : ''].filter(Boolean).join(', ');
   return (
     <article className={classes.filter(Boolean).join(' ')}>
       {modoAvancado() ? (
@@ -385,11 +385,11 @@ function CartaoParte({p: inicial, fala}: {p: Parte; fala?: string}) {
       ) : null}
       {fontes.length ? (
         <details className="as-fontes">
-          <summary>{`Fonte${fontes.length > 1 ? 's' : ''}: ${[...new Set(fontes.map((f) => String(f.titulo || f.orgao || f.doc_id || 'Fonte')))].slice(0, 2).join(' â ')}${fontes.length > 2 ? ` e mais ${fontes.length - 2}` : ''}`}</summary>
+          <summary>{`Fonte${fontes.length > 1 ? 's' : ''}: ${[...new Set(fontes.map((f) => String(f.titulo || f.orgao || f.doc_id || 'Fonte')))].slice(0, 2).join(', ')}${fontes.length > 2 ? ` e mais ${fontes.length - 2}` : ''}`}</summary>
           <ol>
             {fontes.map((f, i) => {
               const extra = [f.orgao, f.pagina ? `p. ${f.pagina}` : '', f.secao, f.versao ? `versão ${f.versao}` : '', f.chunk_id]
-                .filter(Boolean).join(' â ');
+                .filter(Boolean).join(', ');
               return (
                 <li key={i} value={Number(f.n) || undefined}>
                   <Link url={f.url}>{f.titulo || f.doc_id || 'Fonte'}</Link>{extra ? `, ${extra}` : ''}

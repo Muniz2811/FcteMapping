@@ -144,7 +144,7 @@ function currentBuilding() {
 function suggestedName() {
   const category = $('final-category').value;
   const parts = [currentBuilding(), currentFloor(), category === 'desconhecido' ? '' : labels[category] || ''].filter(Boolean);
-  return parts.length ? parts.join(' â ') : 'Espaço sem identificação';
+  return parts.length ? parts.join(', ') : 'Espaço sem identificação';
 }
 
 function autoName() {

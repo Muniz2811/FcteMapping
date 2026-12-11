@@ -41,7 +41,7 @@ function pedidoDe(tela: string): Pedido | null {
     const ehSala = tipo.alvo === 'sala';
     return {
       titulo: `Como ${aula ? 'tava' : 'tá'} ${/^(sala|lab)/i.test(sala.nome) ? 'a' : ''} ${sala.nome}?`.replace('  ', ' '),
-      sub: aula ? `${sala.predioNome} â ${ler<{nome?: string}>('fcte-aula-acabou', {}).nome || 'sua aula'} acabou agora` : [sala.predioNome, sala.andar].filter(Boolean).join(' â '),
+      sub: aula ? `${sala.predioNome}, ${ler<{nome?: string}>('fcte-aula-acabou', {}).nome || 'sua aula'} acabou agora` : [sala.predioNome, sala.andar].filter(Boolean).join(', '),
       alvo: tipo.alvo, id: idDaSala(sala), marcas: [...tipo.positivas, ...tipo.negativas],
       foto: ehSala ? {titulo: 'Tira uma foto da sala?', texto: 'Atualiza o mapa e mostra se tem projetor e tomadas.', tela: `avaliar/foto-sala/${idDaSala(sala)}`} : undefined,
       nota: aula ? 'Pergunto no máximo 1 vez por dia' : 'Leva 5 segundos, entra no resumo', chavePulo: idDaSala(sala),

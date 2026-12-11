@@ -111,7 +111,7 @@ function SalaReal({sala}: {sala: SalaAberta}) {
   const id = idDaSala(sala);
   const [resumo, setResumo] = useState<Resumo | null | undefined>(undefined);
   useEffect(() => { setResumo(undefined); void resumoDe('sala', id).then(setResumo).catch(() => setResumo(null)); }, [id]);
-  const fatos = [sala.andar, sala.area ? `${sala.area} m²` : ''].filter(Boolean).join(' â ');
+  const fatos = [sala.andar, sala.area ? `${sala.area} m²` : ''].filter(Boolean).join(', ');
   const tem = resumo && resumo.total > 0 && resumo.nota !== null;
   const quando = resumo?.ultima ? new Date(resumo.ultima).toLocaleDateString('pt-BR', {day: 'numeric', month: 'short'}) : '';
   return (

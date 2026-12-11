@@ -495,7 +495,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       else grupos.set(chave, {...x, n: 1});
     }
     for (const {it, m, n} of grupos.values()) {
-      const extra = [it.extra, m !== null ? `${Math.max(1, Math.round(m / 75))} min a pé` : '', n > 1 ? `${n} aqui` : ''].filter(Boolean).join(' â ');
+      const extra = [it.extra, m !== null ? `${Math.max(1, Math.round(m / 75))} min a pé` : '', n > 1 ? `${n} aqui` : ''].filter(Boolean).join(', ');
       lis.push(botaoItem(it.rotulo, extra, it.icone, () => escolher(it)));
     }
     // Como no Figma (Busca): "Perguntar ao Milton" no fim; sozinho quando nada bate.
@@ -730,9 +730,9 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     }).catch(() => {});
     // características do prédio, só o que a planta tem de verdade
     const linhas: [string, string][] = [[ICONE.local, 'Campus Gama, FCTE (UnB)']];
-    if (andares) linhas.push([ICONE.andares, `${andares} ${andares === 1 ? 'andar' : 'andares'}${ambientes ? `<span class="sep"> </span>${ambientes} ambientes` : ''}`]);
+    if (andares) linhas.push([ICONE.andares, `${andares} ${andares === 1 ? 'andar' : 'andares'}${ambientes ? `, ${ambientes} ambientes` : ''}`]);
     const tem = [categorias.has('banheiro') && 'Banheiro', categorias.has('convivencia') && 'Cantina ou copa', categorias.has('elevador') && 'Elevador', !categorias.has('elevador') && categorias.has('rampa') && 'Rampa'].filter(Boolean) as string[];
-    if (tem.length) linhas.push([ICONE.itens, tem.join(' â ')]);
+    if (tem.length) linhas.push([ICONE.itens, tem.join(', ')]);
     caixa.hidden = false;
     caixa.innerHTML = `<button id="d-previa" class="lugar-rota" type="button" aria-busy="true">`
       + `<span class="lugar-rota-ico">${ICONE.ape}</span><span class="lugar-rota-txt"><strong>Calculando a rota…</strong><small></small></span>${ICONE.seta}</button>`

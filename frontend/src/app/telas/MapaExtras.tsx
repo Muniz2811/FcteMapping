@@ -222,23 +222,23 @@ function MiltonRecados() {
       acoes: <Botao onClick={() => irPara('grade')}>Contar a grade</Botao>});
   }
   if (contaDisponivel && !usuario && !carregando) {
-    recados.push({id: 'conta', rotulo: `Dica ${g.do}`, titulo: 'Entra com o Google?', texto: 'Salva sua grade e avaliações em qualquer aparelho.',
+    recados.push({id: 'conta', rotulo: '', titulo: 'Entra com o Google?', texto: 'Salva sua grade e avaliações em qualquer aparelho.',
       acoes: <Botao onClick={() => { void entrarComGoogle().catch(() => {}); }}>Entrar com o Google</Botao>, humor: 'feliz'});
   }
   if (instalavel) {
     const loja = ehIos() ? LOJA_APPLE : LOJA_PLAY;
-    recados.push({id: 'instalar', rotulo: `Dica ${g.do}`, titulo: 'Baixa o app?',
+    recados.push({id: 'instalar', rotulo: '', titulo: 'Baixa o app?',
       texto: loja || podeInstalar ? 'Abre direto no mapa e funciona sem internet.' : comoInstalar(),
       acoes: loja ? <Botao onClick={() => { location.href = loja; }}>{ehIos() ? 'Abrir na App Store' : 'Abrir na Play Store'}</Botao>
         : podeInstalar ? <Botao onClick={() => { void instalarPeloNavegador(); }}>Instalar o app</Botao> : undefined,
       humor: 'feliz'});
   }
   if (!ruFeito) {
-    recados.push({id: 'ru-perfil', rotulo: `Dica ${g.do}`, titulo: 'Monte seu prato do RU', texto: 'Aviso quando o cardápio for a sua cara.',
+    recados.push({id: 'ru-perfil', rotulo: '', titulo: 'Monte seu prato do RU', texto: 'Aviso quando o cardápio for a sua cara.',
       acoes: <Botao onClick={() => irPara('ru/entrevista')}>Montar meu prato</Botao>});
   }
   if (!interesses.length) {
-    recados.push({id: 'eventos-interesses', rotulo: `Dica ${g.do}`, titulo: 'Que eventos você curte?', texto: 'Escolha os temas e eu separo pra você.',
+    recados.push({id: 'eventos-interesses', rotulo: '', titulo: 'Que eventos você curte?', texto: 'Escolha os temas e eu separo pra você.',
       acoes: <Botao onClick={() => irPara('eventos/interesses')}>Escolher temas</Botao>});
   }
   // Por último, a recomendação, que fica (o X tira até a próxima visita).

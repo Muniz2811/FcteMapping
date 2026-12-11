@@ -60,14 +60,15 @@
 .ab-ad { position:absolute; width:var(--t,52px); height:auto; left:var(--x); top:var(--y); rotate:var(--r,0deg);
   animation:ab-ad-pop .6s cubic-bezier(.3,1.6,.5,1) both, ab-ad-balanca 3.2s ease-in-out infinite alternate;
   animation-delay:var(--d,0s), calc(var(--d,0s) + .6s); }
-.ab-ad.a1 { --x:calc(50% - 150px); --y:calc(50% - 170px); --r:-14deg; --d:.15s; --t:58px; }
-.ab-ad.a2 { --x:calc(50% + 96px);  --y:calc(50% - 190px); --r:12deg;  --d:.3s;  --t:54px; }
-.ab-ad.a3 { --x:calc(50% + 128px); --y:calc(50% - 40px);  --r:8deg;   --d:.45s; --t:40px; }
-.ab-ad.a4 { --x:calc(50% - 168px); --y:calc(50% - 30px);  --r:-20deg; --d:.6s;  --t:44px; }
-.ab-ad.a5 { --x:calc(50% - 130px); --y:calc(50% + 70px);  --r:10deg;  --d:.75s; --t:50px; }
-.ab-ad.a6 { --x:calc(50% + 110px); --y:calc(50% + 60px);  --r:-8deg;  --d:.9s;  --t:38px; }
-.ab-ad.a7 { --x:calc(50% - 30px);  --y:calc(50% - 250px); --r:-6deg;  --d:1.05s; --t:40px; }
-.ab-ad.a8 { --x:calc(50% - 40px);  --y:calc(50% + 110px); --r:4deg;   --d:1.2s; --t:70px; }
+/* (11/12) Em volta do centro da logo (50% - 3vh), na mesma distância em cima e embaixo. */
+.ab-ad.a1 { --x:calc(50% - 150px); --y:calc(50% - 3vh - 169px); --r:-14deg; --d:.15s; --t:58px; }
+.ab-ad.a2 { --x:calc(50% + 96px);  --y:calc(50% - 3vh - 177px); --r:12deg;  --d:.3s;  --t:54px; }
+.ab-ad.a3 { --x:calc(50% + 128px); --y:calc(50% - 3vh - 34px);  --r:8deg;   --d:.45s; --t:40px; }
+.ab-ad.a4 { --x:calc(50% - 168px); --y:calc(50% - 3vh - 10px);  --r:-20deg; --d:.6s;  --t:44px; }
+.ab-ad.a5 { --x:calc(50% - 130px); --y:calc(50% - 3vh + 115px); --r:10deg;  --d:.75s; --t:50px; }
+.ab-ad.a6 { --x:calc(50% + 110px); --y:calc(50% - 3vh + 131px); --r:-8deg;  --d:.9s;  --t:38px; }
+.ab-ad.a7 { --x:calc(50% - 30px);  --y:calc(50% - 3vh - 222px); --r:-6deg;  --d:1.05s; --t:40px; }
+.ab-ad.a8 { --x:calc(50% - 40px);  --y:calc(50% - 3vh + 186px); --r:4deg;   --d:1.2s; --t:70px; }
 /* (11/12) Primeira abertura: com o app pronto (.ab--pronta, Comeco.tsx) os adesivos se afastam da
    logo para as bordas e abrem espaço para o "Começar". */
 .ab-ad { transition:left 1.8s cubic-bezier(.45,.05,.2,1), top 1.8s cubic-bezier(.45,.05,.2,1); }
@@ -79,14 +80,14 @@
   50% { translate:var(--f2x,-8px) var(--f2y,10px); rotate:calc(var(--r,0deg) - var(--fr,8deg)); }
   75% { translate:var(--f3x,12px) var(--f3y,6px); rotate:calc(var(--r,0deg) + var(--fr,8deg) / 2); }
 }
-.ab--pronta .ab-ad.a1 { --x:7%;  --y:13%; }
-.ab--pronta .ab-ad.a2 { --x:calc(93% - 54px); --y:9%; }
-.ab--pronta .ab-ad.a3 { --x:calc(92% - 40px); --y:41%; }
-.ab--pronta .ab-ad.a4 { --x:5%;  --y:44%; }
-.ab--pronta .ab-ad.a5 { --x:9%;  --y:79%; }
-.ab--pronta .ab-ad.a6 { --x:calc(90% - 38px); --y:74%; }
-.ab--pronta .ab-ad.a7 { --x:calc(52% - 20px); --y:5%; }
-.ab--pronta .ab-ad.a8 { --x:calc(58% - 35px); --y:90%; }
+.ab--pronta .ab-ad.a1 { --x:7%;  --y:14%; }
+.ab--pronta .ab-ad.a2 { --x:calc(93% - 54px); --y:10%; }
+.ab--pronta .ab-ad.a3 { --x:calc(92% - 40px); --y:47%; }
+.ab--pronta .ab-ad.a4 { --x:5%;  --y:51%; }
+.ab--pronta .ab-ad.a5 { --x:9%;  --y:81%; }
+.ab--pronta .ab-ad.a6 { --x:calc(90% - 38px); --y:85%; }
+.ab--pronta .ab-ad.a7 { --x:calc(52% - 20px); --y:6%; }
+.ab--pronta .ab-ad.a8 { --x:calc(58% - 35px); --y:91%; }
 @keyframes ab-ad-pop { from { opacity:0; scale:.2; } }
 @keyframes ab-ad-balanca { to { translate:0 -8px; rotate:calc(var(--r,0deg) + 8deg); } }
 @media (prefers-reduced-motion: reduce) { .ab-ad { animation:none; transition:none; } }

@@ -448,7 +448,7 @@ function desenharGaleria() {
     if (coleta.tags?.length) {
       const etiquetas = document.createElement('p');
       etiquetas.className = 'pl-hint';
-      etiquetas.textContent = coleta.tags.join(' â ');
+      etiquetas.textContent = coleta.tags.join(', ');
       artigo.append(etiquetas);
     }
     return artigo;

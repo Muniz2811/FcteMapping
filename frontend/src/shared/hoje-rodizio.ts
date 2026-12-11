@@ -41,7 +41,7 @@ export function mostrarEventosNoTopo(eventos: EventoTopo[], abrir: (destino: str
     ev.hidden = !naVez;
     if (!naVez) return;
     document.getElementById('evento-cartao-cab')!.textContent = naVez.titulo;
-    const detalhe = [quando(naVez.inicio, Boolean(naVez.sigaa?.semHora), naVez.sigaa?.turno), naVez.local.split(/[â,]/)[0].trim()].filter(Boolean).join(' â ');
+    const detalhe = [quando(naVez.inicio, Boolean(naVez.sigaa?.semHora), naVez.sigaa?.turno), naVez.local.split(/[,,]/)[0].trim()].filter(Boolean).join(', ');
     document.getElementById('evento-cartao-itens')!.textContent = detalhe || 'Evento no campus';
     ev.href = `/?tela=eventos/${encodeURIComponent(naVez.id)}`;
     ev.setAttribute('aria-label', `Evento: ${naVez.titulo}${detalhe ? `, ${detalhe}` : ''}`);

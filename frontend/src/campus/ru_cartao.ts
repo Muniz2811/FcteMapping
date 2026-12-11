@@ -32,7 +32,7 @@ async function preencher(): Promise<void> {
     // Prato principal primeiro: é o que a pessoa quer saber.
     const ordem = ['proteina', 'feijao', 'guarnicao', 'salada', 'pao', 'complemento', 'fruta'];
     const nomes = ordem.map((g) => itens.find((i) => grupoDe(i.categoria) === g && i.categoria !== 'vegetariano')?.nome).filter(Boolean).slice(0, 2);
-    $('ru-cartao-itens').textContent = nomes.join(' â ');
+    $('ru-cartao-itens').textContent = nomes.join(', ');
     cartao.setAttribute('aria-label', `RU, ${d.refeicao.nome} ${d.refeicao.inicio}: ${nomes.join(', ')}`);
   } catch { /* offline: o cartão continua como atalho para a aba RU */ }
 }

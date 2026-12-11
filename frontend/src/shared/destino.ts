@@ -40,7 +40,7 @@ export function preencherDestino(d: Destino): void {
   $('d-rotulo').textContent = d.rotuloTipo;
   $('d-nome').textContent = d.nome;
   const linha = document.createElement('li');
-  linha.textContent = d.fatos.filter(Boolean).join(' â ');
+  linha.textContent = d.fatos.filter(Boolean).join(', ');
   $('d-fatos').replaceChildren(linha);
   const av = $('d-avatar');
   av.innerHTML = d.badge;

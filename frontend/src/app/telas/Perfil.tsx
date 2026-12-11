@@ -16,6 +16,10 @@ import {MODO_DEMO, desligarDemo, ligarDemo} from '../demo.ts';
 import {Faltas} from './Faltas.tsx';
 import {avaliacoesLocais} from '../avaliar.tsx';
 import {CHAVE_GRADE, estadoImportacaoSigaa, lerGrade, sairDoSigaa} from '../grade.ts';
+import {CHAVE_FALTAS, projecao, situacao, type RegistroFaltas} from '../faltas.ts';
+import {fase, progresso, reacaoDoPet, VAZIO, type EstadoMissoes} from '../missoes.ts';
+import {CHAVE_CONQUISTA, CHAVE_MISSOES, type Conquista} from '../missoes_uso.ts';
+import {carregarOferta} from '../salas_livres.ts';
 import {petPorId, type PetId} from '../../pets/index.ts';
 import {PetVivo} from '../../pets/PetVivo.tsx';
 import {apagarPreferenciasDaConta, contaDisponivel, entrarComGoogle, minhasAvaliacoes, sair, useConta, type MinhaAvaliacao} from '../conta.ts';
@@ -87,9 +91,42 @@ function ConexaoSigaa() {
                onClick={() => { void sairDoSigaa().then(() => setConectado(false)); }} />;
 }
 
+/** Matérias da grade em risco de faltas (no limite, passou, ou a projeção estoura). */
+function useFaltasEmRisco(): number {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let vivo = true;
+    void carregarOferta().catch(() => null).then((o) => {
+      if (!vivo) return;
+      const periodo: [string, string] = o?.periodo || ['2026-08-17', '2026-12-19'];
+      const reg = ler<RegistroFaltas>(CHAVE_FALTAS, {});
+      const hoje = new Date().toLocaleDateString('sv-SE');
+      const vistas = new Set<string>();
+      let risco = 0;
+      for (const a of lerGrade()) {
+        if (vistas.has(a.nome)) continue;
+        vistas.add(a.nome);
+        const s = situacao(reg, a, periodo);
+        if (s.nivel === 'risco' || s.nivel === 'estourou' || projecao(reg, a, periodo, hoje)?.estoura) risco++;
+      }
+      setN(risco);
+    });
+    return () => { vivo = false; };
+  }, []);
+  return n;
+}
+
 function SeuPet() {
   const [id] = useGuardado<PetId | null>(CHAVES.pet, null);
   const pet = petPorId(id);
+  const [missoes] = useGuardado<EstadoMissoes>(CHAVE_MISSOES, VAZIO);
+  const [conquista, setConquista] = useGuardado<Conquista | null>(CHAVE_CONQUISTA, null);
+  const faltasEmRisco = useFaltasEmRisco();
+  const f = fase(missoes.xp);
+  const nova = conquista && Date.now() - conquista.quando < 24 * 3600_000 ? conquista : null;
+  const reacao = reacaoDoPet({hora: new Date().getHours(), faltasEmRisco, missaoAgora: Boolean(nova), subiuDeFase: nova?.subiu});
+  // A comemoração toca uma vez: depois de vista, a conquista sai.
+  useEffect(() => { if (nova) { const t = setTimeout(() => setConquista(null), 6000); return () => clearTimeout(t); } }, [nova, setConquista]);
   if (!pet) {
     return (
       <button type="button" className="perfil-pet perfil-pet--vazio" onClick={() => irPara('pacotinho/perfil')}>
@@ -102,10 +139,14 @@ function SeuPet() {
     <section className="perfil-pet" style={{'--fundo': pet.carta.fundo, '--fundo2': pet.carta.fundo2, '--tinta': pet.carta.tinta} as CSSProperties} aria-label="Seu pet">
       {/* palco noturno do tema escuro (app.css): céu, holofote na cor do pet, chão e vaga-lumes */}
       <span className="perfil-pet-cena" aria-hidden="true"><i className="ceu" /><i className="luz" /><i className="chao" /><b /><b /><b /><b /><b /><b /></span>
-      <PetVivo key={pet.id} id={pet.id} className="perfil-pet-vivo" />
+      <PetVivo key={pet.id} id={pet.id} className="perfil-pet-vivo" gesto={reacao.gesto} vez={1} />
       <span className="linha-texto">
-        <small className="perfil-pet-rotulo">Seu pet</small><strong>{pet.nome}</strong><small className="perfil-pet-especie">{pet.especie}</small>
-        <q className="perfil-pet-frase">{pet.frase}</q>
+        <small className="perfil-pet-rotulo">Seu pet · {f.nome}</small><strong>{pet.nome}</strong><small className="perfil-pet-especie">{pet.especie}</small>
+        <q className="perfil-pet-frase">{reacao.frase}</q>
+        <span className="perfil-pet-xp" role="meter" aria-valuemin={0} aria-valuemax={f.proxima ?? missoes.xp} aria-valuenow={missoes.xp} aria-label={`${missoes.xp} pontos de missão`}>
+          <i style={{width: `${f.proxima ? Math.round(100 * (missoes.xp - [0, 100, 300, 700][f.indice]) / (f.proxima - [0, 100, 300, 700][f.indice])) : 100}%`}} />
+        </span>
+        <small>{f.proxima ? `${f.falta} XP para a próxima fase` : 'Fase máxima'}</small>
       </span>
     </section>
   );
@@ -137,6 +178,7 @@ function PerfilInicio() {
       {PROTOTIPO && <div className="dica dica--legenda"><Milton tamanho={28} seguir={false} /><p>Essa semana aprendi: você prefere a UED e almoça às 12h. Certo?</p></div>}
 
       <SeuPet />
+      <MissoesDaSemana />
 
       {/* (08/12) Demonstração logo no começo: quem avalia liga e vê o app cheio */}
       <div className="grupo-lista grupo-demo">
@@ -319,10 +361,22 @@ function OQueSei() {
   const curso = ler<{nome: string; semestre: number} | null>(CHAVES.curso, null);
   const ru = ler<PerfilRu | null>(CHAVES.ru, null);
   const interesses = ler<string[] | null>(CHAVES.interesses, null);
-  const [aprendidos, setAprendidos] = useState(PROTOTIPO ? [
+  const [aprendidosDemo, setAprendidos] = useState(PROTOTIPO ? [
     {titulo: 'Almoça por volta das 12h', onde: 'Aprendi pelo uso · você confirmou'},
     {titulo: 'Prefere rampas a escadas', onde: 'Aprendi pelo uso · você confirmou'},
   ] : []);
+  // Memória de verdade (10/12): o que o app guardou enquanto você usava. Tudo neste aparelho;
+  // é isso (e só isso) que pode entrar no "seu dia" do guia.
+  const aprendidos: Saber[] = aprendidosDemo.map((a) => ({...a, apagar: () => setAprendidos(aprendidosDemo.filter((x) => x.titulo !== a.titulo))}));
+  const faltas = ler<RegistroFaltas>(CHAVE_FALTAS, {});
+  const nFaltas = Object.values(faltas).reduce((t, r) => t + (r?.faltas?.length || 0), 0);
+  const nMarcadas = Object.values(faltas).reduce((t, r) => t + (r?.faltas?.length || 0) + (r?.presencas?.length || 0), 0);
+  if (nMarcadas) aprendidos.push({titulo: `${nFaltas} ${nFaltas === 1 ? 'falta' : 'faltas'} em ${nMarcadas} aulas marcadas`, onde: 'Faltas · conto o ritmo e aviso antes do limite', apagar: apagarChave(CHAVE_FALTAS)});
+  const vou = ler<{id: string; fim: string; titulo?: string}[]>('fcte-eventos-vou-lista', []).filter((e) => new Date(e.fim).getTime() > Date.now());
+  if (vou.length) aprendidos.push({titulo: `Vai a: ${vou.map((e) => e.titulo || 'evento').slice(0, 3).join(', ')}`, onde: 'Eventos · te lembro antes de começar', apagar: apagarChave('fcte-eventos-vou-lista')});
+  if (ler<unknown>('fcte-fluxo', null)) aprendidos.push({titulo: 'Disciplinas já feitas no fluxo', onde: 'Fluxo · uso para sugerir o próximo semestre', apagar: apagarChave('fcte-fluxo')});
+  if (ler<unknown>(CHAVES.localizacao, null)) aprendidos.push({titulo: 'Você deixou eu usar a localização', onde: 'Mapa · a posição não sai do celular', apagar: apagarChave(CHAVES.localizacao)});
+  if (ler<unknown>('fcte-sala-aberta', null)) aprendidos.push({titulo: 'Última sala que você abriu', onde: 'Mapa · para avaliar depois da aula', apagar: apagarChave('fcte-sala-aberta')});
   const contou: Saber[] = [];
   if (curso) contou.push({titulo: `${curso.nome.replace('Engenharia', 'Eng.')}, ${curso.semestre}º semestre`, onde: 'No Mapa', apagar: apagarChave(CHAVES.curso)});
   if (ru?.feito) contou.push({titulo: (resumoPerfil(ru) || 'Perfil do RU').replace(/^./, (c) => c.toUpperCase()), onde: 'No RU', apagar: apagarChave(CHAVES.ru)});
@@ -358,7 +412,7 @@ function OQueSei() {
       {aprendidos.length > 0 && (
         <section className="saber-grupo">
           <h2 className="rotulo-secao">Aprendi pelo uso</h2>
-          {aprendidos.map((s) => <LinhaSaber key={s.titulo} {...s} aprendido apagar={() => setAprendidos(aprendidos.filter((x) => x.titulo !== s.titulo))} />)}
+          {aprendidos.map((s) => <LinhaSaber key={s.titulo} {...s} aprendido />)}
         </section>
       )}
       <div className="espaco-flex" />
@@ -458,4 +512,26 @@ export function Perfil({tela}: {tela: string}) {
   if (tela === 'perfil/faltas') return <Faltas />;
   if (tela === 'perfil/privacidade') return <Privacidade />;
   return <PerfilInicio />;
+}
+
+/* ---------- Missões da semana (missoes.ts): ações reais do app, contadas só neste aparelho ---------- */
+
+function MissoesDaSemana() {
+  const [id] = useGuardado<PetId | null>(CHAVES.pet, null);
+  const [estado] = useGuardado<EstadoMissoes>(CHAVE_MISSOES, VAZIO);
+  if (!petPorId(id)) return null;
+  const lista = progresso(estado, new Date().toLocaleDateString('sv-SE'));
+  return (
+    <section className="missoes" aria-label="Missões da semana">
+      <h2 className="rotulo-secao">Missões da semana <small>{lista.filter((m) => m.cumprida).length}/{lista.length}</small></h2>
+      <ul>
+        {lista.map((m) => (
+          <li key={m.id} className={m.cumprida ? 'missao missao--feita' : 'missao'}>
+            <span className="linha-texto"><strong>{m.titulo}</strong><small>{m.cumprida ? `Feita · +${m.xp} XP` : `${m.feito}/${m.meta} · +${m.xp} XP`}</small></span>
+          </li>
+        ))}
+      </ul>
+      <p className="t-legenda">Zera toda segunda. Sem ranking: o progresso é só seu e fica neste celular.</p>
+    </section>
+  );
 }

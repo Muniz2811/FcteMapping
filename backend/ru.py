@@ -487,6 +487,15 @@ def registrar(app: FastAPI, settings: Settings, throttle, transport=None):
     # O chat (assistente.py) é registrado antes: ele acha esta função em app.state na hora da pergunta.
     app.state.ru_prato = prato_do_chat
 
+    async def cardapio_agora(request: Request) -> dict:
+        """Refeição da vez e seus itens (para a foto da bandeja, em ru_ia.py)."""
+        dia, r, _ = refeicao_da_vez(datetime.now(FUSO), unidade.refeicoes)
+        resultado = await cardapio_de(request, dia, r)
+        return {'data': dia.isoformat(), 'refeicao': r.id, 'itens': resultado.get('itens') or [],
+                'origem': resultado.get('origem')}
+
+    app.state.ru_cardapio_agora = cardapio_agora
+
     @app.get('/api/ru/cardapio')
     async def cardapio(request: Request,
                        data: date | None = Query(default=None, description='Dia (AAAA-MM-DD). Padrão: o da refeição da vez.'),

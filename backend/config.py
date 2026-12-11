@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     vision_model: str = Field(default='gemini-3.5-flash-lite', pattern=r'^[a-zA-Z0-9.-]+$')
     gemini_api_key: SecretStr = SecretStr('')
     vision_timeout_seconds: int = Field(default=90, ge=1, le=120)
+    # IA do app (backend/ia.py): moderação, resumos, cartaz, placa, bandeja, missões e a fala do dia.
+    # Usa a mesma GEMINI_API_KEY (API paga, sem treino com os dados). Vazio: o mesmo modelo da visão.
+    ia_model: str = Field(default='', pattern=r'^[a-zA-Z0-9.-]*$')
+    ia_timeout_seconds: int = Field(default=20, ge=3, le=120)
+    rate_limit_ia: int = Field(default=20, ge=0, le=1000)
     max_image_bytes: int = Field(default=10 * 1024 * 1024, ge=1, le=20 * 1024 * 1024)
     # Fotos que vão junto no envio da coleta. As demais seguem uma a uma depois.
     max_photos_per_record: int = Field(default=4, ge=1, le=10)

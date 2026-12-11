@@ -27,6 +27,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from .config import Settings
+from .ia import IA, IAError
 from .consultas_rag import fallback_g09_ativo, perguntar_grupo09, perguntar_rumo, indisponivel
 from .navegacao import pedido_navegacao, navegacao_pelo_mapa
 from .transporte import eh_transporte, iniciar_consulta
@@ -551,9 +552,17 @@ def contexto_da_entrada(entrada):
 APRESENTACAO = persona.APRESENTACAO
 
 
-def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=None):
-    """`plantas()` devolve os documentos de todos os prédios (iniciais + editados)."""
+class FalaSaida(BaseModel):
+    fala: str = Field(max_length=420)
+
+
+def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=None, ia: IA | None = None):
+    """`plantas()` devolve os documentos de todos os prédios (iniciais + editados).
+
+    `ia` (backend/ia.py, Gemini pago) atende o que leva dado da pessoa, como a fala do dia com a grade.
+    O `llm` do chat (OpenRouter :free por padrão) só recebe perguntas e o histórico curto."""
     llm = LLM(settings, transport)
+    ia = ia or IA(settings)
 
     async def parte_mapa(pergunta: str, max_trechos: int = 5, redigir: bool = True) -> dict:
         achado = buscar_no_mapa(pergunta, plantas(), max_trechos)
@@ -577,6 +586,16 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
                 'dominio': 'mapa', 'rotulo': 'Mapa da FCTE', 'fontes': fontes_mapa(achado), 'acoes': acoes, 'resumo': resumo}
 
     async def parte_grupo09(pergunta, contexto, origem, max_trechos=5):
+        # "Onde tem tomada?": objetos vistos nas fotos revisadas da coleta (backend/objetos.py).
+        objetos_no_chat = getattr(app.state, 'objetos_no_chat', None)
+        if objetos_no_chat:
+            try:
+                achado = await asyncio.to_thread(objetos_no_chat, pergunta)
+            except Exception as exc:   # coletas fora do ar: segue para o RAG e o mapa
+                log.info('Objetos da coleta indisponíveis: %s', type(exc).__name__)
+                achado = None
+            if achado:
+                return achado
         navegacao = pedido_navegacao(pergunta)
         # Proximidade/rota precisam do inventário completo e atual do mapa. O RAG
         # pode conter só parte dos prédios: seus top-k não definem os candidatos.
@@ -703,17 +722,17 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
     async def fala_do_dia(request: Request, entrada: FalaDiaInput):
         """Fala do guia no cartão "seu dia". Sem LLM, lenta ou com hora inventada: 204 e o app mantém o texto por regras."""
         throttle(request, 'chat')
-        if not llm.ativo:
+        # A grade do dia é dado da pessoa: só vai à IA paga (ia.py), nunca ao LLM ":free" do chat.
+        if not ia.ativa:
             return JSONResponse(None, status_code=204)
         nome = nome_do_guia(entrada.guia)
         try:
-            texto = await asyncio.wait_for(llm.completar([
-                {'role': 'system', 'content': REDATOR_DIA.replace('Milton', nome)},
-                {'role': 'user', 'content': json.dumps(entrada.dia.model_dump(), ensure_ascii=False)}], 220), timeout=9)
-        except (LLMError, asyncio.TimeoutError) as exc:
-            log.info('Fala do dia sem LLM: %s', type(exc).__name__)
+            saida = await ia.gerar('fala_do_dia', REDATOR_DIA.replace('Milton', nome) + '\nDevolva {"fala": "..."}.',
+                                   entrada.dia.model_dump(), FalaSaida, max_tokens=220, timeout=9)
+        except IAError as exc:
+            log.info('Fala do dia sem IA: %s', exc)
             return JSONResponse(None, status_code=204)
-        texto = ' '.join(texto.replace('#', '').split())
+        texto = ' '.join(saida.fala.replace('#', '').split())
         if not fala_confere(texto, entrada.dia):
             log.info('Fala do dia descartada: hora fora do resumo')
             return JSONResponse(None, status_code=204)

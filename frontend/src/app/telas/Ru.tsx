@@ -242,6 +242,14 @@ function RuHoje() {
   const prato = useMemo(() => aplicarManual(sugerido, itens, manual, chaveManual), [sugerido, itens, manual, chaveManual]);
   const [montando, setMontando] = useState(false);
   const [modoPrato, setModoPrato] = usePratoModo();
+  // Fila pelas marcas "Fila rápida/longa" de quem avaliou nos últimos 40 min (/api/ru/fila).
+  const [fila, setFila] = useState<{nivel: string; texto: string} | null>(null);
+  useEffect(() => {
+    if (dados?.situacao.estado !== 'aberto') return;
+    let vivo = true;
+    fetch('/api/ru/fila').then((r) => (r.ok ? r.json() : null)).then((d) => { if (vivo && d && d.nivel !== 'sem_dados') setFila(d); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [dados?.situacao.estado]);
   const descricao = descreverPrato(prato.grupos, prato.escolha, prato.extras);
   const nomes = ['proteina', 'feijao', 'legume', 'salada', 'arroz', 'pao', 'complemento', 'fruta']
     .map((g) => prato.escolha[g]?.nome).filter(Boolean).slice(0, 3) as string[];
@@ -328,6 +336,7 @@ function RuHoje() {
           <button type="button" className="tile-info" onClick={() => abrirNoMapa(dados.links?.rota || '#rota=|ru')}><small>A PÉ</small><strong>Ver rota</strong></button>
         </div>
       )}
+      {fila && <p className="t-legenda" role="status" title="Estimativa de quem avaliou o RU agora há pouco">{fila.texto}</p>}
 
       <div className="chips chips--rolar">
         {/* O rótulo é curto; a pergunta enviada diz que é do RU (o roteador por regras precisa da pista). */}

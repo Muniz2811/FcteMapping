@@ -33,8 +33,8 @@
 <tr><th>Dado</th><th>Para quê</th><th>Quem vê</th></tr>
 <tr><td>Nome e e-mail da conta Google</td><td>entrar; o primeiro nome aparece no seu perfil</td><td>só você; o e-mail não aparece para ninguém</td></tr>
 <tr><td>Curso, semestre, preferências, grade, faltas e disciplinas cursadas</td><td>usar os mesmos dados em outro aparelho</td><td>só você</td></tr>
-<tr><td>Avaliações e comentários de lugares</td><td>o resumo público de cada lugar</td><td>todos, <strong>sem o seu nome</strong></td></tr>
-<tr><td>Fotos de salas, eventos propostos, propostas e apoios</td><td>publicar depois da moderação</td><td>todos, sem o seu nome</td></tr>
+<tr><td>Avaliações e comentários de lugares</td><td>o resumo público de cada lugar; comentários passam antes por uma checagem automática (regras e IA) e alguns esperam a equipe</td><td>todos, <strong>sem o seu nome</strong></td></tr>
+<tr><td>Fotos de salas, eventos propostos, propostas e apoios</td><td>publicar depois da moderação (checagem automática por regras e IA; a IA nunca remove sozinha, só segura para a equipe)</td><td>todos, sem o seu nome</td></tr>
 <tr><td>Coletas de campo (fotos e localização do ponto)</td><td>o levantamento dos espaços do campus</td><td>a equipe e o mapa público; rostos e placas são borrados automaticamente</td></tr>
 </table>
 
@@ -44,6 +44,13 @@
 <h2>4. O guia (chat) e a inteligência artificial</h2>
 <p class="aviso">As mensagens do chat são processadas por serviços de IA de terceiros: o RAG do Grupo 09 (Google Gemini), o RUmo do Grupo 04 (Groq) e um modelo pelo OpenRouter, que organiza a conversa. Esses provedores podem registrar o texto conforme as políticas deles. <strong>Não escreva dados pessoais no chat</strong> (CPF, senha, telefone, saúde).</p>
 <p>Para medir qualidade, tempo e custo, as perguntas e respostas ficam registradas no monitoramento do projeto (MLflow no Databricks), acessível só à equipe.</p>
+<p><strong>Onde mais a IA entra</strong> (Google Gemini pela chave paga do projeto; nunca o modelo gratuito do OpenRouter):</p>
+<ul>
+<li><strong>Moderação e resumo:</strong> o texto de comentários e eventos é conferido antes de publicar, e os comentários de um lugar viram um resumo marcado como “feito por IA”. Vai só o texto, sem o seu nome.</li>
+<li><strong>Fotos, só quando você pede:</strong> ler um cartaz de evento, a placa de uma sala (“onde eu tô”) ou a bandeja do RU. Rostos e placas de carro são borrados antes, a foto não fica guardada e sua localização não vai junto.</li>
+<li><strong>Fala do guia no cartão “seu dia”:</strong> usa a sua grade de hoje para escrever a frase. Sem a IA ligada, a frase sai por regras no próprio aparelho.</li>
+</ul>
+<p>Ficam <strong>só no aparelho</strong>, sem IA: a projeção de faltas, as missões da semana e a evolução do pet. A tela “O que o Milton sabe de você” mostra e apaga tudo isso.</p>
 
 <h2>5. Outros registros</h2>
 <ul>

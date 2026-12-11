@@ -6,7 +6,7 @@ import {useEffect, useState} from 'react';
 import {Botao, BotaoRedondo, Milton} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
 import {irPara, voltar} from '../navegacao.ts';
-import {contaDisponivel, detalhesDe, resumoDe, type AlvoTipo, type Recente, type Resumo} from '../conta.ts';
+import {contaDisponivel, detalhesDe, resumoDe, resumoIA, type AlvoTipo, type Recente, type Resumo, type ResumoIA} from '../conta.ts';
 import {idDaSala, type SalaAberta} from '../../shared/sala-aberta.ts';
 
 /* Marcas de cada tipo de lugar: as positivas aparecem em verde no resumo, as outras em laranja. */
@@ -30,8 +30,10 @@ export function AvaliarLugar({lugar, abrirAvaliar}: {lugar: SalaAberta; abrirAva
   const [resumo, setResumo] = useState<Resumo | null | undefined>(undefined);
   const [marcasPub, setMarcasPub] = useState<{marca: string; vezes: number}[]>([]);
   const [recentes, setRecentes] = useState<Recente[]>([]);
+  const [falam, setFalam] = useState<ResumoIA | null>(null);
   useEffect(() => {
     void resumoDe(tipo.alvo, id).then(setResumo).catch(() => setResumo(null));
+    void resumoIA(tipo.alvo, id).then(setFalam);
     void detalhesDe(tipo.alvo, id).then((d) => { setMarcasPub(d.marcas); setRecentes(d.recentes); }).catch(() => {});
   }, [tipo.alvo, id]);
 
@@ -59,6 +61,15 @@ export function AvaliarLugar({lugar, abrirAvaliar}: {lugar: SalaAberta; abrirAva
         <p className="t-corpo">{!contaDisponivel ? 'O resumo de todo mundo ainda não está ligado neste site. Sua avaliação fica guardada no seu celular.'
           : tem ? `Quem passou por aqui deu ${resumo!.nota!.toLocaleString('pt-BR')} de 5.${marcasPub[0] ? ` O mais citado: “${marcasPub[0].marca.toLowerCase()}”.` : ''}`
           : 'Seja a primeira pessoa a contar como está. Leva 5 segundos.'}</p>
+        {falam?.frase && (
+          <div className="resumo-ia">
+            <p className="t-pequeno forte">O que falam daqui: {falam.frase}</p>
+            {falam.pontos.length > 0 && <div className="chips">{falam.pontos.map((p) => (
+              <span key={p.texto} className={`etiqueta etiqueta--${p.sinal === '+' ? 'sucesso' : p.sinal === '-' ? 'alerta' : 'sutil'}`}>{p.sinal === '~' ? '' : `${p.sinal === '+' ? '+' : '−'} `}{p.texto.toLowerCase()}</span>
+            ))}</div>}
+            <p className="fonte">Resumo feito por IA a partir de {falam.base.comentarios} comentários publicados; pode errar.</p>
+          </div>
+        )}
         {marcasPub.length > 0 && (
           <div className="chips">{marcasPub.map((m) => (
             <span key={m.marca} className={`etiqueta etiqueta--${positiva(m.marca) ? 'sucesso' : 'alerta'}`}>{positiva(m.marca) ? '+' : '−'} {m.marca.toLowerCase()}</span>

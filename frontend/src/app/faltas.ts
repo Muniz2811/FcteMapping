@@ -73,3 +73,45 @@ export function juntarFrequenciaSigaa(reg: RegistroFaltas, turmas: {codigo: stri
   }
   return novo;
 }
+
+/* ---------------------------------------------------------------- projeção (no aparelho)
+   "No ritmo atual, você passa do limite por volta de 14/01." O ritmo é faltas ÷ aulas marcadas
+   (fui + faltei); com menos de 4 marcações ainda não há ritmo. A conta é toda aqui: nenhum dado de
+   falta sai do aparelho. Só a frase pronta pode entrar na fala do guia (que vai à IA paga). */
+
+export interface Projecao {ritmo: number; previstas: number; estoura: boolean; quando: string | null; texto: string}
+
+/** Datas das aulas (dias da semana da grade) depois de `hoje` até o fim do período. */
+function proximasAulas(dias: number[], hoje: string, fim: string): string[] {
+  const [a, m, d] = hoje.split('-').map(Number);
+  const dia = new Date(a, m - 1, d);
+  const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  const datas: string[] = [];
+  for (let i = 0; i < 400; i++) {
+    dia.setDate(dia.getDate() + 1);
+    if (iso(dia) > fim) break;
+    if (dias.includes(dia.getDay())) datas.push(iso(dia));
+  }
+  return datas;
+}
+
+export function projecao(reg: RegistroFaltas, aula: {codigo?: string; nome: string; dias: number[]}, periodo: [string, string], hoje: string): Projecao | null {
+  const r = reg[chaveDaAula(aula)] || {faltas: [], presencas: []};
+  const marcadas = r.faltas.length + r.presencas.length;
+  if (marcadas < 4 || hoje > periodo[1]) return null;
+  const s = situacao(reg, aula, periodo);
+  const ritmo = r.faltas.length / marcadas;
+  const futuras = proximasAulas(aula.dias, hoje < periodo[0] ? periodo[0] : hoje, periodo[1]);
+  const previstas = Math.round(r.faltas.length + ritmo * futuras.length);
+  const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+  if (s.nivel === 'estourou') return {ritmo, previstas, estoura: true, quando: null, texto: `Já passou do limite de ${s.limite} faltas.`};
+  // A k-ésima aula futura em que, no ritmo atual, a falta número limite+1 acontece.
+  const faltam = s.limite + 1 - r.faltas.length;
+  const k = ritmo > 0 ? Math.ceil(faltam / ritmo) : Infinity;
+  if (k <= futuras.length) {
+    const quando = futuras[k - 1];
+    return {ritmo, previstas, estoura: true, quando, texto: `No ritmo atual (${r.faltas.length} faltas em ${marcadas} aulas), passa do limite por volta de ${dm(quando)}.`};
+  }
+  return {ritmo, previstas, estoura: false, quando: null,
+    texto: ritmo === 0 ? 'Sem faltas até agora: no ritmo atual, termina sem nenhuma.' : `No ritmo atual, termina com umas ${previstas} de ${s.limite} faltas.`};
+}

@@ -9,7 +9,7 @@
 import {useEffect, useMemo, useRef, useState, type PointerEvent as PE} from 'react';
 import {duracao, hm, min, type Bloco, type Lugar, type PlanoDia, type Sugestao} from '../dia.ts';
 import {estadoAgora, type Agora} from '../ilha_agora.ts';
-import {CHAVE_FALTAS, marcado, marcar, situacao, textoSituacao, type RegistroFaltas} from '../faltas.ts';
+import {CHAVE_FALTAS, marcado, marcar, projecao, situacao, textoSituacao, type RegistroFaltas} from '../faltas.ts';
 import {carregarOferta} from '../salas_livres.ts';
 import {lerGrade} from '../grade.ts';
 import {ler, gravar} from '../armazem.ts';
@@ -135,11 +135,13 @@ function Linhas({plano, escolhas, faltas, periodo, hoje, aoFalta}: {plano: Plano
         if (b.tipo === 'aula') {
           const g = grade.find((a) => a.nome === b.nome);
           const s = g && periodo ? situacao(faltas, g, periodo) : null;
+          const prev = g && periodo ? projecao(faltas, g, periodo, plano.data) : null;
           return (
             <li key={i} className="ilha-linha ilha-linha--aula" style={{'--k': i} as React.CSSProperties}>
               <span className="ilha-hora">{b.inicio}</span>
               <a className="ilha-cartao" href={b.predio ? `/#${b.sala ? `${b.predio}/${b.sala}` : b.predio}` : undefined}>
                 <strong>{b.nome}</strong><small>{b.local}{s && s.faltas ? ` · ${textoSituacao(s)}` : ''}</small>
+                {prev?.estoura && <small className="ilha-alerta-faltas">{prev.texto}</small>}
               </a>
               {hoje && g && ler('fcte-faltas-perguntar', true) && min(b.fim) <= minutoAgora() && min(b.fim) + 600 > minutoAgora() ? (
                 <span className="ilha-presenca">
@@ -262,6 +264,7 @@ export function Ilha() {
     gravar(CHAVE_FALTAS, novo);
     setFaltas(novo);
     navigator.vibrate?.(12);
+    dispatchEvent(new CustomEvent('fcte-acao', {detail: 'presenca'}));
   };
   const perguntar = estado.perguntar && !marcado(faltas, estado.perguntar, plano.data) ? estado.perguntar : null;
   const [, mes, dia] = plano.data.split('-');

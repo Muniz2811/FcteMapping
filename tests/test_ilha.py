@@ -108,3 +108,44 @@ const s = faltas.situacao(reg, aula, periodo);
 console.log(JSON.stringify({s, texto: faltas.textoSituacao(s), dia: faltas.marcado(reg, aula, '2026-09-01'), total: faltas.encontros([2, 4], periodo)}));''')
     assert r['total'] == 36 and r['s']['limite'] == 9 and r['s']['faltas'] == 6 and r['s']['presencas'] == 1
     assert r['s']['nivel'] == 'atencao' and r['texto'] == '6 de 9 faltas · ainda cabem 3' and r['dia'] == 'foi'
+
+
+def test_projecao_de_faltas_no_ritmo_atual():
+    r = run('''
+const aula = {nome: 'Cálculo 1', codigo: 'MAT0025', dias: [2, 4]};
+const periodo = ['2026-08-10', '2026-12-14'];
+let reg = {};
+// 3 faltas em 6 aulas marcadas: ritmo de 50%, limite 9
+for (const [d, foi] of [['2026-08-11', false], ['2026-08-13', true], ['2026-08-18', false], ['2026-08-20', true], ['2026-08-25', false], ['2026-08-27', true]]) reg = faltas.marcar(reg, aula, d, foi);
+const p = faltas.projecao(reg, aula, periodo, '2026-08-27');
+let pouco = {};
+for (const d of ['2026-08-11', '2026-08-13', '2026-08-18']) pouco = faltas.marcar(pouco, aula, d, false);
+let zero = {};
+for (const d of ['2026-08-11', '2026-08-13', '2026-08-18', '2026-08-20']) zero = faltas.marcar(zero, aula, d, true);
+console.log(JSON.stringify({p, pouco: faltas.projecao(pouco, aula, periodo, '2026-08-20'), zero: faltas.projecao(zero, aula, periodo, '2026-08-20')}));''')
+    p = r['p']
+    # faltam 7 faltas para passar de 9; a 50% isso é a 14ª aula depois de 27/08 (ter e qui): 15/10
+    assert p['estoura'] and p['quando'] == '2026-10-15' and '15/10' in p['texto'] and '3 faltas em 6 aulas' in p['texto']
+    assert r['pouco'] is None                     # menos de 4 marcações: ainda sem ritmo
+    assert not r['zero']['estoura'] and 'nenhuma' in r['zero']['texto']
+
+
+def test_missoes_dao_xp_e_o_pet_cresce_e_reage():
+    imports = f"const m = await import({json.dumps((APP / 'missoes.ts').as_uri())});"
+    corpo = imports + '''
+let e = m.VAZIO, todas = [];
+for (let i = 0; i < 5; i++) { const r = m.aplicarAcao(e, 'presenca', '2026-12-10'); e = r.estado; todas.push(...r.cumpridas.map((x) => x.id)); }
+const r6 = m.aplicarAcao(e, 'presenca', '2026-12-11');                // a mesma missão não paga duas vezes
+for (const a of ['foto', 'evento']) e = m.aplicarAcao(e, a, '2026-12-10').estado;
+const semanaNova = m.aplicarAcao(e, 'presenca', '2026-12-14').estado;  // segunda: zera a semana, mantém o XP
+console.log(JSON.stringify({todas, xp: e.xp, r6: r6.cumpridas.length, fase: m.fase(e.xp), semana: m.semanaDe('2026-12-10'),
+  nova: {xp: semanaNova.xp, presenca: semanaNova.contagem.presenca, feitas: semanaNova.feitas},
+  reac: [m.reacaoDoPet({hora: 1, faltasEmRisco: 0}).gesto, m.reacaoDoPet({hora: 1, faltasEmRisco: 2}).gesto, m.reacaoDoPet({hora: 12, faltasEmRisco: 2, subiuDeFase: true}).gesto]}));'''
+    p = subprocess.run([node, '--experimental-strip-types', '--no-warnings', '--input-type=module', '-e', corpo],
+                       capture_output=True, text=True, timeout=30, encoding='utf-8')
+    assert p.returncode == 0, p.stderr
+    r = json.loads(p.stdout)
+    assert r['todas'] == ['presenca-5'] and r['r6'] == 0 and r['xp'] == 130
+    assert r['fase'] == {'indice': 1, 'nome': 'Explorador', 'proxima': 300, 'falta': 170} and r['semana'] == '2026-12-07'
+    assert r['nova'] == {'xp': 130, 'presenca': 1, 'feitas': []}
+    assert r['reac'] == ['emote-sleepy', 'emote-confused', 'emote-celebrate']

@@ -8,7 +8,7 @@ import {BotaoRedondo, Milton} from '../../ui/componentes.tsx';
 import {irPara, voltar} from '../navegacao.ts';
 import {useGuardado} from '../armazem.ts';
 import {lerGrade, type AulaGrade} from '../grade.ts';
-import {CHAVE_FALTAS, chaveDaAula, encontros, type RegistroFaltas} from '../faltas.ts';
+import {CHAVE_FALTAS, chaveDaAula, encontros, projecao, type RegistroFaltas} from '../faltas.ts';
 import {carregarOferta} from '../salas_livres.ts';
 
 export const CHAVE_FALTAS_AJUSTE = 'fcte-faltas-ajuste';     // {[aula]: total de encontros corrigido}
@@ -72,6 +72,8 @@ export function Faltas() {
           const restam = limite - r.faltas.length;
           const nivel = restam < 0 ? 'estourou' : restam <= 1 ? 'risco' : r.faltas.length * 2 >= limite ? 'atencao' : 'ok';
           const pct = limite ? Math.min(100, Math.round(r.faltas.length / limite * 100)) : 0;
+          const hojeIso = new Date().toLocaleDateString('sv-SE');
+          const prev = projecao(registro, {...a, dias: a.diasTodos}, periodo, hojeIso);
           return (
             <li key={k} className={`cartao faltas-item faltas-item--${nivel}`}>
               <div className="faltas-cab">
@@ -89,6 +91,7 @@ export function Faltas() {
                 </span>
                 <small>{restam >= 0 ? `ainda cabem ${restam}` : `${-restam} a mais`}</small>
               </div>
+              {prev && <p className={`faltas-previsao${prev.estoura ? ' faltas-previsao--alerta' : ''}`}>{prev.texto}</p>}
               <label className="faltas-total">
                 <small>Encontros no semestre</small>
                 <input type="number" inputMode="numeric" min={1} max={200} value={total} onChange={(e) => mudarTotal(a, Number(e.target.value) || 1)} aria-label={`Encontros no semestre de ${a.nome}`} />

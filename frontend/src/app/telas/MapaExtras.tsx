@@ -22,6 +22,10 @@ import {MANOBRA} from '../../shared/manobra.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {guia} from '../../pets/guia.ts';
 import {cartaoProativo, dispensarCartao, semCitacoes, telaDaAcao} from '../proativo.ts';
+
+/* (11/12) "Perguntar" e o pet do recado abrem a mesma conversa da aba (chat.tsx), não a tela antiga
+   da rota 'milton' (MiltonTela.tsx): antes, o mesmo menu levava a telas diferentes. */
+const abrirConversa = () => { void import('../../campus/chat.tsx').then(() => window.milton?.abrir()); };
 import {FolhaInicial, FolhaMais} from './FolhaInicial.tsx';
 
 const el = (id: string) => document.getElementById(id);
@@ -245,7 +249,7 @@ function MiltonRecados() {
   }
   // Por último, a recomendação, que fica (o X tira até a próxima visita).
   recados.push({id: 'recomenda', fixo: true, fechavel: true, rotulo: '', titulo: rec.titulo, texto: rec.texto,
-    acoes: rec.ir ? <Botao onClick={() => (rec.ir!.mapa ? abrirNoMapa(rec.ir!.mapa) : irPara(rec.ir!.tela))}>{rec.ir.rotulo}</Botao> : undefined});
+    acoes: rec.ir ? <Botao onClick={() => (rec.ir!.mapa ? abrirNoMapa(rec.ir!.mapa) : rec.ir!.tela === 'milton' ? abrirConversa() : irPara(rec.ir!.tela))}>{rec.ir.rotulo}</Botao> : undefined});
   const fila = recados.filter((r) => !saiu.has(r.id) && ((r.fixo && !r.fechavel) || !visto(r.id)));
   const atual = fila[0];
 
@@ -270,7 +274,7 @@ function MiltonRecados() {
   return (
     <section key={atual.id === 'recomenda' ? `recomenda-${atual.titulo}` : atual.id} className={`milton-cartao milton-cartao--${atual.id} ${saindo ? 'saindo' : ''} ${segurando ? 'segurando' : ''}`} aria-label={`Recado ${g.do}`} aria-live="polite"
       onPointerEnter={() => setSegurando(true)} onPointerLeave={() => setSegurando(false)} onFocus={() => setSegurando(true)} onBlur={() => setSegurando(false)}>
-      <button type="button" className="milton-cartao-corpo" aria-label={`Conversar ${g.com}`} onClick={() => irPara('milton')}>
+      <button type="button" className="milton-cartao-corpo" aria-label={`Conversar ${g.com}`} onClick={abrirConversa}>
         <Milton tamanho={72} humor={atual.humor || 'neutro'} gesto="acenar" global />
       </button>
       <div className="milton-cartao-balao">
@@ -282,7 +286,7 @@ function MiltonRecados() {
         ) : (
           <div className="milton-cartao-acoes">
             {atual.acoes}
-            <button type="button" className="link-acao" onClick={() => irPara('milton')}>Perguntar</button>
+            <button type="button" className="link-acao" onClick={abrirConversa}>Perguntar</button>
           </div>
         )}
       </div>

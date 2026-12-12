@@ -9,7 +9,8 @@ html, body { background:var(--cor-fundo-pagina); }
 
 /* ---------------------------------------------------------------- topo: busca e atalhos */
 .cp-top {
-  flex-direction:column; align-items:stretch; gap:8px;
+  /* (11/12) busca e cartão do tempo separados pela mesma medida da margem lateral */
+  flex-direction:column; align-items:stretch; gap:12px;
   padding:calc(14px + env(safe-area-inset-top, 0px)) 12px 0;
 }
 .cp-search {
@@ -799,7 +800,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
    (3D) que vira quadrado com grade na vista de cima, e a seta de "onde estou" (cheia quando ativa). */
 #perspectiva .ic-plano, #perspectiva[aria-pressed=false] .ic-cubo { display:none; }
 #perspectiva[aria-pressed=false] .ic-plano { display:block; }
-#localizar[aria-pressed=true] svg path { fill:currentColor; }
+/* (11/12) o ícone de localização já é cheio (Plump): ativo, só muda de cor */
 
 /* (11/12) Uma barra do Milton só: a busca do mapa e a caixa do RU, Eventos, Sala e Disciplina têm o
    mesmo desenho (52px, cantos 20px, rosto do pet de 32px, texto 15px, microfone redondo de 40px).

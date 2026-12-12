@@ -11,6 +11,7 @@ import {PETS, carregarPet, carregarPlayer, petPorId, type PetId} from '../../pet
 import {PetVivo} from '../../pets/PetVivo.tsx';
 import {COPA, FAISCA, TABUA} from '../../pets/capelo.js';
 import {Adesivos, Motivo} from './PacotinhoAdesivos.tsx';
+import {AZUL} from './pacotinho-arte.ts';
 import '../pacotinho.css';
 
 type Fase = 'fechado' | 'abrindo' | 'cartas' | 'escolhido';
@@ -19,7 +20,6 @@ const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const destino = (tela: string) => (tela === 'pacotinho/perfil' ? 'perfil' : ler(CHAVES.boasVindas, false) ? '' : 'boas-vindas/quem');
 
-const AZUL = {base: '#3089dc', sombra: '#2878c8', selo: '#2371bd', luz: '#5aa4e6', escuro: '#1f63a8'};
 const Y_PICOTE = 44, X0 = 16, X1 = 204;
 const CORPO = `M ${X0} ${Y_PICOTE} C 9 110 9 210 ${X0} 274 L ${X1} 274 C 211 210 211 110 ${X1} ${Y_PICOTE} Z`;
 

@@ -5,13 +5,13 @@
 /* Botão: primário na cor da aba, secundário em fundo sutil */
 .botao {
   display:inline-flex; align-items:center; justify-content:center; gap:var(--e-2);
-  min-height:44px; padding:var(--e-3) var(--e-6); border-radius:var(--r-pill); border:0; cursor:pointer;
+  min-height:var(--toque); padding:var(--e-3) var(--e-6); border-radius:var(--r-pill); border:0; cursor:pointer;
   font:var(--peso-negrito) var(--t-lg)/var(--a-md) var(--fonte); text-decoration:none; white-space:nowrap;
   transition:transform var(--rapido) var(--curva), filter var(--rapido), background var(--rapido);
 }
 .botao:active { transform:scale(.97); }
 .botao:disabled { opacity:.45; cursor:default; transform:none; }
-.botao--texto { background:none; color:var(--cor-texto-secundario); font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); min-height:36px; padding:var(--e-2) var(--e-3); }
+.botao--texto { background:none; color:var(--cor-texto-secundario); font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); min-height:var(--toque-sm); padding:var(--e-2) var(--e-3); }
 .botao--texto:hover { color:var(--cor-texto-primario); }
 .botao--bloco { display:flex; width:100%; }
 

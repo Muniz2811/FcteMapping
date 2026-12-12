@@ -55,17 +55,17 @@
     "src/ui/ui.css": 1
   },
   "tamanho-solto": {
-    "src/app/app.css": 41,
-    "src/app/mapa.css": 98,
+    "src/app/app.css": 34,
+    "src/app/mapa.css": 58,
     "src/app/movimento.css": 2,
-    "src/mapa3d/interiores.css": 25,
+    "src/mapa3d/interiores.css": 17,
     "src/mapa3d/maquete.css": 8,
     "src/styles/abertura.css": 4,
     "src/styles/apresentacao.css": 52,
     "src/styles/base.css": 2,
-    "src/styles/campus.css": 27,
+    "src/styles/campus.css": 22,
     "src/ui/milton.css": 2,
-    "src/ui/ui.css": 4
+    "src/ui/ui.css": 2
   },
   "duracao-solta": {
     "src/app/app.css": 12,

@@ -129,7 +129,7 @@ h1.grande { font-size:var(--t-3xl); line-height:28px; }
 
 /* entrevistas: chips grandes (alergias, Figma 18:1417) e tela final (18:1511) */
 .chips-grandes { gap:var(--e-2-5); }
-.chips-grandes .chip { height:44px; padding:0 18px; font:var(--peso-negrito) var(--t-md)/var(--a-md) var(--fonte); }
+.chips-grandes .chip { height:var(--toque); padding:0 18px; font:var(--peso-negrito) var(--t-md)/var(--a-md) var(--fonte); }
 
 /* filtro em chip (contraste das abas) */
 
@@ -148,8 +148,8 @@ h1.grande { font-size:var(--t-3xl); line-height:28px; }
 .perfil-pet small { font:var(--peso-normal) var(--t-sm)/var(--a-sm) var(--fonte); opacity:.78; }
 .perfil-pet-vivo { width:84px; height:84px; flex:none; }
 .k-botao-icone--limpo { background:none !important; border-color:transparent !important; }
-.chave { appearance:none; flex:none; width:44px; height:26px; margin:0; border-radius:var(--r-md); background:var(--cor-borda-suave); position:relative; cursor:pointer; transition:background var(--rapido); }
-.chave::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:var(--cor-fundo-superficie); box-shadow:0 1px 3px color-mix(in srgb, var(--pal-grafite-950) 20%, transparent); transition:translate var(--medio) var(--curva); }
+.chave { appearance:none; flex:none; width:var(--toque); height:26px; margin:0; border-radius:var(--r-md); background:var(--cor-borda-suave); position:relative; cursor:pointer; transition:background var(--rapido); }
+.chave::after { content:""; position:absolute; top:3px; left:3px; width:var(--icone-m); height:var(--icone-m); border-radius:50%; background:var(--cor-fundo-superficie); box-shadow:0 1px 3px color-mix(in srgb, var(--pal-grafite-950) 20%, transparent); transition:translate var(--medio) var(--curva); }
 .chave:checked { background:var(--cor-acao-fundo); }
 .chave:checked::after { translate:18px 0; }
 .chave:focus-visible { outline:none; box-shadow:var(--foco); }
@@ -186,7 +186,7 @@ body.sem-internet .cp-fabs { display:none !important; }
 /* celular baixo: folha mais compacta para o mapa não sumir */
 
 /* (11/12) a folha sobe inteira de baixo, já com o conteúdo (antes surgia vazia e semitransparente) */
-.amostra-tema { flex:none; width:44px; height:44px; border-radius:var(--r-md); border:2px solid var(--cor-borda-suave); }
+.amostra-tema { flex:none; width:var(--toque); height:var(--toque); border-radius:var(--r-md); border:2px solid var(--cor-borda-suave); }
 .amostra-tema--claro { background:linear-gradient(135deg, var(--pal-papel-50) 55%, var(--aba-mapa) 55%); }
 .amostra-tema--escuro { background:linear-gradient(135deg, var(--pal-grafite-875) 55%, var(--pal-azul-450) 55%); }
 .amostra-tema--auto { background:linear-gradient(135deg, var(--pal-papel-50) 50%, var(--pal-grafite-875) 50%); }
@@ -221,7 +221,7 @@ a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
 
 /* ---------------------------------------------------------------- Milton na barra (07/12)
    Cinco abas iguais (Mapa · RU · Milton · Eventos · Perfil): o fundo deslizante divide por cinco. */
-.barra-abas--cinco .aba-indicador { width:calc((100% - 16px - 16px) / 5); }
+.barra-abas--cinco .aba-indicador { width:calc((100% - var(--icone-p) - var(--icone-p)) / 5); }
 .aba-milton { --cor-aba:var(--aba-milton); }
 /* O botão flutuante antigo do Milton sai: a aba faz o mesmo. */
 

@@ -52,7 +52,7 @@ html[data-vt=voltar]::view-transition-new(tela) { animation-name:vt-vem-esq; ani
 /* ---------------------------------------------------------------- barra de abas
    Um fundo só que desliza até a aba tocada (BarraAbas.tsx põe --i); o ícone pula ao chegar. */
 .aba-indicador {
-  position:absolute; z-index:0; top:var(--e-1-5); bottom:var(--e-1-5); left:var(--e-2); width:calc((100% - 16px - 12px) / 4); border-radius:var(--r-lg); pointer-events:none;
+  position:absolute; z-index:0; top:var(--e-1-5); bottom:var(--e-1-5); left:var(--e-2); width:calc((100% - var(--icone-p) - 12px) / 4); border-radius:var(--r-lg); pointer-events:none;
   background:color-mix(in srgb, var(--cor-aba, var(--aba-mapa)) 16%, var(--cor-fundo-superficie));
   transform:translateX(calc(var(--i, 0) * (100% + 4px))); transition:transform .45s var(--mola), background-color .3s var(--curva), opacity .2s;
 }

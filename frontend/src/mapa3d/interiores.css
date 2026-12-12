@@ -23,10 +23,10 @@
 .tres-marcas > * { position:absolute; left:0; top:0; }
 .tres-eu { width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:var(--aba-mapa, var(--pal-azul-450)); border:3px solid var(--pal-branco);
   box-shadow:0 0 0 6px color-mix(in srgb, var(--pal-azul-550) 25%, transparent), 0 2px 6px color-mix(in srgb, var(--pal-grafite-950) 30%, transparent); }
-.tres-pino.origem { width:16px; height:16px; margin:calc(-1 * var(--e-2)) 0 0 calc(-1 * var(--e-2)); border-radius:50%; background:var(--pal-verde-250); border:3px solid var(--pal-marrom-750); }
-.tres-pino.destino { width:36px; height:36px; margin:-34px 0 0 -18px; }
-.tres-pino.destino > .icone-figma { width:36px; height:36px; }
-.tres-pino.previa { width:20px; height:20px; margin:calc(-1 * var(--e-2-5)) 0 0 calc(-1 * var(--e-2-5)); border-radius:50%; background:var(--pal-ipe-150); border:3px solid var(--pal-marrom-750); box-shadow:0 2px 8px color-mix(in srgb, var(--pal-grafite-950) 30%, transparent); }
+.tres-pino.origem { width:var(--icone-p); height:var(--icone-p); margin:calc(-1 * var(--e-2)) 0 0 calc(-1 * var(--e-2)); border-radius:50%; background:var(--pal-verde-250); border:3px solid var(--pal-marrom-750); }
+.tres-pino.destino { width:var(--toque-sm); height:var(--toque-sm); margin:-34px 0 0 -18px; }
+.tres-pino.destino > .icone-figma { width:var(--toque-sm); height:var(--toque-sm); }
+.tres-pino.previa { width:var(--icone-m); height:var(--icone-m); margin:calc(-1 * var(--e-2-5)) 0 0 calc(-1 * var(--e-2-5)); border-radius:50%; background:var(--pal-ipe-150); border:3px solid var(--pal-marrom-750); box-shadow:0 2px 8px color-mix(in srgb, var(--pal-grafite-950) 30%, transparent); }
 
 /* Véu do clima sobre a cena 3D (cena.ts): multiplica as cores pela tinta da noite/tempo. */
 

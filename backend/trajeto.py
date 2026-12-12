@@ -51,7 +51,7 @@ class Viagem(BaseModel):
 class PedidoTempos(BaseModel):
     lugar: str = Field(min_length=1, max_length=300)
     modo: Modo
-    viagens: list[Viagem] = Field(min_length=1, max_length=7)
+    viagens: list[Viagem] = Field(min_length=1, max_length=12)
 
 
 def _segundos(duracao: str | None) -> int | None:

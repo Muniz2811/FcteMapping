@@ -1302,9 +1302,11 @@ p.aviso-privacidade--curto { display:flex; align-items:center; justify-content:c
 .chega-busca-girando { position:absolute; right:14px; top:13px; width:18px; height:18px; border-radius:50%;
   border:2px solid var(--cor-borda-suave); border-top-color:var(--cor-texto-secundario); animation:chega-gira .8s linear infinite; }
 @keyframes chega-gira { to { transform:rotate(360deg); } }
-.chega-sugestoes { position:absolute; z-index:5; top:48px; left:0; right:0; list-style:none; margin:0; padding:4px;
-  border:1px solid var(--cor-borda-suave); border-radius:14px; background:var(--cor-fundo-superficie); box-shadow:0 8px 24px rgb(0 0 0 / .12); }
-.chega-sugestoes button { display:grid; gap:2px; width:100%; padding:10px 12px; border:0; border-radius:10px; background:none; text-align:left; cursor:pointer;
+/* a lista fica no fluxo, logo embaixo do campo: empurra o resto em vez de cobrir (e não fica transparente) */
+.chega-sugestoes { list-style:none; margin:0; padding:4px; border:1px solid var(--cor-borda-suave); border-radius:14px;
+  background:var(--cor-fundo-pagina); box-shadow:0 6px 18px rgb(0 0 0 / .10); }
+.chega-sugestoes li + li { border-top:1px solid var(--cor-borda-suave); }
+.chega-sugestoes button { display:grid; gap:2px; width:100%; padding:10px 12px; border:0; border-radius:10px; background:var(--cor-fundo-superficie); text-align:left; cursor:pointer;
   font:500 14px var(--fonte); color:var(--cor-texto-primario); }
 .chega-sugestoes button:hover, .chega-sugestoes button:focus-visible { background:var(--cor-borda-suave); outline:none; }
 .chega-sugestoes small { font:400 12px var(--fonte); color:var(--cor-texto-secundario); }

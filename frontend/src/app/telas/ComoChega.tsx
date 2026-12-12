@@ -50,9 +50,10 @@ export function ComoChega() {
   const [semGoogle, setSemGoogle] = useState(false);
   const [buscando, setBuscando] = useState(false);
   const sessao = useRef(crypto.randomUUID?.() || String(Math.random()).slice(2));
-  const escolhido = useRef(false);
+  // só busca depois que a pessoa digita (ao abrir a tela, o endereço guardado não abre a lista)
+  const digitou = useRef(false);
   useEffect(() => {
-    if (semGoogle || escolhido.current) { escolhido.current = false; return; }
+    if (semGoogle || !digitou.current) return;
     const q = texto.trim();
     if (q.length < 3) { setSugestoes([]); return; }
     const t = setTimeout(() => {
@@ -69,7 +70,7 @@ export function ComoChega() {
   }, [texto, semGoogle]);
 
   const escolher = (l: LugarCasa) => {
-    escolhido.current = true;
+    digitou.current = false;
     setTexto(`${l.nome}, ${l.regiao}`);
     setSugestoes([]);
     sessao.current = crypto.randomUUID?.() || String(Math.random()).slice(2);
@@ -85,7 +86,7 @@ export function ComoChega() {
     // sem grade: uma ida às 8h e uma volta às 18h de segunda, como referência
     const viagens = dias.length
       ? dias.flatMap((d) => [{id: `ida-${d}`, sentido: 'ida', quando: proximo(d, inicioDasAulas(grade, d)!)},
-                             {id: `volta-${d}`, sentido: 'volta', quando: proximo(d, fimDasAulas(grade, d)!)}]).slice(0, 7)
+                             {id: `volta-${d}`, sentido: 'volta', quando: proximo(d, fimDasAulas(grade, d)!)}]).slice(0, 12)
       : [{id: 'ida-1', sentido: 'ida', quando: proximo(1, '08:00')}, {id: 'volta-1', sentido: 'volta', quando: proximo(1, '18:00')}];
     let vivo = true;
     setCalculando(true); setErroTempo('');
@@ -133,13 +134,15 @@ export function ComoChega() {
           <div className="chega-busca">
             <input id="chega-endereco" className="chega-campo" value={texto} maxLength={120} placeholder="Rua, quadra ou bairro"
                    autoComplete="street-address" role="combobox" aria-expanded={sugestoes.length > 0} aria-controls="chega-sugestoes" aria-autocomplete="list"
-                   onChange={(e) => { setTexto(e.target.value); if (c.lugar) mudar({lugar: null, ida: undefined, volta: undefined, fonte: undefined}); }} />
+                   onKeyDown={(e) => { if (e.key === 'Escape') setSugestoes([]); }}
+                   onBlur={() => setTimeout(() => setSugestoes([]), 150)}
+                   onChange={(e) => { digitou.current = true; setTexto(e.target.value); if (c.lugar) mudar({lugar: null, ida: undefined, volta: undefined, fonte: undefined}); }} />
             {buscando && <span className="chega-busca-girando" aria-hidden="true" />}
             {sugestoes.length > 0 && (
               <ul id="chega-sugestoes" className="chega-sugestoes" role="listbox" aria-label="Endereços">
                 {sugestoes.map((s) => (
                   <li key={s.id} role="option" aria-selected={false}>
-                    <button type="button" onClick={() => escolher(s)}><strong>{s.nome}</strong><small>{s.regiao}</small></button>
+                    <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => escolher(s)}><strong>{s.nome}</strong><small>{s.regiao}</small></button>
                   </li>
                 ))}
               </ul>

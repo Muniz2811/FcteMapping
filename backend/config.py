@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     vision_provider: Literal['mock', 'gemini'] = 'mock'
     vision_model: str = Field(default='gemini-3.5-flash-lite', pattern=r'^[a-zA-Z0-9.-]+$')
     gemini_api_key: SecretStr = SecretStr('')
+    # Google Maps (backend/trajeto.py): busca de endereço (Places) e tempo com trânsito (Routes).
+    # Vazio: o app usa o tempo que a pessoa digita.
+    google_maps_api_key: SecretStr = SecretStr('')
     vision_timeout_seconds: int = Field(default=90, ge=1, le=120)
     # IA do app (backend/ia.py): moderação, resumos, cartaz, placa, bandeja, missões e a fala do dia.
     # Usa a mesma GEMINI_API_KEY (API paga, sem treino com os dados). Vazio: o mesmo modelo da visão.

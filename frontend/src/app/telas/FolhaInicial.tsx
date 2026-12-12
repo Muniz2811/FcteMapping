@@ -12,7 +12,7 @@ import {useEffect, useState} from 'react';
 import {CHAVES, ler, useGuardado} from '../armazem.ts';
 import {CHAVE_GRADE, DIAS, DIAS_LONGOS, proximaAula, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
-import {chegadaNoCampus, comoVem, horaDeSair, lerCasa, modoDe} from '../casa.ts';
+import {chegadaNoCampus, comoVem, horaDeSair, lerCasa, minutosIda, modoDe} from '../casa.ts';
 import {salasVazias} from '../ilha/lugares.ts';
 import {minutosAPe} from '../../campus/navegacao_chat.ts';
 import type {Alvo} from '../../campus/rotas.ts';
@@ -67,11 +67,13 @@ async function montarHeroi(grade: AulaGrade[], agora: Date): Promise<{heroi: Her
   let sair: Heroi['sair'];
   if (casa && primeiraDoDia && prox.faltaMin > 0) {
     const peCampus = a.predio && a.sala ? await minutosAPe(chegadaNoCampus(casa), sala(a.predio, a.sala), 20000).catch(() => null) : null;
-    const h = horaDeSair(casa, prox.inicioMin, peCampus);
+    // (11/12) o tempo daquele dia, com o trânsito do horário quando veio do Google Maps
+    const h = horaDeSair(casa, prox.inicioMin, peCampus, prox.dia);
+    const ida = minutosIda(casa, prox.dia);
     const icone = modoDe(casa).icone;
     sair = !prox.hoje || h > m
       ? {texto: `Saia de casa às ${hora(((h % 1440) + 1440) % 1440)}, ${comoVem(casa)}`, icone}
-      : prox.faltaMin <= casa.minutos + (peCampus ?? 0) + 30 ? {texto: `Saindo agora, chega às ${hora((m + casa.minutos + (peCampus ?? 0)) % 1440)}`, icone} : undefined;
+      : prox.faltaMin <= ida + (peCampus ?? 0) + 30 ? {texto: `Saindo agora, chega às ${hora((m + ida + (peCampus ?? 0)) % 1440)}`, icone} : undefined;
   }
   if (prox.hoje) {
     const anterior = grade.filter((x) => x.dias.includes(agora.getDay()) && minDoDia(x.fim) <= m).sort((x, y) => x.fim.localeCompare(y.fim)).pop();

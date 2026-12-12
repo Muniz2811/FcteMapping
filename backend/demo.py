@@ -598,3 +598,31 @@ def obstaculos() -> list[dict]:
     quando = (agora().date() - timedelta(days=2)).isoformat()
     return [{'id': 'demo-obstaculo-ued', 'tipo': 'elevador parado', 'nome': 'Elevador do hall', 'predio': 'ued', 'andar': 'Térreo',
              'lat': -15.98958, 'lon': -48.04552, 'quando': quando}]
+
+
+# ---------------------------------------------------------------- trajeto (trajeto.py)
+# Endereços e tempos de exemplo para a demonstração sem GOOGLE_MAPS_API_KEY. Não são dados reais.
+ENDERECOS_DEMO = [
+    ('Setor Leste', 'Gama, Brasília - DF'), ('Setor Oeste', 'Gama, Brasília - DF'), ('Setor Sul', 'Gama, Brasília - DF'),
+    ('Setor Central', 'Gama, Brasília - DF'), ('QR 300', 'Santa Maria, Brasília - DF'),
+    ('Valparaíso I', 'Valparaíso de Goiás - GO'), ('Quadra 3', 'Novo Gama - GO'), ('Quadra 102', 'Recanto das Emas, Brasília - DF'),
+]
+# Minutos de porta a porta sem trânsito, a partir do Gama, por meio de transporte.
+BASE_DEMO = {'onibus': 38, 'carro': 18, 'carona': 18, 'moto': 15, 'bicicleta': 32, 'a-pe': 75}
+
+
+def enderecos(q: str) -> list[dict]:
+    n = normalizar(q)
+    achados = [(nome, regiao) for nome, regiao in ENDERECOS_DEMO if any(p in normalizar(f'{nome} {regiao}') for p in n.split())]
+    return [{'id': f'demo:{normalizar(nome).replace(" ", "-")}', 'nome': f'{q.strip().title()}, {nome}' if any(c.isdigit() for c in q) else nome,
+             'regiao': regiao} for nome, regiao in (achados or ENDERECOS_DEMO)[:5]]
+
+
+def tempo_viagem(modo: str, sentido: str, quando: datetime) -> dict:
+    """Pico (7h-9h e 17h-19h, hora de Brasília) soma trânsito ao carro e à moto e espera ao ônibus."""
+    local = quando.astimezone(ZoneInfo('America/Sao_Paulo')) if quando.tzinfo else quando
+    hora = local.hour + (-0.75 if sentido == 'ida' else 0)
+    pico = 7 <= hora < 9 or 17 <= hora < 19
+    base = BASE_DEMO.get(modo, 30)
+    fator = {'onibus': 1.25, 'carro': 1.45, 'carona': 1.45, 'moto': 1.2}.get(modo, 1.0) if pico else 1.0
+    return {'minutos': round(base * fator), 'metros': 9800, 'transito': modo in ('carro', 'carona', 'moto')}

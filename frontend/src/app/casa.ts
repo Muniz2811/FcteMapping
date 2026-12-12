@@ -1,13 +1,28 @@
-/* (11/12) Como a pessoa chega ao campus: bairro, meio de transporte e quanto tempo leva de casa
-   até a FCTE. Fica só neste aparelho. O app não tem roteamento de cidade (nem manda o endereço a
-   um serviço de fora): o tempo é o que a pessoa conta, e o botão "Conferir no Google Maps" abre o
-   trajeto lá para ela ver. Com isso a folha do mapa diz a hora de sair de casa para a primeira
-   aula do dia, e à noite quanto tempo leva para voltar. */
+/* (11/12) Como a pessoa chega ao campus: endereço (ou só o bairro), meio de transporte e quanto
+   tempo leva de casa até a FCTE. Fica só neste aparelho. Com o Google Maps ligado no servidor
+   (backend/trajeto.py), o endereço escolhido vai ao Google para calcular o tempo de cada dia, com o
+   trânsito previsto para a hora da aula (ida) e do fim da última aula (volta); sem ele, o tempo é o
+   que a pessoa digita. Com isso a folha do mapa diz a hora de sair de casa para a primeira aula do
+   dia, e à noite quanto tempo leva para voltar. */
 import {ler} from './armazem.ts';
 import {PARADAS} from './dia.ts';
 
 export type Modo = 'onibus' | 'carro' | 'carona' | 'moto' | 'bicicleta' | 'a-pe';
-export interface Casa {bairro: string; modo: Modo; minutos: number}
+export interface LugarCasa {id: string; nome: string; regiao: string}
+export interface Casa {
+  bairro: string; modo: Modo;
+  /** tempo típico de ida (o que a pessoa digitou, ou a mediana dos dias calculados) */
+  minutos: number;
+  /** endereço escolhido na busca do Google Maps */
+  lugar?: LugarCasa | null;
+  /** minutos por dia da semana (1 = segunda), calculados pelo Google com o trânsito do horário */
+  ida?: Record<number, number>; volta?: Record<number, number>;
+  fonte?: 'google' | 'exemplo' | 'manual';
+}
+
+/** Tempo de ida e de volta num dia: o calculado para aquele dia, senão o típico. */
+export const minutosIda = (c: Casa, dia: number) => c.ida?.[dia] || c.minutos;
+export const minutosVolta = (c: Casa, dia: number) => c.volta?.[dia] || c.ida?.[dia] || c.minutos;
 
 export const CHAVE_CASA = 'fcte-casa';
 const CAMPUS = '-15.9893,-48.0445';
@@ -44,7 +59,8 @@ export const chegadaNoCampus = (c: Casa): {tipo: 'ponto'; lngLat: [number, numbe
   c.modo === 'onibus' ? {tipo: 'ponto', lngLat: PARADAS[0].lngLat, nome: PARADAS[0].nome} : {tipo: 'ponto', lngLat: [-48.0446741, -15.9878694], nome: 'entrada do campus'};
 
 /** Minuto do dia em que sair de casa: aula − trajeto − caminhada até a sala − 5 de folga. */
-export const horaDeSair = (c: Casa, inicioAula: number, aPe: number | null) => inicioAula - c.minutos - (aPe ?? 0) - 5;
+export const horaDeSair = (c: Casa, inicioAula: number, aPe: number | null, dia?: number) =>
+  inicioAula - (dia === undefined ? c.minutos : minutosIda(c, dia)) - (aPe ?? 0) - 5;
 
 /** "de ônibus", "de carona", "a pé". */
 export const comoVem = (c: Casa) => (c.modo === 'a-pe' ? 'a pé' : `de ${modoDe(c).rotulo.toLowerCase()}`);

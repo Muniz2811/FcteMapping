@@ -6,7 +6,7 @@ import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
 import {CHAVES, ler, useGuardado} from '../armazem.ts';
 import {DIAS_LONGOS, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
-import {chegadaNoCampus, comoVem, lerCasa} from '../casa.ts';
+import {chegadaNoCampus, comoVem, lerCasa, minutosIda, minutosVolta} from '../casa.ts';
 import {minutosAPe} from '../../campus/navegacao_chat.ts';
 import {pratoQueCurte} from '../gostos.ts';
 import {listarEventos} from '../conta.ts';
@@ -162,7 +162,7 @@ export function AgendaDia({grade, abrirAula, faltasDe}: {grade: AulaGrade[];
   const casa = lerCasa();
   const perfil = ler<PerfilRu | null>(CHAVES.ru, null);
   const itens = extra && extra.data === data ? montarAgenda({
-    aulas, casa: casa ? {minutos: casa.minutos, aPe: aPe?.data === data ? aPe.min : null, como: comoVem(casa).replace(/^./, (c) => c.toUpperCase())} : null,
+    aulas, casa: casa ? {minutos: minutosIda(casa, new Date(`${data}T12:00`).getDay()), volta: minutosVolta(casa, new Date(`${data}T12:00`).getDay()), aPe: aPe?.data === data ? aPe.min : null, como: comoVem(casa).replace(/^./, (c) => c.toUpperCase())} : null,
     refeicoes: extra.refeicoes, querRefeicoes: perfil?.feito ? perfil.refeicoes : undefined, eventos: extra.eventos,
     livres: (a, b) => Object.entries(extra.livres).find(([k]) => { const [x, y] = k.split('-').map(Number); return x <= a && y >= b - 10; })?.[1] || [],
     respostas,

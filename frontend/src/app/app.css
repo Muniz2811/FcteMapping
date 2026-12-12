@@ -1297,6 +1297,21 @@ p.aviso-privacidade--curto { display:flex; align-items:center; justify-content:c
 .chega-voltas strong { font:500 15px var(--fonte-titulo); }
 .chega-voltas small { font:400 12px var(--fonte); color:var(--cor-texto-secundario); text-align:right; }
 .chega-rodape { display:grid; gap:6px; margin-top:24px; }
+/* (11/12) busca de endereço pelo Google Maps e a semana com o tempo de cada dia */
+.chega-busca { position:relative; display:grid; gap:8px; }
+.chega-busca-girando { position:absolute; right:14px; top:13px; width:18px; height:18px; border-radius:50%;
+  border:2px solid var(--cor-borda-suave); border-top-color:var(--cor-texto-secundario); animation:chega-gira .8s linear infinite; }
+@keyframes chega-gira { to { transform:rotate(360deg); } }
+.chega-sugestoes { position:absolute; z-index:5; top:48px; left:0; right:0; list-style:none; margin:0; padding:4px;
+  border:1px solid var(--cor-borda-suave); border-radius:14px; background:var(--cor-fundo-superficie); box-shadow:0 8px 24px rgb(0 0 0 / .12); }
+.chega-sugestoes button { display:grid; gap:2px; width:100%; padding:10px 12px; border:0; border-radius:10px; background:none; text-align:left; cursor:pointer;
+  font:500 14px var(--fonte); color:var(--cor-texto-primario); }
+.chega-sugestoes button:hover, .chega-sugestoes button:focus-visible { background:var(--cor-borda-suave); outline:none; }
+.chega-sugestoes small { font:400 12px var(--fonte); color:var(--cor-texto-secundario); }
+.chega-ajuda--erro { color:#b3472d; }
+.chega-tempo + .link-acao, .chega-secao > button.link-acao { justify-self:start; border:0; background:none; padding:0; cursor:pointer; }
+.chega-semana li { grid-template-columns:1fr auto auto; }
+.chega-semana small b { font:500 14px var(--fonte-titulo); color:var(--cor-texto-primario); }
 
 /* ---------- (11/12) Sua semana como agenda (AgendaDia.tsx) ---------- */
 .ag { display:grid; gap:16px; margin-bottom:8px; touch-action:pan-y; }

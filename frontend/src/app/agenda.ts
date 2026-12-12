@@ -32,7 +32,7 @@ const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m %
 export interface Entrada {
   aulas: AulaDoDia[];
   /** aPe: minutos da parada/entrada até a sala da primeira aula (null: sem cálculo) */
-  casa?: {minutos: number; como: string; aPe?: number | null} | null;
+  casa?: {minutos: number; como: string; aPe?: number | null; volta?: number} | null;
   refeicoes?: RefeicaoDoDia[];
   /** refeições que a pessoa marcou na entrevista do RU (vazio: todas) */
   querRefeicoes?: string[];
@@ -111,7 +111,7 @@ export function montarAgenda(e: Entrada): ItemAgenda[] {
     // evento aceito depois da última aula: a volta fica pra depois dele (1 h, se não diz o fim)
     for (const ev of e.eventos || []) if (resp[`evento-${ev.id}`] === 'sim' && ev.ini >= ultima) vai = Math.max(vai, ev.ini + 60);
     if (e.casa && e.casa.minutos > 0) {
-      itens.push({id: 'volta', tipo: 'volta', ini: vai, titulo: 'Ir pra casa', sub: `${e.casa.como}, chega lá pelas ${hora(vai + e.casa.minutos + 5)}`});
+      itens.push({id: 'volta', tipo: 'volta', ini: vai, titulo: 'Ir pra casa', sub: `${e.casa.como}, chega lá pelas ${hora(vai + (e.casa.volta || e.casa.minutos) + 5)}`});
     }
   } else {
     const almoco = ref('almoco');

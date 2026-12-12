@@ -1,0 +1,21 @@
+/* Sempre escura, nos dois temas: é a câmera. Os links de dentro usam a cor clara da câmera. */
+.k-camera {
+  --cor-texto-link:var(--camera-texto);
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:var(--e-4);
+  min-height:100dvh; padding:calc(var(--e-4) + env(safe-area-inset-top, 0px)) var(--e-4) calc(var(--e-8) + env(safe-area-inset-bottom, 0px));
+  background:var(--camera-fundo); color:var(--camera-texto);
+}
+.k-camera-fechar { position:absolute; left:var(--e-4); top:calc(var(--e-4) + env(safe-area-inset-top, 0px)); }
+.k-camera-dica { display:inline-flex; align-items:center; gap:var(--e-2); margin:0; padding:var(--e-1-5) var(--e-3) var(--e-1-5) var(--e-1-5);
+  border-radius:var(--raio-pilula); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); font:var(--texto-apoio); }
+.k-camera-quadro { position:relative; display:grid; place-items:center; width:100%; max-width:var(--camera-quadro); aspect-ratio:var(--camera-proporcao); }
+.k-camera-canto { position:absolute; width:var(--camera-canto); height:var(--camera-canto); border:var(--borda-grossa) solid var(--camera-canto-cor); }
+.k-camera-canto--a { left:0; top:0; border-right:0; border-bottom:0; border-radius:var(--r-sm) 0 0 0; }
+.k-camera-canto--b { right:0; top:0; border-left:0; border-bottom:0; border-radius:0 var(--r-sm) 0 0; }
+.k-camera-canto--c { left:0; bottom:0; border-right:0; border-top:0; border-radius:0 0 0 var(--r-sm); }
+.k-camera-canto--d { right:0; bottom:0; border-left:0; border-top:0; border-radius:0 0 var(--r-sm) 0; }
+.k-camera-pe { display:grid; justify-items:center; gap:var(--e-3); }
+.k-camera-obturador { width:var(--camera-obturador); height:var(--camera-obturador); border-radius:50%; border:var(--borda-grossa) solid var(--camera-texto);
+  background:var(--camera-texto); box-shadow:inset 0 0 0 var(--borda-grossa) var(--camera-fundo); cursor:pointer; transition:transform var(--rapido); }
+.k-camera-obturador:active { transform:scale(.94); }
+.k-camera-obturador:focus-visible { outline:none; box-shadow:inset 0 0 0 var(--borda-grossa) var(--camera-fundo), var(--sombra-foco); }

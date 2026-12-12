@@ -1,0 +1,11 @@
+/* Eventos: o cartaz desenhado do Figma (só formas), no quadro da câmera. O resto da tela é kit. */
+/* cartaz desenhado (Figma) */
+.cartaz { position:relative; width:100%; height:100%; background:var(--pal-azul-550); overflow:hidden; }
+.cartaz i { position:absolute; display:block; }
+.cartaz .c-sol { width:46%; aspect-ratio:1; right:-6%; top:-18%; border-radius:50%; background:var(--pal-azul-350); }
+.cartaz .c-faixa { left:8%; top:18%; width:50%; height:12%; border-radius:var(--r-xs); background:var(--p-ipe-luz); }
+.cartaz .c-risco { left:8%; height:6%; border-radius:var(--r-xs); background:var(--pal-papel-100); }
+.cartaz .l1 { top:40%; width:62%; } .cartaz .l2 { top:52%; width:36%; background:var(--pal-nevoa-250); }
+.cartaz .c-traco { left:8%; top:76%; width:30%; height:3%; border-radius:var(--r-xs); background:var(--p-ipe-luz); }
+.cartaz .c-qr { right:8%; bottom:8%; width:20%; aspect-ratio:1; border-radius:var(--r-xs); background:var(--pal-papel-100); }
+.cartaz--torto { width:70%; height:76%; rotate:-4deg; box-shadow:var(--sombra-3); }

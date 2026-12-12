@@ -418,7 +418,7 @@ function CameraBusca() {
     if (tipo === 'placa') { void lerPlaca(); return; }
     const url = foto;
     setFoto('');
-    if (tipo === 'cartaz') { void import('./EventosReais.tsx').then((m) => { m.definirFotoDoCartaz(url); irPara('eventos/confere'); }); return; }
+    if (tipo === 'cartaz') { void import('./eventos/cartaz.ts').then((m) => { m.definirFotoDoCartaz(url); irPara('eventos/confere'); }); return; }
     if (tipo === 'prato') { irPara('avaliar/almoco'); return; }
     emitir('fcte-acao', 'foto');
     const sala = salaDoDetalhe();

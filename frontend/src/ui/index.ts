@@ -46,6 +46,7 @@ export {Balao, type BalaoProps} from './Balao/Balao.tsx';
 export {CartaoDeNota, type CartaoDeNotaProps, type PontoDaNota} from './CartaoDeNota/CartaoDeNota.tsx';
 export {CartaoDeLugar, type CartaoDeLugarProps} from './CartaoDeLugar/CartaoDeLugar.tsx';
 export {FaixaDeFotos} from './FaixaDeFotos/FaixaDeFotos.tsx';
+export {Camera, type CameraProps} from './Camera/Camera.tsx';
 export {Movimento, type MovimentoProps, type HoraDoMovimento, type TurmaDoMovimento} from './Movimento/Movimento.tsx';
 
 // moldes de tela

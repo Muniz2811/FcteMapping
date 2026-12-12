@@ -133,7 +133,7 @@ const PASSOS: PassoTour[] = [
   {legenda: 'Eventos do campus, filtrados pelos interesses do estudante.',
     async fazer(f) {
       const aba = await f.achar('.aba-eventos', 3000); await f.focar(aba); await f.clicar(aba); if (!aba) f.ir('eventos');
-      await f.esperar(1500); await f.focar(await f.achar('.evento-destaque, .lista-eventos', 5000), {margem: 6}); await f.esperar(4000);
+      await f.esperar(1500); await f.focar(await f.achar('.k-tela .k-lista', 5000), {margem: 6}); await f.esperar(4000);
     }},
   {legenda: 'Perfil: o pet evolui com as missões da semana.',
     async fazer(f) {

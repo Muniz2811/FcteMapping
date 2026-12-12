@@ -70,6 +70,9 @@ export const CHAVES = {
   ruFilaAberta: 'fcte-ru-fila-aberta',
   eventosPerguntado: 'fcte-eventos-perguntado',
   eventosVou: 'fcte-eventos-vou',
+  eventosVouLista: 'fcte-eventos-vou-lista',
+  eventosNomes: 'fcte-eventos-nomes',
+  rascunhoEvento: 'fcte-rascunho-evento',
   localizacao: 'fcte-localizacao',
   pet: 'fcte-pet',
   /** Quem usa (08/12, introdução): 'aluno', 'professor' ou 'externo' (visitante: sem grade). */

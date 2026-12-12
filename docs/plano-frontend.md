@@ -5,34 +5,12 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 `frontend/src`: telas React, chat, ilha, `index.html` e as partes montadas por texto (`navegar.ts`, `config.ts`,
 `ru_cartao.ts`). Cada fase, ao terminar, marca aqui o que ficou pronto.
 
-## Onde estamos agora (atualize a cada passo)
-
-**12/12/2026 · próximo passo: 2.7 (travas novas).** Exceções da trava: 3.249 (eram 3.527).
-
-| Passo | O que | Situação |
-|---|---|---|
-| 2.1 a 2.5 | Tokens, átomos, moléculas, organismos, moldes e vitrine | ✅ |
-| 2.6 | Serviços (`api`, `armazem`, `eventos`, `telas.ts`…) | ✅ falta só a `FonteDeDados`, que vai com Eventos (fase 3, tela 3) |
-| 2.7 | Travas novas da seção 7 | ⬅️ **próximo** (valores soltos já feitos) |
-| 2.8 | Skills `kampi-componentes`, `kampi-servicos`, `kampi-nova-tela` | a fazer |
-| 3 | 15 telas, uma por vez (tabela da fase 3) | 0 de 15 |
-| 4 | Mapa e motor | a fazer |
-| 5 | Fechamento | a fazer |
-
-**Como usar os serviços (valem desde já):** backend só por `shared/api.ts` (`talvez(...)` devolve null no erro);
-guardar no aparelho por `shared/armazem.ts` e, no React, `app/useGuardado.ts`; avisos por `emitir`/`ouvir` de
-`shared/eventos.ts`; conversa por `shared/milton.ts`; tema por `shared/tema.ts`; tela nova é uma linha em `app/telas.ts`;
-datas, texto, distância e andar em `shared/tempo|texto|geo|andares|lugares.ts`. As regras `fetch-direto`,
-`storage-direto`, `evento-string` e `global-window` estão em **zero** no app inteiro: caso novo reprova.
-
-## Fases
-
 | Fase | O que | Situação |
 |---|---|---|
 | 0 | Travas, skills e limpeza | ✅ `335d873` |
 | 1 | Tokens em camadas | ✅ `9b339d5` |
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
-| 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | em andamento: 2.1 a 2.6 ✅ |
+| 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | em andamento: 2.1 a 2.6 ✅, próximo 2.7 |
 | 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | a fazer |
 | 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
@@ -92,6 +70,24 @@ Regras:
 - **Service worker:** passou a ser registrado no app principal.
 - **Dependências:** sai o leaflet; o maplibre-gl fica só como tipo.
 - **Exceções da trava:** caíram para 292.
+
+**Fase 2, em andamento** (passos na seção 8; próximo: 2.7).
+- **2.1 a 2.3 (`1fdd3c9`, `9ccb2fd`):** átomos e moléculas do kit, cada um em `src/ui/<Nome>/`, com entrada única em `src/ui/index.ts`.
+- **2.5 (`1d9410e`):** vitrine em `/?prototipo=1&tela=dev/componentes`.
+- **Contraste (`41f6f39`, `738a0c0`):** kit no nível AAA nos 3 temas e 5 abas, medido por `scripts/contraste_kit.mjs`.
+- **2.4 (`8693a9c`, `32c995a`):** organismos e moldes de tela, mais `CartaoDeNota` (eram 4 cópias), `CartaoDeLugar`,
+  `Movimento` e `FaixaDeFotos`. O mapa publica os dados da ficha do prédio e o React desenha, sem montador de HTML (seção 6).
+- **2.6 (`e20b253`):** serviços usados no app inteiro, inclusive nas telas:
+  - backend só por `shared/api.ts`, uma função por endpoint (`talvez(...)` devolve null no erro);
+  - guardar no aparelho por `shared/armazem.ts` e, no React, `app/useGuardado.ts`;
+  - avisos entre módulos por `emitir`/`ouvir` de `shared/eventos.ts`;
+  - conversa por `shared/milton.ts`, tema por `shared/tema.ts`, clima por `shared/clima-controle.ts`;
+  - tela nova é uma linha em `app/telas.ts`;
+  - datas, texto, distância, andar e pontos fixos em `shared/tempo|texto|geo|andares|lugares.ts`;
+  - falta a `FonteDeDados`, que vai junto com Eventos (fase 3, tela 3).
+- **2.7, só a parte dos valores soltos (`d2b08ad`):** espaço, borda, peso, sombra, camada, opacidade, tamanho e duração.
+- **Exceções da trava:** subiram para 3.639 com as regras novas e estão em 3.249. `fetch-direto`, `storage-direto`,
+  `evento-string` e `global-window` estão em zero: caso novo reprova.
 
 ---
 

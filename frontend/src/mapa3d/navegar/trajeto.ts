@@ -2,7 +2,8 @@
 import {type TrechoRota} from '../cena.ts';
 import {alturaEm} from '../relevo.ts';
 import {paraLocal} from '../geo.ts';
-import {dentroDe, type Linha, type Rota} from '../../campus/rotas.ts';
+import type {Linha, Rota} from '../../campus/rotas.ts';
+import {dentroDe} from '../../campus/rotas/utilidades.ts';
 import {type LngLat} from '../../shared/tipos.ts';
 import {metros} from '../../shared/geo.ts';
 import {anelDe} from './comum.ts';

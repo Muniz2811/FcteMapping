@@ -8,6 +8,7 @@ import {semAcento} from '../../shared/texto.ts';
 import {metros, distTexto} from '../../shared/geo.ts';
 import {$, pino, type Ponta} from './comum.ts';
 import {passosDaRota} from '../../shared/passos-rota.ts';
+import {carregarObstaculos, obstaculosNaRota, textoDoObstaculo} from '../../campus/obstaculos.ts';
 import type {Nav} from './estado.ts';
 
 export function instalarRota(nav: Nav): void {
@@ -107,6 +108,11 @@ export function instalarRota(nav: Nav): void {
       }
       nav.rota.resultado = res;
       mostrarResultado(res);
+      // obstáculo fotografado na coleta perto do caminho (obra, elevador parado): o aviso curto
+      void carregarObstaculos().then((lista) => {
+        const perto = minha === nav.vez ? obstaculosNaRota(res.linhas, lista) : [];
+        if (perto.length) nav.aviso(textoDoObstaculo(perto[0], acessivel), 6000);
+      }).catch(() => {});
       history.replaceState(null, '', `${location.pathname}${location.search}#${montarHashRota(origem.nome === 'Sua localização' ? '' : codificar(origem), codificar(destino), acessivel)}`);
     });
   }

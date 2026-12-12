@@ -114,7 +114,6 @@
     "src/campus/clima.ts": 1,
     "src/campus/rotas.ts": 1,
     "src/mapa3d/cena.ts": 1,
-    "src/mapa3d/construir.worker.ts": 1,
     "src/ru/prato.ts": 1,
     "src/ru/prato3d.ts": 1
   }

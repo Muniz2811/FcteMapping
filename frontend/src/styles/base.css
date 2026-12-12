@@ -36,8 +36,8 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
    width/height (imgFigma, <Icone>), vale o tamanho pedido. */
 .icone-figma:not([width]) { width:100%; height:100%; }
 :is(.bola, .ico, .cl-chip-ico):has(> .icone-figma) { background:none !important; box-shadow:none !important; padding:0 !important; }
-.cp-inside-back > .icone-figma { width:20px; height:20px; }
-.cp-search-mic > .icone-figma, .cp-search-clear > .icone-figma { width:24px; height:24px; }
+.cp-inside-back > .icone-figma { width:var(--icone-m); height:var(--icone-m); }
+.cp-search-mic > .icone-figma, .cp-search-clear > .icone-figma { width:var(--icone-g); height:var(--icone-g); }
 
 /* ---------- (08/12) Alto contraste (Perfil > Acessibilidade, shared/modo.ts) ----------
    Texto secundário vira primário, bordas fortes, foco grosso, sem transparência nos cartões. */

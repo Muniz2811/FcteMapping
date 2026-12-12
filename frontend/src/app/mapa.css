@@ -26,11 +26,7 @@ html, body { background:var(--cor-fundo-pagina); }
 }
 .cp-search input::placeholder { color:var(--cor-texto-secundario); }
 .cp-search input:focus, .cp-search input:focus-visible { background:none; border:0; outline:none; box-shadow:none; }
-.cp-search-mic, .cp-search-clear {
-  position:static !important; flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:var(--r-xl);
-  background:var(--cor-fundo-sutil); border:1px solid var(--cor-borda-suave); color:var(--p-lilas-sombra);
-}
-.cp-search-clear { background:none; border-color:transparent; color:var(--p-terracota-sombra); }
+.cp-search-mic, .cp-search-clear { position:static !important; }
 .cp-quick { margin:0 -12px; padding:0 12px 4px; gap:8px; }
 .cp-quick .u-chip {
   height:36px; padding:5px 12px 5px 5px; gap:6px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave);
@@ -102,10 +98,7 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
 #resultados .cp-perguntar .cp-item small, #resultados .cp-perguntar .cp-item .seta { display:none; }
 
 /* Busca como tela (Figma 52:2833): voltar + campo ativo no topo, papel liso, sem barra de abas */
-.cp-busca-voltar {
-  display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:50%; cursor:pointer;
-  background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave);
-}
+.cp-busca-voltar { --botao-icone-tamanho:var(--toque); }
 .cp-busca-voltar[hidden] { display:none; }
 .cp-busca-voltar .icone-figma { width:20px; height:20px; }
 @media (max-width:899px) {
@@ -225,13 +218,12 @@ body.app-tela-aberta .cl-chip, body.navegando .cl-chip { visibility:hidden; }
 
 /* Menu do campo "De" (só abre ao tocar nele): preso logo abaixo do campo, como um menu suspenso. */
 .cp-partida--menu {
-  margin:-2px 0 2px; gap:0; overflow:hidden; border-radius:0 0 var(--r-lg) var(--r-lg);
+  margin:-2px 0 2px; overflow:hidden; border-radius:0 0 var(--r-lg) var(--r-lg);
   background:var(--cor-fundo-superficie); border:var(--cartao-borda); border-top:0;
   box-shadow:0 6px 14px rgb(var(--cor-sombra) / .1); animation:menu-abre .16s var(--curva);
 }
-.cp-partida--menu .cp-opcao { min-height:48px; border:0; border-radius:0; background:none; }
+.cp-partida--menu .cp-opcao { border:0; border-radius:0; background:none; }
 .cp-partida--menu .cp-opcao + .cp-opcao { border-top:var(--divisor); }
-.cp-partida--menu .cp-opcao .ico { width:30px; height:30px; }
 #r-de[aria-expanded=true] { border-radius:var(--r-lg) var(--r-lg) 0 0; }
 @keyframes menu-abre { from { opacity:0; translate:0 -4px; } }
 @media (prefers-reduced-motion: reduce) { .cp-partida--menu { animation:none; } }
@@ -282,7 +274,7 @@ body:has(#dentro:not([hidden])) :is(.cp-quick, .cl-chip, .hoje-cartao) { display
 }
 .cp-inside[hidden] { display:none; }
 @keyframes dentro-entra { from { opacity:0; translate:-12px 0; } }
-.cp-inside-back { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); border:0; }
+.cp-inside-back { --botao-icone-tamanho:var(--toque-sm); }
 .cp-inside-texto { display:grid; line-height:1.1; min-width:0; }
 .cp-inside-name { padding:0; font:600 var(--t-md)/var(--a-md) var(--fonte); }
 .cp-inside-andar { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
@@ -515,8 +507,8 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
    (voltar · nome · Fora/Térreo/Superior). As lajes em 3D ocupavam meia tela de altura. */
 @media (max-width:899px) {
   .cp-inside { gap:4px; padding:3px; border-radius:var(--r-pill); min-width:0; }
-  .cp-inside-back { width:30px; height:30px; }
-  .cp-inside-back svg { width:18px; height:18px; }
+  .cp-inside-back { --botao-icone-tamanho:var(--icone-badge); }
+  .cp-inside-back svg { width:var(--icone-p); height:var(--icone-p); }
   .cp-inside-name { font-size:var(--t-md); line-height:16px; }
   .cp-floors { gap:0; padding:2px; border-radius:var(--r-pill); }
   .cp-floors button { width:auto; padding:5px 10px; border-radius:var(--r-pill); display:block; font:600 var(--t-xs)/var(--a-xs) var(--fonte); transition:background .2s, color .2s; }
@@ -553,7 +545,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 .cp-search:focus-within, .k-caixa-milton:focus-within { border-color:var(--cor-acao-fundo); }
 .cp-search-milton, .k-caixa-milton .milton { flex:none; width:32px !important; height:32px !important; }
 .cp-search input, .k-caixa-milton input { font:400 var(--t-lg)/var(--a-md) var(--fonte); }
-.cp-search .cp-search-mic, .k-caixa-milton .k-botao-icone { width:40px !important; height:40px !important; border:0; border-radius:50%;
+.cp-search .cp-search-mic, .k-caixa-milton .k-botao-icone { width:40px !important; height:40px !important; border-radius:50%;
   background:color-mix(in srgb, var(--cor-acao-fundo) 14%, var(--cor-fundo-superficie)); color:var(--cor-controle); }
 .cp-search .cp-search-mic svg, .k-caixa-milton .k-botao-icone :is(svg, img) { width:20px; height:20px; }
 

@@ -42,7 +42,7 @@
 
   <!-- Topo: busca com o Milton, atalhos e, dentro de um prédio, os andares. -->
   <header class="cp-top">
-    <button id="busca-voltar" class="cp-busca-voltar" type="button" aria-label="Voltar" hidden>
+    <button id="busca-voltar" class="k-botao-icone k-botao-icone--contorno cp-busca-voltar" type="button" aria-label="Voltar" hidden>
       <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
     </button>
     <div class="cp-search">
@@ -51,16 +51,16 @@
              role="combobox" aria-expanded="false" aria-controls="resultados" aria-autocomplete="list" aria-label="Buscar prédio, sala ou serviço">
       <!-- (28/11) Um botão só para falar ou tirar foto (cartaz, sala, prato): abre um menu
            (MapaExtras.tsx). Os dois botões de baixo continuam como alvo das ações, escondidos. -->
-      <button id="busca-mais" class="cp-search-mic cp-search-mais" type="button" aria-label="Falar ou tirar foto" aria-haspopup="menu" aria-expanded="false">
+      <button id="busca-mais" class="k-botao-icone k-botao-icone--neutro cp-search-mic cp-search-mais" type="button" aria-label="Falar ou tirar foto" aria-haspopup="menu" aria-expanded="false">
         <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18.50 9.95C19.14 9.95 19.66 10.47 19.66 11.10C19.66 13.14 18.85 15.08 17.41 16.52C16.25 17.68 14.75 18.43 13.15 18.68V20.34C13.15 20.98 12.63 21.5 12 21.5C11.36 21.5 10.84 20.98 10.84 20.34V18.68C9.24 18.43 7.74 17.68 6.58 16.52C5.14 15.08 4.33 13.14 4.33 11.10C4.33 10.47 4.85 9.95 5.49 9.95C6.12 9.95 6.64 10.47 6.64 11.10C6.64 12.52 7.21 13.88 8.21 14.89C9.21 15.89 10.58 16.46 12 16.46C13.41 16.46 14.78 15.89 15.78 14.89C16.78 13.88 17.35 12.52 17.35 11.10C17.35 10.47 17.87 9.95 18.50 9.95Z" fill="currentColor" stroke="none"/><path d="M12 2.5C14.08 2.5 15.77 4.19 15.77 6.27V10.89C15.77 12.98 14.08 14.67 12 14.67C9.91 14.67 8.22 12.98 8.22 10.89V6.27C8.22 4.19 9.91 2.5 12 2.5Z" fill="currentColor" stroke="none"/></svg>
       </button>
-      <button id="camera-busca" class="cp-search-mic cp-search-camera" type="button" aria-label="Tirar uma foto: cartaz, sala ou prato">
+      <button id="camera-busca" class="k-botao-icone k-botao-icone--neutro cp-search-mic cp-search-camera" type="button" aria-label="Tirar uma foto: cartaz, sala ou prato">
         <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.94 3.39C10.62 3.34 11.31 3.32 12 3.32C12.83 3.32 13.52 3.35 14.05 3.39C14.98 3.46 15.75 4.05 16.14 4.85L16.59 5.78C17.35 5.81 18.00 5.84 18.54 5.87C20.00 5.96 21.15 7.08 21.28 8.54C21.39 9.73 21.5 11.36 21.5 13.19C21.5 15.01 21.39 16.64 21.28 17.83C21.15 19.29 20.00 20.41 18.54 20.50C17.12 20.58 14.94 20.67 12 20.67C9.05 20.67 6.87 20.58 5.45 20.50C3.99 20.41 2.84 19.29 2.71 17.83C2.60 16.64 2.5 15.01 2.5 13.19C2.5 11.36 2.60 9.73 2.71 8.54C2.84 7.08 3.99 5.96 5.45 5.87C5.99 5.84 6.64 5.81 7.40 5.78L7.85 4.85C8.24 4.05 9.01 3.46 9.94 3.39ZM7.98 12.82C7.98 11.76 8.41 10.74 9.16 9.98C9.91 9.23 10.93 8.81 12 8.81C13.06 8.81 14.08 9.23 14.83 9.98C15.58 10.74 16.01 11.76 16.01 12.82C16.01 13.88 15.58 14.90 14.83 15.66C14.08 16.41 13.06 16.83 12 16.83C10.93 16.83 9.91 16.41 9.16 15.66C8.41 14.90 7.98 13.88 7.98 12.82Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg>
       </button>
-      <button id="falar" class="cp-search-mic" type="button" aria-label="Falar para onde quer ir" aria-pressed="false" hidden>
+      <button id="falar" class="k-botao-icone k-botao-icone--neutro cp-search-mic" type="button" aria-label="Falar para onde quer ir" aria-pressed="false" hidden>
         <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18.50 9.95C19.14 9.95 19.66 10.47 19.66 11.10C19.66 13.14 18.85 15.08 17.41 16.52C16.25 17.68 14.75 18.43 13.15 18.68V20.34C13.15 20.98 12.63 21.5 12 21.5C11.36 21.5 10.84 20.98 10.84 20.34V18.68C9.24 18.43 7.74 17.68 6.58 16.52C5.14 15.08 4.33 13.14 4.33 11.10C4.33 10.47 4.85 9.95 5.49 9.95C6.12 9.95 6.64 10.47 6.64 11.10C6.64 12.52 7.21 13.88 8.21 14.89C9.21 15.89 10.58 16.46 12 16.46C13.41 16.46 14.78 15.89 15.78 14.89C16.78 13.88 17.35 12.52 17.35 11.10C17.35 10.47 17.87 9.95 18.50 9.95Z" fill="currentColor" stroke="none"/><path d="M12 2.5C14.08 2.5 15.77 4.19 15.77 6.27V10.89C15.77 12.98 14.08 14.67 12 14.67C9.91 14.67 8.22 12.98 8.22 10.89V6.27C8.22 4.19 9.91 2.5 12 2.5Z" fill="currentColor" stroke="none"/></svg>
       </button>
-      <button id="limpar" class="cp-search-clear" type="button" aria-label="Limpar busca" hidden>
+      <button id="limpar" class="k-botao-icone k-botao-icone--limpo cp-search-clear" type="button" aria-label="Limpar busca" hidden>
         <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
@@ -89,7 +89,7 @@
     </div>
     <div id="atalhos" class="cp-quick" role="group" aria-label="Encontrar no campus"></div>
     <nav id="dentro" class="cp-inside" aria-label="Prédio aberto" hidden>
-      <button id="sair" class="cp-inside-back" type="button" aria-label="Sair do prédio e voltar ao campus">
+      <button id="sair" class="k-botao-icone k-botao-icone--neutro cp-inside-back" type="button" aria-label="Sair do prédio e voltar ao campus">
         <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
       <span class="cp-inside-texto"><strong id="dentro-nome" class="cp-inside-name"></strong><small id="dentro-andar" class="cp-inside-andar"></small></span>
@@ -228,13 +228,13 @@
           <div class="cp-route-fields">
             <button id="r-de" class="cp-route-field" type="button" aria-haspopup="menu" aria-controls="r-rapidos"><small>De</small><span class="rotulo"></span></button>
             <div id="r-rapidos" class="cp-partida cp-partida--menu" role="menu" aria-label="De onde você vai sair" hidden>
-              <button id="r-aqui" class="cp-opcao" type="button" role="menuitem">
+              <button id="r-aqui" class="k-linha cp-opcao" type="button" role="menuitem">
                 <span class="ico azul"><svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18.08 12.63C17.79 15.50 15.50 17.79 12.63 18.08V17.06C12.63 16.89 12.56 16.73 12.44 16.61C12.32 16.50 12.16 16.43 12 16.43C11.83 16.43 11.67 16.50 11.55 16.61C11.43 16.73 11.36 16.89 11.36 17.06V18.08C8.49 17.79 6.20 15.50 5.91 12.63H6.93C7.10 12.63 7.26 12.56 7.38 12.44C7.49 12.32 7.56 12.16 7.56 12C7.56 11.83 7.49 11.67 7.38 11.55C7.26 11.43 7.10 11.36 6.93 11.36H5.91C6.20 8.49 8.49 6.20 11.36 5.91V6.93C11.36 7.10 11.43 7.26 11.55 7.38C11.67 7.49 11.83 7.56 12 7.56C12.16 7.56 12.32 7.49 12.44 7.38C12.56 7.26 12.63 7.10 12.63 6.93V5.91C15.50 6.20 17.79 8.49 18.08 11.36H17.06C16.89 11.36 16.73 11.43 16.61 11.55C16.50 11.67 16.43 11.83 16.43 12C16.43 12.16 16.50 12.32 16.61 12.44C16.73 12.56 16.89 12.63 17.06 12.63H18.08ZM10.1 12C10.1 12.16 10.16 12.32 10.28 12.44C10.40 12.56 10.56 12.63 10.73 12.63H11.36V13.26C11.36 13.43 11.43 13.59 11.55 13.71C11.67 13.83 11.83 13.9 12 13.9C12.16 13.9 12.32 13.83 12.44 13.71C12.56 13.59 12.63 13.43 12.63 13.26V12.63H13.26C13.43 12.63 13.59 12.56 13.71 12.44C13.83 12.32 13.9 12.16 13.9 12C13.9 11.83 13.83 11.67 13.71 11.55C13.59 11.43 13.43 11.36 13.26 11.36H12.63V10.73C12.63 10.56 12.56 10.40 12.44 10.28C12.32 10.16 12.16 10.1 12 10.1C11.83 10.1 11.67 10.16 11.55 10.28C11.43 10.40 11.36 10.56 11.36 10.73V11.36H10.73C10.56 11.36 10.40 11.43 10.28 11.55C10.16 11.67 10.1 11.83 10.1 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/><path d="M12 21.5C6.75 21.5 2.5 17.24 2.5 12C2.5 6.75 6.75 2.5 12 2.5C17.24 2.5 21.5 6.75 21.5 12C21.5 17.24 17.24 21.5 12 21.5ZM4.61 12C4.61 16.08 7.91 19.38 12 19.38C16.08 19.38 19.38 16.08 19.38 12C19.38 7.91 16.08 4.61 12 4.61C7.91 4.61 4.61 7.91 4.61 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg></span>
-                <span class="txt"><strong>Usar minha localização</strong><small>Pelo GPS do celular</small></span>
+                <span class="k-linha-texto"><strong>Usar minha localização</strong><small>Pelo GPS do celular</small></span>
               </button>
-              <button id="r-no-mapa" class="cp-opcao" type="button" role="menuitem">
+              <button id="r-no-mapa" class="k-linha cp-opcao" type="button" role="menuitem">
                 <span class="ico cinza"><svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.41 2.5C14.78 2.5 18.33 6.04 18.33 10.41C18.33 11.85 17.95 13.19 17.28 14.35L20.89 17.96C21.70 18.77 21.70 20.08 20.89 20.89C20.08 21.70 18.77 21.70 17.96 20.89L14.35 17.28C13.19 17.95 11.85 18.33 10.41 18.33C6.04 18.33 2.5 14.78 2.5 10.41C2.5 6.04 6.04 2.5 10.41 2.5ZM10.41 6.15C8.06 6.15 6.15 8.06 6.15 10.41C6.15 12.77 8.06 14.67 10.41 14.67C12.77 14.67 14.67 12.77 14.67 10.41C14.67 8.06 12.77 6.15 10.41 6.15Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg></span>
-                <span class="txt"><strong>Escolher de onde vai sair</strong><small>Busque um prédio ou uma sala</small></span>
+                <span class="k-linha-texto"><strong>Escolher de onde vai sair</strong><small>Busque um prédio ou uma sala</small></span>
               </button>
             </div>
             <button id="r-para" class="cp-route-field" type="button"><small>Para</small><span class="rotulo"></span></button>
@@ -243,15 +243,15 @@
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 4v15M4.5 7.5L8 4l3.5 3.5M16 20V5M12.5 16.5L16 20l3.5-3.5"/></svg>
           </button>
         </div>
-        <label class="cp-interruptor">
-          <span class="txt"><strong>Rota sem escadas</strong><small>Só rampas e elevadores</small></span>
-          <input id="r-acessivel-chk" type="checkbox" role="switch">
+        <label class="k-linha cp-acessivel">
+          <span class="k-linha-texto"><strong>Rota sem escadas</strong><small>Só rampas e elevadores</small></span>
+          <input id="r-acessivel-chk" class="k-interruptor" type="checkbox" role="switch">
         </label>
         <button id="r-acessivel" type="button" hidden aria-pressed="false"></button>
         <div id="r-calculando" class="cp-calculando" role="status" aria-live="polite" hidden>
           <span class="cp-gira" aria-hidden="true"></span>
           <span class="txt"><strong>Calculando a rota…</strong><small>Procurando o caminho pelas calçadas, portas e escadas</small></span>
-          <span class="cp-esqueleto" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="k-esqueleto k-esqueleto--texto" aria-hidden="true"><i class="k-esqueleto-barra"></i><i class="k-esqueleto-barra"></i><i class="k-esqueleto-barra"></i></span>
         </div>
         <p id="r-erro" class="cp-erro" role="alert" hidden></p>
         <div id="r-resumo" class="cp-route-sum" hidden>

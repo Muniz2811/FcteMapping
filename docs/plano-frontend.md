@@ -12,7 +12,7 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
 | 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; a `FonteDeDados` veio com a tela 3) |
 | 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | **feita** (15 de 15 telas, 12/12) ✅ |
-| 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | **em andamento** (4.1: controles do mapa) |
+| 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | **em andamento** (4.1 feita; 4.2: `navegar.ts`) |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
 
 ---
@@ -423,7 +423,7 @@ Tamanho: cerca de meio dia por tela grande, 7 a 9 dias no total.
 
 | Passo | O que |
 |---|---|
-| 4.1 | `index.html`: botões, busca, destino, filtros e andares com as classes do kit e os montadores. **Em andamento (12/12):** os controles da direita (zoom, bússola, 3D, onde estou, engrenagem) já são React (`telas/mapa/Controles.tsx`) com a peça nova `GrupoDeBotoes`; o mapa publica as ações em `shared/controle-mapa.ts`. Os ícones estufados de antes viraram ícones do kit (`acoes/mapa-*`), todos no azul do mapa; o zoom continua só no computador. Saíram os botões escondidos de tema e interior e o CSS deles. **Falta:** busca, painéis de lista, destino, rota e andares |
+| 4.1 ✅ | `index.html`: botões, busca, destino, filtros e andares com as classes do kit e os montadores. **Feita (12/12):** controles da direita em React (`telas/mapa/Controles.tsx`, peça nova `GrupoDeBotoes`, ações em `shared/controle-mapa.ts`), no azul do mapa, zoom só no computador. Botões da ficha e da rota em `k-botao`, voltar/fechar/microfone/limpar/sair do prédio em `k-botao-icone`, tipo do lugar em `k-etiqueta`, opções da partida e "Rota sem escadas" em `k-linha` (+ `k-interruptor`), o "Calculando a rota" com o esqueleto do kit. Busca e cartão do tempo sem a borda do antigo estilo gibi (tokens `--gibi-*` saíram). Saiu o CSS de `u-btn`, `cp-back`, `u-tag`, `cp-esqueleto` e do interruptor antigo. Ficam para a 4.2 os itens montados no `navegar.ts` (`cp-item`, `u-chip`). Exceções: 1.465 → 1.338
 | 4.2 | `navegar.ts` (1.566) dividido em `busca`, `detalhe`, `rota`, `gps`, `hash`, `controles`, e os painéis em React (portais) com `CartaoDeLugar`, `Lista`, `Segmentado`; os montadores de HTML saem |
 | 4.3 | `cena.ts` (1.610) nas três seções que já tem: pincel, peças, montagem |
 | 4.4 | `rotas.ts` (1.619), `construir.worker.ts` (604), `interiores.ts` (6 eventos por texto) |

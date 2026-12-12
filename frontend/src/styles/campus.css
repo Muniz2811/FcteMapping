@@ -18,11 +18,7 @@ button, input, a { font:inherit; color:inherit; }
   display:flex; align-items:center; gap:2px; height:var(--toque); padding:4px; border-radius:var(--r-pill); min-width:0;
   background:var(--cor-acao-fundo); color:var(--pal-branco); box-shadow:var(--sombra-2);
 }
-.cp-inside-back {
-  display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%; border:0;
-  background:color-mix(in srgb, var(--pal-branco) 14%, transparent); color:var(--pal-branco); cursor:pointer;
-}
-.cp-inside-back svg { width:20px; height:20px; }
+.cp-inside-back svg { width:var(--icone-m); height:var(--icone-m); }
 .cp-inside-name { padding:0 var(--e-3) 0 var(--e-2); font-size:var(--t-md); font-weight:var(--peso-forte); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 /* .cp-floors: ver src/app/mapa.css (pilha de lajes, 28/11) */
 /* ---------------------------------------------------------------- controles flutuantes
@@ -74,11 +70,7 @@ button, input, a { font:inherit; color:inherit; }
 .cp-search input:focus { outline:none; border-color:var(--cor-marca); background:var(--cor-fundo-superficie); }
 .cp-search input::-webkit-search-cancel-button { display:none; }
 
-.cp-search-clear {
-  position:absolute; right:6px; top:6px; width:40px; height:40px; border-radius:50%; border:0; background:none;
-  color:var(--cor-texto-suave); display:grid; place-items:center; cursor:pointer;
-}
-.cp-search-clear svg { width:18px; height:18px; }
+.cp-search-clear svg { width:var(--icone-m); height:var(--icone-m); }
 
 .cp-sheet-body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 var(--e-4) var(--e-4); touch-action:pan-y; scrollbar-width:none; }
 .cp-sheet-body::-webkit-scrollbar { display:none; }
@@ -154,11 +146,8 @@ button, input, a { font:inherit; color:inherit; }
 }
 
 /* ---------------------------------------------------------------- busca: microfone */
-.cp-search-mic {
-  position:absolute; right:6px; top:6px; width:40px; height:40px; border-radius:50%; border:0; background:none;
-  color:var(--cor-acao-fundo); display:grid; place-items:center; cursor:pointer;
-}
-.cp-search-mic svg { width:20px; height:20px; }
+.cp-search-mic { color:var(--cor-acao-fundo); }
+.cp-search-mic svg { width:var(--icone-m); height:var(--icone-m); }
 .cp-search-mic[aria-pressed=true] { background:var(--cor-status-erro-fundo); color:var(--cor-status-erro); animation:pulsar 1s infinite; }
 @keyframes pulsar { 50% { box-shadow:0 0 0 6px color-mix(in srgb, var(--pal-terracota-600) 15%, transparent); } }
 .cp-search:has(.cp-search-mic:not([hidden])) input { padding-right:52px; }
@@ -243,12 +232,9 @@ button, input, a { font:inherit; color:inherit; }
 .cp-calculando small { font-size:var(--t-md); color:var(--cor-texto-suave); }
 .cp-gira { width:26px; height:26px; border-radius:50%; border:3px solid var(--cor-acao-suave); border-top-color:var(--cor-marca); animation:cp-gira .8s linear infinite; }
 @keyframes cp-gira { to { transform:rotate(1turn); } }
-.cp-esqueleto { grid-column:1 / -1; display:flex; flex-direction:column; gap:8px; margin-top:var(--e-1); }
-.cp-esqueleto i { display:block; height:12px; border-radius:var(--r-xs); background:linear-gradient(90deg, var(--cor-acao-suave) 0%, var(--cor-fundo-superficie) 50%, var(--cor-acao-suave) 100%); background-size:200% 100%; animation:cp-brilho 1.2s ease-in-out infinite; }
-.cp-esqueleto i:nth-child(2) { width:80%; }
-.cp-esqueleto i:nth-child(3) { width:60%; }
-@keyframes cp-brilho { from { background-position:100% 0; } to { background-position:-100% 0; } }
-@media (prefers-reduced-motion: reduce) { .cp-gira, .cp-esqueleto i { animation:none; } }
+/* esqueleto do kit (index.html) ocupando a largura toda do cartão */
+.cp-calculando .k-esqueleto { grid-column:1 / -1; margin-top:var(--e-1); }
+@media (prefers-reduced-motion: reduce) { .cp-gira { animation:none; } }
 
 /* ---------------------------------------------------------------- toque animado (Waze)
    Todo botão afunda ao apertar e volta com mola; uma onda sai do ponto do toque.
@@ -313,9 +299,6 @@ button, .u-btn, .u-chip, [role=button] { transition:scale .18s var(--mola), back
 .cp-mira-balao { animation:none !important; transition:none !important; scale:none; translate:none; }
 }
 
-.cp-partida.chama .cp-opcao { animation:cp-chama 1.4s ease-in-out 3; }
-@keyframes cp-chama { 50% { box-shadow:0 0 0 6px color-mix(in srgb, var(--pal-azul-500) 22%, transparent); scale:1.04; } }
-@media (prefers-reduced-motion: reduce) { .cp-partida.chama .cp-opcao { animation:none; outline:2px solid var(--cor-marca); } }
 
 /* ---------------------------------------------------------------- passagem de design (iOS)
    Menos peso: ícones em pastilha clara com o glifo na cor (o quadrado escuro cheio pesava a
@@ -329,30 +312,15 @@ h2,
 h3 { letter-spacing:var(--entreletra-titulo); }
 
 /* Partida da rota: duas opções grandes e explicadas quando ainda não há ponto de saída. */
-.cp-partida { margin:var(--e-3) 0 0; display:flex; flex-direction:column; gap:var(--e-2); }
+.cp-partida { display:flex; flex-direction:column; }
 .cp-partida[hidden] { display:none; }
 
-.cp-opcao { display:flex; align-items:center; gap:var(--e-3); width:100%; min-height:56px; padding:var(--e-2) var(--e-3);
-  border:1px solid var(--cor-borda-suave); border-radius:var(--r-lg); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); text-align:left; cursor:pointer; }
-.cp-opcao:hover { background:var(--cor-fundo-sutil); }
-.cp-opcao .ico { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%; }
-.cp-opcao .ico svg { width:20px; height:20px; }
+.cp-opcao .ico { display:grid; place-items:center; flex:none; width:var(--toque-sm); height:var(--toque-sm); border-radius:var(--r-pill); }
+.cp-opcao .ico svg { width:var(--icone-m); height:var(--icone-m); }
 .cp-opcao .ico.azul { background:var(--cor-acao-suave); color:var(--cor-marca); }
 .cp-opcao .ico.cinza { background:var(--cor-fundo-sutil); color:var(--cor-texto-secundario); }
-.cp-opcao .txt, .cp-interruptor .txt { display:flex; flex-direction:column; gap:1px; min-width:0; }
-.cp-opcao strong, .cp-interruptor strong { font-size:var(--t-lg); font-weight:var(--peso-forte); }
-.cp-opcao small, .cp-interruptor small { font-size:var(--t-md); color:var(--cor-texto-suave); }
-.cp-partida:not([hidden]) .cp-opcao { animation:cp-sobe .3s var(--curva) both; }
-.cp-partida:not([hidden]) .cp-opcao + .cp-opcao { animation-delay:.05s; }
-/* Interruptor no estilo do iOS. */
-.cp-interruptor { display:flex; align-items:center; justify-content:space-between; gap:var(--e-3); margin:var(--e-3) 0 0; padding:var(--e-2) 2px; cursor:pointer; }
-.cp-interruptor input { appearance:none; flex:none; position:relative; width:51px; height:31px; margin:0; border-radius:var(--r-pill); background:var(--cor-borda-forte);
-  transition:background .2s; cursor:pointer; }
-.cp-interruptor input::after { content:""; position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:var(--pal-branco);
-  box-shadow:0 2px 4px color-mix(in srgb, var(--pal-grafite-950) 20%, transparent); transition:left .22s var(--mola, ease); }
-.cp-interruptor input:checked { background:var(--pal-verde-300); }
-.cp-interruptor input:checked::after { left:22px; }
-.cp-interruptor input:focus-visible { box-shadow:var(--foco); }
+/* Rota sem escadas: a Linha do kit com o Interruptor à direita */
+.cp-acessivel { margin-top:var(--e-3); }
 /* Campo vazio do De/Para: convite discreto, não link azul. */
 .cp-route-field.vazio .rotulo { color:var(--cor-texto-suave); font-weight:var(--peso-medio); }
 
@@ -362,7 +330,6 @@ h3 { letter-spacing:var(--entreletra-titulo); }
 :root[data-theme=dark] .cp-step.escada .ico, :root[data-theme=dark] .cp-step.rampa .ico, :root[data-theme=dark] .cp-step.elevador .ico { background:var(--pal-marrom-750); color:var(--pal-pessego-275); }
 
 :root[data-theme=dark] .cp-mira-balao { background:var(--pal-grafite-875); color:var(--pal-papel-100); }
-:root[data-theme=dark] .cp-opcao .ico.azul { background:var(--pal-grafite-800); color:var(--pal-azul-450); }
 :root[data-theme=dark] .cp-route-field.vazio .rotulo { color:var(--pal-papel-300); }
 
 /* Hierarquia de texto (iOS): número 28/700 · título de tela 22/700 · título de painel/item

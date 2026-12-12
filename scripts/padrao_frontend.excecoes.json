@@ -8,18 +8,18 @@
     "src/styles/abertura.css": 1,
     "src/styles/apresentacao.css": 78,
     "src/styles/base.css": 5,
-    "src/styles/campus.css": 47,
+    "src/styles/campus.css": 37,
     "src/styles/clima.css": 25,
     "src/ui/milton.css": 1,
     "src/ui/ui.css": 9
   },
   "borda-solta": {
     "src/app/app.css": 1,
-    "src/app/mapa.css": 15,
+    "src/app/mapa.css": 13,
     "src/mapa3d/interiores.css": 4,
     "src/styles/apresentacao.css": 9,
     "src/styles/base.css": 7,
-    "src/styles/campus.css": 6,
+    "src/styles/campus.css": 4,
     "src/styles/clima.css": 2,
     "src/ui/ui.css": 1
   },
@@ -40,7 +40,7 @@
     "src/mapa3d/maquete.css": 3,
     "src/styles/apresentacao.css": 7,
     "src/styles/base.css": 1,
-    "src/styles/campus.css": 7,
+    "src/styles/campus.css": 5,
     "src/styles/clima.css": 4
   },
   "camada-solta": {
@@ -72,14 +72,14 @@
   },
   "tamanho-solto": {
     "src/app/app.css": 44,
-    "src/app/mapa.css": 121,
+    "src/app/mapa.css": 108,
     "src/app/movimento.css": 2,
     "src/mapa3d/interiores.css": 25,
     "src/mapa3d/maquete.css": 8,
     "src/styles/abertura.css": 4,
     "src/styles/apresentacao.css": 52,
-    "src/styles/base.css": 13,
-    "src/styles/campus.css": 73,
+    "src/styles/base.css": 9,
+    "src/styles/campus.css": 51,
     "src/styles/clima.css": 36,
     "src/ui/milton.css": 2,
     "src/ui/ui.css": 4
@@ -92,7 +92,7 @@
     "src/mapa3d/maquete.css": 8,
     "src/styles/abertura.css": 13,
     "src/styles/apresentacao.css": 34,
-    "src/styles/campus.css": 27,
+    "src/styles/campus.css": 21,
     "src/styles/clima.css": 4,
     "src/ui/ui.css": 1
   },

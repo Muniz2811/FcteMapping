@@ -1,8 +1,9 @@
 /* (11/12) Agenda de um dia, no jeito do Google Agenda: o que vai acontecer, na ordem, e o que o
    guia sugere nos vãos (café no RU antes da primeira aula, almoço, estudar numa sala vazia, um
    evento, jantar antes de ir embora). Cada sugestão espera "Aceitar" ou "Agora não"; a resposta
-   fica no aparelho, por dia (CHAVE_AGENDA). Só com dado que o app tem: grade, casa (Perfil > Como
+   fica no aparelho, por dia (CHAVES.agenda). Só com dado que o app tem: grade, casa (Perfil > Como
    você chega), cardápio e horários do RU, salas vazias do SIGAA e eventos. Lógica pura. */
+import {hhmm as hora, minutosDe as min} from '../shared/tempo.ts';
 
 export type TipoItem = 'casa' | 'aula' | 'sugestao' | 'volta';
 export type TipoSugestao = 'cafe' | 'almoco' | 'jantar' | 'estudo' | 'evento';
@@ -22,11 +23,8 @@ export interface RefeicaoDoDia {id: 'desjejum' | 'almoco' | 'jantar'; nome: stri
 export interface EventoDoDia {id: string; titulo: string; ini: number; local: string}
 export interface SalaLivre {nome: string; ate: number | null; lugar?: string}
 
-export const CHAVE_AGENDA = 'fcte-agenda-respostas';
 export type Respostas = Record<string, Record<string, 'sim' | 'nao'>>;
 
-export const min = (hhmm: string) => { const [h, m] = String(hhmm || '').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
-export const hora = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}` : `${m} min`);
 
 export interface Entrada {

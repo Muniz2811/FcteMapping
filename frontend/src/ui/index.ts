@@ -46,6 +46,8 @@ export {Formulario, type FormularioProps} from './Formulario/Formulario.tsx';
 export {Balao, type BalaoProps} from './Balao/Balao.tsx';
 
 export {CartaoDeNota, type CartaoDeNotaProps, type PontoDaNota} from './CartaoDeNota/CartaoDeNota.tsx';
+export {CartaoDeAgenda, type CartaoDeAgendaProps, type TomDaAgenda} from './CartaoDeAgenda/CartaoDeAgenda.tsx';
+export {SeletorDeDia, type SeletorDeDiaProps, type DiaDaTira} from './SeletorDeDia/SeletorDeDia.tsx';
 export {CartaoDeLugar, type CartaoDeLugarProps} from './CartaoDeLugar/CartaoDeLugar.tsx';
 export {FaixaDeFotos} from './FaixaDeFotos/FaixaDeFotos.tsx';
 export {Camera, type CameraProps} from './Camera/Camera.tsx';

@@ -1,0 +1,30 @@
+/* --agenda-tinta: a cor do tipo (fundo e contorno) · --agenda-cor: a mesma no tom que se lê (AAA) */
+.k-agenda {
+  --agenda-tinta:var(--aba-mapa); --agenda-cor:var(--link-mapa);
+  position:relative; display:grid; grid-template-columns:var(--agenda-icone) minmax(0, 1fr); column-gap:var(--e-3); align-items:start;
+  padding:var(--agenda-padding); border:var(--borda-media) solid transparent; border-radius:var(--cartao-raio);
+  background:color-mix(in srgb, var(--agenda-tinta) var(--agenda-forca), var(--cor-fundo-superficie)); color:var(--cor-texto-primario);
+}
+.k-agenda--ru { --agenda-tinta:var(--aba-ru); --agenda-cor:var(--link-ru); }
+.k-agenda--evento { --agenda-tinta:var(--aba-perfil); --agenda-cor:var(--link-perfil); }
+.k-agenda--estudo { --agenda-tinta:var(--cor-movimento-calmo); --agenda-cor:var(--cor-status-sucesso-texto); }
+.k-agenda--trajeto { --agenda-tinta:var(--cor-texto-suave); --agenda-cor:var(--cor-texto-secundario); }
+.k-agenda > img { width:var(--agenda-icone); height:var(--agenda-icone); }
+.k-agenda-corpo { display:grid; gap:var(--e-1); min-width:0; }
+.k-agenda-topo { display:flex; align-items:center; justify-content:space-between; gap:var(--e-2); color:color-mix(in srgb, var(--agenda-cor) 85%, var(--cor-texto-primario)); }
+.k-agenda-topo > time { font:var(--peso-negrito) var(--t-md)/var(--a-md) var(--fonte); font-variant-numeric:tabular-nums; }
+.k-agenda-selo { padding:var(--etiqueta-padding-p); border-radius:var(--raio-pilula); background:color-mix(in srgb, var(--agenda-tinta) 14%, transparent); color:var(--cor-texto-primario); font:var(--texto-etiqueta-p); white-space:nowrap; }
+.k-agenda-corpo > strong { font:var(--texto-titulo-3); }
+.k-agenda-corpo > small { font:var(--texto-apoio); color:var(--cor-texto-secundario); }
+.k-agenda-acoes { display:flex; flex-wrap:wrap; align-items:center; gap:var(--e-2); margin-top:var(--e-1-5); }
+
+.k-agenda--agora { border-color:var(--agenda-cor); }
+/* sugestão: fundo claro e tracejado de traço longo (a borda dashed do CSS não deixa escolher o traço): um
+   retângulo SVG serve de máscara e a cor vem do tipo */
+.k-agenda--sugerido { background:var(--cor-fundo-superficie); }
+.k-agenda--sugerido::before {
+  content:''; position:absolute; inset:calc(-1 * var(--borda-media)); border-radius:var(--cartao-raio); pointer-events:none;
+  background:color-mix(in srgb, var(--agenda-tinta) 70%, transparent); mask:var(--agenda-tracejado);
+}
+.k-agenda--recusado { display:flex; align-items:center; justify-content:space-between; gap:var(--e-2-5); padding-block:0; background:none; }
+.k-agenda--recusado > s { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:var(--texto-apoio); color:var(--cor-texto-secundario); }

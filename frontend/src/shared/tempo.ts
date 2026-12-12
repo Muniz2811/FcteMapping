@@ -22,3 +22,13 @@ export const hhmm = (minutos: number, zero = false): string =>
 
 /** "2026-12-14" -> 1 (segunda; domingo é 0) */
 export const diaDaSemana = (data: string): number => new Date(`${data}T12:00:00`).getDay();
+
+/** Soma dias a uma data: ("2026-12-31", 1) -> "2027-01-01" */
+export function somarDias(data: string, n: number): string {
+  const d = new Date(`${data}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return dataISO(d);
+}
+/** Os dias da semana pelo número do getDay (domingo é 0). */
+export const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+export const DIAS_LONGOS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];

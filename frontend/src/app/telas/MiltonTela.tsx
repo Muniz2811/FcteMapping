@@ -9,7 +9,7 @@ import {GRUPOS_PRATO, grupoDe, itensValidos, type Item} from '../../ru/prato.ts'
 import {EVENTOS, ONIBUS} from '../dados.ts';
 import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
-import {DIAS_LONGOS, proximaAula, textoFalta} from '../grade.ts';
+import {proximaAula, textoFalta} from '../grade.ts';
 import {CHAVES, ler} from '../../shared/armazem.ts';
 import {cardapioAgora} from '../../shared/cardapio.ts';
 import {cartaoProativo, dispensarCartao, fonteCurta, semCitacoes, telaDaAcao} from '../proativo.ts';
@@ -19,7 +19,7 @@ import {Botao, BotaoIcone, Chip, Icone, Milton} from '../../ui/index.ts';
 import {CaixaMilton} from '../../ui/index.ts';
 import {abrirConversa, perguntarNaConversa} from '../../shared/milton.ts';
 import {estadoDaConversa, talvez} from '../../shared/api.ts';
-import {minutoDoDia} from '../../shared/tempo.ts';
+import {DIAS_LONGOS, minutoDoDia} from '../../shared/tempo.ts';
 
 // Poucas na tela (persona, seção 7): três sugestões, trocando a cada dia.
 const SUGESTOES = ['Onde fica o Lab. de Hardware?', 'Banheiro no térreo da UED', 'O que tem no almoço hoje?', 'Qual ônibus pego para a FCTE?'];

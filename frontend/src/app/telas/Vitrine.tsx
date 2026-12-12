@@ -3,7 +3,7 @@
    Toda peça nova do kit entra aqui no mesmo commit. */
 import {useState, type ReactNode} from 'react';
 import {
-  Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoDeFoto, BotaoGoogle, BotaoIcone, Busca, CabecalhoDeCartao, Camera,
+  CartaoDeAgenda, SeletorDeDia, Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoDeFoto, BotaoGoogle, BotaoIcone, Busca, CabecalhoDeCartao, Camera,
   CaixaMilton, Campo, CampoRotulado, CamposLadoALado, Cartao, CartaoDeLugar, CartaoDeNota, Chip, Chips, Citacao, Colunas, Contador, DataHora, Esqueleto, Estado,
   Estrelas, Etiqueta, Expansivel, Faixa, FaixaDeFotos, Folha, Formulario, Icone, Imagem, Indicador, Interruptor, Linha, Lista, Marcador, Metrica, Metricas,
   Milton, Movimento, Opcao, Passos, Pontos, Rosto, Secao, Segmentado, Seletor, Separador, Tela, TelaDeConclusao, TelaDeDetalhe, TelaDeLista,
@@ -50,6 +50,16 @@ const horaDoDia = (i: number) => ({
   turmas: i === 3 ? [{titulo: 'Estruturas de Dados 2', texto: 'I2 · Maria Silva · até 11:50', valor: 58}, {titulo: 'Cálculo 1', texto: 'S3 · João Souza · até 11:50', valor: 45}] : [],
   mais: i === 3 ? 'e mais 4 turmas' : undefined,
 });
+
+function DiasDaVitrine() {
+  const [dia, setDia] = useState(12);
+  return (
+    <Peca nome="SeletorDeDia" nivel="organismo" origem={".ag-nav e .ag-tira da Sua semana, .sala-dias da ficha da sala"}>
+      <SeletorDeDia rotulo="Dias da semana" valor={dia} aoMudar={setDia} titulo="Hoje" texto="Sexta, 11 de dezembro" aoAnterior={() => setDia(dia - 1)} aoProximo={() => setDia(dia + 1)}
+        dias={['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((curto, i) => ({id: 7 + i, curto, numero: 7 + i, hoje: i === 4, livre: i === 1}))} />
+    </Peca>
+  );
+}
 
 export function Vitrine() {
   const [tema, setTema] = useState<Tema>(document.documentElement.dataset.theme === 'dark' ? 'escuro' : 'claro');
@@ -331,6 +341,15 @@ export function Vitrine() {
       <Peca nome="FaixaDeFotos" nivel="molécula" origem={"as fotos da coleta na ficha da sala"}>
         <FaixaDeFotos fotos={['/assets/marca/kampi-horizontal-cor.svg', '/assets/marca/kampi-horizontal-cor.svg?2']} aoAbrir={() => {}} />
       </Peca>
+      <Peca nome="CartaoDeAgenda" nivel="organismo" origem={".ag-cartao da Sua semana e a cópia em HTML na ficha da sala"}>
+        <CartaoDeAgenda tom="trajeto" icone="badges/onibus" quando="7:05" selo="Trajeto" titulo="Sair de casa" texto="De ônibus, 45 min até o campus" />
+        <CartaoDeAgenda tom="aula" icone="badges/aula" estado="agora" quando="8:00 – 9:50" selo="Agora" titulo="Estruturas de Dados" texto="UAC, Sala I6" acoes={<><Botao tamanho="sm">Como chegar</Botao><Botao tipo="secundario" tamanho="sm">Corrigir</Botao></>} />
+        <CartaoDeAgenda tom="ru" icone="ru/almoco" estado="sugerido" quando="12:00 – 12:45" selo="Sugestão" titulo="Almoçar no RU" texto="Depois das 12h a fila cresce" acoes={<><Botao tamanho="sm">Aceitar</Botao><Botao tipo="secundario" tamanho="sm">Agora não</Botao></>} />
+        <CartaoDeAgenda tom="estudo" icone="grade/documento" quando="13:00 – 15:40" selo="Combinado" titulo="Estudar na Biblioteca" texto="3 h livres" />
+        <CartaoDeAgenda tom="evento" icone="badges/evento" quando="18:00" selo="Evento" titulo="Feira de extensão" texto="Praça dos Containers" />
+        <CartaoDeAgenda tom="ru" icone="ru/jantar" estado="recusado" quando="17:30" titulo="Jantar no RU antes de ir" acoes={<Botao tipo="texto">Desfazer</Botao>} />
+      </Peca>
+      <DiasDaVitrine />
       <Peca nome="CartaoDeLugar" nivel="organismo" origem={"a prévia da rota e as características do prédio no mapa"}>
         <CartaoDeLugar rota={{titulo: '3 min a pé', texto: '190 m, saindo da portaria norte'}}
           fatos={[{icone: 'acoes/local', texto: 'Campus Gama, FCTE (UnB)'}, {icone: 'acoes/camadas', texto: '2 andares, 82 ambientes'}, {icone: 'acoes/visto', texto: 'Banheiro, Elevador'}]} />

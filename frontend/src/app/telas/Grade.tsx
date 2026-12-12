@@ -7,12 +7,13 @@ import {CURSOS} from '../dados.ts';
 import {irDepoisDaIntro, irPara, voltar} from '../navegacao.ts';
 import {CHAVES, gravar, ler} from '../../shared/armazem.ts';
 import {useGuardado} from '../useGuardado.ts';
-import {CHAVE_GRADE, CHAVE_ORIGEM_GRADE, CHAVE_SEMESTRE_GRADE, DIAS, aulasDoComprovante, atualizarDoSigaa, estadoImportacaoSigaa, importarDoSigaa, type ImportacaoSigaa, juntarGrade, lerComprovante, lerGrade, gravarGrade, turmasSemHorario, type AulaGrade} from '../grade.ts';
+import {CHAVE_GRADE, CHAVE_ORIGEM_GRADE, CHAVE_SEMESTRE_GRADE, aulasDoComprovante, atualizarDoSigaa, estadoImportacaoSigaa, importarDoSigaa, type ImportacaoSigaa, juntarGrade, lerComprovante, lerGrade, gravarGrade, turmasSemHorario, type AulaGrade} from '../grade.ts';
+import {DIAS} from '../../shared/tempo.ts';
 import {CHAVE_FLUXO} from './Fluxo.tsx';
 import {procurarSalas, type SalaIndice} from '../../shared/salas.ts';
 import {CHAVE_FALTAS, juntarFrequenciaSigaa, situacao, textoSituacao, type RegistroFaltas} from '../faltas.ts';
 import {carregarOferta} from '../salas_livres.ts';
-import {AgendaDia} from './AgendaDia.tsx';
+import {AgendaDia} from './agenda/AgendaDia.tsx';
 import {deduzirCurso} from '../curso_do_documento.ts';
 import {Botao, BotaoIcone, Chip, Contador, Icone, Interruptor, Linha, Opcao, Pontos} from '../../ui/index.ts';
 import {Folha} from '../../ui/index.ts';
@@ -21,7 +22,7 @@ import {Folha} from '../../ui/index.ts';
    oficial, intervalo apertado entre aulas e janela para o RU. Vai só código e turma de cada
    disciplina; o RUmo não guarda nada nem manda a um LLM. */
 /* (11/12, pedido) os avisos do RUmo por dia (intervalos, dia sem aula) saíram da Sua semana: as
-   sugestões da agenda (AgendaDia.tsx) já cobrem o que importa. */
+   sugestões da agenda (agenda/AgendaDia.tsx) já cobrem o que importa. */
 
 function Passo({passo, titulo, subtitulo, children, rodape}: {passo: number; titulo: string; subtitulo?: React.ReactNode; children: React.ReactNode; rodape: React.ReactNode}) {
   return (
@@ -396,8 +397,8 @@ function Semana() {
     <Passo passo={2} titulo="Sua semana" subtitulo={grade.length ? 'Seu dia, com o que o guia sugere.' : 'Adicione as disciplinas do semestre. Leva um minuto.'}
       rodape={<Botao bloco onClick={irDepoisDaIntro}>{grade.length ? 'Pronto' : 'Fazer depois'}</Botao>}>
       {avisosDaLeitura.map((t) => <p key={t} className="nota-sutil">{t}</p>)}
-      {/* (11/12) um dia por vez, como uma agenda, com as sugestões do guia (AgendaDia.tsx) */}
-      {grade.length > 0 && <AgendaDia grade={grade} abrirAula={(id) => setEditando(grade.find((a) => a.id === id) || null)}
+      {/* (11/12) um dia por vez, como uma agenda, com as sugestões do guia (agenda/AgendaDia.tsx) */}
+      {grade.length > 0 && <AgendaDia grade={grade} corrigir={setEditando}
         faltasDe={(a) => { const f = faltasDe(a); return f ? {texto: textoSituacao(f), nivel: f.nivel} : null; }} />}
       <Botao tipo="secundario" bloco icone="acoes/aproximar" onClick={() => setEditando(novaAula())}>Adicionar aula</Botao>
       {/* Semestre novo, troca de turma ou leitura errada: dá para mandar o comprovante de novo a qualquer hora. */}
@@ -408,7 +409,7 @@ function Semana() {
         {grade.some((a) => a.codigo) ? 'Atualizar pelo SIGAA ou comprovante' : 'Trazer do SIGAA ou do comprovante'}
       </Botao>
       {/* (11/12) uma linha só de fontes, no lugar dos dois parágrafos longos */}
-      {grade.length > 0 && <p className="fonte ag-fontes">Dados do SIGAA, do RUmo e do cardápio do RU. Faltas: limite de 25% dos encontros. Tudo fica neste aparelho.</p>}
+      {grade.length > 0 && <p className="fonte">Dados do SIGAA, do RUmo e do cardápio do RU. Faltas: limite de 25% dos encontros. Tudo fica neste aparelho.</p>}
       {editando && <EditarAula aula={editando} aoFechar={() => setEditando(null)} aoSalvar={salvar}
         aoApagar={grade.some((x) => x.id === editando.id) ? () => { setGrade(grade.filter((x) => x.id !== editando.id)); setEditando(null); } : undefined} />}
     </Passo>

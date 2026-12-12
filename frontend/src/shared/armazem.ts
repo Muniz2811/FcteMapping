@@ -69,6 +69,7 @@ export const CHAVES = {
   ruCache: 'fcte-ru-cache',
   ruFilaAberta: 'fcte-ru-fila-aberta',
   eventosPerguntado: 'fcte-eventos-perguntado',
+  agenda: 'fcte-agenda-respostas',
   eventosVou: 'fcte-eventos-vou',
   eventosVouLista: 'fcte-eventos-vou-lista',
   eventosNomes: 'fcte-eventos-nomes',

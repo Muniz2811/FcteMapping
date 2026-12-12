@@ -1,0 +1,2 @@
+/* o arrasto para o lado troca o dia; para cima e para baixo a tela rola */
+.agenda-dia { display:grid; gap:var(--tela-gap); min-width:0; touch-action:pan-y; }

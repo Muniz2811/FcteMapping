@@ -11,7 +11,7 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 1 | Tokens em camadas | ✅ `9b339d5` |
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
 | 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; a `FonteDeDados` veio com a tela 3) |
-| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 (Perfil), 2 (RU), 3 (Eventos) e 4 (Avaliações) ✅, próxima 5 (AgendaDia) |
+| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 a 5 ✅, próxima 6 (Grade) |
 | 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
 
@@ -92,13 +92,14 @@ Regras:
 - **2.8:** skills `kampi-componentes` e `kampi-servicos`.
 - **Exceções da trava:** 4.534 ao ligar as 17 regras.
 
-**Fase 3, em andamento** (4 de 15 telas; detalhe de cada uma na tabela da fase 3; próxima: 5, AgendaDia).
+**Fase 3, em andamento** (5 de 15 telas; detalhe de cada uma na tabela da fase 3; próxima: 6, Grade).
 - **1 · Perfil, Faltas, Equipe e Ajustes do mapa (`07ce432`, `0db9cb6`):** pasta `telas/perfil/`, peças `Faixa` e `Linha` com valor.
 - **2 · RU (`acd92b4`):** pasta `telas/ru/`. O cartão do RU no mapa (`ru_cartao.ts`) fica para a fase 4.
 - **3 · Eventos (`f951e64`):** pasta `telas/eventos/`, uma tela só para dado real e de exemplo, peça `Camera`.
 - **4 · Avaliações:** pasta `telas/avaliacoes/`, um jeito só de dar nota (a folha por cima do mapa), peças `BotaoGoogle` e `BotaoDeFoto`.
-- **Conferido no código (12/12):** as quatro telas têm zero exceções, zero `<button>` e `header.topo` à mão e zero `PROTOTIPO`.
-- **Exceções da trava:** 3.657. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
+- **5 · Agenda do dia:** pasta `telas/agenda/`, peças `CartaoDeAgenda` e `SeletorDeDia`; a ficha da sala no mapa (aulas e movimento) deixou de ser HTML montado à mão e usa as mesmas peças.
+- **Conferido no código (12/12):** as telas feitas têm zero exceções, zero `<button>` e `header.topo` à mão e zero `PROTOTIPO`.
+- **Exceções da trava:** 3.517. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
 
 ---
 
@@ -453,7 +454,7 @@ Tamanho: 2 dias. **Total restante: 15 a 19 dias.**
 | 2 | Eventos de protótipo (`Eventos.tsx`) | Fica como dados de exemplo da `FonteDeDados`, numa tela só (os 7 pares viram 1) | tela 3 |
 | 3 | Painéis do mapa | Só classes do kit e montadores na fase 4.1; React no `navegar.ts` na 4.2 | fase 4 |
 | 4 | Chat | O chat usa o mesmo `Cartao`/`Botao`/`Texto` do app; só o `Balao` é próprio de conversa | tela 14 |
-| 5 | Assets de marca sem uso (`arco-iris.png`, `kampi-horizontal-negativo.svg`, `cena/noite|tarde.svg`) | Ficam em `docs/marca/` (fora do build) | 5.1 |
+| 5 ✅ | Assets de marca sem uso (`arco-iris.png`, `kampi-horizontal-negativo.svg`, `cena/noite|tarde.svg`) | Ficam em `docs/marca/` (fora do build) | **Feita (12/12).** Pasta `telas/agenda/` (AgendaDia, ItemDaAgenda, useAgendaDoDia, refeicoes). Peças novas: `CartaoDeAgenda` (uma cor por tipo, `estado`: sugerido, agora, recusado) e `SeletorDeDia`. `campus/aula_na_sala.ts` virou `telas/AulaNaSala.tsx` (React, as mesmas peças). Dias da semana, `somarDias` e `maiuscula` foram para `shared/` |
 | 6 | Apresentação do Grupo 09 (`/palco-g09-7q2m`) | Sai depois da entrega; até lá fica fora das travas de componente | 4.6 |
 
 ---

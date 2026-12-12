@@ -23,8 +23,6 @@ export const CHAVE_GRADE = 'fcte-grade';
 export const CHAVE_SEMESTRE_GRADE = 'fcte-grade-semestre';   // "2025.1", do último comprovante lido
 /** 'sigaa' quando a última grade veio do login no SIGAA; senão, comprovante ou digitada. */
 export const CHAVE_ORIGEM_GRADE = 'fcte-grade-origem';
-export const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-export const DIAS_LONGOS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
 export const lerGrade = (): AulaGrade[] => ler<AulaGrade[]>(CHAVE_GRADE, []);
 export const gravarGrade = (g: AulaGrade[]) => gravar(CHAVE_GRADE, g);

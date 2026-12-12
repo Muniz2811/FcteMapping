@@ -11,7 +11,7 @@
 import {useEffect, useState} from 'react';
 import {CHAVES, ler} from '../../shared/armazem.ts';
 import {useGuardado} from '../useGuardado.ts';
-import {CHAVE_GRADE, DIAS, DIAS_LONGOS, proximaAula, type AulaGrade} from '../grade.ts';
+import {CHAVE_GRADE, proximaAula, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
 import {chegadaNoCampus, comoVem, horaDeSair, lerCasa, minutosIda, modoDe} from '../casa.ts';
 import {salasVazias} from '../ilha/lugares.ts';
@@ -26,7 +26,7 @@ import {CHAVE_MISSOES} from '../missoes_uso.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {urlFigma} from '../../ui/figma-urls.ts';
 import {perguntarNaConversa} from '../../shared/milton.ts';
-import {ZONA, minutosDe} from '../../shared/tempo.ts';
+import {DIAS, DIAS_LONGOS, ZONA, minutosDe} from '../../shared/tempo.ts';
 
 const diaLocal = (d: Date) => d.toLocaleDateString('sv-SE', {timeZone: ZONA});
 const hora = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;

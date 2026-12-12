@@ -10,7 +10,7 @@ import {createPortal} from 'react-dom';
 import {CHAVES, ler, sessao, gravar} from '../../shared/armazem.ts';
 import {useGuardado} from '../useGuardado.ts';
 import {comoInstalar, instalado, instalarPeloNavegador, usePodeInstalar, LOJA_APPLE, LOJA_PLAY, ehIos} from '../instalar.ts';
-import {CHAVE_GRADE, DIAS_LONGOS, proximaAula, textoFalta, type AulaGrade} from '../grade.ts';
+import {CHAVE_GRADE, proximaAula, textoFalta, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
 import {contaDisponivel, entrarComGoogle, listarEventos, useConta} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
@@ -24,13 +24,14 @@ import {cartaoProativo, dispensarCartao, semCitacoes, telaDaAcao} from '../proat
 /* (11/12) "Perguntar" e o pet do recado abrem a mesma conversa da aba (chat.tsx), não a tela antiga
    da rota 'milton' (MiltonTela.tsx): antes, o mesmo menu levava a telas diferentes. */
 import {DetalhePredio} from './DetalhePredio.tsx';
+import {AulaNaSala} from './AulaNaSala.tsx';
 import {DetalheSala} from './DetalheSala.tsx';
 import {FolhaInicial, FolhaMais} from './FolhaInicial.tsx';
 import {Botao, Icone, Milton} from '../../ui/index.ts';
 import {Folha} from '../../ui/index.ts';
 import {emitir, ouvir} from '../../shared/eventos.ts';
 import {abrirConversa} from '../../shared/milton.ts';
-import {ZONA, minutosDe} from '../../shared/tempo.ts';
+import {DIAS_LONGOS, ZONA, minutosDe} from '../../shared/tempo.ts';
 import {fotoLocal, lerPlaca as lerPlacaNoServidor, textoDoErro} from '../../shared/api.ts';
 
 const el = (id: string) => document.getElementById(id);
@@ -539,6 +540,7 @@ export function MapaExtras() {
         {temFolha === false && <MiltonRecados />}</Portal>
       <Portal id="inicio-mais"><FolhaMais /></Portal>
       {sala && <Portal id="detalhe-extra"><DetalheSala key={idDaSala(sala)} sala={sala} /></Portal>}
+      {sala && <Portal id="d-lugar"><AulaNaSala key={idDaSala(sala)} sala={sala} /></Portal>}
       <DetalhePredio />
       {navegando && <Portal id="nav-extra"><NavegacaoAtiva /></Portal>}
       <CameraBusca />

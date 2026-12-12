@@ -613,8 +613,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
    desenhada no mapa; e as características em linhas com ícone (navegar.ts, fichaDeLugar).
    (08/12) A ficha de sala usa o mesmo desenho (data-tipo=sala). */
 /* nota, movimento e rota do prédio (React) só no prédio; a grade da sala (#d-lugar) só na sala; vazio não ocupa espaço */
-#v-detalhe:not([data-tipo=sala]) #d-lugar, #v-detalhe:not([data-tipo=predio]) > :is(#d-lugar-nota, #d-mov, #d-lugar-predio), #v-detalhe > :is(#d-lugar-nota, #d-mov, #d-lugar-predio):empty { display:none !important; }
-#v-detalhe #d-lugar[hidden] { display:none; }
+#v-detalhe:not([data-tipo=sala]) #d-lugar, #v-detalhe:not([data-tipo=predio]) > :is(#d-lugar-nota, #d-mov, #d-lugar-predio), #v-detalhe > :is(#d-lugar, #d-lugar-nota, #d-mov, #d-lugar-predio):empty { display:none !important; }
 .cp-destino-acoes #d-rota .ic-rota { display:none; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]):not([hidden]) { display:flex; flex-direction:row; flex-wrap:wrap; align-items:flex-start; column-gap:8px; row-gap:12px; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > * { flex:0 0 100%; min-width:0; }
@@ -757,10 +756,6 @@ html:root :is(.cp-search-milton, .k-caixa-milton .milton) :is(img, svg) { width:
   box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--aba-mapa) 35%, transparent);
 }
 
-.lugar-mov-barras { display:flex; align-items:flex-end; gap:3px; height:44px; margin-top:4px; }
-.lugar-mov-barras i { flex:1; border-radius:var(--r-xs) var(--r-xs) var(--r-xs) var(--r-xs); background:var(--cor-grafico-barra); }
-.lugar-mov-barras i.agora { background:var(--mov-cor); }
-.lugar-mov-horas { display:flex; justify-content:space-between; font:600 var(--t-2xs)/var(--a-2xs) var(--fonte); color:var(--cor-texto-secundario); }
 
 /* ---------- (11/12) folha inicial do protótipo (FolhaInicial.tsx) ----------
    Mesmos números do protótipo: selo 76×60 r14, dica r14 com faísca 24, botão 44 em pílula,
@@ -820,27 +815,6 @@ html:root :is(.cp-search-milton, .k-caixa-milton .milton) :is(img, svg) { width:
 /* hora de sair de casa (Perfil > Como você chega) */
 .fi-sair { display:flex; align-items:center; gap:6px; margin-top:4px !important; font:700 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
 .fi-sair img { width:18px; height:18px; flex:none; }
-/* ---------- (11/12) ficha da sala: movimento e aulas na semana (campus/aula_na_sala.ts) ---------- */
-.lugar-mov-horas { font:600 var(--t-xs)/var(--a-xs) var(--fonte); }
-.lugar-mov-barras i.vazio { opacity:.45; }
-
-.sala-dias { display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; }
-.sala-dia { display:grid; justify-items:center; gap:2px; padding:8px 0; border:0; border-radius:var(--r-md); background:var(--cor-fundo-sutil);
-  color:var(--cor-texto-primario); font:600 var(--t-sm)/var(--a-sm) var(--fonte); cursor:pointer; }
-.sala-dia b { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
-.sala-dia--livre { background:transparent; color:var(--cor-texto-secundario); box-shadow:inset 0 0 0 1px var(--cor-borda-suave); }
-.sala-dia--hoje { box-shadow:inset 0 0 0 2px var(--pal-azul-450); }
-.sala-dia[aria-selected=true] { background:var(--pal-azul-450); color:var(--pal-branco); box-shadow:none; }
-:root[data-theme=dark] .sala-dia[aria-selected=true] { background:var(--pal-azul-250); color:var(--pal-grafite-900); }
-.sala-dia:focus-visible { outline:none; box-shadow:var(--foco); }
-.sala-aulas { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-.sala-aula { display:grid; gap:2px; padding:12px 14px; border-radius:var(--r-md); background:var(--pal-nevoa-50); }
-:root[data-theme=dark] .sala-aula { background:var(--pal-grafite-875); }
-
-.sala-aula strong { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); color:var(--cor-texto-primario); }
-.sala-aula small { font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
-.sala-aulas-vazio { padding:12px 0; font:600 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
-
 /* (11/12, pedido) proporção entre o topo e a folha: a folha ficou com letras maiores, então a busca
    e o tempo sobem junto (busca 58 px e texto 17 px; tempo 54 px, 17/13 px; botões do mapa 48 px). */
 .cp-search, .k-caixa-milton { height:58px; min-height:58px; padding:7px 7px 7px 12px; gap:12px; border-radius:var(--r-xl); }
@@ -867,21 +841,6 @@ body.buscando .cp-quick, body:has(.cp-search:focus-within) .cp-quick, body:has(#
 :is(#bussola, #perspectiva, #localizar) .ic-estufado { width:26px; height:26px; }
 #bussola .ic-estufado { transition:transform .3s var(--curva); }
 #localizar[aria-pressed=true] { color:var(--aba-mapa, var(--pal-azul-450)); background:color-mix(in srgb, var(--aba-mapa, var(--pal-azul-450)) 16%, var(--cor-fundo-superficie)); }
-
-/* (11/12, pedido) ficha da sala simples: linha de livre/com aula, dias, gráfico do dia e os cartões da Minha semana */
-.sala-card { display:grid; gap:10px; padding:12px 14px 14px; border-radius:var(--r-md); background:var(--cor-fundo-sutil); }
-.sala-status { display:flex; align-items:center; gap:8px; margin:0; font:600 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
-.sala-status { --mov-cor:var(--pal-verde-400); } .sala-status--cheio { --mov-cor:var(--pal-terracota-350); }
-.sala-barras { height:44px; }
-.sala-lista { gap:8px; margin-top:4px; }
-.sala-lista .ag-cartao { padding:12px 14px; }
-.sala-agora { border-color:var(--ag-cor); }
-/* (11/12) dentro do cartão da sala o fundo é o mesmo dos dias: os dias ganham fundo claro e contorno */
-/* mesmo fundo dos dias da agenda (o mesmo color-mix da .ag-pilula, app.css), um tom acima do cartão */
-.sala-card .sala-dia { background:color-mix(in srgb, var(--cor-texto-primario) 9%, var(--cor-fundo-sutil)); box-shadow:none; }
-.sala-card .sala-dia--livre { background:transparent; box-shadow:inset 0 0 0 1px var(--cor-borda-suave); }
-.sala-card .sala-dia--hoje { box-shadow:inset 0 0 0 2px var(--pal-azul-450); }
-.sala-card .sala-dia[aria-selected=true] { background:var(--pal-azul-450); box-shadow:none; }
 
 #v-detalhe[data-tipo=sala] > #detalhe-extra { margin-top:0 !important; display:grid; gap:10px; }
 

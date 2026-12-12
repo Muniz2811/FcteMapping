@@ -7,10 +7,10 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {voltar} from '../navegacao.ts';
 import {useGuardado} from '../useGuardado.ts';
 import {BAIRROS, CHAVE_CASA, fimDasAulas, linkMaps, minutosIda, minutosVolta, MODOS, type Casa, type LugarCasa} from '../casa.ts';
-import {DIAS_LONGOS, lerGrade, type AulaGrade} from '../grade.ts';
+import {lerGrade, type AulaGrade} from '../grade.ts';
 import {Botao, BotaoIcone, Chip} from '../../ui/index.ts';
 import {enderecos, temposDeTrajeto, type ErroDeApi} from '../../shared/api.ts';
-import {ZONA} from '../../shared/tempo.ts';
+import {DIAS_LONGOS, ZONA} from '../../shared/tempo.ts';
 
 const horaMin = (h: string) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
 const minParaHora = (m: number) => `${Math.floor(((m % 1440) + 1440) % 1440 / 60)}:${String(((m % 60) + 60) % 60).padStart(2, '0')}`;

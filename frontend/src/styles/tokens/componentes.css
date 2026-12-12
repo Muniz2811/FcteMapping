@@ -108,6 +108,9 @@
   --nota-ponto-padding:3px var(--e-2-5);
   /* ---------- cartão de lugar ---------- */
   --lugar-padding:var(--e-3) 14px; --lugar-bola:38px; --lugar-fato-gap:14px;
+  /* ---------- cartão de agenda ---------- */
+  --agenda-icone:28px; --agenda-padding:14px var(--e-4); --agenda-forca:6%;
+  --agenda-tracejado:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect width='100%25' height='100%25' rx='18' ry='18' fill='none' stroke='black' stroke-width='5' stroke-dasharray='12 8'/%3E%3C/svg%3E");
   /* ---------- movimento ---------- */
   --mov-ponto:10px; --mov-halo:4px; --mov-mini-largura:64px; --mov-mini-altura:22px; --mov-altura:44px; --mov-painel-padding:var(--e-3) 14px; --mov-valor:36px;
   /* ---------- linha de lista ---------- */

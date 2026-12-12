@@ -4,12 +4,12 @@ import '../styles/base.css';
 import '../styles/campus.css';
 import '../styles/clima.css';
 import '../styles/chat.css';
-import '../styles/config.css';
 // Barra de abas e telas do app (Figma "Milton · Design System").
 import '../app/main.tsx';
 import {preencherGuia} from '../pets/guia.ts';
 import {registrarServiceWorker} from '../shared/sw-registro.ts';
-import {ouvir} from '../shared/eventos.ts';
+import {emitir, ouvir} from '../shared/eventos.ts';
+import {aplicarElementos} from '../shared/elementos-do-mapa.ts';
 import {abrirConversa} from '../shared/milton.ts';
 
 preencherGuia();
@@ -50,7 +50,6 @@ function iniciarMapaVisivel() {
   const agendar = window.requestIdleCallback || ((f: () => void) => setTimeout(f, 1000));
   agendar(() => {
     void import('./ru_cartao.ts');
-    void import('./config.ts').then(() => { configCarregada = true; });
     void import('./chat.tsx');
   }, {timeout: 2500});
 }
@@ -60,8 +59,6 @@ if (perguntaDireta) void import('./chat.tsx');
 
 document.getElementById('abrir-assistente')?.addEventListener('click', abrirConversa, {once: true});
 document.getElementById('abrir-assistente-2')?.addEventListener('click', abrirConversa, {once: true});
-// Antes de o config.ts carregar (ele liga o botão sozinho), o primeiro toque espera por ele.
-let configCarregada = false;
-document.getElementById('config')?.addEventListener('click', () => {
-  if (!configCarregada) void import('./config.ts').then((m) => m.abrirConfiguracoes());
-}, {once: true});
+// A engrenagem do mapa abre os Ajustes do mapa (app/telas/AjustesDoMapa.tsx); os elementos escondidos valem já.
+aplicarElementos();
+document.getElementById('config')?.addEventListener('click', () => emitir('mapa-ajustes'));

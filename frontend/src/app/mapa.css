@@ -678,7 +678,6 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 /* (08/12) nota da sala numa linha, como a do prédio: estrelas, total e os links Avaliar e Foto */
 .sala-nota { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
 
-
 /* (08/12) a busca com o rosto do Milton no lugar da lupa (navegar.ts, dicaDaBusca) */
 .cp-search-milton--rosto { display:grid; place-items:center; }
 .cp-search-milton--rosto svg { width:26px; height:26px; }
@@ -885,3 +884,7 @@ body.buscando .cp-quick, body:has(.cp-search:focus-within) .cp-quick, body:has(#
 .sala-card .sala-dia[aria-selected=true] { background:var(--pal-azul-450); box-shadow:none; }
 
 #v-detalhe[data-tipo=sala] > #detalhe-extra { margin-top:0 !important; display:grid; gap:10px; }
+
+/* Elementos da tela escondidos nos Ajustes do mapa (shared/elementos-do-mapa.ts). */
+body.sem-milton .mi-fab-area { display:none !important; }
+body.sem-clima #clima-chip { display:none !important; }

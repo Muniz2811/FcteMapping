@@ -45,6 +45,8 @@ export interface Avisos {
   /** Voa até o prédio. */
   'mapa-mostrar': string;
   'mapa-centrar': LngLat;
+  /** Abre os Ajustes do mapa (a engrenagem do mapa, ou o Perfil no modo de desenvolvimento). */
+  'mapa-ajustes': void;
   /** Prédio com a ficha aberta: só o nome dele fica no mapa. */
   'mapa-foco': string;
   'mapa3d-entrar': {predio: string; nivel: number};

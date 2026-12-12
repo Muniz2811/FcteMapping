@@ -1,6 +1,6 @@
 {
   "espaco-solto": {
-    "src/app/app.css": 476,
+    "src/app/app.css": 436,
     "src/app/conversa.css": 21,
     "src/app/ilha/ilha.css": 51,
     "src/app/mapa.css": 212,
@@ -14,13 +14,12 @@
     "src/styles/campus.css": 49,
     "src/styles/chat.css": 83,
     "src/styles/clima.css": 25,
-    "src/styles/config.css": 10,
     "src/styles/milton-amigavel.css": 50,
     "src/ui/milton.css": 1,
     "src/ui/ui.css": 23
   },
   "borda-solta": {
-    "src/app/app.css": 84,
+    "src/app/app.css": 70,
     "src/app/conversa.css": 9,
     "src/app/ilha/ilha.css": 7,
     "src/app/mapa.css": 37,
@@ -31,12 +30,11 @@
     "src/styles/campus.css": 8,
     "src/styles/chat.css": 16,
     "src/styles/clima.css": 3,
-    "src/styles/config.css": 1,
     "src/styles/milton-amigavel.css": 7,
     "src/ui/ui.css": 7
   },
   "peso-solto": {
-    "src/app/app.css": 220,
+    "src/app/app.css": 186,
     "src/app/conversa.css": 15,
     "src/app/ilha/ilha.css": 14,
     "src/app/mapa.css": 78,
@@ -82,12 +80,11 @@
     "src/styles/campus.css": 9,
     "src/styles/chat.css": 4,
     "src/styles/clima.css": 5,
-    "src/styles/config.css": 1,
     "src/ui/milton.css": 1,
     "src/ui/ui.css": 1
   },
   "opacidade-solta": {
-    "src/app/app.css": 27,
+    "src/app/app.css": 23,
     "src/app/mapa.css": 5,
     "src/app/movimento.css": 1,
     "src/app/pacotinho.css": 7,
@@ -103,7 +100,7 @@
     "src/ui/ui.css": 1
   },
   "tamanho-solto": {
-    "src/app/app.css": 203,
+    "src/app/app.css": 186,
     "src/app/conversa.css": 8,
     "src/app/ilha/ilha.css": 32,
     "src/app/mapa.css": 175,
@@ -117,13 +114,12 @@
     "src/styles/campus.css": 82,
     "src/styles/chat.css": 83,
     "src/styles/clima.css": 36,
-    "src/styles/config.css": 12,
     "src/styles/milton-amigavel.css": 22,
     "src/ui/milton.css": 2,
     "src/ui/ui.css": 4
   },
   "duracao-solta": {
-    "src/app/app.css": 57,
+    "src/app/app.css": 56,
     "src/app/ilha/ilha.css": 10,
     "src/app/mapa.css": 31,
     "src/app/movimento.css": 46,
@@ -135,7 +131,6 @@
     "src/styles/campus.css": 27,
     "src/styles/chat.css": 17,
     "src/styles/clima.css": 4,
-    "src/styles/config.css": 1,
     "src/styles/milton-amigavel.css": 18,
     "src/ui/ui.css": 1
   },
@@ -153,14 +148,12 @@
     "src/app/telas/Estados.tsx": 6,
     "src/app/telas/Eventos.tsx": 10,
     "src/app/telas/EventosReais.tsx": 5,
-    "src/app/telas/Faltas.tsx": 3,
     "src/app/telas/Fluxo.tsx": 2,
     "src/app/telas/FolhaInicial.tsx": 4,
     "src/app/telas/Grade.tsx": 2,
     "src/app/telas/MapaExtras.tsx": 7,
     "src/app/telas/MiltonTela.tsx": 2,
     "src/app/telas/Pacotinho.tsx": 5,
-    "src/app/telas/Perfil.tsx": 9,
     "src/app/telas/Ru.tsx": 7,
     "src/app/telas/Sala.tsx": 2,
     "src/campus/chat.tsx": 12
@@ -175,16 +168,13 @@
     "src/app/telas/Comeco.tsx": 7,
     "src/app/telas/ComoChega.tsx": 4,
     "src/app/telas/Disciplina.tsx": 2,
-    "src/app/telas/Equipe.tsx": 3,
     "src/app/telas/Eventos.tsx": 7,
     "src/app/telas/EventosReais.tsx": 17,
-    "src/app/telas/Faltas.tsx": 3,
     "src/app/telas/Fluxo.tsx": 7,
     "src/app/telas/Grade.tsx": 10,
     "src/app/telas/MapaExtras.tsx": 1,
     "src/app/telas/MiltonTela.tsx": 1,
     "src/app/telas/Pacotinho.tsx": 2,
-    "src/app/telas/Perfil.tsx": 19,
     "src/app/telas/Ru.tsx": 14,
     "src/campus/chat.tsx": 4
   },
@@ -200,11 +190,9 @@
     "src/app/telas/Comeco.tsx": 14,
     "src/app/telas/ComoChega.tsx": 9,
     "src/app/telas/Disciplina.tsx": 18,
-    "src/app/telas/Equipe.tsx": 8,
     "src/app/telas/Estados.tsx": 4,
     "src/app/telas/Eventos.tsx": 14,
     "src/app/telas/EventosReais.tsx": 26,
-    "src/app/telas/Faltas.tsx": 5,
     "src/app/telas/Fluxo.tsx": 21,
     "src/app/telas/FolhaInicial.tsx": 9,
     "src/app/telas/Grade.tsx": 12,
@@ -212,14 +200,13 @@
     "src/app/telas/MiltonTela.tsx": 9,
     "src/app/telas/Pacotinho.tsx": 14,
     "src/app/telas/PacotinhoAdesivos.tsx": 2,
-    "src/app/telas/Perfil.tsx": 30,
     "src/app/telas/Ru.tsx": 20,
     "src/app/telas/Sala.tsx": 22,
     "src/campus/chat.tsx": 21,
     "src/campus/Origem.tsx": 7
   },
   "classe-do-kit": {
-    "src/app/app.css": 254,
+    "src/app/app.css": 216,
     "src/app/conversa.css": 16,
     "src/app/ilha/ilha.css": 29,
     "src/app/mapa.css": 195,
@@ -228,11 +215,10 @@
     "src/app/pacotinho.css": 3,
     "src/app/telas/vitrine.css": 2,
     "src/styles/apresentacao.css": 25,
-    "src/styles/base.css": 19,
+    "src/styles/base.css": 18,
     "src/styles/campus.css": 34,
     "src/styles/chat.css": 93,
     "src/styles/clima.css": 10,
-    "src/styles/config.css": 4,
     "src/styles/milton-amigavel.css": 30,
     "src/ui/ui.css": 40
   },
@@ -259,7 +245,6 @@
     "src/app/telas/Estados.tsx": 1,
     "src/app/telas/Eventos.tsx": 1,
     "src/app/telas/MiltonTela.tsx": 4,
-    "src/app/telas/Perfil.tsx": 8,
     "src/app/telas/Sala.tsx": 1,
     "src/mapa3d/navegar.ts": 2
   },

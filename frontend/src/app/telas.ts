@@ -27,7 +27,7 @@ const TELAS: Record<string, Tela> = {
   ru: {aba: 'ru', componente: sobDemanda(() => import('./telas/Ru.tsx'), 'Ru'), semBarra: /^ru\/entrevista/},
   milton: {aba: 'milton', componente: sobDemanda(() => import('./telas/MiltonTela.tsx'), 'MiltonTela'), semBarra: /^milton\/ouvindo/},
   eventos: {aba: 'eventos', componente: sobDemanda(() => import('./telas/Eventos.tsx'), 'Eventos'), semBarra: /^eventos\/(interesses|cartaz|confere)/},
-  perfil: {aba: 'perfil', componente: sobDemanda(() => import('./telas/Perfil.tsx'), 'Perfil')},
+  perfil: {aba: 'perfil', componente: sobDemanda(() => import('./telas/perfil/index.tsx'), 'Perfil')},
   fluxo: {aba: 'perfil', componente: sobDemanda(() => import('./telas/Fluxo.tsx'), 'Fluxo')},
   equipe: {aba: 'perfil', componente: sobDemanda(() => import('./telas/Equipe.tsx'), 'Equipe')},
   avisos: {aba: 'perfil', componente: Notificacoes, semBarra: true},

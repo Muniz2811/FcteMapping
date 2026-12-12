@@ -5,7 +5,7 @@
    Quem não é da equipe recebe 401/403 e vê o aviso. */
 import {useEffect, useState} from 'react';
 import {voltar} from '../navegacao.ts';
-import {Botao, BotaoIcone, Milton} from '../../ui/index.ts';
+import {Acoes, Aviso, Botao, CabecalhoDeCartao, Cartao, Estado, Etiqueta, Linha, Lista, Secao, Tela, Texto, Topo} from '../../ui/index.ts';
 import {ErroDeApi, decidirModeracao, estadoDaIA, filaDaModeracao} from '../../shared/api.ts';
 
 interface ItemFila {id: string; motivo: string; por: string; tipo: 'avaliacao' | 'evento'; titulo: string; texto: string; quando: string}
@@ -49,59 +49,44 @@ export function Equipe() {
     setFeito((f) => ({...f, [it.id]: ok ? (decisao === 'publicar' ? 'Publicado' : 'Removido') : 'Não deu certo, tente de novo'}));
   };
 
+  const pendentes = fila ? fila.filter((i) => !feito[i.id]).length : 0;
+  const topo = <Topo titulo="Equipe" subtitulo="Moderação e uso da IA" aoVoltar={() => voltar('perfil')} />;
+  if (erro) return <Tela topo={topo}><Estado tipo="erro" titulo="Só a equipe vê esta tela" texto="Entre com o e-mail da equipe." /></Tela>;
   return (
-    <div className="pagina">
-      <header className="topo">
-        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" onClick={() => voltar('perfil')} />
-        <div className="topo-texto"><h1 className="t-h1">Equipe</h1><p>Moderação e uso da IA</p></div>
-      </header>
-      {erro ? (
-        <div className="vazio"><Milton tamanho={64} humor="erro" /><p className="t-pequeno centro">{erro}</p></div>
-      ) : (
-        <>
-          <section className="equipe-secao" aria-label="Para revisar">
-            <h2 className="equipe-titulo">Para revisar{fila ? ` (${fila.filter((i) => !feito[i.id]).length})` : ''}</h2>
-            {!fila && <p className="t-legenda">Carregando…</p>}
-            {fila?.length === 0 && <p className="t-legenda">Nada esperando. A checagem automática deu conta de tudo.</p>}
-            {fila?.map((it) => (
-              <article key={it.id} className="equipe-item">
-                <div className="equipe-item-topo">
-                  <strong>{it.titulo}</strong>
-                  <span className="equipe-motivo">{it.motivo || 'sem motivo'}{it.por ? ` · ${it.por === 'ia' ? 'IA' : it.por}` : ''}</span>
-                </div>
-                {it.texto && <p className="equipe-texto">{it.texto}</p>}
-                {feito[it.id]
-                  ? <p className="equipe-feito" role="status">{feito[it.id]}</p>
-                  : <div className="equipe-acoes">
-                      <Botao onClick={() => void decidir(it, 'publicar')}>Publicar</Botao>
-                      <Botao tipo="secundario" onClick={() => void decidir(it, 'remover')}>Remover</Botao>
-                    </div>}
-              </article>
-            ))}
-          </section>
+    <Tela topo={topo}>
+      <Secao titulo={`Para revisar${fila ? ` (${pendentes})` : ''}`}>
+        {!fila && <Texto tipo="legenda">Carregando…</Texto>}
+        {fila?.length === 0 && <Texto tipo="legenda">Nada esperando. A checagem automática deu conta de tudo.</Texto>}
+        <Lista>
+          {(fila || []).map((it) => (
+            <Cartao key={it.id} como="article"
+              cabecalho={<CabecalhoDeCartao titulo={it.titulo} legenda={`${it.motivo || 'sem motivo'}${it.por ? ` · ${it.por === 'ia' ? 'IA' : it.por}` : ''}`} />}
+              acoes={feito[it.id] ? undefined : (
+                <Acoes>
+                  <Botao onClick={() => void decidir(it, 'publicar')}>Publicar</Botao>
+                  <Botao tipo="secundario" onClick={() => void decidir(it, 'remover')}>Remover</Botao>
+                </Acoes>
+              )}>
+              {it.texto && <Texto>{it.texto}</Texto>}
+              {feito[it.id] && <Aviso compacto anunciar tom={feito[it.id].startsWith('Não') ? 'perigo' : 'sucesso'}>{feito[it.id]}</Aviso>}
+            </Cartao>
+          ))}
+        </Lista>
+      </Secao>
 
-          <section className="equipe-secao" aria-label="IA do app">
-            <h2 className="equipe-titulo">IA do app</h2>
-            {ia && <p className="t-legenda">{ia.ativa ? `Ligada, modelo ${ia.modelo}` : 'Desligada neste servidor: o app usa só as regras.'} Últimas 500 chamadas, sem conteúdo.</p>}
-            {ia && Object.keys(ia.funcoes).length === 0 && <p className="t-legenda">Nenhuma chamada desde que o servidor ligou.</p>}
-            {ia && Object.keys(ia.funcoes).length > 0 && (
-              <table className="equipe-tabela">
-                <thead><tr><th>Função</th><th>Chamadas</th><th>Falhas</th><th>Tempo</th></tr></thead>
-                <tbody>
-                  {Object.entries(ia.funcoes).map(([nome, f]) => (
-                    <tr key={nome}>
-                      <td>{NOME_FUNCAO[nome] || nome}</td>
-                      <td>{f.chamadas}</td>
-                      <td className={f.falhas / f.chamadas > 0.2 ? 'equipe-ruim' : ''}>{f.falhas}</td>
-                      <td>{(f.ms_mediana / 1000).toLocaleString('pt-BR', {maximumFractionDigits: 1})} s</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </section>
-        </>
-      )}
-    </div>
+      <Secao titulo="IA do app">
+        {ia && <Texto tipo="legenda">{ia.ativa ? `Ligada, modelo ${ia.modelo}` : 'Desligada neste servidor: o app usa só as regras.'} Últimas 500 chamadas, sem conteúdo.</Texto>}
+        {ia && Object.keys(ia.funcoes).length === 0 && <Texto tipo="legenda">Nenhuma chamada desde que o servidor ligou.</Texto>}
+        {ia && Object.keys(ia.funcoes).length > 0 && (
+          <Lista variante="agrupada" rotulo="Funções de IA">
+            {Object.entries(ia.funcoes).map(([nome, f]) => (
+              <Linha key={nome} titulo={NOME_FUNCAO[nome] || nome} texto={`${f.chamadas} chamadas · ${f.falhas} ${f.falhas === 1 ? 'falha' : 'falhas'}`}
+                valor={`${(f.ms_mediana / 1000).toLocaleString('pt-BR', {maximumFractionDigits: 1})} s`}
+                direita={f.falhas / f.chamadas > 0.2 ? <Etiqueta tom="perigo" tamanho="p">Falhando</Etiqueta> : undefined} />
+            ))}
+          </Lista>
+        )}
+      </Secao>
+    </Tela>
   );
 }

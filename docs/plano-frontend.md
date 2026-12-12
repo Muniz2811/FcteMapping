@@ -11,7 +11,7 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 1 | Tokens em camadas | ✅ `9b339d5` |
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
 | 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; falta só a `FonteDeDados`, que vai com a tela 3) |
-| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | a fazer |
+| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: tela 1 ✅, próxima 2 (RU) |
 | 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
 
@@ -381,7 +381,7 @@ Em cada tela, numa visita só:
 
 | # | Tela (e o que vai junto) | Exceções hoje (botão / fetch / storage / evento) | Notas |
 |---|---|---|---|
-| 1 | **Perfil** + Faltas + Equipe + `config.ts` | 12 / 4 / 5 / 0 | Primeira: define `Lista`, `Linha`, `Interruptor` e `Secao` na prática. Configurações viram `Folha` React |
+| 1 ✅ | **Perfil** + Faltas + Equipe + `config.ts` | 12 / 4 / 5 / 0 | **Feita (12/12).** Perfil virou pasta (`telas/perfil/`, 10 arquivos, todos em zero na trava); Faltas e Equipe no kit; `config.ts` virou `AjustesDoMapa.tsx` (Folha React) + `SimularTempo.tsx`. Peças melhoradas: `Linha` (`valor`, `marcado`, `novaAba`, `desligado`), `Lista escolha`, `Avatar tom="acao"`, `BarraDeProgresso tom="herdado"`; peça nova `Faixa`. `FonteDeDados` começou (parte do Perfil). ~115 linhas de CSS morto saíram. Exceções: 4.534 → 4.268 |
 | 2 | **RU** + `ru_cartao.ts` + `NotaGalera` + `ruEspera.ts` | 9 / 5 / 2 / 0 | Vira pasta; `CartaoRu` e `CartaoDeNota` saem daqui. Depois desta, escrever a skill `kampi-nova-tela` |
 | 3 | **Eventos** + EventosReais + `eventos-sigaa.ts` | 15 / 3 / 0 / 1 | Decisão 2: juntar protótipo e real por `FonteDeDados` |
 | 4 | **Avaliações** + AvaliarAgora + AvaliarLugar + `avaliar.tsx` | 8 / 1 / 0 / 2 | Molécula `Avaliar` |
@@ -454,4 +454,9 @@ Tamanho: 2 dias. **Total restante: 15 a 19 dias.**
 ## 11. Pendências soltas
 
 - `tests/test_ru.py::test_chat_de_cardapio_leva_ao_prato` falha desde antes da fase 0 (`KeyError: 'prato'`: o chat não traz o prato quando o RUmo de teste responde). Corrigir junto com a tela 14 (chat) ou antes, no backend.
+- **Da tela 1 (12/12):**
+  - "Nomes dos prédios" nos Ajustes do mapa liga a classe `sem-rotulos`, mas os nomes são desenhados no canvas (`cena.ts`) e nada lê a classe: a chave não faz nada (já era assim). Ligar na fase 4.3 ou tirar a chave.
+  - O painel do tempo (`campus/clima.ts`) tem uma cópia em HTML do teste de hora/tempo/estação: na 4.5 ele passa a usar o `SimularTempo` e a `Faixa`.
+  - O cartão do pet (`SeuPet`) ainda usa o CSS próprio em `app.css`, com valores soltos: vira peça do kit (`CartaoDoPet`) quando o Pacotinho (tela 10) for migrado, se ele mostrar o mesmo cartão.
+  - `ComoChega` (`perfil/casa`) fica para a tela 8, como diz a tabela.
 - `obstaculos.ts`: `obstaculosNaRota` e `textoDoObstaculo` só são usados por `tests/test_objetos.py`. Decidir na fase 4.4: ligar no aviso de rota ou apagar a função e o teste.

@@ -15,6 +15,7 @@ import './conversa.css';
 import {BarraAbas} from './BarraAbas.tsx';
 import {irPara, pacotinhoPendente, useTela} from './navegacao.ts';
 import {MapaExtras} from './telas/MapaExtras.tsx';
+import {AjustesDoMapa} from './telas/AjustesDoMapa.tsx';
 import {AvisoOffline} from './telas/Estados.tsx';
 import {CHAVES, ler, lerTexto} from '../shared/armazem.ts';
 import {iniciarConta} from './conta.ts';
@@ -63,6 +64,7 @@ function App() {
   return (
     <>
       <MapaExtras />
+      <AjustesDoMapa />
       {Componente && (
         <main className={`app-tela ${semBarra ? 'sem-barra' : ''}`} data-aba={aba} data-tela={tela}>
           <Suspense fallback={<Carregando />}>

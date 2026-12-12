@@ -56,44 +56,22 @@ body.teclado-aberto .barra-abas { display:none; }
 body.app-tela-aberta .cp-top, body.app-tela-aberta .cp-fabs, body.app-tela-aberta #painel, body.app-tela-aberta .cp-toast { visibility:hidden; }
 body[data-mapa-encoberto] #mapa,
 body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:hidden; }
-
-.pagina {
-  display:flex; flex-direction:column; gap:var(--vao); min-height:100%;
-  width:100%; max-width:520px; margin:0 auto;
-  padding:calc(20px + env(safe-area-inset-top, 0px)) var(--margem) var(--secao);
-}
-.app-tela:not(.sem-barra) .pagina { min-height:calc(100dvh - var(--abas-h)); }
-.app-tela.sem-barra .pagina { min-height:100dvh; }
 .t-h1.grande, h1.grande { font-size:var(--t-3xl); line-height:28px; }
 .centro { text-align:center; justify-self:center; align-self:center; }
-.espaco-flex { flex:1; min-height:8px; }
-.forte { color:var(--cor-texto-primario); }
 .app-tela .vazio { flex:1; display:grid; place-content:center; justify-items:center; gap:10px; padding:24px 12px; text-align:center; }
 .vazio-pequeno { display:grid; gap:10px; justify-items:start; }
 .link-acao { padding:0; border:0; background:none; cursor:pointer; color:var(--cor-acao-fundo); font:700 var(--t-sm)/var(--a-sm) var(--fonte); text-decoration:none; }
 .link-acao:hover { text-decoration:underline; }
-.botoes-linha { display:flex; gap:8px; }
 
 .nota-sutil { margin:0; padding:10px 12px; border-radius:var(--r-lg); background:var(--cor-fundo-sutil); font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-primario); }
 
 .fechar-x { flex:none; width:28px; height:28px; border:0; border-radius:50%; background:none; cursor:pointer; color:var(--cor-texto-secundario); font-size:var(--t-2xl); line-height:1; }
 
 /* segmentado (Café · Almoço · Jantar; abas internas) */
-.segmentado { display:flex; gap:4px; padding:4px; border-radius:var(--r-lg); background:var(--segmentado-fundo); }
-.segmentado button {
-  flex:1; padding:9px 6px; border:1px solid transparent; border-radius:var(--r-md); background:none; cursor:pointer;
-  color:var(--cor-texto-secundario); font:600 var(--t-md)/var(--a-md) var(--fonte); white-space:nowrap;
-}
-.segmentado button.ativo { background:var(--segmentado-ativo); border-color:var(--contorno); color:var(--segmentado-ativo-texto); box-shadow:none; }
 
 /* ---------------------------------------------------------------- fluxos (entrevistas) */
 .lista-opcoes { display:grid; gap:8px; }
 .lista-opcoes:has(.opcao-icone, .k-opcao-figura) { gap:10px; }
-.aula-linha { display:flex; align-items:center; gap:12px; padding:12px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); }
-.aula-linha .link-acao { color:var(--cor-texto-link); font:400 var(--t-md)/var(--a-md) var(--fonte); }
-.aula-linha .linha-texto strong { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
-.aula-linha .linha-texto small { font:400 var(--t-md)/var(--a-md) var(--fonte); }
-:root[data-theme=dark] .aula-linha .link-acao { color:var(--p-ipe-luz); }
 
 /* RU: tiles de objetivo/dieta e refeições */
 
@@ -106,7 +84,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .abertura-corpo { flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; padding:0 var(--margem) calc(26px + env(safe-area-inset-bottom, 0px)); margin-top:0; position:relative; z-index:1; }
 
 .abertura-titulo { font:600 var(--t-4xl)/var(--a-4xl) var(--fonte-titulo); text-align:center; margin:0; }
-.abertura-corpo > .t-pequeno { max-width:300px; font:400 var(--t-xl)/var(--a-xl) var(--fonte); color:var(--cor-texto-secundario); margin:0; }
 .vantagens { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:10px; width:100%; }
 .vantagens li { display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); }
 .vantagens strong { display:block; font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
@@ -135,46 +112,8 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .aviso-tag { color:var(--cor-status-sucesso-texto) !important; }
 
 /* ---------------------------------------------------------------- Milton */
-.lista-agora { display:grid; gap:8px; }
-.card-agora {
-  display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; text-align:left; cursor:pointer;
-  border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); color:var(--cor-texto-primario); font:inherit;
-}
-.card-agora .linha-texto strong { font-size:var(--t-lg); }
-.card-agora .t-rotulo { font-size:var(--t-2xs); line-height:14px; }
-.card-agora em { font:400 var(--t-xs)/var(--a-xs) var(--fonte); font-style:normal; color:var(--p-salvia-sombra); }
-:root[data-theme=dark] .card-agora em { color:var(--p-ipe-luz); }
-.sugestao-milton { display:grid; gap:10px; padding:12px; border-radius:var(--r-xl); background:var(--p-ipe-luz); }
-.sugestao-milton .dica { background:none; padding:0; }
-.sugestao-milton .dica p { color:var(--pal-marrom-750); font-size:var(--t-sm); }
-.sugestao-milton .k-botao--secundario { background:color-mix(in srgb, var(--pal-branco) 55%, transparent); color:var(--pal-marrom-750); }
-:root[data-theme=dark] .sugestao-milton { background:var(--pal-grafite-775); }
-:root[data-theme=dark] .sugestao-milton .dica p { color:var(--cor-texto-primario); }
-:root[data-theme=dark] .sugestao-milton .k-botao--secundario { background:none; color:var(--cor-texto-primario); }
-.perguntas-prontas { display:grid; gap:8px; }
-.sem-ia { display:grid; gap:10px; padding:13px; }
-.sem-ia :is(.topo, .k-topo) p { margin:0; }
-.ainda-funciona { padding:10px 12px; border-radius:var(--r-lg); background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
-.ainda-funciona strong { font:600 var(--t-sm)/var(--a-sm) var(--fonte); }
-.ainda-funciona p { margin:4px 0 0; font:400 var(--t-xs)/var(--a-xs) var(--fonte); }
-
-.ouvindo {
-  position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
-  padding:24px; text-align:center; background:var(--aba-milton); color:var(--pal-papel-50);
-}
-:root[data-theme=dark] .ouvindo { background:var(--cor-fundo-pagina); color:var(--cor-texto-primario); }
-.ondas { display:flex; align-items:center; gap:5px; height:40px; }
-.ondas i { width:4px; height:30%; border-radius:var(--r-xs); background:currentColor; opacity:.8; animation:onda .9s ease-in-out infinite; }
-.ondas i:nth-child(odd) { width:6px; }
-.ondas.paradas i { animation:none; height:12%; }
-@keyframes onda { 50% { height:100%; } }
-.ouvindo-texto { margin:0; font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); max-width:320px; }
-.ouvindo-legenda { margin:0; font:400 var(--t-xs)/var(--a-xs) var(--fonte); opacity:.85; }
-.ouvindo-fechar { position:absolute; bottom:calc(48px + env(safe-area-inset-bottom, 0px)); width:48px; height:48px; border-radius:50%; border:0; display:grid; place-items:center; background:color-mix(in srgb, var(--pal-branco) 20%, transparent); cursor:pointer; }
-:root[data-theme=dark] .ouvindo-fechar { background:var(--cor-fundo-sutil); }
 
 /* câmera (cartaz, sala) */
-.camera { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:16px; min-height:100dvh; padding:calc(16px + env(safe-area-inset-top, 0px)) 16px calc(36px + env(safe-area-inset-bottom, 0px)); background:var(--pal-grafite-950); color:var(--pal-papel-50); }
 .canto.a { left:0; top:0; border-right:0; border-bottom:0; border-radius:var(--r-sm) 0 0 0; }
 .canto.b { right:0; top:0; border-left:0; border-bottom:0; border-radius:0 var(--r-sm) 0 0; }
 .canto.c { left:0; bottom:0; border-right:0; border-top:0; border-radius:0 0 0 var(--r-sm); }
@@ -216,35 +155,19 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 /* ---------------------------------------------------------------- Sala e disciplina */
 .nota-chip { display:inline-flex; align-items:center; gap:4px; flex:none; padding:3px 9px; border-radius:var(--r-pill); background:var(--cor-fundo-sutil); font:600 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-primario); }
 .nota-chip small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.barras { display:grid; gap:6px; margin:4px 0 0; }
-.barras > div { display:grid; grid-template-columns:110px 1fr; align-items:center; gap:8px; }
-.barras dt { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-primario); }
-.barras dd { display:flex; align-items:center; gap:10px; margin:0; }
-.barras b { width:24px; text-align:right; font:400 var(--t-xs)/var(--a-xs) var(--fonte); }
-.barra { display:block; flex:1; height:5px; border-radius:var(--r-xs); background:var(--cor-fundo-sutil); overflow:hidden; }
-.barra i { display:block; height:100%; border-radius:var(--r-xs); background:var(--aba-mapa); }
 .foto { display:block; border-radius:var(--r-md); overflow:hidden; background:var(--pal-papel-250); position:relative; }
 .foto.f1 { background:url(../ui/figma/fotos/sala-1.svg) center/cover; }
 .foto.f2 { background:url(../ui/figma/fotos/sala-2.svg) center/cover; }
 .foto.f3 { background:url(../ui/figma/fotos/sala-3.svg) center/cover; }
 .progresso-disc-linha { display:flex; justify-content:space-between; font:400 var(--t-xs)/var(--a-xs) var(--fonte); }
 .destaque { color:var(--cor-texto-link); font-weight:700; }
-.topicos { list-style:none; margin:0; display:grid; gap:2px; padding:8px; }
-.topicos li { display:flex; align-items:center; gap:10px; padding:6px 8px; border-radius:var(--r-sm); font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
-.topicos li i { width:10px; height:10px; border-radius:50%; border:1.5px solid var(--cor-borda-suave); flex:none; }
-.topicos li.feito { color:var(--cor-texto-primario); }
-.topicos li.feito i { background:var(--aba-mapa); border-color:var(--aba-mapa); }
-.topicos li.agora { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font-weight:600; }
-.topicos li.agora i { border:3px solid var(--aba-mapa); }
 
 /* ---------------------------------------------------------------- computador */
 @media (min-width:900px) {
   .app-tela { padding-top:24px; }
-  .camera, .ouvindo { min-height:100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-tela,
-.ondas i { animation:none; }
+  .app-tela { animation:none; }
 }
 
 /* ---------------------------------------------------------------- 12 · Sala, folha aberta (Figma 73:7863) */
@@ -257,7 +180,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .chip-resumo { background:var(--cor-fundo-superficie); border:var(--borda-fina) solid var(--contorno); font:400 var(--t-md)/var(--a-md) var(--fonte); padding:8px 14px; }
 
 /* filtro em chip (contraste das abas) */
-.publicado { align-items:center; text-align:center; padding-top:calc(72px + env(safe-area-inset-top, 0px)); }
 
 /* 07 · Avaliações (Figma 41:1608) */
 .k-folha > h2.t-h1 { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); }
@@ -280,7 +202,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .chave:checked { background:var(--cor-acao-fundo); }
 .chave:checked::after { translate:18px 0; }
 .chave:focus-visible { outline:none; box-shadow:var(--foco); }
-.ouvindo-fechar img { filter:brightness(0) invert(1); }
 
 /* 10 · Sem internet (Figma 52:2918): mapa desbotado, aviso no lugar da busca, "Salvo no celular" */
 body.sem-internet #mapa { filter:grayscale(.75) brightness(1.04); }
@@ -314,7 +235,6 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
   content:""; position:absolute; top:7px; left:50%; width:38px; height:4px; margin-left:-19px; border-radius:var(--r-xs); background:var(--cor-borda-suave);
 }
 .app-tela[data-tela^="boas-vindas"] .abertura-titulo { font-size:var(--t-4xl); line-height:31px; }
-.app-tela[data-tela^="boas-vindas"] .abertura-corpo > .t-pequeno { font-size:var(--t-lg); line-height:22px; }
 .app-tela[data-tela^="boas-vindas"] .tiles { padding-top:6px; gap:8px; }
 .app-tela[data-tela^="boas-vindas"] .tiles li { padding:10px 4px 9px; gap:6px; border-radius:var(--r-lg); font-size:var(--t-xs); line-height:15px; }
 .app-tela[data-tela^="boas-vindas"] .abertura-rodape { padding-top:10px; }
@@ -359,9 +279,6 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 /* grade: editar aula */
 /* Safari do iOS: hora/data nativas têm largura mínima própria e passam da coluna (estouravam a
    folha "Nova aula"); sem a aparência nativa elas obedecem ao width. O seletor continua nativo. */
-.campo[type="time"], .campo[type="date"] { -webkit-appearance:none; appearance:none; display:block; min-width:0; max-width:100%; }
-.campo[type="time"]::-webkit-date-and-time-value, .campo[type="date"]::-webkit-date-and-time-value { text-align:center; }
-.dia-grade { display:grid; gap:6px; }
 .aula-linha--botao { width:100%; border:0; background:var(--cor-fundo-superficie); color:inherit; text-align:left; cursor:pointer; }
 
 /* avaliar agora: meia-folha sobre o mapa */
@@ -385,13 +302,11 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 
 /* (29/11) Tela que termina na caixa do Milton (RU, Milton): 16 px da caixa até a barra de abas,
    o mesmo do cartão do mapa (12 aqui + 4 entre o fim da tela e o topo da barra). */
-.app-tela:not(.sem-barra) .pagina:has(> .k-caixa-milton:last-child) { padding-bottom:12px; }
 
 a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
 
 /* Fluxograma do curso (telas/Fluxo.tsx, Grupo 04 #134) */
 .fluxo-cursada { opacity:.72; }
-.fluxo-bloqueada .linha-texto strong { color:var(--cor-texto-secundario); }
 /* Alertas do RUmo na semana (telas/Grade.tsx, #64) e aviso antes do arquivo (#132) */
 
 /* RU · Montar do meu jeito (Grupo 04, #58/#63): um item por compartimento. */
@@ -801,7 +716,6 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 
 /* ---------- (11/12) Perfil > Como você chega (ComoChega.tsx) ---------- */
 /* (11/12) busca de endereço pelo Google Maps e a semana com o tempo de cada dia */
-@keyframes chega-gira { to { transform:rotate(360deg); } }
 /* a lista fica no fluxo, logo embaixo do campo: empurra o resto em vez de cobrir (e não fica transparente) */
 
 /* (11/12) tela da equipe (Equipe.tsx) */

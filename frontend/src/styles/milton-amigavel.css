@@ -7,11 +7,6 @@ html:not([data-avancado]) :is(.tecnico, .fonte, .as-fontes, .as-trace, .as-cita,
   from { opacity:0; transform:translateY(10px) scale(.97); }
   to   { opacity:1; transform:none; }
 }
-@keyframes milton-balanca {
-  0%, 100% { rotate:0deg; }
-  30% { rotate:-6deg; }
-  60% { rotate:4deg; }
-}
 .entra,
 .entra-escada > * {
   animation:milton-entra .42s var(--mola, cubic-bezier(.3,1.35,.5,1)) both;
@@ -21,9 +16,6 @@ html:not([data-avancado]) :is(.tecnico, .fonte, .as-fontes, .as-trace, .as-cita,
 .entra-escada > :nth-child(3) { animation-delay:.16s; }
 .entra-escada > :nth-child(4) { animation-delay:.22s; }
 .entra-escada > :nth-child(n+5) { animation-delay:.28s; }
-.entra--atraso { animation-delay:.12s; }
-/* o rostinho do Milton dá um "oi" quando o recado aparece */
-.sugestao-milton.entra .dica > :first-child { animation:milton-balanca .9s .35s ease-in-out both; transform-origin:50% 90%; }
 
 /* Respostas no chat também entram suaves (fala primeiro, cartão depois). */
 .as-msg.bot .as-respostas > * { animation:milton-entra .38s var(--mola, cubic-bezier(.3,1.35,.5,1)) both; }
@@ -58,8 +50,7 @@ html:not([data-avancado]) .as-prato { margin-bottom:4px; }
 @media (prefers-reduced-motion: reduce) {
   .entra,
 .entra-escada > *,
-.as-msg.bot .as-respostas > *,
-.sugestao-milton.entra .dica > :first-child { animation:none !important; }
+.as-msg.bot .as-respostas > * { animation:none !important; }
 }
 
 /* ---------------------------------------------------------------- 6. visual do chat (07/12)

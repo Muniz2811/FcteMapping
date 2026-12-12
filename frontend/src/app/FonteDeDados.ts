@@ -2,7 +2,7 @@
    protótipo, ?prototipo=1), escolhida uma vez aqui. A tela pede o dado e não sabe de onde ele veio;
    `PROTOTIPO` só aparece neste arquivo e em app/prototipo.ts (regra prototipo-espalhado).
    Começou com o Perfil (fase 3, tela 1) e Eventos (tela 3); Avaliações e o resto entram na passada de cada tela. */
-import {CONTRIBUICOES, DISCIPLINA, EVENTOS} from './dados.ts';
+import {CONTRIBUICOES, DISCIPLINA, EVENTOS, ONIBUS} from './dados.ts';
 import {PROTOTIPO} from './prototipo.ts';
 import {contaDisponivel, listarEventos} from './conta.ts';
 import {MODO_DEMO} from './demo.ts';
@@ -81,7 +81,11 @@ const eventosDoProtótipo = contaDisponivel || MODO_DEMO ? eventosReais : evento
 /** Conteúdo, materiais e provas de uma disciplina: ainda sem serviço por trás, só com dado de exemplo. */
 export type DisciplinaCompleta = typeof DISCIPLINA;
 
+/** Atalhos que ainda não têm serviço por trás (ônibus em tempo real), no início da aba do Milton. */
+const atalhosDeExemplo = [{id: 'onibus', icone: 'badges/onibus', titulo: `${ONIBUS.linha} ${ONIBUS.falta}`, texto: ONIBUS.texto, tela: ''}];
+
 export const fonte = {
+  atalhosDoMilton: PROTOTIPO ? atalhosDeExemplo : [],
   perfil: PROTOTIPO ? perfilDeExemplo : perfilReal,
   disciplina: PROTOTIPO ? DISCIPLINA as DisciplinaCompleta : null,
   eventos: PROTOTIPO ? eventosDoProtótipo : eventosReais,

@@ -47,12 +47,6 @@ html[data-vt=voltar]::view-transition-new(tela) { animation-name:vt-vem-esq; ani
 @keyframes vt-vai-dir { to { transform:translateX(24%); opacity:0; } }
 
 /* o conteúdo da tela chega em cascata logo depois da tela (títulos, cartões, listas) */
-.app-tela .pagina > * { animation:conteudo-entra .26s var(--curva) both; }
-.app-tela .pagina > :nth-child(2) { animation-delay:.02s; }
-.app-tela .pagina > :nth-child(3) { animation-delay:.04s; }
-.app-tela .pagina > :nth-child(4) { animation-delay:.06s; }
-.app-tela .pagina > :nth-child(5) { animation-delay:.08s; }
-.app-tela .pagina > :nth-child(n+6) { animation-delay:.1s; }
 @keyframes conteudo-entra { from { opacity:0; transform:translateY(8px); } }
 
 /* ---------------------------------------------------------------- barra de abas
@@ -106,7 +100,6 @@ html[data-vt=voltar]::view-transition-new(tela) { animation-name:vt-vem-esq; ani
 
 /* ---------------------------------------------------------------- seletores (movimento.ts)
    Um fundo só desliza até a opção escolhida; o botão ativo fica transparente por cima dele. */
-.segmentado.com-pilula { position:relative; }
 .com-pilula { isolation:isolate; }
 .com-pilula > button { position:relative; z-index:1; }
 .com-pilula::before {

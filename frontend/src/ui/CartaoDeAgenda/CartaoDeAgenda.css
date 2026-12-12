@@ -12,6 +12,8 @@
 .k-agenda > img { width:var(--agenda-icone); height:var(--agenda-icone); }
 .k-agenda-corpo { display:grid; gap:var(--e-1); min-width:0; }
 .k-agenda-topo { display:flex; align-items:center; justify-content:space-between; gap:var(--e-2); color:color-mix(in srgb, var(--agenda-cor) 85%, var(--cor-texto-primario)); }
+/* o selo ("Aula", "Trajeto") na cor do cartão, um tom acima do fundo dele */
+.k-agenda-topo > .k-etiqueta { background:color-mix(in srgb, var(--agenda-tinta) var(--agenda-selo-forca), var(--cor-fundo-superficie)); color:color-mix(in srgb, var(--agenda-cor) 85%, var(--cor-texto-primario)); }
 .k-agenda-topo > time { font:var(--peso-negrito) var(--t-md)/var(--a-md) var(--fonte); font-variant-numeric:tabular-nums; }
 
 .k-agenda--agora { border-color:var(--agenda-cor); }

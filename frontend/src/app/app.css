@@ -1327,7 +1327,7 @@ p.aviso-privacidade--curto { display:flex; align-items:center; justify-content:c
 .ag-titulo strong { font:600 18px/24px var(--fonte-titulo); color:var(--cor-texto-primario); }
 .ag-titulo small { font:600 14px/20px var(--fonte); color:var(--cor-texto-secundario); }
 .ag-tira { display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; }
-.ag-pilula { display:grid; justify-items:center; gap:2px; padding:8px 0; border-radius:14px; border:0; background:var(--cor-fundo-sutil);
+.ag-pilula { display:grid; justify-items:center; gap:2px; padding:8px 0; border-radius:14px; border:0; background:color-mix(in srgb, var(--cor-texto-primario) 9%, var(--cor-fundo-sutil));
   color:var(--cor-texto-primario); font:600 13px/18px var(--fonte); cursor:pointer; }
 .ag-pilula b { font:600 16px/22px var(--fonte-titulo); }
 .ag-pilula--livre:not(.ag-pilula--ativa) { color:var(--cor-texto-secundario); background:transparent; box-shadow:inset 0 0 0 1px var(--cor-borda-suave); }

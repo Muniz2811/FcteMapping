@@ -3,15 +3,15 @@
 :root {
   /* ---------- estilos de texto (os únicos 8 do app) ----------
      Use como `font:var(--texto-corpo)`. Em React, o componente Texto/Titulo já escolhe. */
-  --texto-titulo-1:var(--peso-titulo) var(--t-titulo)/var(--a-titulo) var(--fonte-titulo);   /* título da tela */
-  --texto-titulo-2:var(--peso-titulo) var(--t-xl)/var(--a-xl) var(--fonte-titulo);           /* seção, folha */
+  --texto-titulo-1:var(--peso-forte) var(--t-3xl)/var(--a-3xl) var(--fonte-titulo);       /* título da tela (o .topo h1 de hoje) */
+  --texto-titulo-2:var(--peso-forte) var(--t-2xl)/var(--a-2xl) var(--fonte-titulo);       /* seção, folha (o título das folhas de hoje) */
   --texto-titulo-3:var(--peso-forte) var(--t-lg)/var(--a-md) var(--fonte);                   /* cartão, linha */
   --texto-corpo:var(--peso-normal) var(--t-lg)/var(--a-xl) var(--fonte);
   --texto-corpo-forte:var(--peso-forte) var(--t-lg)/var(--a-xl) var(--fonte);
   --texto-apoio:var(--peso-normal) var(--t-sm)/var(--a-sm) var(--fonte);
   --texto-legenda:var(--peso-normal) var(--t-xs)/var(--a-xs) var(--fonte);
   --texto-rotulo:var(--peso-negrito) var(--t-xs)/var(--a-xs) var(--fonte);                   /* + caixa alta */
-  --texto-botao:var(--peso-negrito) var(--t-md)/var(--a-md) var(--fonte);
+  --texto-botao:var(--peso-negrito) var(--t-lg)/var(--a-md) var(--fonte);
   --texto-campo:var(--peso-normal) var(--t-xl)/var(--a-xl) var(--fonte);                     /* 16: sem zoom no iOS */
 
   /* ---------- raio por papel ---------- */
@@ -30,7 +30,7 @@
   --botao-altura-sm:var(--toque-sm);
   --botao-altura-lg:var(--toque-lg);
   --botao-raio:var(--raio-pilula);
-  --botao-padding:0 var(--e-6);
+  --botao-padding:var(--e-3) var(--e-6);
   --botao-padding-sm:0 var(--e-4);
   --botao-fonte:var(--texto-botao);
   --botao-icone-fundo:var(--cor-fundo-sutil);
@@ -65,3 +65,13 @@
   --tela-largura:560px;
   --secao-gap:var(--e-3);
 }
+
+/* Os papéis que apontam para uma cor são declarados de novo onde a aba tinge a tela: uma variável que
+   aponta para outra é resolvida onde foi declarada, e no :root ela não vê a cor da aba. */
+[data-aba], :root[data-contraste] [data-aba] {
+  --sombra-foco:0 0 0 3px color-mix(in srgb, var(--cor-acao-fundo) 45%, transparent);
+  --botao-icone-fundo:var(--cor-fundo-sutil);
+  --cartao-fundo:var(--cor-fundo-superficie);
+  --cartao-borda:1px solid var(--cor-borda-suave);
+}
+

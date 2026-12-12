@@ -469,7 +469,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 .milton-cartao-balao small { font:400 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-secundario); }
 .milton-cartao-balao .milton-cartao-rotulo { font:700 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--aba-milton); }
 .milton-cartao-acoes { display:flex; align-items:center; gap:14px; margin-top:8px; }
-.milton-cartao-acoes .botao { min-height:38px; padding:8px 16px; font-size:var(--t-md); }
+.milton-cartao-acoes :is(.botao, .k-botao) { min-height:38px; padding:8px 16px; font-size:var(--t-md); }
 .milton-cartao-acoes .link-acao { color:var(--cor-texto-primario); text-decoration:underline; text-underline-offset:3px; }
 
 /* a dica do lugar: o retrato do Milton e a frase dele, sem balão */
@@ -520,7 +520,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 .milton-cartao-pontos { position:absolute; left:34px; bottom:2px; display:flex; gap:4px; }
 .milton-cartao-pontos i { width:6px; height:6px; border-radius:var(--r-xs); background:var(--cor-borda-suave); transition:width .3s var(--curva), background .3s; }
 .milton-cartao-pontos i.agora { width:14px; background:var(--aba-milton); }
-.milton-cartao-balao .botao { animation:recado-botao .6s cubic-bezier(.3,1.6,.5,1) .45s both; }
+.milton-cartao-balao :is(.botao, .k-botao) { animation:recado-botao .6s cubic-bezier(.3,1.6,.5,1) .45s both; }
 @keyframes recado-botao { from { opacity:0; transform:scale(.7); } }
 /* a folha anda junto quando o recado entra ou sai */
 .cp-sheet:not(.arrastando) { transition:height .45s cubic-bezier(.3,1.2,.5,1); }
@@ -770,9 +770,9 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 .cp-search:focus-within, .caixa-milton:focus-within { border-color:var(--cor-acao-fundo); }
 .cp-search-milton, .caixa-milton .milton { flex:none; width:32px !important; height:32px !important; }
 .cp-search input, .caixa-milton input { font:400 var(--t-lg)/var(--a-md) var(--fonte); }
-.cp-search .cp-search-mic, .caixa-milton .redondo { width:40px !important; height:40px !important; border:0; border-radius:50%;
+.cp-search .cp-search-mic, .caixa-milton :is(.redondo, .k-botao-icone) { width:40px !important; height:40px !important; border:0; border-radius:50%;
   background:color-mix(in srgb, var(--cor-acao-fundo) 14%, var(--cor-fundo-superficie)); color:var(--cor-acao-fundo); }
-.cp-search .cp-search-mic svg, .caixa-milton .redondo :is(svg, img) { width:20px; height:20px; }
+.cp-search .cp-search-mic svg, .caixa-milton :is(.redondo, .k-botao-icone) :is(svg, img) { width:20px; height:20px; }
 
 /* (11/12) Linha de cima equilibrada: o tempo e a ilha do dia na mesma altura (48 px), pílulas
    iguais, ícone menor e temperatura na fonte do texto. Antes o tempo tinha ícone de 34 px e
@@ -924,8 +924,8 @@ html:root :is(.cp-search-milton, .caixa-milton .milton) :is(img, svg) { width:10
 .cp-search, .caixa-milton { height:58px; min-height:58px; padding:7px 7px 7px 12px; gap:12px; border-radius:var(--r-xl); }
 .cp-search-milton, .caixa-milton .milton { width:38px !important; height:38px !important; }
 .cp-search input, .caixa-milton input { font:400 var(--t-xl)/var(--a-xl) var(--fonte); }
-.cp-search .cp-search-mic, .caixa-milton .redondo { width:44px !important; height:44px !important; }
-.cp-search .cp-search-mic svg, .caixa-milton .redondo :is(svg, img) { width:22px; height:22px; }
+.cp-search .cp-search-mic, .caixa-milton :is(.redondo, .k-botao-icone) { width:44px !important; height:44px !important; }
+.cp-search .cp-search-mic svg, .caixa-milton :is(.redondo, .k-botao-icone) :is(svg, img) { width:22px; height:22px; }
 .hoje-cartao { height:54px; min-height:54px; border-radius:var(--r-2xl); }
 .hoje-cartao .inicio-dia { padding:0 16px 0 10px; gap:8px; border-radius:var(--r-2xl); }
 .inicio-dia-ico, .inicio-dia-ico svg, .inicio-dia-ico img { width:30px; height:30px; }

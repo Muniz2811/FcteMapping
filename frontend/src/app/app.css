@@ -83,7 +83,7 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .link-acao:hover { text-decoration:underline; }
 
 .botoes-dupla { display:grid; grid-template-columns:1fr auto; gap:8px; }
-.botoes-dupla > .botao:first-child { width:100%; }
+.botoes-dupla > :is(.botao, .k-botao):first-child { width:100%; }
 .botoes-linha { display:flex; gap:8px; }
 
 .nota-sutil { margin:0; padding:10px 12px; border-radius:var(--r-lg); background:var(--cor-fundo-sutil); font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-primario); }
@@ -104,12 +104,12 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 
 /* ---------------------------------------------------------------- fluxos (entrevistas) */
 .fluxo-topo { display:flex; align-items:center; justify-content:space-between; }
-.fluxo-topo .redondo { background:var(--cor-fundo-superficie); }
+.fluxo-topo :is(.redondo, .k-botao-icone) { background:var(--cor-fundo-superficie); }
 .fluxo-titulo { margin-top:32px; font:600 var(--t-4xl)/var(--a-4xl) var(--fonte-titulo); }
 .fluxo-intro { display:grid; gap:8px; margin-top:8px; }
 .fluxo-corpo { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
 .fluxo-rodape { margin-top:auto; display:grid; gap:4px; padding-top:16px; }
-.fluxo-rodape .botao--texto { padding-top:10px; }
+.fluxo-rodape :is(.botao--texto, .k-botao--discreto) { padding-top:10px; }
 .lista-opcoes { display:grid; gap:8px; }
 .lista-opcoes:has(.opcao-icone, .k-opcao-figura) { gap:10px; }
 .lista-aulas { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
@@ -185,7 +185,7 @@ p.aviso-privacidade { display:block; }
 /* (11/12) RU: status numa linha, duas ações lado a lado, o resumo da IA e perguntas do cardápio */
 
 .ru-acoes { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.ru-acoes .botao { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:0; padding-inline:10px; white-space:nowrap; }
+.ru-acoes :is(.botao, .k-botao) { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:0; padding-inline:10px; white-space:nowrap; }
 
 .ru-perguntas { display:grid; gap:8px; }
 /* (11/12, Figma "Seu RU hoje · proposta"): nota no canto do prato, três quadrados, cartão da galera */
@@ -235,7 +235,7 @@ p.aviso-privacidade { display:block; }
 .prato-montar::after { content:' ›'; }
 .prato-montar:focus-visible { outline:none; box-shadow:var(--foco); border-radius:var(--r-xs); }
 .nota-card.ru-nota { background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); border-radius:var(--r-lg); padding:16px; gap:12px; }
-.ru-nota > .botao { display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; }
+.ru-nota > :is(.botao, .k-botao) { display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; }
 .ru-nota-topo { display:flex; align-items:center; gap:10px; }
 .ru-nota-faisca { flex:none; }
 .ru-nota-texto { display:grid; min-width:0; }
@@ -270,10 +270,10 @@ p.aviso-privacidade { display:block; }
 .sugestao-milton { display:grid; gap:10px; padding:12px; border-radius:var(--r-xl); background:var(--p-ipe-luz); }
 .sugestao-milton .dica { background:none; padding:0; }
 .sugestao-milton .dica p { color:var(--pal-marrom-750); font-size:var(--t-sm); }
-.sugestao-milton .botao--secundario { background:color-mix(in srgb, var(--pal-branco) 55%, transparent); color:var(--pal-marrom-750); }
+.sugestao-milton :is(.botao--secundario, .k-botao--secundario) { background:color-mix(in srgb, var(--pal-branco) 55%, transparent); color:var(--pal-marrom-750); }
 :root[data-theme=dark] .sugestao-milton { background:var(--pal-grafite-775); }
 :root[data-theme=dark] .sugestao-milton .dica p { color:var(--cor-texto-primario); }
-:root[data-theme=dark] .sugestao-milton .botao--secundario { background:none; color:var(--cor-texto-primario); }
+:root[data-theme=dark] .sugestao-milton :is(.botao--secundario, .k-botao--secundario) { background:none; color:var(--cor-texto-primario); }
 .perguntas-prontas { display:grid; gap:8px; }
 .sem-ia { display:grid; gap:10px; padding:13px; }
 .sem-ia .topo p { margin:0; }
@@ -579,7 +579,7 @@ p.aviso-privacidade { display:block; }
 .perfil-pet-vivo { width:84px; height:84px; flex:none; }
 .perfil-pet--vazio { padding:14px 16px; background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); cursor:pointer; font:inherit; }
 .avatar { flex:none; display:grid; place-items:center; width:52px; height:52px; border-radius:50%; background:var(--acao-perfil); color:var(--pal-papel-50); font:600 var(--t-2xl)/1 var(--fonte-titulo); }
-.redondo--limpo { background:none !important; border-color:transparent !important; }
+:is(.redondo--limpo, .k-botao-icone--limpo) { background:none !important; border-color:transparent !important; }
 .rotulo-secao { margin:8px 0 6px; font:700 var(--t-xs)/var(--a-xs) var(--fonte); letter-spacing:.06em; text-transform:uppercase; color:var(--cor-texto-secundario); }
 .grupo-lista { border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); overflow:hidden; }
 .item-perfil {
@@ -734,7 +734,7 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 }
 @keyframes folha-mapa-sobe { from { translate:0 100%; } }
 .folha-mapa .topo { align-items:center; }
-.folha-mapa .topo .redondo { margin-left:auto; }
+.folha-mapa .topo :is(.redondo, .k-botao-icone) { margin-left:auto; }
 .avaliar-valeu { display:grid; justify-items:center; gap:8px; padding:14px 0 8px; animation:valeu-pula .5s cubic-bezier(.3,1.6,.5,1); }
 @keyframes valeu-pula { from { scale:.85; opacity:0; } }
 .cartao-foto { display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:var(--r-lg); border:1px solid color-mix(in srgb, var(--aba-ru) 50%, var(--cor-borda-suave)); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); text-align:left; cursor:pointer; }
@@ -749,7 +749,7 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 .nota-linha { display:flex; align-items:center; gap:8px; }
 .nota-linha small { color:var(--cor-texto-secundario); }
 .ic-linha { flex:none; display:inline-block; vertical-align:middle; }
-.redondo .ic-linha { color:var(--cor-texto-primario); }
+:is(.redondo, .k-botao-icone) .ic-linha { color:var(--cor-texto-primario); }
 
 /* abas: o ícone da aba escolhida dá um pulinho (e o tracinho de cima entra deslizando) */
 .aba.ativa .icone { animation:aba-pula .42s cubic-bezier(.3,1.6,.5,1); }
@@ -772,7 +772,7 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 /* Eventos do SIGAA (app/eventos-sigaa.ts): selo com prazo e vagas, resumo e links. */
 .evento-linha .selo-sigaa { font-style:normal; font:600 var(--t-2xs)/var(--a-2xs) var(--fonte); color:var(--cor-acao-fundo); }
 .resumo-sigaa { margin:12px 0; white-space:pre-line; color:var(--cor-texto-secundario); }
-a.botao { text-decoration:none; justify-content:center; }
+a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
 
 /* Fluxograma do curso (telas/Fluxo.tsx, Grupo 04 #134) */
 .fluxo-filtros { overflow-x:auto; scrollbar-width:none; }
@@ -786,7 +786,7 @@ a.botao { text-decoration:none; justify-content:center; }
 .fluxo-cursada { opacity:.72; }
 .fluxo-bloqueada .linha-texto strong { color:var(--cor-texto-secundario); }
 .fluxo-detalhe { display:grid; gap:10px; }
-.fluxo-detalhe > .etiqueta { justify-self:start; }
+.fluxo-detalhe > :is(.etiqueta, .k-etiqueta) { justify-self:start; }
 .fluxo-detalhe .rotulo-secao { margin:8px 0 0; }
 .fluxo-incerta { border-left:3px dashed var(--cor-borda-suave); padding-left:8px; }
 /* Alertas do RUmo na semana (telas/Grade.tsx, #64) e aviso antes do arquivo (#132) */
@@ -815,7 +815,7 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
   animation:topo-entra .4s var(--mola) both;
 }
 .caixa-milton--topo input { height:40px; }
-.caixa-milton--topo .redondo { background:var(--cor-fundo-sutil); border:1px solid var(--cor-borda-suave); }
+.caixa-milton--topo :is(.redondo, .k-botao-icone) { background:var(--cor-fundo-sutil); border:1px solid var(--cor-borda-suave); }
 
 /* prato: 2D (desenho) ou 3D (gira com o dedo) */
 .prato-imagem--2d, .prato-imagem--3d { position:relative; }
@@ -1230,7 +1230,7 @@ p.aviso-privacidade--curto { display:flex; align-items:center; justify-content:c
    cima, logo abaixo da logo, quando o app fica pronto. */
 .esc-comecar { position:fixed; z-index:101; left:0; right:0; top:calc(50% - 3vh + 118px); display:flex; justify-content:center; padding:0 32px;
   animation:esc-comecar-entra .5s var(--mola) both; }
-.esc-comecar .botao { max-width:260px; }
+.esc-comecar :is(.botao, .k-botao) { max-width:260px; }
 @keyframes esc-comecar-entra { from { opacity:0; translate:0 14px; } }
 @media (prefers-reduced-motion: reduce) { .esc-comecar { animation:none; } }
 

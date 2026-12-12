@@ -17,7 +17,7 @@
 }
 :where(button, a[href], [role=button], [role=menuitem], [role=option], summary, .chip, .k-chip):not(:disabled):active { scale:.96; transition-duration:.08s; }
 /* cartões grandes afundam menos (96% num cartão largo parece um tranco) */
-:where(.ru-cartao, .convite-grade, .proxima-aula, .busca-embaixo, .cp-list > li > button, .linha, .cartao-foto, .botao--bloco, .u-btn--bloco):not(:disabled):active { scale:.985; }
+:where(.ru-cartao, .convite-grade, .proxima-aula, .busca-embaixo, .cp-list > li > button, .linha, .cartao-foto, :is(.botao--bloco, .k-botao--bloco), .u-btn--bloco):not(:disabled):active { scale:.985; }
 
 /* ---------------------------------------------------------------- telas (View Transitions)
    navegacao.ts põe o tipo em html[data-vt]. O mapa (raiz) não anima; a tela tem nome próprio. */
@@ -129,12 +129,12 @@ html[data-vt=voltar]::view-transition-new(tela) { animation-name:vt-vem-esq; ani
 :where(.opcao--ativa, .k-opcao--ativa, .k-chip--ativo, .k-rostos button.ativo, .chip--ativo, .grade-tiles [aria-checked="true"], .lista-opcoes [aria-checked="true"],
   .grupo-lista [aria-checked="true"], button[aria-pressed="true"]:not(.aba)) { animation:escolhe-pop .38s var(--mola); }
 .k-rostos button.ativo .k-rosto { animation:rosto-pula .5s var(--mola); }
-.k-estrelas--editar button:has(~ [aria-checked=true]) .k-estrela, .k-estrelas--editar [aria-checked=true] .k-estrela { animation:estrela-acende .36s var(--mola) both; }
-.k-estrelas--editar button:nth-child(2) .k-estrela { animation-delay:.03s; }
-.k-estrelas--editar button:nth-child(3) .k-estrela { animation-delay:.06s; }
-.k-estrelas--editar button:nth-child(4) .k-estrela { animation-delay:.09s; }
-.k-estrelas--editar button:nth-child(5) .k-estrela { animation-delay:.12s; }
-.k-estrelas--editar .k-estrela { transition:opacity .2s, filter .2s; }
+.k-estrelas--editar .icone:not(.apagada) { animation:estrela-acende .36s var(--mola) both; }
+.k-estrelas--editar button:nth-child(2) .icone:not(.apagada) { animation-delay:.03s; }
+.k-estrelas--editar button:nth-child(3) .icone:not(.apagada) { animation-delay:.06s; }
+.k-estrelas--editar button:nth-child(4) .icone:not(.apagada) { animation-delay:.09s; }
+.k-estrelas--editar button:nth-child(5) .icone:not(.apagada) { animation-delay:.12s; }
+.k-estrelas--editar .icone { transition:opacity .2s, filter .2s; }
 @keyframes escolhe-pop { 40% { scale:1.035; } }
 @keyframes rosto-pula { 0% { transform:translateY(0) scale(1); } 45% { transform:translateY(-6px) scale(1.12); } }
 @keyframes estrela-acende { 0% { transform:scale(.6) rotate(-20deg); } 60% { transform:scale(1.2) rotate(6deg); } }

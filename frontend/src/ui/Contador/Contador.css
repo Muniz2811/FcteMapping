@@ -1,4 +1,7 @@
 .k-contador { display:flex; align-items:center; justify-content:space-between; padding:var(--e-2); border-radius:var(--raio-cartao-grande); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
+.k-contador button { width:42px; height:42px; border-radius:50%; border:0; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:var(--peso-negrito) var(--t-3xl)/1 var(--fonte); cursor:pointer; }
+.k-contador button:disabled { opacity:.4; cursor:default; }
+.k-contador button:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
 .k-contador > span { display:grid; text-align:center; }
 .k-contador small { font:var(--texto-legenda); color:var(--cor-texto-secundario); }
-.k-contador strong { font:var(--texto-titulo-2); font-size:var(--t-2xl); line-height:var(--a-2xl); }
+.k-contador strong { font:var(--peso-forte) var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); }

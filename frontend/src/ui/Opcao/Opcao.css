@@ -8,5 +8,5 @@
 .k-opcao:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
 .k-opcao-figura { flex:none; display:grid; }
 .k-opcao-texto { flex:1; min-width:0; display:grid; gap:2px; }
-.k-opcao-texto strong { font:var(--texto-titulo-2); }
+.k-opcao-texto strong { font:var(--peso-forte) var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
 .k-opcao-texto small { font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }

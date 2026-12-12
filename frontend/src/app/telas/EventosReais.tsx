@@ -7,7 +7,7 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {Botao, BotaoRedondo, CaixaMilton, Chip, Folha, Milton} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
 import {INTERESSES} from '../dados.ts';
-import {irPara, voltar} from '../navegacao.ts';
+import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
 import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
 import {CHAVE_ULTIMO_EVENTO, comConta, contaDisponivel, denunciarEvento, entrarEFazer, listarEventos, publicarEvento, situacaoDoEvento, useConta, type EventoPublico, type NovoEvento} from '../conta.ts';
@@ -231,7 +231,7 @@ export function DetalheReal({id}: {id: string}) {
         </dl>)}
         <div className="botoes-dupla">
           <Botao onClick={() => { setVou(indo ? vou.filter((x) => x !== e.id) : [...vou, e.id]); lembrarIda(e, !indo); }} aria-pressed={indo}>{indo ? 'Vou ✓' : 'Quero ir'}</Botao>
-          <Botao tipo="secundario" onClick={() => { irPara(''); setTimeout(() => { const b = document.getElementById('busca') as HTMLInputElement | null; if (b) { b.value = e.local.split(/[·,]/)[0].trim(); b.dispatchEvent(new Event('input', {bubbles: true})); } }, 120); }}>Ver no mapa</Botao>
+          <Botao tipo="secundario" onClick={() => abrirNoMapa(`#rota=|q:${encodeURIComponent(e.local)}`)}>Ver no mapa</Botao>
         </div>
         {e.sigaa
           ? <p className="t-legenda rodape-evento"><span>Fonte: SIGAA UnB<span className="sep"> </span>Extensão (inscrições abertas no campus Gama)</span></p>

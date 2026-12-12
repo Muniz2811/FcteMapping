@@ -1006,6 +1006,9 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       const [lng, lat] = s.slice(2).split(',').map(Number);
       return Number.isFinite(lng) && Number.isFinite(lat) ? {tipo: 'ponto', lngLat: [lng, lat], nome: 'Ponto compartilhado'} : null;
     }
+    // (11/12) "q:UED, Lab. de Hardware": local escrito por extenso (eventos). Acha o prédio pela
+    // primeira parte e, dentro dele, a sala pelo resto; sem sala, vai pro prédio.
+    if (s.startsWith('q:')) return lugarPorNome(s.slice(2));
     if (s.startsWith('b:')) {
       const f = campus?.features.find((k) => k.properties.id === s.slice(2));
       return f ? {tipo: 'predio', feicao: f, nome: String(plantas.get(String(f.properties.predio))?.nome || f.properties.nome)} : null;
@@ -1017,6 +1020,25 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     }
     const it = indice.find((x) => x.alvo.tipo === 'predio' && x.predio === predio);
     return it ? it.alvo : null;
+  }
+
+  function lugarPorNome(texto: string): Ponta | null {
+    const limpo = (t: string) => semAcento(t).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const [cab, ...resto] = texto.split(/[,·–]/).map(limpo).filter(Boolean);
+    if (!cab) return null;
+    const predios = indice.filter((x) => x.alvo.tipo === 'predio');
+    const predio = predios.find((x) => x.predio === cab.replace(/ /g, '-') || limpo(x.rotulo) === cab)
+      || predios.find((x) => limpo(x.rotulo).split(' ')[0] === cab || limpo(x.rotulo).startsWith(cab) || limpo(x.rotulo).includes(cab));
+    const sala = resto.join(' ');
+    if (predio && sala) {
+      const salas = indice.filter((x) => x.sala && x.predio === predio.predio);
+      const achou = salas.find((x) => limpo(x.rotulo) === sala) || salas.find((x) => limpo(x.rotulo).includes(sala) || sala.includes(limpo(x.rotulo)));
+      if (achou) return achou.alvo;
+    }
+    if (predio) return predio.alvo;
+    // sem prédio na frente ("Praça dos Containers"): qualquer lugar com esse nome
+    const qualquer = indice.find((x) => limpo(x.rotulo).includes(cab));
+    return qualquer ? qualquer.alvo : null;
   }
 
   function abrirRota(destino: Ponta | null, origem: Ponta | null = null) {

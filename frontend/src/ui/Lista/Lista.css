@@ -1,5 +1,8 @@
 .k-lista { list-style:none; margin:0; padding:0; display:grid; min-width:0; }
 .k-lista--simples { gap:var(--e-2); }
 .k-lista--agrupada { border:var(--cartao-borda); border-radius:var(--cartao-raio); background:var(--cartao-fundo); overflow:hidden; }
-.k-lista--agrupada > li + li { border-top:var(--borda-fina) solid var(--cor-borda-suave); }
-.k-lista--agrupada > li > :is(.k-linha, .k-cartao) { border:0; border-radius:0; background:none; }
+.k-lista--agrupada > * + * { border-top:var(--borda-fina) solid var(--cor-borda-suave); }
+.k-lista--agrupada > :is(.k-linha, .k-cartao), .k-lista--agrupada > li > :is(.k-linha, .k-cartao) { border:0; border-radius:0; background:none; }
+.k-lista > li:empty { display:none; }
+.k-lista--agrupada > li:empty:first-child + li { border-top:0; }
+.k-lista--agrupada > :is(.k-linha, .k-cartao) + :is(.k-linha, .k-cartao) { border-top:var(--borda-fina) solid var(--cor-borda-suave); }

@@ -5,7 +5,7 @@ import {useState, type ReactNode} from 'react';
 import {
   Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoIcone, Busca, CabecalhoDeCartao,
   CaixaMilton, Campo, CampoRotulado, CamposLadoALado, Cartao, CartaoDeLugar, CartaoDeNota, Chip, Chips, Citacao, Colunas, Contador, DataHora, Esqueleto, Estado,
-  Estrelas, Etiqueta, Expansivel, FaixaDeFotos, Folha, Formulario, Icone, Imagem, Indicador, Interruptor, Linha, Lista, Marcador, Metrica, Metricas,
+  Estrelas, Etiqueta, Expansivel, Faixa, FaixaDeFotos, Folha, Formulario, Icone, Imagem, Indicador, Interruptor, Linha, Lista, Marcador, Metrica, Metricas,
   Milton, Movimento, Opcao, Passos, Pontos, Rosto, Secao, Segmentado, Seletor, Separador, Tela, TelaDeConclusao, TelaDeDetalhe, TelaDeLista,
   TelaDePassos, Texto, Titulo, Topo,
   type Nota3,
@@ -57,6 +57,7 @@ export function Vitrine() {
   const [lig, setLig] = useState(true);
   const [caixa, setCaixa] = useState(true);
   const [radio, setRadio] = useState('a');
+  const [hora, setHora] = useState(13.5);
   const [texto, setTexto] = useState('');
   const [area, setArea] = useState('');
   const [sel, setSel] = useState('manha');
@@ -125,7 +126,7 @@ export function Vitrine() {
         <Separador tipo="linha" />
       </Peca>
       <Peca nome="Avatar · Milton" nivel="átomo" origem={"o Milton e as iniciais do Perfil"}>
-        <Fila><Avatar iniciais="MS" /><Avatar iniciais="AB" tamanho={44} /><Avatar icone="acoes/camera" /><Avatar pet tamanho={44} /><Milton tamanho={56} /></Fila>
+        <Fila><Avatar iniciais="MS" /><Avatar iniciais="AB" tamanho={44} /><Avatar icone="acoes/camera" /><Avatar pet tamanho={44} /><Avatar tom="acao" iniciais="M" tamanho={48} /><Milton tamanho={56} /></Fila>
       </Peca>
       <Peca nome="Imagem" nivel="átomo" origem={"fotos de prato, sala e cartaz"}>
         <div className="vt-grade2"><Imagem src="/assets/icons/icon-512.png" alt="Logo" proporcao="1/1" /><Imagem proporcao="1/1" /></div>
@@ -144,7 +145,7 @@ export function Vitrine() {
         <AreaDeTexto valor={area} aoMudar={setArea} placeholder="Conte mais…" aria-label="Comentário" />
       </Peca>
       <Peca nome="BarraDeProgresso · Colunas" nivel="átomo" origem={"as barras de faltas e de movimento"}>
-        {(['acao', 'sucesso', 'alerta', 'perigo'] as const).map((t, i) => <BarraDeProgresso key={t} tom={t} valor={(i + 1) / 5} rotulo={t} espessura={i % 2 ? 'grossa' : 'fina'} />)}
+        {(['acao', 'sucesso', 'alerta', 'perigo', 'herdado'] as const).map((t, i) => <BarraDeProgresso key={t} tom={t} valor={(i + 1) / 6} rotulo={t} espessura={i % 2 ? 'grossa' : 'fina'} />)}
         <Colunas valores={[.2, .4, .7, 1, .8, .5, .3, .2]} destaque={3} rotulo="Movimento por hora" />
       </Peca>
       <Peca nome="Pontos · Indicador" nivel="átomo" origem={"o Progresso (pontinhos) e a bolinha \"aberto agora\""}>
@@ -189,6 +190,14 @@ export function Vitrine() {
         <Linha milton titulo="Falar com o Milton" texto="Guia do campus com IA" direita={<Etiqueta tom="ia" tamanho="p">IA</Etiqueta>} />
         <Linha inicio={<Avatar iniciais="MS" />} titulo="Maria Souza" texto="Eng. de Software" />
         <Linha rotulo titulo="Manter conectado" texto="Até fechar o navegador." direita={<Interruptor ligado={lig} aoMudar={setLig} />} />
+        <Linha icone="sistema/tema" titulo="Tema" valor="Claro" seta onClick={() => {}} />
+        <Lista escolha rotulo="Tema de exemplo">
+          <Linha titulo="Automático" texto="Igual ao celular" marcado={radio === 'a'} onClick={() => setRadio('a')} />
+          <Linha titulo="Claro" texto="Papel creme" marcado={radio === 'b'} onClick={() => setRadio('b')} />
+        </Lista>
+      </Peca>
+      <Peca nome="Faixa" nivel="átomo" origem={"a hora simulada dos ajustes do mapa e do painel do tempo"}>
+        <Faixa rotulo="Hora" valor={hora} min={0} max={23.75} passo={0.25} aoMudar={setHora} formatar={(h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`} />
       </Peca>
       <Peca nome="Opcao" nivel="molécula" origem={"a Opcao da Grade"}>
         <Opcao figura="grade/documento" titulo="PDF do SIGAA" texto="Histórico ou comprovante." ativo={opcao === 'doc'} onClick={() => setOpcao('doc')} />

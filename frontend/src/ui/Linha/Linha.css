@@ -9,3 +9,5 @@
 .k-linha-texto strong { font:var(--peso-forte) var(--t-md)/var(--a-md) var(--fonte); }
 .k-linha-texto small { font:var(--texto-legenda); color:var(--cor-texto-secundario); }
 .k-linha-seta { flex:none; color:var(--cor-texto-suave); }
+.k-linha-valor { flex:none; font:var(--texto-apoio); color:var(--cor-texto-secundario); }
+button.k-linha:disabled { cursor:default; opacity:var(--opacidade-desligado); }

@@ -20,3 +20,5 @@
 .k-colunas--tocavel > [aria-pressed=true] > i { background:var(--aba-mapa); opacity:1; }
 .k-colunas--tocavel > [aria-pressed=true] > i.agora { background:var(--colunas-agora, var(--cor-acao-fundo)); }
 .k-colunas--tocavel > button:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
+.k-barra--herdado { background:color-mix(in srgb, currentColor var(--barra-trilho-herdado), transparent); }
+.k-barra--herdado > i { background:currentColor; }

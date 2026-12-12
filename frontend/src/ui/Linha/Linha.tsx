@@ -1,8 +1,8 @@
 /* Linha de lista: algo à esquerda (ícone, avatar, imagem) + título + texto de apoio + algo à direita
-   (etiqueta, valor, interruptor, seta). Vira link com href, botão com onClick, ou <label> com `rotulo`
-   (para o toque no texto ligar o Interruptor/Marcador da direita). Sozinha tem fundo de cartão;
-   dentro de uma Lista a lista desenha a moldura. */
-import type {ReactNode} from 'react';
+   (valor, etiqueta, interruptor, seta). Vira link com href, botão com onClick, ou <label> com `rotulo`
+   (para o toque no texto ligar o Interruptor/Marcador da direita). Com `marcado` é uma opção de rádio
+   (dentro de <Lista escolha>). Sozinha tem fundo de cartão; dentro de uma Lista a lista desenha a moldura. */
+import type {MouseEvent, ReactNode} from 'react';
 import {Icone} from '../Icone/Icone.tsx';
 import {Milton} from '../Milton/Milton.tsx';
 import './Linha.css';
@@ -16,30 +16,43 @@ export interface LinhaProps {
   milton?: boolean;
   /** Qualquer outra coisa à esquerda (Avatar, Imagem). */
   inicio?: ReactNode;
+  /** Valor atual, em texto de apoio, antes da seta ("Claro", "Sair"). */
+  valor?: ReactNode;
   direita?: ReactNode;
   /** Seta ">" à direita (vai para outra tela). */
   seta?: boolean;
-  onClick?: () => void;
+  onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   href?: string;
+  /** Com href: abre em outra aba. */
+  novaAba?: boolean;
   /** Renderiza <label>: o toque na linha aciona o controle da direita. */
   rotulo?: boolean;
+  /** Opção de uma escolha única (role=radio): o rádio aparece à direita. */
+  marcado?: boolean;
+  desligado?: boolean;
   className?: string;
 }
 
-export function Linha({titulo, texto, icone, milton, inicio, direita, seta, onClick, href, rotulo, className = ''}: LinhaProps) {
+export function Linha({titulo, texto, icone, milton, inicio, valor, direita, seta, onClick, href, novaAba, rotulo, marcado, desligado, className = ''}: LinhaProps) {
   const cls = `k-linha ${className}`.trim();
+  const radio = marcado !== undefined;
   const miolo = (
     <>
       {icone && <Icone nome={icone} tamanho={32} />}
       {milton && <Milton tamanho={32} seguir={false} ia />}
       {inicio}
       <span className="k-linha-texto"><strong>{titulo}</strong>{texto && <small>{texto}</small>}</span>
+      {valor !== undefined && <span className="k-linha-valor">{valor}</span>}
       {direita}
+      {radio && <span className={`k-marcador k-marcador--radio ${marcado ? 'k-marcador--marcado' : ''}`.trim()} aria-hidden="true" />}
       {seta && <Icone nome="acoes/avancar" tamanho="m" className="k-linha-seta" />}
     </>
   );
-  if (href) return <a className={cls} href={href}>{miolo}</a>;
-  if (onClick) return <button type="button" className={cls} onClick={onClick}>{miolo}</button>;
+  if (href) return <a className={cls} href={href} {...(novaAba ? {target: '_blank', rel: 'noopener'} : {})}>{miolo}</a>;
+  if (onClick || radio) {
+    return <button type="button" className={cls} onClick={onClick} disabled={desligado}
+      role={radio ? 'radio' : undefined} aria-checked={radio ? marcado : undefined}>{miolo}</button>;
+  }
   if (rotulo) return <label className={cls}>{miolo}</label>;
   return <div className={cls}>{miolo}</div>;
 }

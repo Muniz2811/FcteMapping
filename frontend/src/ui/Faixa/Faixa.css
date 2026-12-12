@@ -1,0 +1,5 @@
+.k-faixa { display:grid; gap:var(--e-1-5); }
+.k-faixa > label { font:var(--texto-apoio); color:var(--cor-texto-secundario); }
+.k-faixa > label strong { font-weight:var(--peso-forte); color:var(--cor-texto-primario); }
+.k-faixa-controle { width:100%; height:var(--toque); margin:0; accent-color:var(--cor-acao-fundo); cursor:pointer; }
+.k-faixa-controle:focus-visible { outline:none; box-shadow:var(--sombra-foco); border-radius:var(--raio-pilula); }

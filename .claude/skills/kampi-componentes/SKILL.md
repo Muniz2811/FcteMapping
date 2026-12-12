@@ -36,6 +36,8 @@ A lista completa, com as variantes vivas, está na vitrine: `/?prototipo=1&tela=
    padrão igual ao visual de hoje. Nunca uma classe nova na tela, nunca `className` para mudar o visual
    (`className` só posiciona: margem, grade, ordem).
 3. Só crie peça nova quando o **papel** for novo. Nome em português, substantivo (`CartaoDeLugar`, não `PlaceCard`).
+4. **Viu repetição, promova.** Ao mexer numa tela, o pedaço que aparece duas vezes (nela ou em outra tela) vira
+   peça do kit ou prop de uma peça que existe, na mesma passada. Componente local da tela que duplica o kit sai.
 
 A trava reprova as fugas comuns: `botao-cru`, `elemento-cru` (`<input>`, `<h1-3>`), `texto-solto`
 (`<p className>`), `classe-do-kit` (`.ag-cartao` em CSS de tela), `svg-inline`, `html-de-componente`

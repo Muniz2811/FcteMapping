@@ -22,6 +22,7 @@ export {Indicador, type TomIndicador} from './Indicador/Indicador.tsx';
 export {Estrelas, textoNota, type EstrelasProps} from './Estrelas/Estrelas.tsx';
 export {Rosto, Rostos, notaParaRosto, type Nota3} from './Rosto/Rosto.tsx';
 export {Contador, type ContadorProps} from './Contador/Contador.tsx';
+export {Faixa, type FaixaProps} from './Faixa/Faixa.tsx';
 export {Chip, Chips, classesDoChip, type ChipProps, type TamanhoChip} from './Chip/Chip.tsx';
 export {Opcao, type OpcaoProps} from './Opcao/Opcao.tsx';
 export {Linha, type LinhaProps} from './Linha/Linha.tsx';

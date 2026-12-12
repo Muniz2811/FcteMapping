@@ -1,20 +1,28 @@
 /* Lista de Linhas (ou de Cartões). agrupada: tudo num cartão só, com divisor entre os itens (o
-   .grupo-lista do Perfil); simples: itens soltos com espaço entre eles (.lista-simples). */
+   .grupo-lista do Perfil); simples: itens soltos com espaço entre eles (.lista-simples).
+   escolha: uma escolha única (tema, perfil de exemplo, curso): vira radiogroup, agrupada, e cada
+   item é uma <Linha marcado>. */
 import {Children, type ReactNode} from 'react';
 import './Lista.css';
 
 export interface ListaProps {
   variante?: 'agrupada' | 'simples';
+  /** Escolha única: role=radiogroup (os filhos são <Linha marcado={…}>). */
+  escolha?: boolean;
   /** Nome da lista para o leitor de tela. */
   rotulo?: string;
   className?: string;
   children: ReactNode;
 }
 
-export function Lista({variante = 'simples', rotulo, className = '', children}: ListaProps) {
+export function Lista({variante = 'simples', escolha, rotulo, className = '', children}: ListaProps) {
+  const itens = Children.toArray(children);
+  if (escolha) {
+    return <div role="radiogroup" aria-label={rotulo} className={`k-lista k-lista--agrupada ${className}`.trim()}>{itens}</div>;
+  }
   return (
     <ul className={`k-lista k-lista--${variante} ${className}`.trim()} aria-label={rotulo}>
-      {Children.toArray(children).map((filho, i) => <li key={i}>{filho}</li>)}
+      {itens.map((filho, i) => <li key={i}>{filho}</li>)}
     </ul>
   );
 }

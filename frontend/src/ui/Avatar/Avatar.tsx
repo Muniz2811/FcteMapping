@@ -12,16 +12,18 @@ export interface AvatarProps {
   pet?: boolean;
   tamanho?: number;
   rotulo?: string;
+  /** sutil: fundo suave (lista, chat); acao: na cor da aba, letra grande (o topo do Perfil). */
+  tom?: 'sutil' | 'acao';
   className?: string;
 }
 
-export function Avatar({foto, iniciais, icone, pet = false, tamanho = 32, rotulo = '', className = ''}: AvatarProps) {
+export function Avatar({foto, iniciais, icone, pet = false, tamanho = 32, rotulo = '', tom = 'sutil', className = ''}: AvatarProps) {
   const estilo = {width: tamanho, height: tamanho};
   const aria = rotulo ? {role: 'img', 'aria-label': rotulo} : {'aria-hidden': true as const};
   if (pet) return <span className={`k-avatar k-avatar--pet ${className}`} style={estilo} {...aria}><Milton tamanho={tamanho} seguir={false} ia /></span>;
   if (foto) return <img className={`k-avatar ${className}`} style={estilo} src={foto} alt={rotulo} />;
   return (
-    <span className={`k-avatar k-avatar--fundo ${className}`} style={estilo} {...aria}>
+    <span className={`k-avatar k-avatar--fundo k-avatar--${tom} ${className}`} style={estilo} {...aria}>
       {icone ? <Icone nome={icone} tamanho={Math.round(tamanho * .6)} /> : (iniciais || '?').slice(0, 2).toUpperCase()}
     </span>
   );

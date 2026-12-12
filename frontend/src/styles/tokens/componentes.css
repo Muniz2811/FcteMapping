@@ -12,6 +12,7 @@
   --texto-legenda:var(--peso-normal) var(--t-xs)/var(--a-xs) var(--fonte);
   --texto-etiqueta:var(--peso-forte) var(--t-sm)/var(--a-sm) var(--fonte);                    /* 13/600: lê-se ao lado do corpo */
   --texto-etiqueta-p:var(--peso-forte) var(--t-xs)/var(--a-xs) var(--fonte);
+  --texto-avatar-acao:var(--peso-forte) var(--t-2xl)/var(--a-2xl) var(--fonte-titulo);   /* inicial no avatar do topo do Perfil */
   --texto-rotulo:var(--peso-negrito) var(--t-xs)/var(--a-xs) var(--fonte);                   /* + caixa alta */
   --texto-botao:var(--peso-negrito) var(--t-lg)/var(--a-md) var(--fonte);
   --texto-campo:var(--peso-normal) var(--t-xl)/var(--a-xl) var(--fonte);                     /* 16: sem zoom no iOS */
@@ -41,7 +42,7 @@
   --chip-raio:var(--raio-pilula);
   --chip-padding:0 var(--e-3);
   /* ---------- peças pequenas do kit (medida própria de cada uma) ---------- */
-  --barra-fina:6px; --barra-grossa:10px; --colunas-altura:32px; --colunas-vao:3px; --colunas-vao-junta:1px;
+  --barra-fina:6px; --barra-grossa:10px; --barra-trilho-herdado:18%; --colunas-altura:32px; --colunas-vao:3px; --colunas-vao-junta:1px;
   --estrela:22px;   /* estrelas da média (preenchimento parcial) */
   --campo-limpar:28px;
   --citacao-tamanho:17px;

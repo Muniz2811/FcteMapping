@@ -1,7 +1,8 @@
 /* Barra de progresso (faltas, conclusão, lotação) e Colunas (movimento por hora). */
 import './BarraDeProgresso.css';
 
-export type TomBarra = 'acao' | 'sucesso' | 'alerta' | 'perigo' | 'neutro';
+/** herdado: a cor do texto em volta (cartão com cor própria, como o do pet). */
+export type TomBarra = 'acao' | 'sucesso' | 'alerta' | 'perigo' | 'neutro' | 'herdado';
 
 export interface BarraDeProgressoProps {valor: number; max?: number; tom?: TomBarra; espessura?: 'fina' | 'grossa'; rotulo: string}
 

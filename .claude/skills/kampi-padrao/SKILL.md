@@ -25,6 +25,14 @@ Antes de escrever qualquer coisa nova, procure se já existe:
 Achou parecido mas não igual? **Estenda** (prop nova, variante, parâmetro). Só crie algo novo quando não
 houver o que estender, e crie no lugar compartilhado, não dentro da tela.
 
+**Sempre SOLID, em toda mudança:**
+- **Repetiu, vira componente.** O mesmo pedaço (marcação, CSS ou lógica) em dois lugares, na mesma tela ou em
+  telas diferentes, sobe para o kit (`src/ui/`) ou para `shared/`. Não espere a terceira cópia.
+- **Reuse o que já existe hoje.** Componente local dentro de tela que faz o papel de uma peça do kit é trocado
+  pela peça.
+- **Aprimore em vez de duplicar.** A peça existente não atende o caso novo? Melhore ela (prop, variante,
+  parâmetro com padrão igual ao de hoje), confira na vitrine, e use. Peça nova paralela só com papel novo.
+
 ## 2. SOLID, do jeito que vale aqui
 
 - **S — uma responsabilidade por arquivo.** Tela compõe; componente desenha; serviço busca/guarda;

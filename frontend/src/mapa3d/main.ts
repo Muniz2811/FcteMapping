@@ -6,7 +6,7 @@ import {criarMapa, type Geometria} from './cena.ts';
 import ConstruirWorker from './construir.worker.ts?worker';
 import {contem} from './plantas.ts';
 import {carregarRelevo} from './relevo.ts';
-import {instalarNavegacao} from './navegar.ts';
+import {instalarNavegacao} from './navegar/index.ts';
 import {instalarMaquete} from './maquete.ts';
 import type {Mapa3D} from './cena.ts';
 import {terminarEntrada} from '../campus/entrada.ts';

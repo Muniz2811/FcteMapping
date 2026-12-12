@@ -1,12 +1,13 @@
 /* Lista de Linhas (ou de Cartões). agrupada: tudo num cartão só, com divisor entre os itens (o
-   .grupo-lista do Perfil); simples: itens soltos com espaço entre eles (.lista-simples).
+   .grupo-lista do Perfil); simples: itens soltos com espaço entre eles (.lista-simples); embutida:
+   dentro de um Cartao, só os divisores (o cartão já é a moldura).
    escolha: uma escolha única (tema, perfil de exemplo, curso): vira radiogroup, agrupada, e cada
    item é uma <Linha marcado>. */
 import {Children, type ReactNode} from 'react';
 import './Lista.css';
 
 export interface ListaProps {
-  variante?: 'agrupada' | 'simples';
+  variante?: 'agrupada' | 'simples' | 'embutida';
   /** Escolha única: role=radiogroup (os filhos são <Linha marcado={…}>). */
   escolha?: boolean;
   /** Nome da lista para o leitor de tela. */

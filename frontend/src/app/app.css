@@ -796,7 +796,7 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
 .aba-pet--ativo, .aba.ativa .aba-pet { filter:var(--borda-aba); opacity:1; }
 .aba-pet .milton { pointer-events:none; }
 
-/* cartão do pet no Perfil no tema escuro: fundo do tema com um toque da cor do pet, texto claro */
+/* cartão do pet no Perfil: fundo no tom da aba, texto claro no escuro */
 /* (08/12) Cartão do pet: um palco no cerrado, igual nos dois temas. O pet sai pela borda de cima do
    cartão (como um boneco em cima da prateleira), fica sob um facho de luz na cor da carta dele, pisa
    num chão com sombra e tem partículas de luz em volta. Nome em destaque, espécie num selo e a frase
@@ -804,7 +804,8 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
    de noite, céu escuro e vaga-lumes. Só as cores mudam de um tema para o outro. */
 .perfil-pet {
   --luz-pet:color-mix(in srgb, var(--cor-fundo-pagina, var(--pal-papel-175)) 85%, var(--pal-branco));
-  --ceu-topo:var(--pal-nevoa-50); --ceu-meio:var(--pal-papel-100); --ceu-chao:color-mix(in srgb, var(--cor-fundo-pagina, var(--pal-papel-175)) 70%, var(--pal-papel-50));
+  --fundo2:var(--tema);   /* o tom da aba (lilás no Perfil), não a carta do pet: o pet já tem a cor dele */
+  --ceu-topo:color-mix(in srgb, var(--tema) 14%, var(--cor-fundo-superficie)); --ceu-meio:var(--cor-fundo-superficie); --ceu-chao:color-mix(in srgb, var(--cor-fundo-pagina, var(--pal-papel-175)) 70%, var(--pal-papel-50));
   --brilho-horizonte:color-mix(in srgb, var(--fundo2, var(--pal-pessego-325)) 45%, transparent);
   --facho:color-mix(in srgb, var(--pal-papel-125) 70%, transparent); --particula:color-mix(in srgb, var(--fundo2, var(--pal-pessego-325)) 80%, var(--pal-branco));
   --nome:var(--cor-texto-primario, var(--pal-terracota-800)); --texto-suave:color-mix(in srgb, var(--cor-texto-primario, var(--pal-terracota-800)) 72%, transparent);
@@ -815,6 +816,7 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
   box-shadow:0 12px 26px color-mix(in srgb, var(--fundo2, var(--pal-pessego-325)) 28%, transparent), inset 0 1px 0 color-mix(in srgb, var(--pal-branco) 60%, transparent);
 }
 :root[data-theme=dark] .perfil-pet {
+  --luz-pet:var(--tema);
   --ceu-topo:var(--pal-grafite-950); --ceu-meio:var(--pal-grafite-900); --ceu-chao:color-mix(in srgb, var(--fundo2, var(--pal-ipe-350)) 22%, var(--pal-grafite-900));
   --brilho-horizonte:color-mix(in srgb, var(--fundo2, var(--pal-ipe-350)) 38%, transparent);
   --facho:color-mix(in srgb, var(--luz-pet) 52%, transparent); --particula:var(--luz-pet);

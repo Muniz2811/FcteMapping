@@ -5,6 +5,7 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Botao, Expansivel} from '../ui/index.ts';
 import {acharProva, afirmacaoDaFonte, dataCurta, documentosQueConcordam, juntarFontes, linkNoPonto, site, type Afirmacao, type Fonte} from './origem.ts';
+import {plural} from '../shared/texto.ts';
 
 /** Trace do orquestrador do RUmo, resumido pelo backend (consultas_rag.resumir_trace). */
 export interface TraceRumo {
@@ -98,7 +99,6 @@ function CartaoFonte({f, p, foco, numerar}: {f: Fonte & {ns: number[]}; p: Parte
 }
 
 const seg = (ms: number) => (ms < 950 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1).replace('.', ',')} s`);
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 const contarDocs = (fs: Fonte[]) => new Set(fs.map((f) => f.doc_id || f.titulo)).size;
 const FERRAMENTA: Record<string, string> = {cardapio_do_dia: 'cardápio do dia', grafo_fluxo: 'fluxograma do curso', precos: 'tabela de preços', calendario: 'calendário acadêmico'};
 

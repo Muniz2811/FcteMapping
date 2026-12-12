@@ -191,6 +191,12 @@ export function Vitrine() {
         <Linha inicio={<Avatar iniciais="MS" />} titulo="Maria Souza" texto="Eng. de Software" />
         <Linha rotulo titulo="Manter conectado" texto="Até fechar o navegador." direita={<Interruptor ligado={lig} aoMudar={setLig} />} />
         <Linha icone="sistema/tema" titulo="Tema" valor="Claro" seta onClick={() => {}} />
+        <Cartao cabecalho={<CabecalhoDeCartao titulo="Lista embutida" legenda="Linhas com progresso dentro de um cartão" />}>
+          <Lista variante="embutida">
+            <Linha titulo="Marque fui ou faltei em 5 aulas" texto="2 de 5" progresso={0.4} direita={<Etiqueta tamanho="p">+40 XP</Etiqueta>} />
+            <Linha titulo="Conte como estava o RU" direita={<Etiqueta tom="sucesso" tamanho="p" icone="acoes/check">Feita</Etiqueta>} />
+          </Lista>
+        </Cartao>
         <Lista escolha rotulo="Tema de exemplo">
           <Linha titulo="Automático" texto="Igual ao celular" marcado={radio === 'a'} onClick={() => setRadio('a')} />
           <Linha titulo="Claro" texto="Papel creme" marcado={radio === 'b'} onClick={() => setRadio('b')} />

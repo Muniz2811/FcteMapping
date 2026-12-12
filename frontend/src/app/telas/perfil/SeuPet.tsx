@@ -1,6 +1,6 @@
 /* O pet do pacotinho (Pacotinho.tsx), escolhido uma vez e sem troca: o palco com o pet vivo, a fase,
    a frase do momento e o XP das missões. Sem pet, um convite para abrir o pacotinho. */
-import {useEffect, useState, type CSSProperties} from 'react';
+import {useEffect, useState} from 'react';
 import {irPara} from '../../navegacao.ts';
 import {CHAVES, ler} from '../../../shared/armazem.ts';
 import {useGuardado} from '../../useGuardado.ts';
@@ -55,7 +55,7 @@ export function SeuPet() {
   if (!pet) return <Linha titulo="Abrir o pacotinho" texto="Escolha um pet do Cerrado pra te acompanhar" seta onClick={() => irPara('pacotinho/perfil')} />;
   const inicio = INICIO_DA_FASE[f.indice];
   return (
-    <section className="perfil-pet" style={{'--cor-fundo-pagina': pet.carta.fundo, '--fundo2': pet.carta.fundo2, '--cor-texto-primario': pet.carta.tinta} as CSSProperties} aria-label="Seu pet">
+    <section className="perfil-pet" aria-label="Seu pet">
       {/* palco noturno do tema escuro (app.css): céu, holofote na cor do pet, chão e vaga-lumes */}
       <i className="perfil-pet-cena" aria-hidden="true"><i className="ceu" /><i className="luz" /><i className="chao" /><b /><b /><b /><b /><b /><b /></i>
       <PetVivo key={pet.id} id={pet.id} className="perfil-pet-vivo" gesto={reacao.gesto} vez={1} />

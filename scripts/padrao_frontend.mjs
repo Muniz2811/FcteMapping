@@ -36,7 +36,7 @@ const kit = (r) => /^src\/ui\/[A-Z][^/]*\//.test(r);
 const PAPEIS_DO_KIT = ['topo', 'cartao', 'card', 'chip', 'campo', 'titulo', 'botao', 'btn', 'etiqueta', 'selo',
   'badge', 'linha', 'lista', 'vazio', 'erro', 'aviso', 'dica'];
 /** Utilitários que moram em src/shared/ (texto, tempo, geo, andares). */
-const COPIADAS = ['semAcento', 'hhmm', 'metros', 'nomeAndar', 'minDoDia', 'diaDaSemana'];
+const COPIADAS = ['semAcento', 'hhmm', 'metros', 'nomeAndar', 'minDoDia', 'diaDaSemana', 'plural'];
 /** Ilustrações desenhadas de propósito em SVG (não são ícone). */
 const ILUSTRACOES = ['src/app/telas/Pacotinho.tsx', 'src/app/telas/PacotinhoAdesivos.tsx'];
 

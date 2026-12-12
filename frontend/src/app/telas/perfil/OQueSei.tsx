@@ -2,6 +2,7 @@
    cada item com "Apagar"; e "Apagar tudo e recomeçar". */
 import {useState} from 'react';
 import {voltar} from '../../navegacao.ts';
+import {plural} from '../../../shared/texto.ts';
 import {fonte} from '../../FonteDeDados.ts';
 import {CHAVES, gravar, ler, apagarTudo} from '../../../shared/armazem.ts';
 import {resumoPerfil, type PerfilRu} from '../Ru.tsx';
@@ -14,7 +15,6 @@ import {Aviso, Botao, Folha, Linha, Lista, Secao, Tela, Texto, Titulo, Topo} fro
 
 interface Saber {titulo: string; onde: string; apagar: () => void}
 
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
 function Grupo({rotulo, itens}: {rotulo: string; itens: Saber[]}) {
   if (!itens.length) return null;

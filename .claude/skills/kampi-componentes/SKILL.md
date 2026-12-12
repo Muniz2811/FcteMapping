@@ -21,7 +21,8 @@ A porta única é `src/ui/index.ts`. Tela importa só de lá: `import {Botao, Te
 | estado curto ("Aberto", "IA") | `Etiqueta` (não é clicável); data e hora: `DataHora` |
 | campo | `Campo`, `Seletor`, `AreaDeTexto`, `Busca`; com rótulo: `CampoRotulado`; formulário: `Formulario` |
 | bloco | `Cartao` (`variante`), `CabecalhoDeCartao`, `Secao`, `Expansivel`/`Gaveta`, `Folha` |
-| lista | `Lista` + `Linha` (`titulo`, `texto`, `inicio`, `direita`) |
+| lista | `Lista` + `Linha` (`titulo`, `texto`, `inicio`, `valor`, `direita`, `seta`, `progresso`); `variante`: `agrupada` (um cartão), `simples` (soltas), `embutida` (dentro de um `Cartao`); `escolha` com `Linha marcado` |
+| tela de ajustes | início curto com uma `Linha seta` por grupo (com o resumo do que vale) e cada grupo na sua subtela; nada de 20 linhas numa tela só |
 | aviso | `Aviso` (no fluxo), `AvisoFlutuante` (por cima), `Estado` (vazio, erro, sem rede), `Carregando`, `Esqueleto` |
 | Milton | `Milton`, `CaixaMilton`, `Balao`, `Citacao` |
 | peças de domínio | `CartaoDeNota`, `CartaoDeLugar`, `Movimento`, `FaixaDeFotos`, `Avaliar`, `Estrelas`, `Rosto`, `Metrica` |

@@ -1,27 +1,22 @@
-/* Perfil 1: quem é você, o pet, as missões, "Sobre você", configurações, acessibilidade e privacidade. */
+/* Perfil 1: quem é você, o pet e as missões; o resto são quatro entradas que abrem a sua subtela, como nos
+   ajustes do celular (Sobre você, Configurações, Acessibilidade, Privacidade e dados), cada uma com o resumo
+   do que está valendo. */
 import {useEffect, useState} from 'react';
 import {irPara} from '../../navegacao.ts';
 import {fonte} from '../../FonteDeDados.ts';
 import {desligarPrototipo} from '../../prototipo.ts';
 import {CHAVES} from '../../../shared/armazem.ts';
 import {useGuardado} from '../../useGuardado.ts';
-import {resumoPerfil, type PerfilRu} from '../Ru.tsx';
-import {MODO_DEV} from '../../../shared/modo.ts';
 import {MODO_DEMO, desligarDemo, ligarDemo} from '../../demo.ts';
-import {avaliacoesLocais} from '../../avaliar.tsx';
 import {lerGrade} from '../../grade.ts';
-import {CHAVE_CASA, modoDe, type Casa} from '../../casa.ts';
+import {plural} from '../../../shared/texto.ts';
 import {contaDisponivel, entrarComGoogle, sair, useConta} from '../../conta.ts';
 import {useGuia} from '../../../pets/usarGuia.ts';
 import {ErroDeApi, estadoDaIA} from '../../../shared/api.ts';
-import {emitir} from '../../../shared/eventos.ts';
-import {Aviso, Avatar, Botao, BotaoIcone, Interruptor, Linha, Lista, Secao, Tela, Texto, Topo} from '../../../ui/index.ts';
+import {Aviso, Avatar, Botao, BotaoIcone, Interruptor, Linha, Lista, Tela, Texto, Topo} from '../../../ui/index.ts';
 import {SeuPet} from './SeuPet.tsx';
 import {MissoesDaSemana} from './Missoes.tsx';
-import {Acessibilidade, Configuracoes} from './Ajustes.tsx';
-import {ConexaoSigaa} from './ConexaoSigaa.tsx';
-import {Demonstracao} from './Demonstracao.tsx';
-import {modoAvancado} from '../../../shared/modo.ts';
+import {nomeDoTema, resumoDeAcessibilidade, useTema} from './Ajustes.tsx';
 
 const P = fonte.perfil;
 
@@ -47,24 +42,21 @@ function textoDoCurso(curso: Curso | null, pro: string): string {
   return `${curso.nome.replace('Engenharia', 'Eng.')}, ${fase}`;
 }
 
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
-const maiuscula = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
+
+/** Resumo de "Sobre você": o que já está contado, ou o convite. */
+function resumoSobreVoce(aulas: number, ru: boolean): string {
+  const partes = [aulas && plural(aulas, 'disciplina', 'disciplinas'), ru && 'RU'].filter(Boolean);
+  return partes.length ? `${partes.join(', ')}, como você chega e mais` : 'Aulas, faltas, RU e como você chega';
+}
 
 export function PerfilInicio() {
   const g = useGuia();
   const equipe = useEquipe();
   const {usuario, carregando} = useConta();
   const [curso] = useGuardado<Curso | null>(CHAVES.curso, null);
-  const [ru] = useGuardado<PerfilRu | null>(CHAVES.ru, null);
-  const [casa] = useGuardado<Casa | null>(CHAVE_CASA, null);
-  const [interesses] = useGuardado<string[] | null>(CHAVES.interesses, null);
+  const [ru] = useGuardado<{feito?: boolean} | null>(CHAVES.ru, null);
+  const [tema] = useTema();
   const [erroLogin, setErroLogin] = useState('');
-  const locais = avaliacoesLocais();
-  const aulas = lerGrade().length;
-  const C = P.contribuicoes;
-  const contribuicoes = usuario ? 'O que você avaliou e o que mudou'
-    : locais.length ? `${plural(locais.length, 'avaliação guardada', 'avaliações guardadas')} neste celular`
-    : C ? `${C.avaliacoes} avaliações, ${C.fotos} fotos, ${C.eventos} eventos` : null;
   const entrar = () => { setErroLogin(''); void entrarComGoogle().catch(() => setErroLogin('Não consegui abrir o login do Google.')); };
 
   return (
@@ -78,51 +70,23 @@ export function PerfilInicio() {
       <SeuPet />
       <MissoesDaSemana />
 
-      {/* (08/12) Demonstração logo no começo: quem avalia liga e vê o app cheio */}
       <Lista variante="agrupada">
-        {equipe && <Linha icone="sistema/grade" titulo="Equipe" texto="O que a IA segurou para revisar e o uso da IA" seta onClick={() => irPara('equipe')} />}
-        <Linha rotulo icone="sistema/demo" titulo="Modo demonstração"
-          texto={MODO_DEMO ? 'Ligado: estudante fictício, eventos e notas de exemplo' : 'Enche o app com um estudante fictício, eventos e notas de exemplo'}
-          direita={<Interruptor ligado={MODO_DEMO} aoMudar={(v) => (v ? ligarDemo('/?tela=perfil') : desligarDemo())} />} />
+        <Linha icone="sistema/grade" titulo="Sobre você" texto={resumoSobreVoce(lerGrade().length, !!ru?.feito)} seta onClick={() => irPara('perfil/sobre')} />
+        <Linha icone="acoes/configuracoes" titulo="Configurações" texto={`Tema ${nomeDoTema(tema).toLowerCase()}, voz e modo leve`} seta onClick={() => irPara('perfil/ajustes')} />
+        <Linha icone="sistema/acessibilidade" titulo="Acessibilidade" texto={resumoDeAcessibilidade()} seta onClick={() => irPara('perfil/acessibilidade')} />
+        <Linha icone="sistema/privacidade" titulo="Privacidade e dados" texto={`O que ${g.o} sabe de você e a LGPD`} seta onClick={() => irPara('perfil/dados')} />
       </Lista>
 
-      <Secao rotulo="Sobre você">
-        <Lista variante="agrupada">
-          <Linha icone="sistema/grade" titulo="Aulas e grade" texto={aulas ? `${plural(aulas, 'disciplina', 'disciplinas')} na semana` : 'Me conta suas aulas'} seta onClick={() => irPara('grade/semana')} />
-          <ConexaoSigaa />
-          <Linha icone="sistema/grade" titulo="Fluxograma do curso" texto="Pré-requisitos, o que já libera e turmas 2026.2" seta onClick={() => irPara('fluxo')} />
-          <Linha icone="sistema/faltas" titulo="Contagem de faltas" texto="Quantas ainda cabem em cada disciplina" seta onClick={() => irPara('perfil/faltas')} />
-          <Linha icone="badges/ru" titulo="Comida no RU" texto={ru?.feito ? (resumoPerfil(ru) || 'Perfil montado') : 'Me conta como você come'} seta onClick={() => irPara('ru/entrevista')} />
-          {(P.ajustesSemServico || MODO_DEMO) && <Linha icone="sistema/interesses" titulo="Interesses"
-            texto={maiuscula((interesses || ['Tecnologia', 'Bolsas e editais', 'Esporte']).map((i) => i.toLowerCase()).join(', '))} seta onClick={() => irPara('eventos/interesses')} />}
-          <Linha icone="badges/onibus" titulo="Como você chega" texto={casa ? `${modoDe(casa).rotulo} de ${casa.bairro}, ${casa.minutos} min` : 'Para eu dizer a hora de sair de casa'} seta onClick={() => irPara('perfil/casa')} />
-          {contribuicoes && <Linha icone="acoes/estrela" titulo="Suas contribuições" texto={contribuicoes} seta onClick={() => irPara('perfil/contribuicoes')} />}
-        </Lista>
-      </Secao>
-
-      {modoAvancado() && <Demonstracao />}
-
-      <Configuracoes conta={contaDisponivel && (usuario
-        ? <Linha icone="sistema/privacidade" titulo={`Conta Google, ${usuario.nome}`} texto="Seu e-mail não aparece pra ninguém" valor="Sair" seta onClick={() => void sair()} />
-        : <Linha icone="sistema/privacidade" titulo={carregando ? 'Entrando…' : 'Entrar com Google'} texto="Opcional: só pra avaliar e publicar, e guardar suas preferências" seta onClick={entrar} />)} />
-
-      <Acessibilidade />
-
-      <Secao rotulo="Privacidade">
-        <Lista variante="agrupada">
-          <Linha icone="sistema/privacidade" titulo={`O que ${g.o} sabe de você`} texto="Ver, editar ou apagar" seta onClick={() => irPara('perfil/sabe')} />
-          <Linha icone="sistema/lgpd" titulo="Seus dados e a LGPD" texto="O que guardamos, para quê e como apagar" seta onClick={() => irPara('perfil/privacidade')} />
-        </Lista>
-      </Secao>
-
-      {MODO_DEV && (
-        <Secao rotulo="Desenvolvimento">
-          <Lista variante="agrupada">
-            <Linha icone="acoes/configuracoes" titulo="Ajustes do mapa" texto="Motor, hora, tempo e botões" seta
-              onClick={() => { irPara(''); emitir('mapa-ajustes'); }} />
-          </Lista>
-        </Secao>
-      )}
+      <Lista variante="agrupada">
+        {contaDisponivel && (usuario
+          ? <Linha icone="sistema/privacidade" titulo={`Conta Google, ${usuario.nome}`} texto="Seu e-mail não aparece pra ninguém" valor="Sair" seta onClick={() => void sair()} />
+          : <Linha icone="sistema/privacidade" titulo={carregando ? 'Entrando…' : 'Entrar com Google'} texto="Opcional: só pra avaliar e publicar" seta onClick={entrar} />)}
+        {/* (08/12) Demonstração à vista: quem avalia liga e vê o app cheio */}
+        <Linha rotulo icone="sistema/demo" titulo="Modo demonstração"
+          texto={MODO_DEMO ? 'Ligado: estudante fictício e dados de exemplo' : 'Enche o app com um estudante fictício'}
+          direita={<Interruptor ligado={MODO_DEMO} aoMudar={(v) => (v ? ligarDemo('/?tela=perfil') : desligarDemo())} />} />
+        {equipe && <Linha icone="sistema/grade" titulo="Equipe" texto="O que a IA segurou para revisar e o uso da IA" seta onClick={() => irPara('equipe')} />}
+      </Lista>
 
       {erroLogin && <Aviso tom="perigo" compacto anunciar>{erroLogin}</Aviso>}
       {P.exemplo && (

@@ -2,13 +2,13 @@
    sem nenhuma e com dado de exemplo, os números e o que mudou por sua causa. */
 import {useEffect, useState, type ReactNode} from 'react';
 import {voltar} from '../../navegacao.ts';
+import {plural} from '../../../shared/texto.ts';
 import {fonte} from '../../FonteDeDados.ts';
 import {avaliacoesLocais} from '../../avaliar.tsx';
 import {minhasAvaliacoes, useConta, type MinhaAvaliacao} from '../../conta.ts';
 import {Aviso, Linha, Lista, Metrica, Metricas, Secao, Tela, Topo} from '../../../ui/index.ts';
 
 const NOME_ALVO: Record<string, string> = {local: 'Lugar', sala: 'Sala', ru: 'RU', evento: 'Evento', disciplina: 'Disciplina'};
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 const dia = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', {day: 'numeric', month: 'short'});
 const alvo = (m: MinhaAvaliacao) => `${NOME_ALVO[m.alvo_tipo] || m.alvo_tipo} · ${m.alvo_id.replace(/^almoco-/, 'almoço ').replace(/[-/]/g, ' ')}`;
 const nota = (n: number) => (n >= 4 ? 'Bom' : n >= 2.5 ? 'Ok' : 'Ruim');

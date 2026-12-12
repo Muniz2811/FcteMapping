@@ -1,10 +1,11 @@
 /* Linha de lista: algo à esquerda (ícone, avatar, imagem) + título + texto de apoio + algo à direita
    (valor, etiqueta, interruptor, seta). Vira link com href, botão com onClick, ou <label> com `rotulo`
    (para o toque no texto ligar o Interruptor/Marcador da direita). Com `marcado` é uma opção de rádio
-   (dentro de <Lista escolha>). Sozinha tem fundo de cartão; dentro de uma Lista a lista desenha a moldura. */
+   (dentro de <Lista escolha>). Com `progresso`, uma barra fina sob o texto. Sozinha tem fundo de cartão; dentro de uma Lista a lista desenha a moldura. */
 import type {MouseEvent, ReactNode} from 'react';
 import {Icone} from '../Icone/Icone.tsx';
 import {Milton} from '../Milton/Milton.tsx';
+import {BarraDeProgresso, type TomBarra} from '../BarraDeProgresso/BarraDeProgresso.tsx';
 import './Linha.css';
 
 export interface LinhaProps {
@@ -30,10 +31,13 @@ export interface LinhaProps {
   /** Opção de uma escolha única (role=radio): o rádio aparece à direita. */
   marcado?: boolean;
   desligado?: boolean;
+  /** Barra fina sob o texto (0 a 1): missão, meta, lotação. */
+  progresso?: number;
+  tomProgresso?: TomBarra;
   className?: string;
 }
 
-export function Linha({titulo, texto, icone, milton, inicio, valor, direita, seta, onClick, href, novaAba, rotulo, marcado, desligado, className = ''}: LinhaProps) {
+export function Linha({titulo, texto, icone, milton, inicio, valor, direita, seta, onClick, href, novaAba, rotulo, marcado, desligado, progresso, tomProgresso, className = ''}: LinhaProps) {
   const cls = `k-linha ${className}`.trim();
   const radio = marcado !== undefined;
   const miolo = (
@@ -41,7 +45,8 @@ export function Linha({titulo, texto, icone, milton, inicio, valor, direita, set
       {icone && <Icone nome={icone} tamanho={32} />}
       {milton && <Milton tamanho={32} seguir={false} ia />}
       {inicio}
-      <span className="k-linha-texto"><strong>{titulo}</strong>{texto && <small>{texto}</small>}</span>
+      <span className="k-linha-texto"><strong>{titulo}</strong>{texto && <small>{texto}</small>}
+        {progresso !== undefined && <BarraDeProgresso valor={progresso} tom={tomProgresso} rotulo={typeof titulo === 'string' ? titulo : 'Progresso'} />}</span>
       {valor !== undefined && <span className="k-linha-valor">{valor}</span>}
       {direita}
       {radio && <span className={`k-marcador k-marcador--radio ${marcado ? 'k-marcador--marcado' : ''}`.trim()} aria-hidden="true" />}

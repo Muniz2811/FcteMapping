@@ -3,7 +3,7 @@
    Toda peça nova do kit entra aqui no mesmo commit. */
 import {useState, type ReactNode} from 'react';
 import {
-  Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoIcone, Busca, CabecalhoDeCartao,
+  Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoIcone, Busca, CabecalhoDeCartao, Camera,
   CaixaMilton, Campo, CampoRotulado, CamposLadoALado, Cartao, CartaoDeLugar, CartaoDeNota, Chip, Chips, Citacao, Colunas, Contador, DataHora, Esqueleto, Estado,
   Estrelas, Etiqueta, Expansivel, Faixa, FaixaDeFotos, Folha, Formulario, Icone, Imagem, Indicador, Interruptor, Linha, Lista, Marcador, Metrica, Metricas,
   Milton, Movimento, Opcao, Passos, Pontos, Rosto, Secao, Segmentado, Seletor, Separador, Tela, TelaDeConclusao, TelaDeDetalhe, TelaDeLista,
@@ -339,6 +339,11 @@ export function Vitrine() {
         <Movimento nivel="calmo" titulo="Calmo agora" texto="Fila curta agora." />
         <Movimento nivel="cheio" titulo="Cheio agora" texto="Cerca de 310 alunos em aula"
           dia={{valores: DIA.map((n) => n / 340), agora: 3, inicial: 3, rotulo: 'Alunos em aula por hora', rotuloDe: (i) => `${7 + i}h: ${DIA[i]} alunos`, marcas: ['7h', '12h', '17h', '22h'], detalhe: horaDoDia}} />
+      </Peca>
+
+      <Peca nome="Camera" nivel="organismo" origem={"a câmera do cartaz de evento (a da foto da sala entra com Avaliações)"}>
+        <div className="vt-molde"><Camera dica="Enquadra o cartaz" rotuloObturador="Tirar foto" aoFechar={() => {}} aoEscolher={() => {}}
+          rodape={<Botao tipo="texto">Preencher sem foto</Botao>} /></div>
       </Peca>
 
       <Titulo nivel={2} como="h2">Moldes de tela</Titulo>

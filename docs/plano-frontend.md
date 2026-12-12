@@ -71,7 +71,7 @@ Regras:
 - **Dependências:** sai o leaflet; o maplibre-gl fica só como tipo.
 - **Exceções da trava:** caíram para 292.
 
-**Fase 2, pronta** (passos na seção 8; próximo: fase 3, tela 1).
+**Fase 2, pronta** (passos na seção 8).
 - **2.1 a 2.3 (`1fdd3c9`, `9ccb2fd`):** átomos e moléculas do kit, cada um em `src/ui/<Nome>/`, com entrada única em `src/ui/index.ts`.
 - **2.5 (`1d9410e`):** vitrine em `/?prototipo=1&tela=dev/componentes`.
 - **Contraste (`41f6f39`, `738a0c0`):** kit no nível AAA nos 3 temas e 5 abas, medido por `scripts/contraste_kit.mjs`.
@@ -90,14 +90,20 @@ Regras:
   `html-de-componente` (4), `funcao-copiada` (3) e `prototipo-espalhado` (19), com as exceções de hoje. A trava conta
   4.534 exceções em 17 regras.
 - **2.8:** skills `kampi-componentes` e `kampi-servicos`.
-- **Exceções da trava:** subiram para 3.639 com as regras novas e estão em 3.249. `fetch-direto`, `storage-direto`,
-  `evento-string` e `global-window` estão em zero: caso novo reprova.
+- **Exceções da trava:** 4.534 ao ligar as 17 regras.
+
+**Fase 3, em andamento** (3 de 15 telas; detalhe de cada uma na tabela da fase 3; próxima: 4, Avaliações).
+- **1 · Perfil, Faltas, Equipe e Ajustes do mapa (`07ce432`, `0db9cb6`):** pasta `telas/perfil/`, peças `Faixa` e `Linha` com valor.
+- **2 · RU (`acd92b4`):** pasta `telas/ru/`. O cartão do RU no mapa (`ru_cartao.ts`) fica para a fase 4.
+- **3 · Eventos (`f951e64`):** pasta `telas/eventos/`, uma tela só para dado real e de exemplo, peça `Camera`.
+- **Conferido no código (12/12):** as três telas têm zero exceções, zero `<button>` e `header.topo` à mão e zero `PROTOTIPO`.
+- **Exceções da trava:** 3.824. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
 
 ---
 
 ## 3. Onde estamos
 
-### 3.1 Trava atual: 292 exceções
+### 3.1 Retrato do começo (12/12, antes da fase 2): 292 exceções
 
 | Regra | Total | Onde mais |
 |---|---|---|
@@ -453,7 +459,7 @@ Tamanho: 2 dias. **Total restante: 15 a 19 dias.**
 
 ## 11. Pendências soltas
 
-- `tests/test_ru.py::test_chat_de_cardapio_leva_ao_prato` falha desde antes da fase 0 (`KeyError: 'prato'`: o chat não traz o prato quando o RUmo de teste responde). Corrigir junto com a tela 14 (chat) ou antes, no backend.
+- ~~`tests/test_ru.py::test_chat_de_cardapio_leva_ao_prato`~~ resolvido: só falhava no fim de semana (sem RU no domingo); o teste agora fixa a data.
 - **Tela 3, Eventos (12/12):** o evento do SIGAA traz os links de inscrição como linhas da ficha e mantém "Quero ir" e "Ver no mapa" no pé, iguais aos de aluno; o lembrete fictício e o "Conta como foi" do protótipo saíram.
 - **Estilo (12/12), aprovado:** sem bordas no app todo (`--cartao-borda` transparente; controles mantêm borda; volta no alto contraste), divisória mais suave (`--divisor`), +1 px na escala de leitura (`--t-xs` a `--t-2xl`), título da `Linha` em 700 e `--texto-titulo-3` em 17/700, seta da `Linha` no tom da aba (`--linha-seta`), sombra da barra de abas para cima (`--sombra-barra`), engrenagem colorida `sistema/configuracoes`. As molduras antigas que ainda têm borda própria (controles fora) vão sumindo conforme cada tela é migrada.
 - **Tela 2, RU (12/12):** `app/telas/Ru.tsx` virou `app/telas/ru/` (index, RuHoje, CartaoDoPrato, FilaDoRu, MontarPrato, CardapioCompleto, Entrevista, Refeicoes, useCardapio) e o domínio foi para `src/ru/perfil.ts`. Kit estendido: `Colunas` (marca, marcas, legenda, alta), `Cartao` (aoTocar, ocupado), `CabecalhoDeCartao` (destaque, no peso do Titulo 2), `Lista` (colunas=2), `Opcao` (vertical), `Expansivel` (variante link, igual ao Botão texto). `itensValidos` em `ru/prato.ts` tirou 3 cópias do filtro. Só o desenho do prato ficou em `ru/ru.css`, todo em tokens. A fila do RU agora é compacta (um título só, gráfico e aviso numa gaveta que lembra o estado) e o "Pergunte ao Milton" saiu da tela. `campus/ru_cartao.ts` (painel do mapa) fica para a fase 4.

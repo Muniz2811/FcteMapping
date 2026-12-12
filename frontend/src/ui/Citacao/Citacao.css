@@ -1,9 +1,9 @@
 .k-citacao {
-  position:relative; display:inline-grid; place-items:center; min-width:17px; height:17px; padding:0 var(--e-1); margin:0 1px; vertical-align:2px;
+  position:relative; display:inline-grid; place-items:center; min-width:var(--citacao-tamanho); height:var(--citacao-tamanho); padding:0 var(--e-1); margin:0 var(--borda-fina); vertical-align:var(--e-meio);
   border:0; border-radius:var(--r-xs) var(--r-sm) var(--r-xs) var(--r-xs); background:var(--cor-fundo-sutil); color:var(--cor-texto-secundario);
-  font:var(--texto-legenda); font-size:var(--t-2xs); font-weight:var(--peso-negrito); line-height:1; cursor:pointer; transition:background .2s, color .2s;
+  font:var(--texto-legenda); font-size:var(--t-2xs); font-weight:var(--peso-negrito); line-height:1; cursor:pointer; transition:background var(--medio), color var(--medio);
 }
 /* alvo de toque maior que o número */
-.k-citacao::after { content:""; position:absolute; inset:-9px -4px; }
+.k-citacao::after { content:""; position:absolute; inset:calc((var(--citacao-tamanho) - var(--toque-sm)) / 2) calc(-1 * var(--e-1)); }
 .k-citacao:hover { background:var(--pal-ipe-225); color:var(--pal-grafite-725); }
 .k-citacao:focus-visible { outline:none; box-shadow:var(--sombra-foco); }

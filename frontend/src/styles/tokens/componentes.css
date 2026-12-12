@@ -40,6 +40,20 @@
   --chip-altura:var(--toque-sm);
   --chip-raio:var(--raio-pilula);
   --chip-padding:0 var(--e-3);
+  /* ---------- peças pequenas do kit (medida própria de cada uma) ---------- */
+  --barra-fina:6px; --barra-grossa:10px; --coluna-min:3px;
+  --campo-limpar:28px;
+  --citacao-tamanho:17px;
+  --contador-botao:42px;
+  --datahora-largura:44px; --datahora-altura:52px;
+  --indicador:8px; --indicador-halo:5px;
+  --interruptor-largura:44px; --interruptor-altura:26px; --interruptor-bolinha:20px;
+  --marcador:22px; --marcador-visto-largura:6px; --marcador-visto-altura:11px; --marcador-anel:4px;
+  --opcao-gap:14px; --opcao-padding-x:14px;
+  --chip-padding-g:0 18px;
+  --pontos:8px; --pontos-atual:28px;
+  --segmentado-folga:3px;
+
   /* ---------- etiqueta ---------- */
   --etiqueta-padding:var(--e-1) var(--e-2-5);   /* M: 26 de altura */
   --etiqueta-padding-p:var(--e-meio) var(--e-2); /* P: 20 */

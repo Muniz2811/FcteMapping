@@ -5,7 +5,7 @@
   transition:transform var(--rapido) var(--curva), filter var(--rapido), background var(--rapido);
 }
 .k-botao:active:not(:disabled) { transform:scale(.97); }
-.k-botao:disabled { opacity:.45; cursor:default; }
+.k-botao:disabled { opacity:var(--opacidade-desligado); cursor:default; }
 .k-botao:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
 .k-botao-texto { overflow:hidden; text-overflow:ellipsis; }
 
@@ -17,7 +17,7 @@
 .k-botao--principal:hover:not(:disabled) { filter:brightness(1.07); }
 .k-botao--secundario { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
 .k-botao--secundario:hover:not(:disabled) { background:var(--cor-borda-suave); }
-.k-botao--fantasma { background:transparent; box-shadow:inset 0 0 0 1px var(--cor-borda-suave); color:var(--cor-texto-primario); }
+.k-botao--fantasma { background:transparent; box-shadow:inset 0 0 0 var(--borda-fina) var(--cor-borda-suave); color:var(--cor-texto-primario); }
 .k-botao--fantasma:hover:not(:disabled) { background:var(--cor-fundo-sutil); }
 .k-botao--perigo { background:var(--cor-status-erro-fundo); color:var(--cor-status-erro); }
 /* texto: link de ação ("Ver tudo", "Corrigir"), sem caixa, alvo de toque mantido */
@@ -25,6 +25,6 @@
 .k-botao--texto:hover:not(:disabled) { text-decoration:underline; }
 
 .k-botao--carregando { cursor:progress; }
-.k-botao--carregando > .k-botao-texto { opacity:.6; }
+.k-botao--carregando > .k-botao-texto { opacity:var(--opacidade-carregando); }
 .k-botao--discreto { min-height:var(--toque-sm); padding:var(--e-2) var(--e-3); background:none; color:var(--cor-texto-secundario); font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); }
 .k-botao--discreto:hover:not(:disabled) { color:var(--cor-texto-primario); }

@@ -51,6 +51,11 @@
   /* ---------- estado ---------- */
   --opacidade-desligado:.45;   /* botão e controle desligados */
   --opacidade-apagado:.35;     /* ícone ou estrela apagados */
+  --opacidade-carregando:.6;   /* texto do botão enquanto carrega */
+  --opacidade-pulso:.55;       /* meio do pulso de um indicador */
+
+  /* ---------- foco ---------- */
+  --foco-espessura:3px; --foco-afastamento:3px;
 
   /* ---------- toque (alvo mínimo) ---------- */
   --toque-sm:36px;   /* só dentro de algo já tocável (chip, botão de texto) */
@@ -63,6 +68,8 @@
   /* ---------- movimento ---------- */
   --rapido:.15s;
   --medio:.24s;
+  --lento:.36s;    /* gaveta abrindo, seta girando */
+  --pulso:1.6s;    /* indicador ao vivo */
   --curva:cubic-bezier(.2,.8,.2,1);
   --mola:cubic-bezier(.34,1.56,.64,1);
 

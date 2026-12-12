@@ -1,6 +1,6 @@
 .k-barra { display:block; width:100%; overflow:hidden; border-radius:var(--raio-pilula); background:var(--cor-fundo-sutil); }
-.k-barra--fina { height:6px; }
-.k-barra--grossa { height:10px; }
+.k-barra--fina { height:var(--barra-fina); }
+.k-barra--grossa { height:var(--barra-grossa); }
 .k-barra > i { display:block; height:100%; border-radius:inherit; transition:width var(--medio) var(--curva); }
 .k-barra--acao > i { background:var(--cor-acao-fundo); }
 .k-barra--sucesso > i { background:var(--cor-status-sucesso); }
@@ -8,6 +8,6 @@
 .k-barra--perigo > i { background:var(--cor-status-erro); }
 .k-barra--neutro > i { background:var(--cor-texto-suave); }
 
-.k-colunas { display:flex; align-items:flex-end; gap:2px; width:100%; }
-.k-colunas > i { flex:1; min-width:3px; border-radius:var(--r-xs) var(--r-xs) 0 0; background:var(--cor-borda-forte); }
+.k-colunas { display:flex; align-items:flex-end; gap:var(--e-meio); width:100%; }
+.k-colunas > i { flex:1; min-width:var(--coluna-min); border-radius:var(--r-xs) var(--r-xs) 0 0; background:var(--cor-borda-forte); }
 .k-colunas > i.agora { background:var(--cor-acao-fundo); }

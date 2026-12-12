@@ -1,4 +1,4 @@
-.k-aviso { display:flex; align-items:center; gap:10px; padding:var(--e-2) var(--e-3); border-radius:var(--raio-cartao); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
+.k-aviso { display:flex; align-items:center; gap:var(--e-2-5); padding:var(--e-2) var(--e-3); border-radius:var(--raio-cartao); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
 .k-aviso:has(> .milton) { padding-left:var(--e-2); }
 .k-aviso > p { margin:0; flex:1; min-width:0; font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); }
 .k-aviso--compacto > p { font:var(--texto-apoio); }

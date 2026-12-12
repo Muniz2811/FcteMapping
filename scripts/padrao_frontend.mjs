@@ -49,6 +49,46 @@ export const REGRAS = {
     vale: (r) => css(r) && !tokens(r),
     acha: /border-radius:\s*[^;}]*?\d[\d.]*px/g,
   },
+  'espaco-solto': {
+    texto: 'padding, margin, gap ou posição em px: use --e-* (ou o token do componente)',
+    vale: (r) => css(r) && !tokens(r),
+    acha: /(?:^|[\s;{])(?:padding|margin|gap|row-gap|column-gap|inset|top|right|bottom|left)(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?:\s*[^;}]*?(?<![\w.-])-?(?:\d*\.)?[1-9][\d.]*px/g,
+  },
+  'borda-solta': {
+    texto: 'espessura de borda ou contorno em px: use --borda-* (cor: --cor-borda-*)',
+    vale: (r) => css(r) && !tokens(r),
+    acha: /(?:^|[\s;{])(?:border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-width)?|outline(?:-width|-offset)?):\s*[^;}]*?(?<![\w.-])-?(?:\d*\.)?[1-9][\d.]*px/g,
+  },
+  'peso-solto': {
+    texto: 'peso de fonte em número: use --peso-* ou um --texto-* composto',
+    vale: (r) => css(r) && !tokens(r),
+    acha: /font-weight:\s*\d|(?:^|[\s;{])font:\s*(?:italic\s+)?\d{3}\b/g,
+  },
+  'sombra-solta': {
+    texto: 'sombra em px: use --sombra-* (foco: --sombra-foco; traço: inset 0 0 0 var(--borda-*))',
+    vale: (r) => css(r) && !tokens(r),
+    acha: /(?:box|text)-shadow:\s*[^;}]*?(?<![\w.-])-?(?:\d*\.)?[1-9][\d.]*px/g,
+  },
+  'camada-solta': {
+    texto: 'z-index em número: use --z-*',
+    vale: (r) => css(r) && !tokens(r),
+    acha: /z-index:\s*-?[1-9]\d*/g,
+  },
+  'opacidade-solta': {
+    texto: 'opacidade em número (fora 0 e 1): use --opacidade-*',
+    vale: (r) => css(r) && !tokens(r),
+    acha: /(?:^|[\s;{])opacity:\s*(?!(?:0|1)(?:\.0+)?\s*(?:[;}!]|$))[\d.]+/g,
+  },
+  'tamanho-solto': {
+    texto: 'largura ou altura em px: use --toque*, --icone-* ou o token do componente',
+    vale: (r) => css(r) && !tokens(r),
+    acha: /(?:^|[\s;{])(?:min-|max-)?(?:width|height|inline-size|block-size|flex-basis):\s*[^;}]*?(?<![\w.-])(?:\d*\.)?[1-9][\d.]*px/g,
+  },
+  'duracao-solta': {
+    texto: 'duração em segundos: use --rapido/--medio (e --curva/--mola)',
+    vale: (r) => css(r) && !tokens(r),
+    acha: /(?:transition|animation)(?:-duration|-delay)?:\s*[^;}]*?(?<![\w.-])(?:\d*\.)?\d+m?s\b/g,
+  },
   'botao-cru': {
     texto: '<button> fora de src/ui: use Botao, BotaoRedondo, Chip ou outro componente do kit',
     vale: (r) => tsx(r) && !r.startsWith('src/ui/'),

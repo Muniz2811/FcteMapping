@@ -339,7 +339,7 @@ conferida no Chrome (`?tela=…`) nos temas claro, escuro e alto contraste. Ver 
 | 2.4 Organismos e moldes | Os 13 da 4.3, os 5 da 4.4 e os montadores de HTML (seção 6) | idem |
 | 2.5 Vitrine | `?tela=dev/componentes` (com `?prototipo=1`), todas as variantes | Conferida no Chrome nos 3 temas, sem erro no console |
 | 2.6 Serviços | `api.ts`, `armazem` com todas as chaves, `eventos.ts`, `shared/texto|tempo|geo|andares|lugares`, `telas.ts`, `FonteDeDados` (seção 5.1). Só criados, e os usos fora de tela já trocados (`shared/`, `app/*.ts`, `campus/movimento.ts`…) | `fetch`/`storage`/`evento` fora de tela zerados |
-| 2.7 Travas novas | Regras da seção 7 ligadas, com as exceções de hoje | `pytest` verde; a lista mostra o trabalho por tela |
+| 2.7 Travas novas | Regras da seção 7 ligadas, com as exceções de hoje. **Parte feita (12/12):** espaço, borda, peso, sombra, camada, opacidade, tamanho e duração soltos; kit em zero, telas com 3.639 exceções | `pytest` verde; a lista mostra o trabalho por tela |
 | 2.8 Skills | `kampi-componentes` (como criar e estender peça do kit) e `kampi-servicos` (api, armazem, eventos, shared) | CLAUDE.md já aponta para elas |
 
 Tamanho: 3 a 4 dias.

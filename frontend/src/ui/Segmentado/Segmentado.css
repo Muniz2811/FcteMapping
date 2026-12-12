@@ -1,12 +1,12 @@
 .k-segmentado { display:flex; gap:var(--e-1); padding:var(--e-1); border-radius:var(--raio-cartao); background:var(--cor-fundo-sutil); }
 .k-segmentado > button {
-  flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:var(--toque-sm); padding:var(--e-2) 6px;
-  border:1px solid transparent; border-radius:var(--raio-interno); background:none; cursor:pointer; white-space:nowrap;
+  flex:1; display:inline-flex; align-items:center; justify-content:center; gap:var(--e-1-5); min-height:var(--toque-sm); padding:var(--e-2) var(--e-1-5);
+  border:var(--borda-fina) solid transparent; border-radius:var(--raio-interno); background:none; cursor:pointer; white-space:nowrap;
   color:var(--cor-texto-secundario); font:var(--peso-forte) var(--t-md)/var(--a-md) var(--fonte);
 }
 .k-segmentado > button.ativo { background:var(--cor-fundo-superficie); border-color:var(--cor-borda-suave); color:var(--cor-texto-primario); box-shadow:var(--sombra-2); }
 .k-segmentado > button:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
-.k-segmentado--pilula { gap:2px; padding:3px; border-radius:var(--raio-pilula); }
+.k-segmentado--pilula { gap:var(--e-meio); padding:var(--segmentado-folga); border-radius:var(--raio-pilula); }
 .k-segmentado--pilula > button { border:0; border-radius:var(--raio-pilula); font:var(--texto-rotulo); }
 .k-segmentado--pilula > button.ativo { background:var(--cor-acao-fundo); color:var(--cor-acao-texto); box-shadow:none; }
 .k-segmentado--pilula.com-pilula { --pil-raio:var(--raio-pilula); }

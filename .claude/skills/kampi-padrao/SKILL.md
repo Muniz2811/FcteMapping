@@ -62,6 +62,14 @@ frontend/src/
 | `cor-solta` | `#3a4256`, `rgb(0 0 0 / .2)` em CSS ou TSX | `var(--cor-…)` (`kampi-tokens`) |
 | `fonte-solta` | `font-size:13px`, `font:600 18px/…` | classes `.t-*` ou `var(--texto-…)` |
 | `raio-solto` | `border-radius:20px` | `var(--r-…)` ou token do componente |
+| `espaco-solto` | `padding:10px`, `gap:6px`, `top:3px` | `var(--e-…)` ou token do componente |
+| `borda-solta` | `border:1px solid`, `outline:3px` | `var(--borda-fina\|media\|selecao)`, `--foco-*` |
+| `peso-solto` | `font-weight:600`, `font:700 …` | `var(--peso-…)` ou `var(--texto-…)` |
+| `sombra-solta` | `box-shadow:0 4px 12px …` | `var(--sombra-…)`, traço: `inset 0 0 0 var(--borda-…)` |
+| `camada-solta` | `z-index:60` | `var(--z-…)` |
+| `opacidade-solta` | `opacity:.45` (0 e 1 podem) | `var(--opacidade-…)` |
+| `tamanho-solto` | `width:42px`, `min-height:44px` | `--toque*`, `--icone-*` ou token do componente |
+| `duracao-solta` | `transition:… .2s` | `var(--rapido\|medio\|lento\|pulso)` |
 | `botao-cru` | `<button>` fora de `src/ui/` | `Botao`, `BotaoRedondo`, `Chip`, `Segmentado`… |
 | `fetch-direto` | `fetch(` fora de `shared/api.ts` (worker e sw podem) | função em `api.ts` |
 | `storage-direto` | `localStorage.*` fora de `shared/armazem.ts` | `ler`/`gravar`/`usePreferencia` |
@@ -70,6 +78,7 @@ frontend/src/
 | `arquivo-grande` | arquivo com mais de 600 linhas | separar |
 
 O que já existia antes da regra está em `scripts/padrao_frontend.excecoes.json`, que **só diminui**.
+As pastas do kit (`src/ui/<Nome>/`) estão em zero em todas as regras: peça do kit nunca entra na lista.
 Mexeu num arquivo com exceção: zere as dele se der.
 
 Exceções de propósito (não são violação): desenhos e cenas 3D em `.ts` (`ru/prato*.ts`, `mapa3d/*.ts`,

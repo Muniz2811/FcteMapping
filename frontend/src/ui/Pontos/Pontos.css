@@ -1,5 +1,5 @@
 /* Figma "indicador": 8 px, atual 28 px, gap 6 */
-.k-pontos { display:flex; align-items:center; gap:6px; }
-.k-pontos i { width:8px; height:8px; border-radius:var(--r-xs); background:var(--cor-borda-suave); transition:width var(--medio) var(--curva), background var(--medio); }
+.k-pontos { display:flex; align-items:center; gap:var(--e-1-5); }
+.k-pontos i { width:var(--pontos); height:var(--pontos); border-radius:var(--r-xs); background:var(--cor-borda-suave); transition:width var(--medio) var(--curva), background var(--medio); }
 .k-pontos i.feito { background:var(--cor-destaque-selecao); }
-.k-pontos i.atual { width:28px; background:var(--cor-destaque-selecao); }
+.k-pontos i.atual { width:var(--pontos-atual); background:var(--cor-destaque-selecao); }

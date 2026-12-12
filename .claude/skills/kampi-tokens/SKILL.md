@@ -17,9 +17,9 @@ peça, tamanho de ícone, alvo de toque, z-index, opacidade, duração e curva d
 - Valor que não cabe em nenhuma escala quase sempre é desenho fora do padrão: ajuste o desenho à escala.
 - Permitidos sem token: `0`, `100%`, `50%` (círculo), `auto`, `1fr`/`fr` de grade, `em` relativos dentro de
   um token composto, e as exceções de propósito no fim desta página.
-- A trava `scripts/padrao_frontend.mjs` já reprova `cor-solta`, `fonte-solta`, `raio-solto`; espaço, sombra,
-  borda, peso, z-index e opacidade soltos entram nela na fase 2.7 (docs/plano-frontend.md). Não espere a
-  trava: a regra já vale.
+- A trava `scripts/padrao_frontend.mjs` reprova cor, fonte, raio, espaço, borda, peso, sombra, z-index,
+  opacidade, tamanho e duração soltos (regras na skill `kampi-padrao`). As pastas do kit estão em zero; as
+  telas antigas têm exceção que só diminui. Medida própria de uma peça vira token em `componentes.css`.
 
 ## Onde mora cada coisa
 
@@ -56,7 +56,9 @@ styles/base.css    elementos HTML, foco, rolagem, alto contraste, classes u-* da
 | espessura de borda | `--borda-fina` 1 · `--borda-media` 2 · `--borda-selecao` 2,5 |
 | sombra | `--sombra-1\|2\|3`, foco: `--sombra-foco`; sob medida: `rgb(var(--cor-sombra) / .2)` |
 | camada | `--z-acima` 1 · `--z-flutuante` 10 · `--z-barra` 40 · `--z-folha` 60 · `--z-aviso` 80 · `--z-topo` 100 |
-| desligado / apagado | `--opacidade-desligado` / `--opacidade-apagado` |
+| desligado / apagado / carregando | `--opacidade-desligado` / `--opacidade-apagado` / `--opacidade-carregando` |
+| duração | `--rapido` .15 · `--medio` .24 · `--lento` .36 · `--pulso` 1.6 (curvas `--curva`, `--mola`) |
+| foco desenhado | `--foco-espessura`, `--foco-afastamento`, `--sombra-foco` |
 | transparência de uma cor | `color-mix(in srgb, var(--cor-…) 40%, transparent)` |
 | cor que NÃO muda com o tema (desenho, selo colorido, marca de terceiro) | `--pal-*` ou `--p-*` |
 

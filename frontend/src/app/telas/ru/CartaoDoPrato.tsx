@@ -84,8 +84,8 @@ export function CartaoDoPrato({prato, carregando, titulo, nota, etiquetas, combi
           <>
             {(combina || etiquetas.length > 0) && (
               <Chips>
-                {combina && <Etiqueta tom="sucesso" icone="acoes/check">Combina com você</Etiqueta>}
-                {etiquetas.map((t) => <Etiqueta key={t}>tem {t}</Etiqueta>)}
+                {combina && <Etiqueta tom="sucesso">Combina com você</Etiqueta>}
+                {etiquetas.map((t) => <Etiqueta key={t}>Tem {t}</Etiqueta>)}
               </Chips>
             )}
             <Titulo nivel={2}>{titulo || 'Prato do dia'}</Titulo>

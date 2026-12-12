@@ -99,6 +99,19 @@ sempre é porque usou `--pal-*` onde cabia um `--cor-*`. Troque pelo semântico 
 Token que aponta para uma cor e precisa seguir a aba: declare de novo em `[data-aba]` (uma variável que
 aponta para outra é resolvida onde foi declarada; veja o fim de `componentes.css`).
 
+## Toda cor sai da cor da aba, nada de cinza puro
+
+Pedido do dono do app (12/12): nada pode ficar "preto" ou cinza neutro. Texto, título, texto suave,
+borda de controle, texto do botão, ícone e fundo são **derivados da cor principal da aba**: a aba
+misturada no preto (claro) ou no branco (escuro), com `color-mix(in srgb, var(--tema) N%, …)`.
+- A cor principal de cada aba é a do ícone dela na barra de baixo (`ui/figma/abas/*.svg`); no RU é o
+  laranja `--pal-terracota-350` (#ec7e45). Botão primário, segmentado ativo e chip ativo usam essa cor.
+- Controle marcado (interruptor, caixa, rádio, ícone em fundo tingido) usa `--cor-controle`: um tom
+  firme da mesma aba que dá 3:1 sobre o fundo tingido.
+- Nunca escreva `--pal-grafite-*`, `--pal-tinta-*`, `--pal-nevoa-*` ou `--pal-preto` direto numa tela ou
+  peça para pintar texto ou fundo. Se faltar um tom, crie o semântico derivado da aba em `semanticos.css`.
+- A porcentagem da mistura é a menor que ainda passa no AAA: confira com `scripts/contraste_kit.mjs`.
+
 ## Criar um token novo
 
 1. Procure antes: diferença pequena não justifica outro token (a paleta já tem ~130 cores).

@@ -32,6 +32,7 @@
   --cor-marca:var(--pal-azul-450);
   --cor-marca-clara:var(--pal-azul-200);
   --cor-marca-texto:var(--pal-azul-850);   /* a cor da marca quando é texto (etiqueta IA) */
+  --cor-controle:var(--cor-acao-fundo);
   --cor-acao-fundo:var(--acao-mapa);   /* segue a aba da tela (data-aba, abaixo) */
   --cor-acao-texto:var(--acao-texto);
   --cor-acao-suave:var(--pal-nevoa-75);
@@ -77,11 +78,15 @@
   /* Tom de botão e de link de cada aba, no nível AAA (7:1, scripts/contraste_kit.mjs): no claro, o capelo
      fechado com texto creme; no escuro, aberto com texto grafite. O link é mais fechado que o botão porque
      fica sobre os fundos tingidos. */
-  --acao-mapa:var(--pal-azul-650); --acao-ru:var(--pal-terracota-700); --acao-eventos:var(--pal-turquesa-700);
+  --acao-mapa:var(--pal-azul-650); --acao-ru:var(--pal-terracota-350); --acao-eventos:var(--pal-turquesa-700);
   --acao-milton:var(--pal-marrom-750); --acao-perfil:var(--pal-lilas-750);
   --link-mapa:var(--pal-azul-800); --link-ru:var(--pal-terracota-800); --link-eventos:var(--pal-turquesa-800);
   --link-milton:var(--pal-marrom-750); --link-perfil:var(--pal-lilas-750);
   --acao-texto:var(--pal-papel-25); --acao-texto-mapa:var(--pal-branco);
+  /* (12/12) RU: a ação é o próprio laranja do ícone da barra; texto escuro em cima (AAA) */
+  --acao-texto-ru:color-mix(in srgb, var(--aba-ru) 6%, var(--pal-preto));   /* 7,2:1 sobre o laranja */
+  /* controle marcado (interruptor, caixa, microfone): tom firme da aba, 3:1 sobre o fundo tingido */
+  --controle-ru:var(--pal-terracota-500);
 
   /* neutros de base que o tingimento por aba mistura com a cor da aba */
   --base-pagina:var(--pal-papel-125); --base-superficie:var(--pal-papel-50); --base-sutil:var(--pal-papel-175);
@@ -130,7 +135,7 @@
   --aba-ru:var(--pal-terracota-300); --aba-eventos:var(--pal-turquesa-350); --aba-milton:var(--pal-ipe-350); --aba-perfil:var(--pal-lilas-350);
   --acao-mapa:var(--pal-azul-250); --acao-ru:var(--pal-terracota-290); --acao-eventos:var(--pal-turquesa-250); --acao-milton:var(--pal-ipe-275); --acao-perfil:var(--pal-lilas-250);
   --link-mapa:var(--pal-azul-160); --link-ru:var(--pal-terracota-160); --link-eventos:var(--pal-turquesa-150); --link-milton:var(--pal-ipe-75); --link-perfil:var(--pal-lilas-150);
-  --acao-texto:var(--pal-grafite-900); --acao-texto-mapa:var(--pal-grafite-900);
+  --acao-texto:var(--pal-grafite-900); --acao-texto-mapa:var(--pal-grafite-900); --acao-texto-ru:var(--pal-grafite-900); --controle-ru:var(--acao-ru);
   --base-pagina:var(--pal-grafite-900); --base-superficie:var(--pal-grafite-875); --base-sutil:var(--pal-grafite-800);
   --base-selecionado:var(--pal-grafite-775); --base-borda:var(--pal-grafite-775); --base-borda-forte:var(--pal-grafite-700);
   --tinta-pagina:10%; --tinta-superficie:9%; --tinta-sutil:16%; --tinta-borda:32%;
@@ -142,11 +147,11 @@
    Botão primário = cor da aba. O mapa fica neutro (o mapa já é colorido): só o botão e os
    destaques seguem o azul, sempre com texto branco. Os semânticos são declarados de novo
    aqui porque uma variável que aponta para outra é resolvida onde foi declarada. */
-[data-aba] { --cor-acao-texto:var(--acao-texto); --cor-grafico-barra:color-mix(in srgb, var(--tema) var(--tinta-grafico), var(--base-grafico)); }
+[data-aba] { --cor-controle:var(--cor-acao-fundo); --cor-acao-texto:var(--acao-texto); --cor-grafico-barra:color-mix(in srgb, var(--tema) var(--tinta-grafico), var(--base-grafico)); }
 /* no escuro a barra parte do tom de botão da aba (o tom aberto, feito para o fundo grafite) */
 :root[data-theme=dark] [data-aba] { --cor-grafico-barra:color-mix(in srgb, var(--cor-acao-fundo) var(--tinta-grafico), var(--base-grafico)); }
 [data-aba=mapa] { --cor-acao-texto:var(--acao-texto-mapa); --cor-acao-fundo:var(--acao-mapa); --cor-texto-link:var(--link-mapa); --tema:var(--aba-mapa); --tema-forca:0; }
-[data-aba=ru] { --cor-acao-fundo:var(--acao-ru); --cor-texto-link:var(--link-ru); --tema:var(--aba-ru); }
+[data-aba=ru] { --cor-controle:var(--controle-ru); --cor-acao-texto:var(--acao-texto-ru); --cor-acao-fundo:var(--acao-ru); --cor-texto-link:var(--link-ru); --tema:var(--aba-ru); }
 [data-aba=eventos] { --cor-acao-fundo:var(--acao-eventos); --cor-texto-link:var(--link-eventos); --tema:var(--aba-eventos); }
 [data-aba=milton] { --cor-acao-fundo:var(--acao-milton); --cor-texto-link:var(--link-milton); --tema:var(--aba-milton); }
 [data-aba=perfil] { --cor-acao-fundo:var(--acao-perfil); --cor-texto-link:var(--link-perfil); --tema:var(--aba-perfil); }
@@ -161,6 +166,21 @@
   --cor-destaque-selecao:var(--cor-acao-fundo);
   --cor-acao-suave:color-mix(in srgb, var(--tema) 18%, var(--base-superficie));
   --foco:0 0 0 3px var(--cor-fundo-superficie), 0 0 0 5px var(--cor-acao-fundo);
+}
+
+/* (12/12) Nada de cinza puro: texto, texto suave e borda de controle são tirados da cor da aba
+   (no claro, a aba misturada no preto; no escuro, no branco). AAA/AA conferido em scripts/contraste_kit.mjs. */
+:root:not([data-contraste]) [data-aba] {
+  --cor-texto-primario:color-mix(in srgb, var(--tema) 30%, var(--pal-preto));
+  --cor-texto-secundario:color-mix(in srgb, var(--tema) 40%, var(--pal-preto));
+  --cor-texto-suave:color-mix(in srgb, var(--tema) 55%, var(--pal-preto));
+  --cor-borda-controle:color-mix(in srgb, var(--tema) 55%, var(--pal-preto));
+}
+:root[data-theme=dark]:not([data-contraste]) [data-aba] {
+  --cor-texto-primario:color-mix(in srgb, var(--tema) 8%, var(--pal-branco));
+  --cor-texto-secundario:color-mix(in srgb, var(--tema) 12%, var(--pal-branco));
+  --cor-texto-suave:color-mix(in srgb, var(--tema) 45%, var(--pal-branco));
+  --cor-borda-controle:color-mix(in srgb, var(--tema) 40%, var(--pal-branco));
 }
 
 /* ---------- alto contraste (shared/modo.ts): neutro, sem tingimento por aba ---------- */

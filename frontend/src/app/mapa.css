@@ -709,7 +709,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 .cp-search-milton, .k-caixa-milton .milton { flex:none; width:32px !important; height:32px !important; }
 .cp-search input, .k-caixa-milton input { font:400 var(--t-lg)/var(--a-md) var(--fonte); }
 .cp-search .cp-search-mic, .k-caixa-milton :is(.redondo, .k-botao-icone) { width:40px !important; height:40px !important; border:0; border-radius:50%;
-  background:color-mix(in srgb, var(--cor-acao-fundo) 14%, var(--cor-fundo-superficie)); color:var(--cor-acao-fundo); }
+  background:color-mix(in srgb, var(--cor-acao-fundo) 14%, var(--cor-fundo-superficie)); color:var(--cor-controle); }
 .cp-search .cp-search-mic svg, .k-caixa-milton :is(.redondo, .k-botao-icone) :is(svg, img) { width:20px; height:20px; }
 
 /* (11/12) Linha de cima equilibrada: o tempo e a ilha do dia na mesma altura (48 px), pílulas

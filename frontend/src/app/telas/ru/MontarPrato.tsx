@@ -25,7 +25,7 @@ export function MontarPrato({aberta, aoFechar, grupos, itens, escolha, extras, p
     setSel(Object.fromEntries(grupos.map((g) => [g, escolha[g]?.nome || null])));
     setExt(extras.map((i) => i.nome));
   }, [aberta]);  // eslint-disable-line react-hooks/exhaustive-deps
-  const aviso = (i: Item) => { const a = alergenoDe(i, perfil); return a ? <Etiqueta tom="alerta" tamanho="p">tem {a}</Etiqueta> : undefined; };
+  const aviso = (i: Item) => { const a = alergenoDe(i, perfil); return a ? <Etiqueta tom="alerta" tamanho="p">Tem {a}</Etiqueta> : undefined; };
   const opcoesExtras = itens.filter((i) => EXTRAS.includes(i.categoria));
   return (
     <Folha aberta={aberta} aoFechar={aoFechar} rotulo="Montar meu prato" titulo="Montar meu prato"

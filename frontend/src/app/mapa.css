@@ -906,10 +906,13 @@ html:root :is(.cp-search-milton, .caixa-milton .milton) :is(img, svg) { width:10
 .fi-rotulo { font:700 13px/18px var(--fonte); letter-spacing:.06em; text-transform:uppercase; color:var(--cor-texto-secundario); margin:0; }
 .fi-titulo { font:500 20px/26px var(--fonte-titulo); color:var(--cor-texto-primario); }
 .fi-sub { font:400 15px/22px var(--fonte); color:var(--cor-texto-secundario); }
-.fi-heroi { display:flex; gap:14px; align-items:center; }
+/* (11/12) o selo da hora acompanha a altura do texto: topo e base alinhados com o rótulo e a
+   linha de "saia de casa", em vez de um quadrado menor centralizado */
+.fi-heroi { display:flex; gap:14px; align-items:stretch; }
+.fi-heroi > div:last-child > p { margin:0; }
 .fi-heroi > div:last-child { display:grid; gap:2px; }
 .fi-heroi > div:last-child { min-width:0; }
-.fi-selo { flex:none; width:80px; height:68px; border-radius:14px; background:var(--p-ipe-luz); color:#4a3426; display:grid; place-content:center; text-align:center; }
+.fi-selo { flex:none; width:80px; min-height:68px; align-self:stretch; border-radius:14px; background:var(--p-ipe-luz); color:#4a3426; display:grid; place-content:center; text-align:center; }
 .fi-selo b { font:500 20px/24px var(--fonte-titulo); }
 .fi-selo span { font:600 14px/18px var(--fonte); }
 .fi-selo--noite { background:color-mix(in srgb, var(--p-lilas-luz) 70%, var(--cor-fundo-superficie)); color:#3a2f5c; }
@@ -941,7 +944,7 @@ html:root :is(.cp-search-milton, .caixa-milton .milton) :is(img, svg) { width:10
 .fi-chip img { width:20px; height:20px; }
 .fi-botao:focus-visible, .fi-ladrilho:focus-visible, .fi-dia:focus-visible, .fi-chip:focus-visible { outline:none; box-shadow:var(--foco); }
 /* hora de sair de casa (Perfil > Como você chega) */
-.fi-sair { display:flex; align-items:center; gap:6px; margin-top:6px !important; font:700 15px/22px var(--fonte); color:var(--cor-texto-primario); }
+.fi-sair { display:flex; align-items:center; gap:6px; margin-top:4px !important; font:700 15px/22px var(--fonte); color:var(--cor-texto-primario); }
 .fi-sair img { width:18px; height:18px; flex:none; }
 /* (11/12) turmas de agora no prédio e aulas da sala (SIGAA) */
 .lugar-mov-aulas, .lugar-aulas { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:6px; }

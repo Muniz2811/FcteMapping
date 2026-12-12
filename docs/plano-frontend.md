@@ -10,7 +10,7 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 0 | Travas, skills e limpeza | ✅ `335d873` |
 | 1 | Tokens em camadas | ✅ `9b339d5` |
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
-| 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | em andamento: 2.1 a 2.6 ✅, próximo 2.7 |
+| 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; falta só a `FonteDeDados`, que vai com a tela 3) |
 | 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | a fazer |
 | 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
@@ -71,7 +71,7 @@ Regras:
 - **Dependências:** sai o leaflet; o maplibre-gl fica só como tipo.
 - **Exceções da trava:** caíram para 292.
 
-**Fase 2, em andamento** (passos na seção 8; próximo: 2.7).
+**Fase 2, pronta** (passos na seção 8; próximo: fase 3, tela 1).
 - **2.1 a 2.3 (`1fdd3c9`, `9ccb2fd`):** átomos e moléculas do kit, cada um em `src/ui/<Nome>/`, com entrada única em `src/ui/index.ts`.
 - **2.5 (`1d9410e`):** vitrine em `/?prototipo=1&tela=dev/componentes`.
 - **Contraste (`41f6f39`, `738a0c0`):** kit no nível AAA nos 3 temas e 5 abas, medido por `scripts/contraste_kit.mjs`.
@@ -85,7 +85,11 @@ Regras:
   - tela nova é uma linha em `app/telas.ts`;
   - datas, texto, distância, andar e pontos fixos em `shared/tempo|texto|geo|andares|lugares.ts`;
   - falta a `FonteDeDados`, que vai junto com Eventos (fase 3, tela 3).
-- **2.7, só a parte dos valores soltos (`d2b08ad`):** espaço, borda, peso, sombra, camada, opacidade, tamanho e duração.
+- **2.7 (`d2b08ad` e o commit das travas da seção 7):** valores soltos (espaço, borda, peso, sombra, camada, opacidade,
+  tamanho e duração) e as regras `elemento-cru` (122), `texto-solto` (349), `classe-do-kit` (770), `svg-inline` (18),
+  `html-de-componente` (4), `funcao-copiada` (3) e `prototipo-espalhado` (19), com as exceções de hoje. A trava conta
+  4.534 exceções em 17 regras.
+- **2.8:** skills `kampi-componentes` e `kampi-servicos`.
 - **Exceções da trava:** subiram para 3.639 com as regras novas e estão em 3.249. `fetch-direto`, `storage-direto`,
   `evento-string` e `global-window` estão em zero: caso novo reprova.
 
@@ -322,8 +326,10 @@ O chat (`chat.tsx`, prefixo `as-`, 68 classes) já é React: entra na fase 3 com
 ## 7. Travas
 
 As que já existem continuam: `botao-cru`, `fetch-direto`, `storage-direto`, `evento-string`, `global-window`,
-`arquivo-grande` (no `padrao_frontend.mjs`) e o grafo de imports. Entram na fase 2, com as exceções de hoje (a lista
-só pode diminuir):
+`arquivo-grande` (no `padrao_frontend.mjs`) e o grafo de imports. **Todas as da tabela abaixo estão ligadas (2.7,
+12/12)**, com as exceções de hoje (a lista só pode diminuir). Ajustes ao ligar: `classe-do-kit` olha só o seletor e
+ignora as classes `k-*`; `html-de-componente` também pega `className="u-btn"` no JSX; o `hhmm` do `clima.ts` (corta
+hora de ISO) e o `nomeAndar` do `rotas.ts` ficam como exceção até a fase 4.
 
 | Regra nova | Reprova |
 |---|---|
@@ -359,8 +365,8 @@ conferida no Chrome (`?tela=…`) nos temas claro, escuro e alto contraste. Ver 
 | 2.4 Organismos e moldes | Os 13 da 4.3, os 5 da 4.4 e os montadores de HTML (seção 6). **Feito (12/12):** Topo, Folha, CaixaMilton e Carregando em pastas (DicaMilton virou Aviso), Cartao, Secao, Lista, Estado, Esqueleto, AvisoFlutuante, Formulario, Balao, os 5 moldes, CartaoDeNota, CartaoDeLugar, Movimento e FaixaDeFotos, na vitrine; o CSS do kit carrega antes do das telas. Os montadores de HTML saíram do plano (seção 6) | idem |
 | 2.5 Vitrine | `?tela=dev/componentes` (com `?prototipo=1`), todas as variantes | Conferida no Chrome nos 3 temas, sem erro no console |
 | 2.6 Serviços | **Feito (12/12), inclusive dentro das telas:** `api.ts` (uma função por endpoint; o `demo.ts` não sobrescreve mais o `window.fetch`), `armazem.ts` em `shared/`, `eventos.ts` com nome e dado tipados, `milton.ts`, `tema.ts`, `clima-controle.ts`, `texto|tempo|geo|andares|lugares.ts` e o registro `app/telas.ts`. **Falta:** `FonteDeDados`, junto com a tela 3 (Eventos) | `fetch`/`storage`/`evento`/`window` em zero |
-| 2.7 Travas novas | Regras da seção 7 ligadas, com as exceções de hoje. **Parte feita (12/12):** espaço, borda, peso, sombra, camada, opacidade, tamanho e duração soltos; kit em zero, telas com 3.639 exceções | `pytest` verde; a lista mostra o trabalho por tela |
-| 2.8 Skills | `kampi-componentes` (como criar e estender peça do kit) e `kampi-servicos` (api, armazem, eventos, shared) | CLAUDE.md já aponta para elas |
+| 2.7 Travas novas | Regras da seção 7 ligadas, com as exceções de hoje. **Feito (12/12):** valores soltos e as 7 regras de componente, utilitário e protótipo; kit em zero, 4.534 exceções nas telas | `pytest` verde; a lista mostra o trabalho por tela |
+| 2.8 Skills | `kampi-componentes` (como criar e estender peça do kit) e `kampi-servicos` (api, armazem, eventos, shared). **Feito (12/12).** A `kampi-nova-tela` sai depois da tela 2 (RU), como diz a fase 3 | CLAUDE.md já aponta para elas |
 
 Tamanho: 3 a 4 dias.
 

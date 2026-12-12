@@ -200,7 +200,26 @@ def test_pagina_e_api_abertas(ru):
         assert c.get('/api/ru/cardapio').status_code == 200
 
 
-def test_chat_de_cardapio_leva_ao_prato(ru):
+def fixar_agora(monkeypatch, ano, mes, dia, hora=10):
+    """Congela o relógio de backend/ru.py: o RU só serve de segunda a sexta, e o CI roda todo dia."""
+    fixo = datetime(ano, mes, dia, hora, tzinfo=FUSO)
+
+    class Relogio(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return fixo.astimezone(tz) if tz else fixo.replace(tzinfo=None)
+    monkeypatch.setattr('backend.ru.datetime', Relogio)
+
+
+def test_chat_no_fim_de_semana_nao_inventa_prato(ru, monkeypatch):
+    fixar_agora(monkeypatch, 2026, 12, 12)  # sábado
+    with ru(rumo()) as c:
+        parte = next(p for p in c.post('/api/chat', json={'mensagem': 'O que tem no almoço hoje?'}).json()['partes'] if p['grupo'] == 'grupo04')
+        assert 'prato' not in parte
+
+
+def test_chat_de_cardapio_leva_ao_prato(ru, monkeypatch):
+    fixar_agora(monkeypatch, 2026, 12, 14)  # segunda
     with ru(rumo()) as c:
         parte = next(p for p in c.post('/api/chat', json={'mensagem': 'O que tem no almoço hoje?'}).json()['partes'] if p['grupo'] == 'grupo04')
         assert any(a['rotulo'] == 'Ver no prato' and a['url'].startswith('/ru') for a in parte['acoes'])

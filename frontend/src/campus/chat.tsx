@@ -26,15 +26,14 @@ import {fixarDia, lerIlha} from '../app/ilha/estado.ts';
 import {falaDoDia, prepararDia} from './dia_chat.ts';
 import {MODO_DEMO} from '../app/demo.ts';
 import {lerGrade} from '../app/grade.ts';
+import {Origem, type Foco, type TraceRumo} from './Origem.tsx';
+import type {Afirmacao, Fonte} from './origem.ts';
+import '../app/origem.css';
 
 const CHAVE = 'campus-fcte-chat-v1';
 const MAX_TURNOS = 30;
 const LARGO = matchMedia('(min-width:900px)');
 
-interface Fonte {
-  n: number | string; url?: string; titulo?: string; pagina?: number | string; orgao?: string; doc_id?: string;
-  secao?: string; versao?: string; chunk_id?: string; trecho?: string;
-}
 interface Parte {
   grupo?: string; dominio?: string; rotulo?: string; resposta?: string; encontrou_base?: boolean; indisponivel?: boolean;
   fontes?: Fonte[]; alertas?: string[]; acoes?: {url: string; rotulo: string}[];
@@ -44,50 +43,15 @@ interface Parte {
   prato?: PratoRU;
   pergunta?: string;   // a subpergunta que o backend mandou para este grupo
   trace?: TraceRumo;
+  afirmacoes?: Afirmacao[]; trechos?: Fonte[]; tempo_ms?: number; fallback?: boolean;
   navegacao?: PlanoNavegacao;
   navegacao_pendente?: ResolucaoNavegacao['pendencia'];
   navegacao_escolhas?: EscolhasNavegacao;
   dia?: PlanoDia;
 }
-// Trace do orquestrador do RUmo, resumido pelo backend (consultas_rag.resumir_trace).
-interface TraceRumo {
-  subperguntas: string[];
-  execucoes: {agente: string; subpergunta: string; tempo_s: number | null; trechos: number | null; ferramenta: string; erro: string}[];
-  validacao: {agente: string; aprovado: boolean; motivos: string[]}[];
-  degradado: boolean; avisos: string[];
-}
-
-/** "Como cheguei nisso": agentes, ferramentas e validação factual do RUmo, para quem quiser conferir. */
-function TraceDoRumo({trace}: {trace: TraceRumo}) {
-  const execucoes = Array.isArray(trace.execucoes) ? trace.execucoes : [];
-  const validacao = Array.isArray(trace.validacao) ? trace.validacao : [];
-  if (!execucoes.length && !validacao.length) return null;
-  return (
-    <details className="as-fontes as-trace">
-      <summary>Como cheguei nisso</summary>
-      {trace.subperguntas?.length > 1 ? <p>{`Dividi em ${trace.subperguntas.length} perguntas: ${trace.subperguntas.map((s) => `“${s}”`).join(' e ')}.`}</p> : null}
-      <ol>
-        {execucoes.map((e, i) => (
-          <li key={i}>
-            <strong>{e.agente}</strong>{e.ferramenta ? `, ferramenta ${e.ferramenta}` : ''}
-            {typeof e.trechos === 'number' ? `, ${e.trechos} ${e.trechos === 1 ? 'trecho' : 'trechos'}` : ''}
-            {typeof e.tempo_s === 'number' ? `, ${e.tempo_s < 0.001 ? '<1' : Math.round(e.tempo_s * 1000)} ms` : ''}
-            {e.erro ? `, falhou: ${e.erro}` : ''}
-            {e.subpergunta ? <small>{` “${e.subpergunta}”`}</small> : null}
-          </li>
-        ))}
-      </ol>
-      {validacao.map((v, i) => (
-        <p key={i}>{`Agente Validador (${v.agente}): ${v.aprovado ? 'aprovou, toda afirmação tem fonte' : 'pediu correção'}`}{v.motivos.length ? `, ${v.motivos.join('; ')}` : ''}</p>
-      ))}
-      {trace.degradado ? <p>Respondi em modo reduzido: copiei as frases das fontes, sem redação por IA.</p> : null}
-    </details>
-  );
-}
-
 // Prato do RU que vem junto da resposta do RUmo sobre cardápio (backend/ru.py, prato_do_chat).
 interface PratoRU {data: string; dia_semana: string; refeicao: {id: string; nome: string; inicio: string; fim: string}; itens: Item[]; url: string}
-interface Resposta {partes?: Parte[]; milton?: {fala: string; humor: string}; erro?: string; offline?: boolean}
+interface Resposta {partes?: Parte[]; milton?: {fala: string; humor: string}; erro?: string; offline?: boolean; roteamento?: string}
 interface Turno {pergunta: string; resposta: Resposta | null}
 
 const STATUS: Record<string, string> = {thinking: 'pensando…', offline: 'sem internet', comemorando: 'chegamos!'};
@@ -186,7 +150,7 @@ function carregar(): Turno[] {
 
 /* ---------- texto com **negrito**, listas "- " e citações [n] ---------- */
 
-function inline(texto: string, fontes: Fonte[]): ReactNode[] {
+function inline(texto: string, fontes: Fonte[], aoCitar?: (n: number) => void): ReactNode[] {
   const nos: ReactNode[] = [];
   const re = /\*\*(.+?)\*\*|\[(\d{1,2})\]/g;
   let ultimo = 0, m: RegExpExecArray | null;
@@ -198,7 +162,7 @@ function inline(texto: string, fontes: Fonte[]): ReactNode[] {
       const fonte = fontes.find((f) => Number(f.n) === Number(n));
       if (fonte) {
         const titulo = [fonte.titulo, fonte.pagina ? `p. ${fonte.pagina}` : ''].filter(Boolean).join(', ');
-        nos.push(<Link key={m.index} url={fonte.url} className="as-cita" title={titulo} rotuloAria={`Fonte ${n}: ${titulo}`}>{n}</Link>);
+        nos.push(<button key={m.index} type="button" className="or-cita" title={titulo} aria-label={`Ver a fonte ${n}: ${titulo}`} onClick={() => aoCitar?.(Number(n))}>{n}</button>);
       } else nos.push(m[0]);
     }
     ultimo = re.lastIndex;
@@ -207,7 +171,7 @@ function inline(texto: string, fontes: Fonte[]): ReactNode[] {
   return nos;
 }
 
-function Blocos({texto, fontes}: {texto?: string; fontes: Fonte[]}) {
+function Blocos({texto, fontes, aoCitar}: {texto?: string; fontes: Fonte[]; aoCitar?: (n: number) => void}) {
   // Linhas "- item" seguidas viram uma lista; o resto, parágrafos.
   const grupos: ({tipo: 'ul'; itens: string[]} | {tipo: 'p'; texto: string})[] = [];
   let lista: {tipo: 'ul'; itens: string[]} | null = null;
@@ -222,8 +186,8 @@ function Blocos({texto, fontes}: {texto?: string; fontes: Fonte[]}) {
     } else lista = null;
   }
   return <>{grupos.map((g, i) => (g.tipo === 'ul'
-    ? <ul key={i}>{g.itens.map((t, k) => <li key={k}>{inline(t, fontes)}</li>)}</ul>
-    : <p key={i}>{inline(g.texto, fontes)}</p>))}</>;
+    ? <ul key={i}>{g.itens.map((t, k) => <li key={k}>{inline(t, fontes, aoCitar)}</li>)}</ul>
+    : <p key={i}>{inline(g.texto, fontes, aoCitar)}</p>))}</>;
 }
 
 /* ---------- mensagens ---------- */
@@ -324,7 +288,7 @@ async function prepararNavegacao(p: Parte, escolhas: EscolhasNavegacao = {}): Pr
 
 const PERGUNTA_ESPECIFICA_RU = /vegan|vegetarian|leve|lactose|gl[uú]ten|alerg|carne|frango|peixe|su[ií]n|porco|calori|prote[ií]n|sobremesa|doce|fruta|saud[aá]vel|dieta|pre[cç]o|cust|valor|hor[aá]rio|abre|fecha|sem\s/i;
 
-function CartaoParte({p: inicial, fala}: {p: Parte; fala?: string}) {
+function CartaoParte({p: inicial, fala, pergunta, roteamento}: {p: Parte; fala?: string; pergunta?: string; roteamento?: string}) {
   const [p, setParte] = useState(inicial);
   const [escolha, setEscolha] = useState('');
   const [calculando, setCalculando] = useState(false);
@@ -357,11 +321,20 @@ function CartaoParte({p: inicial, fala}: {p: Parte; fala?: string}) {
     } finally { setCalculando(false); }
   };
   const fontes = Array.isArray(p.fontes) ? p.fontes : [];
+  const [foco, setFoco] = useState<Foco | null>(null);
+  const citar = (n: number) => setFoco((f) => ({n, vez: (f?.vez ?? 0) + 1}));
+  // Recusa do RAG em linguagem de sistema ("não há informações nos trechos fornecidos"): a fala do guia já
+  // disse isso, e "Onde procurei" mostra o resto. Sem a fala, entra a frase curta.
+  const jargao = !p.encontrou_base && !p.indisponivel && /trechos? fornecid|evid[eê]ncia|fontes da base/i.test(p.resposta || '');
+  const texto = jargao ? (fala ? '' : 'Nenhum dos documentos que eu leio fala disso.') : p.dominio === 'mapa'
+    // no mapa a fonte é uma só e o botão já leva até ela: os [1] repetidos só atrapalham
+    ? fontes.length === 1 ? p.resposta?.replace(/ ?\[1\]/g, '') : p.resposta
+    // citações seguidas ficam grudadas, para nenhum número cair sozinho na outra linha
+    : p.resposta?.replace(/\] +(?=\[\d)/g, ']').replace(/ (?=\[\d)/g, '\u00a0');
   const classes = ['as-parte', p.grupo];
   if (p.indisponivel) classes.push('fora');
   else if (!p.encontrou_base) classes.push('sem-base');
   const sub = p.grupo === 'grupo09' ? 'Grupo 09' : p.grupo === 'grupo04' ? 'Grupo 04' : '';
-  const alertas = Array.isArray(p.alertas) ? p.alertas : [];
   const acoes = (Array.isArray(p.acoes) ? p.acoes : []).slice(0, modoAvancado() ? undefined : 2);
   const registro = [p.request_id ? `Execução: ${p.request_id}` : '', p.base_version ? `Base: ${p.base_version}` : '',
     p.modelo ? `Modelo: ${p.modelo}` : '', p.backend ? `Modo: ${p.backend}` : ''].filter(Boolean).join(', ');
@@ -375,8 +348,8 @@ function CartaoParte({p: inicial, fala}: {p: Parte; fala?: string}) {
       ) : null}
       {fala ? <p className="as-fala-dentro">{inline(fala, [])}</p> : null}
       {p.prato ? <PratoNoChat prato={p.prato} /> : null}
-      {p.dia ? <><div className="as-texto as-dia-fala"><Blocos texto={p.resposta} fontes={fontes} /></div><DiaNoChat plano={p.dia} /></> : null}
-      {soPrato || p.dia ? null : <div className={`as-texto${longa && !inteira ? ' as-texto--curto' : ''}`}><Blocos texto={p.resposta} fontes={fontes} /></div>}
+      {p.dia ? <><div className="as-texto as-dia-fala"><Blocos texto={p.resposta} fontes={fontes} aoCitar={citar} /></div><DiaNoChat plano={p.dia} /></> : null}
+      {soPrato || p.dia || !texto ? null : <div className={`as-texto${longa && !inteira ? ' as-texto--curto' : ''}`}><Blocos texto={texto} fontes={fontes} aoCitar={citar} /></div>}
       {longa && !inteira ? <button type="button" className="as-ver-mais" onClick={() => setInteira(true)}>Ver mais</button> : null}
       {p.navegacao_pendente ? (
         <form className="as-localizacao" onSubmit={(e) => {
@@ -396,9 +369,6 @@ function CartaoParte({p: inicial, fala}: {p: Parte; fala?: string}) {
           <span role="status" aria-live="polite">{calculando ? usandoGps ? 'Aguardando a localização autorizada no navegador.' : 'Comparando os caminhos nas plantas do campus.' : ''}</span>
         </form>
       ) : null}
-      {alertas.length ? (
-        <p className="as-alerta tecnico">{`Confira na fonte: ${alertas.join(', ')} não aparece${alertas.length > 1 ? 'm' : ''} nos trechos usados.`}</p>
-      ) : null}
       {acoes.length ? (
         <div className="as-acoes">
           {acoes.map((a, i) => <Link key={i} url={a.url} className={i === 0 ? 'u-btn u-btn--principal' : 'u-btn'}>{modoAvancado() ? a.rotulo : a.rotulo.replace(/^Ver .+ no mapa$/, 'Ver no mapa')}</Link>)}
@@ -416,26 +386,7 @@ function CartaoParte({p: inicial, fala}: {p: Parte; fala?: string}) {
           </button>
         </div>
       ) : null}
-      {fontes.length ? (
-        <details className="as-fontes">
-          <summary>{`Fonte${fontes.length > 1 ? 's' : ''}: ${[...new Set(fontes.map((f) => String(f.titulo || f.orgao || f.doc_id || 'Fonte')))].slice(0, 2).join(', ')}${fontes.length > 2 ? ` e mais ${fontes.length - 2}` : ''}`}</summary>
-          <ol>
-            {fontes.map((f, i) => {
-              const extra = [f.orgao, f.pagina ? `p. ${f.pagina}` : '', f.secao, f.versao ? `versão ${f.versao}` : '', f.chunk_id]
-                .filter(Boolean).join(', ');
-              return (
-                <li key={i} value={Number(f.n) || undefined}>
-                  <Link url={f.url}>{f.titulo || f.doc_id || 'Fonte'}</Link>{extra ? `, ${extra}` : ''}
-                  {typeof f.trecho === 'string' && f.trecho ? (
-                    <details><summary>Trecho utilizado</summary><p>{f.trecho}</p></details>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
-        </details>
-      ) : null}
-      {p.trace ? <TraceDoRumo trace={p.trace} /> : null}
+      <Origem p={p} pergunta={pergunta} roteamento={roteamento} foco={foco} />
       {modoAvancado() && (p.request_id || p.base_version) ? (
         <details className="as-fontes"><summary>Registro da consulta</summary><p>{registro}</p></details>
       ) : null}
@@ -466,7 +417,7 @@ function MsgResposta({resposta, pergunta}: {resposta: Resposta; pergunta?: strin
           </div>
         ) : (
           <p className="as-erro">{resposta.erro}</p>
-        )) : (resposta.partes || []).map((p, i) => <CartaoParte key={i} p={p} fala={i === 0 && !modoAvancado() ? resposta.milton?.fala : undefined} />)}
+        )) : (resposta.partes || []).map((p, i) => <CartaoParte key={i} p={p} fala={i === 0 && !modoAvancado() ? resposta.milton?.fala : undefined} pergunta={pergunta} roteamento={resposta.roteamento} />)}
       </div>
     </div>
   );

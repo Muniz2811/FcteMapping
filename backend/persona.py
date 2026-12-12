@@ -10,6 +10,7 @@ O acolhimento em crise (conversa.py) NÃO passa por aqui: ali o tom é calmo, se
 from __future__ import annotations
 
 import random
+import re
 
 # Abertura por humor (seção 3 da persona).
 ABERTURAS: dict[str, tuple[str, ...]] = {
@@ -32,6 +33,8 @@ APRESENTACAO = ('Oi! Eu sou o **Milton**, seu amigo aqui na FCTE. '
                 'Pergunta do seu jeito!')
 NAO_ENTENDI = 'Hmm, não peguei direitinho. É sobre um lugar do campus, o RU, disciplinas ou ônibus?'
 SEM_LUGAR = 'Hmm, não achei esse lugar. Me fala o nome que tá na porta, o código (tipo T-004) ou o prédio?'
+SEM_DOCUMENTO = 'Nenhum dos documentos que eu leio fala disso.'
+ASSUNTO_RU = re.compile(r'\bru\b|restaurante|card[aá]pio|almo[cç]|jant|caf[eé] da manh|refei|comida|comer|prato|vegan|vegetarian|al[eé]rg', re.I)
 LIMITE_FALA = 140
 
 # Como o LLM deve soar quando redige algo que a pessoa vai ler.
@@ -83,12 +86,16 @@ def fala(partes: list[dict], sorteio: random.Random | None = None) -> dict:
             # (11/12) conversa de amigo: comenta o lugar em vez de repetir o botão que já está ali
             frases.append((sorteio or random).choice(PREDIO).format(p=resumo['predio']))
         elif p.get('grupo') == 'grupo04':
-            frases.append(abertura('ru', sorteio))
+            # O RUmo também responde sobre disciplinas: "Bora ver o RU!" só quando a pergunta é de comida.
+            frases.append(abertura('ru' if ASSUNTO_RU.search(p.get('pergunta') or 'ru') else 'achou', sorteio))
         elif p.get('grupo') == 'grupo09':
             frases.append(abertura('servicos', sorteio))
     if fora:
         frases.append(('Uma parte tá cochilando agora, mas o resto eu respondi.' if achou
                        else f"{abertura('fora', sorteio)} Essa parte tá cochilando agora. Tenta de novo daqui a pouquinho?"))
+    if not frases and partes and all(p.get('grupo') in ('grupo09', 'grupo04') and p.get('dominio') != 'mapa' for p in partes):
+        # Dúvida de serviço ou curso: pedir "o nome da sala" não ajuda quem perguntou onde imprimir.
+        return {'fala': f"{abertura('confuso', sorteio)} {SEM_DOCUMENTO}", 'humor': 'confuso'}
     if not frases:
         return {'fala': f"{abertura('confuso', sorteio)} Me fala o nome da sala, o código ou o prédio?", 'humor': 'confuso'}
     # Uma abertura só, mesmo quando a pergunta foi dividida em várias partes.

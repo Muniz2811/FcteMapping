@@ -37,7 +37,8 @@ html:not([data-avancado]) :is(.tecnico, .fonte, .as-fontes, .as-trace, .as-cita,
 .as-msg.bot .as-respostas > :nth-child(n+3) { animation-delay:.22s; }
 
 /* ---------------------------------------------------------------- 3. pouco texto por vez */
-.as-texto--curto { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+/* altura fixa com fim esmaecido: o line-clamp embaralhava as linhas com listas e números de citação */
+.as-texto--curto { max-height:72px; overflow:clip; -webkit-mask-image:linear-gradient(#000 60%, transparent); mask-image:linear-gradient(#000 60%, transparent); }
 .as-ver-mais { justify-self:start; margin-top:4px; padding:4px 10px; border:0; border-radius:999px; cursor:pointer;
   background:none; color:var(--cor-acao-primaria, #8f5f3a); font:600 13px/18px var(--fonte, inherit); }
 .as-ver-mais:hover { text-decoration:underline; }

@@ -36,6 +36,8 @@ export const REGRAS = {
     texto: 'cor escrita direto (hex ou rgb com número): use um token --cor-*',
     vale: (r) => (css(r) && !tokens(r)) || tsx(r),
     acha: /#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?(?:[0-9a-fA-F]{2})?\b(?![\w-])|rgba?\(\s*\d/g,
+    // Desenho (logo de marca, ilustração SVG, canvas) usa cor literal: var() não vale em atributo de SVG nem no canvas.
+    ignora: (r, linha) => tsx(r) && /<(path|rect|circle|line|ellipse|polygon|polyline|stop|g)\b|\b(fill|stroke|stopColor)=|\b(fillStyle|strokeStyle)\s*=/.test(linha),
   },
   'fonte-solta': {
     texto: 'tamanho de fonte em número: use as classes .t-* ou o token --texto-*',
@@ -111,6 +113,7 @@ export function conferirArquivo(abs) {
       continue;
     }
     linhas.forEach((l, i) => {
+      if (regra.ignora?.(r, l)) return;
       for (const m of l.matchAll(regra.acha)) achados.push({regra: id, arquivo: r, linha: i + 1, trecho: m[0].trim()});
     });
   }

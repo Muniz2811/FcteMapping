@@ -1,0 +1,26 @@
+/* Tokens de componente: decisões de cada peça do kit (src/ui), em cima dos semânticos e da escala.
+   Mudou o visual de um componente em todas as telas? É aqui. */
+:root {
+  /* botão */
+  --botao-altura:var(--toque);
+  --botao-altura-bloco:var(--toque-lg);
+  --botao-raio:var(--r-pill);
+  --botao-fonte:700 var(--t-lg)/var(--a-md) var(--fonte);
+  /* chip */
+  --chip-altura:36px;
+  --chip-raio:var(--r-pill);
+  /* cartão */
+  --cartao-raio:var(--r-lg);
+  --cartao-raio-grande:var(--r-xl);
+  --cartao-padding:var(--e-4);
+  --cartao-fundo:var(--cor-fundo-superficie);
+  --cartao-borda:1px solid var(--cor-borda-suave);
+  --cartao-sombra:var(--sombra-1);
+  /* folha (bottom sheet) */
+  --folha-raio:var(--r-2xl);
+  /* topo de tela */
+  --topo-gap:var(--e-3);
+  /* tela */
+  --tela-padding:var(--e-4);
+  --tela-gap:var(--e-4);
+}

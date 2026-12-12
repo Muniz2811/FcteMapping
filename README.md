@@ -94,7 +94,7 @@ O assistente abre sem login, como todas as telas do app. `RATE_LIMIT_CHAT` (padr
 
 ## Identidade visual
 
-Todas as telas usam o design system de `frontend/src/styles/tokens.css`: azul UnB `#003366`, verde UnB `#006633`, neutros levemente azulados e componentes `u-btn`, `u-fab`, `u-chip` e `u-tag`. O assistente (`chat.css`, prefixo `as-`) usa só esses tokens. O alto contraste (☀) da coleta continua valendo por cima de tudo.
+Todas as telas usam o design system de `frontend/src/styles/tokens/` (paleta → semânticos claro/escuro/contraste → escala → componentes) e os componentes de `frontend/src/ui/`; as páginas sem React usam as classes `u-*` de `styles/base.css`. Regras em `.claude/skills/kampi-tokens` e `kampi-componentes`.
 
 ## Acesso, revisão e prazo de guarda
 

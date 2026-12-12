@@ -62,7 +62,7 @@ const PORCOES = ['Pequena', 'Normal', 'Grande'];
 // Alergias da entrevista -> etiquetas que o backend põe nos itens.
 const ALERGENO: Record<string, string> = {Glúten: 'glúten', Lactose: 'leite', Ovo: 'ovo', Amendoim: 'amendoim', 'Frutos do mar': 'frutos do mar', Soja: 'soja'};
 const ROTULO_REFEICAO: Record<string, string> = {desjejum: 'Café', almoco: 'Almoço', jantar: 'Jantar'};
-const COR_PONTO: Record<string, string> = {salada: 'var(--p-salvia-luz)', proteina: 'var(--p-terracota-sombra)', feijao: '#8a5a3b', arroz: 'var(--p-inativo-luz)',
+const COR_PONTO: Record<string, string> = {salada: 'var(--p-salvia-luz)', proteina: 'var(--p-terracota-sombra)', feijao: 'var(--pal-marrom-500)', arroz: 'var(--p-inativo-luz)',
   legume: 'var(--p-salvia-luz)', guarnicao: 'var(--p-ipe-luz)', pao: 'var(--p-ipe-sombra)', complemento: 'var(--p-rosa-luz)', fruta: 'var(--p-rosa-sombra)'};
 
 /* ---------- dados ---------- */

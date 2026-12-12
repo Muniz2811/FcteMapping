@@ -1,6 +1,7 @@
 // Leaflet antes dos estilos do app: as regras da coleta sobrescrevem as dele, como antes.
 import 'leaflet/dist/leaflet.css';
-import '../styles/tokens.css';
+import '../styles/tokens/index.css';
+import '../styles/base.css';
 import '../styles/style.css';
 import {exigirLogin} from '../shared/login.ts';
 

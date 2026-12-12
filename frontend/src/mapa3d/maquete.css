@@ -8,45 +8,45 @@ body.maquete .cp-top, body.maquete .cp-fabs, body.maquete #painel, body.maquete 
 .maq-marca { pointer-events:none; }
 .maq-marca > * { position:absolute; left:0; top:0; }
 .maq-plaq {
-  --luz:var(--p-ceu-luz, #dcebf7); --sombra:var(--p-ceu-sombra, #9fbad3);
+  --luz:var(--p-ceu-luz, var(--pal-nevoa-50)); --sombra:var(--p-ceu-sombra, var(--pal-nevoa-250));
   --alto:calc(22px + var(--pilha, 0) * 36px);
   translate:calc(-50% + var(--pilha, 0) * 18px) calc(-100% - var(--alto));
   display:flex; flex-direction:column; align-items:flex-start; min-width:92px; max-width:150px; padding:7px 10px 8px;
-  border-radius:16px; background:var(--luz); color:#2b2118; box-shadow:0 4px 0 var(--sombra), 0 10px 18px rgb(43 33 24 / .18);
+  border-radius:var(--r-md); background:var(--luz); color:var(--pal-tinta-850); box-shadow:0 4px 0 var(--sombra), 0 10px 18px color-mix(in srgb, var(--pal-tinta-850) 18%, transparent);
   transform-origin:50% 100%; rotate:-1.5deg;
   animation:maq-levanta .75s var(--mola) both; animation-delay:calc(var(--i, 0) * 110ms);
   transition:scale .35s var(--mola), translate .35s var(--mola), box-shadow .35s var(--curva);
 }
-.maq-plaq--ipe { --luz:var(--p-ipe-luz, #f6e3a6); --sombra:var(--p-ipe-sombra, #e0c479); rotate:1.2deg; }
-.maq-plaq--salvia { --luz:var(--p-salvia-luz, #dcebd7); --sombra:var(--p-salvia-sombra, #a9c2a6); }
-.maq-plaq--rosa { --luz:var(--p-rosa-luz, #f7dde0); --sombra:var(--p-rosa-sombra, #d9a8b0); rotate:1.8deg; }
-.maq-plaq--lilas { --luz:var(--p-lilas-luz, #e7def3); --sombra:var(--p-lilas-sombra, #bfb0d6); }
-.maq-plaq--terracota { --luz:var(--p-terracota-luz, #f5d9c9); --sombra:var(--p-terracota-sombra, #c98a6c); rotate:-.8deg; }
-.maq-plaq--plantada { --luz:#fffaf0; --sombra:var(--p-inativo-sombra, #d9cfc2); }
-.maq-plaq--parada { --luz:#fffaf0; --sombra:var(--p-inativo-sombra, #d9cfc2); flex-direction:row; align-items:center; gap:6px; min-width:0; padding:6px 9px; rotate:0deg; }
+.maq-plaq--ipe { --luz:var(--p-ipe-luz, var(--pal-ipe-175)); --sombra:var(--p-ipe-sombra, var(--pal-ipe-150)); rotate:1.2deg; }
+.maq-plaq--salvia { --luz:var(--p-salvia-luz, var(--pal-verde-100)); --sombra:var(--p-salvia-sombra, var(--pal-verde-275)); }
+.maq-plaq--rosa { --luz:var(--p-rosa-luz, var(--pal-pessego-100)); --sombra:var(--p-rosa-sombra, var(--pal-pessego-250)); rotate:1.8deg; }
+.maq-plaq--lilas { --luz:var(--p-lilas-luz, var(--pal-nevoa-50)); --sombra:var(--p-lilas-sombra, var(--pal-lilas-250)); }
+.maq-plaq--terracota { --luz:var(--p-terracota-luz, var(--pal-pessego-100)); --sombra:var(--p-terracota-sombra, var(--pal-ipe-350)); rotate:-.8deg; }
+.maq-plaq--plantada { --luz:var(--pal-papel-50); --sombra:var(--p-inativo-sombra, var(--pal-papel-225)); }
+.maq-plaq--parada { --luz:var(--pal-papel-50); --sombra:var(--p-inativo-sombra, var(--pal-papel-225)); flex-direction:row; align-items:center; gap:6px; min-width:0; padding:6px 9px; rotate:0deg; }
 .maq-plaq--parada > span { display:flex; flex-direction:column; }
-.maq-hora { font:700 10px/1.2 var(--fonte-titulo); letter-spacing:.03em; opacity:.7; font-variant-numeric:tabular-nums; }
-.maq-plaq strong { font:700 12px/16px var(--fonte); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.maq-plaq small { font-size:11px; line-height:14px; opacity:.75; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.maq-hora { font:700 var(--t-2xs)/1.2 var(--fonte-titulo); letter-spacing:.03em; opacity:.7; font-variant-numeric:tabular-nums; }
+.maq-plaq strong { font:700 var(--t-xs)/var(--a-xs) var(--fonte); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.maq-plaq small { font-size:var(--t-2xs); line-height:14px; opacity:.75; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 /* haste e sombra no chão */
-.maq-haste { --alto:calc(22px + var(--pilha, 0) * 36px); width:2px; height:var(--alto); translate:-1px calc(-1 * var(--alto)); background:#2b2118; opacity:.45; border-radius:1px; animation:maq-cresce .45s var(--curva) both; animation-delay:calc(var(--i, 0) * 110ms); transform-origin:50% 100%; }
-.maq-sombra { width:22px; height:8px; translate:-11px -4px; border-radius:50%; background:rgb(43 33 24 / .28); filter:blur(1.5px); }
+.maq-haste { --alto:calc(22px + var(--pilha, 0) * 36px); width:2px; height:var(--alto); translate:-1px calc(-1 * var(--alto)); background:var(--pal-tinta-850); opacity:.45; border-radius:var(--r-xs); animation:maq-cresce .45s var(--curva) both; animation-delay:calc(var(--i, 0) * 110ms); transform-origin:50% 100%; }
+.maq-sombra { width:22px; height:8px; translate:-11px -4px; border-radius:50%; background:color-mix(in srgb, var(--pal-tinta-850) 28%, transparent); filter:blur(1.5px); }
 
 .maq-agora { z-index:3; position:relative; }
-.maq-agora .maq-plaq { scale:1.08; --alto:calc(30px + var(--pilha, 0) * 36px); box-shadow:0 6px 0 var(--sombra), 0 18px 28px rgb(43 33 24 / .26); }
+.maq-agora .maq-plaq { scale:1.08; --alto:calc(30px + var(--pilha, 0) * 36px); box-shadow:0 6px 0 var(--sombra), 0 18px 28px color-mix(in srgb, var(--pal-tinta-850) 26%, transparent); }
 .maq-agora .maq-haste { --alto:calc(30px + var(--pilha, 0) * 36px); }
 /* fora do momento da régua, a plaquinha fica compacta (hora e nome); a do momento abre inteira */
 .maq-marca:not(.maq-agora) .maq-plaq { min-width:0; max-width:118px; padding:5px 9px 6px; opacity:.94; }
 .maq-marca:not(.maq-agora) .maq-plaq small { display:none; }
-.maq-marca:not(.maq-agora) .maq-plaq strong { font-size:12px; line-height:15px; }
+.maq-marca:not(.maq-agora) .maq-plaq strong { font-size:var(--t-xs); line-height:15px; }
 
 /* sementes: lugares sugeridos nos buracos; tocar planta */
 .maq-marca--semente { pointer-events:auto; }
 .maq-semente {
   translate:calc(-50% - var(--pilha, 0) * 18px) calc(-100% - 6px + var(--pilha, 0) * 40px); display:flex; align-items:center; gap:6px; height:34px; padding:0 10px 0 6px;
-  border-radius:17px; border:0; background:rgb(255 250 240 / .92);
-  color:#2b2118; font:700 11px/1 var(--fonte); white-space:nowrap; cursor:pointer;
-  box-shadow:0 6px 14px rgb(43 33 24 / .16); animation:maq-brota .6s var(--mola) both; animation-delay:calc(400ms + var(--i, 0) * 90ms);
+  border-radius:var(--r-md); border:0; background:color-mix(in srgb, var(--pal-papel-50) 92%, transparent);
+  color:var(--pal-tinta-850); font:700 var(--t-2xs)/1 var(--fonte); white-space:nowrap; cursor:pointer;
+  box-shadow:0 6px 14px color-mix(in srgb, var(--pal-tinta-850) 16%, transparent); animation:maq-brota .6s var(--mola) both; animation-delay:calc(400ms + var(--i, 0) * 90ms);
 }
 .maq-semente:active { scale:.94; }
 .maq-semente span { max-width:92px; overflow:hidden; text-overflow:ellipsis; }

@@ -4,12 +4,12 @@
    Minimalista de propósito: papel liso e uma frase. (12/12) Sem barra de progresso (Figma
    "Abertura · carregando"): só a faísca e os risquinhos piscam e a frase muda. */
 .ab {
-  --ab-azul:var(--aba-mapa, #3089dc); --ab-amarelo:#fdc53a;
+  --ab-azul:var(--aba-mapa, var(--pal-azul-450)); --ab-amarelo:var(--pal-ipe-250);
   position:fixed; inset:0; z-index:100; display:grid; place-items:center;
-  background:var(--cor-fundo-pagina, #f4ebd9); color:var(--cor-texto-primario, #3b3a36);
+  background:var(--cor-fundo-pagina, var(--pal-papel-125)); color:var(--cor-texto-primario, var(--pal-tinta-650));
   transition:opacity .5s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1), visibility .6s;
 }
-:root[data-theme=dark] .ab { --ab-azul:var(--aba-mapa, #3089dc); }
+:root[data-theme=dark] .ab { --ab-azul:var(--aba-mapa, var(--pal-azul-450)); }
 .ab.saindo { opacity:0; transform:scale(1.04); visibility:hidden; pointer-events:none; }
 .ab-centro { display:flex; flex-direction:column; align-items:center; gap:22px; transform:translateY(-3vh); }
 

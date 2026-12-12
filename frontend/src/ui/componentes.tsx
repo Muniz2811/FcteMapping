@@ -1,5 +1,5 @@
 /* Componentes do design system (Figma, página Componentes) em React.
-   Estilos em src/ui/ui.css; cores pelos tokens (src/styles/tokens.css). */
+   Estilos em src/ui/ui.css; cores pelos tokens (src/styles/tokens/). */
 import {useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {ICONE_PET_MAX, montarPet, petDoGuia, urlIconePet, type PetMontado} from '../pets/mascote.ts';

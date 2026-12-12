@@ -89,7 +89,7 @@ O botão do Milton fica visível em todas as abas. No desktop, a conversa fica n
 
 ### 4.4 Design
 
-- Tokens novos: paleta pintada natural, papel, tipografia arredondada legível. Substituem o azul/verde corporativo atual de [tokens.css](../frontend/src/styles/tokens.css), mantendo contraste AA.
+- Tokens novos: paleta pintada natural, papel, tipografia arredondada legível. Substituem o azul/verde corporativo atual dos tokens ([styles/tokens/](../frontend/src/styles/tokens/)), mantendo contraste AA.
 - Componentes da seção 7 do v1, em React, com uma página de demonstração isolada (Storybook se o build permitir; senão, uma rota `/equipe/componentes`).
 - O Milton em SVG tem expressões neutro, feliz, pensando, apontando, erro e ouvindo (para a voz). O registro de licenças fica em `assets/LICENSES.md`.
 

@@ -41,10 +41,12 @@ function aberturaNaHora(): Plugin {
       order: 'post',
       handler(html) {
         if (!html.includes(MARCA)) return html;
-        const css = readFileSync(resolve(import.meta.dirname, 'src/styles/abertura.css'), 'utf8')
+        const ler = (arq: string) => readFileSync(resolve(import.meta.dirname, arq), 'utf8')
           .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, ' ');
-        // Sem os tokens ainda: cores do tema escuro direto (o tema.js já pôs data-theme).
-        const escuro = ':root[data-theme=dark] .ab{background:#1b1e27;color:#f3eee4;--ab-azul:#3089dc}:root[data-theme=dark] .ab-texto{color:#b7b2a8}';
+        // A paleta (só variáveis, ~3 kB) vem junto: a abertura pinta antes dos tokens semânticos.
+        const css = ler('src/styles/tokens/paleta.css') + ler('src/styles/abertura.css');
+        // Sem os semânticos ainda: o tema escuro pela paleta (o tema.js já pôs data-theme).
+        const escuro = ':root[data-theme=dark] .ab{background:var(--pal-grafite-900);color:var(--pal-papel-100);--ab-azul:var(--pal-azul-450)}:root[data-theme=dark] .ab-texto{color:var(--pal-papel-300)}';
         const folhas: string[] = [];
         let saida = html.replace(/\s*<link rel="stylesheet"[^>]*>/g, (tag) => { folhas.push(tag.trim()); return ''; });
         saida = saida.replace('</head>', `  <style id="abertura-css">${css}${escuro}</style>\n</head>`);

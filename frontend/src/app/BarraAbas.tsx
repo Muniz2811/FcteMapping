@@ -38,7 +38,8 @@ export function BarraAbas({aba, conversa}: {aba: Aba; conversa: boolean}) {
           <Toque key={a.id} className={`aba aba-${a.id} ${ativa ? 'ativa' : ''}`}
             aria-current={ativa ? 'page' : undefined} aria-expanded={a.id === 'milton' ? conversa : undefined} onClick={ir}>
             {/* (12/12, Kampi) a aba do Milton é a faísca da logo; o pet escolhido continua na conversa */}
-            <Icone nome={`abas/${a.id}-${ativa || (a.id === 'milton' && conversa) ? 'ativo' : 'inativo'}`} tamanho={26} />
+            {/* o mapa usa o azul do módulo (--aba-mapa), o mesmo dos botões; o desenho só dá a forma */}
+            <Icone nome={`abas/${a.id}-${ativa || (a.id === 'milton' && conversa) ? 'ativo' : 'inativo'}`} tamanho={26} tinta={a.id === 'mapa'} className={a.id === 'mapa' ? 'aba-icone-mapa' : undefined} />
             <span>{a.id === 'milton' ? g.nome : a.rotulo}</span>
           </Toque>
         );

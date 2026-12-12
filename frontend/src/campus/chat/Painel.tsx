@@ -3,9 +3,8 @@
 import {Fragment, useCallback, useEffect, useRef, useState, type MouseEvent} from 'react';
 import {fixarDia, lerIlha} from '../../app/ilha/estado.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
-import {estadoDaConversa, talvez} from '../../shared/api.ts';
 import {emitir} from '../../shared/eventos.ts';
-import {AreaDeTexto, Aviso, BotaoIcone, Botao, Topo} from '../../ui/index.ts';
+import {AreaDeTexto, BotaoIcone, Botao, Topo} from '../../ui/index.ts';
 import {falaDoDia} from '../dia_chat.ts';
 import {useLoja} from '../loja.ts';
 import {limparOrigemNavegacaoChat} from '../navegacao_chat.ts';
@@ -69,7 +68,6 @@ export function Painel() {
   const g = useGuia();
   const corpo = useRef<HTMLDivElement>(null);
   const [texto, setTexto] = useState('');
-  const [foraDoAr, setForaDoAr] = useState(false);
 
   // resposta longa (o dia) mostra o começo dela; as outras, o fim da conversa
   const rolar = useCallback((longa: boolean) => {
@@ -87,8 +85,6 @@ export function Painel() {
     rolar(false);
     // no celular não abre o teclado sozinho: ele cobre metade da tela e esconde os atalhos
     if (focar && !matchMedia('(pointer: coarse)').matches) document.getElementById('mensagem')?.focus({preventScroll: true});
-    // só avisa quando falta algo (RU e disciplinas vêm do RUmo)
-    void talvez(estadoDaConversa()).then((e) => setForaDoAr(Boolean(e && !e.rumo)));
   }, [aberto, focar, rolar]);
 
   const enviar = () => { setTexto(''); void perguntar(texto); };
@@ -116,7 +112,6 @@ export function Painel() {
         </div>
       </div>
       <form className="chat-pe" autoComplete="off" onSubmit={(e) => { e.preventDefault(); enviar(); }}>
-        {foraDoAr && <Aviso compacto>Cardápio do RU e disciplinas fora do ar agora; o mapa responde normalmente.</Aviso>}
         <div className="chat-caixa">
           <AreaDeTexto id="mensagem" valor={texto} aoMudar={setTexto} maxLength={1000} maxLinhas={5} placeholder={`Pergunte ${g.pro}…`} aria-label={`Sua pergunta ${g.pro}`} enterKeyHint="send"
             onFocus={() => setTimeout(() => rolar(false), 250)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); enviar(); } }} />

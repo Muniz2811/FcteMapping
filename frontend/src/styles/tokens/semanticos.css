@@ -58,7 +58,7 @@
   --cor-grafico-barra:color-mix(in srgb, var(--aba-mapa) var(--tinta-grafico), var(--base-grafico));
   --cor-ia-texto:var(--pal-ipe-800);   /* selo "Resumo da IA" (o dourado da faísca, no tom que se lê) */
   /* sugestão da IA (aviso e pergunta pronta): fundo puxado do amarelo da faísca, e a faísca nele */
-  --cor-ia-fundo:color-mix(in srgb, var(--pal-ipe-225) 24%, var(--cor-fundo-superficie)); --cor-ia-icone:var(--pal-ipe-425);
+  --cor-ia-fundo:color-mix(in srgb, var(--pal-ipe-225) 18%, var(--pal-branco)); --cor-ia-icone:var(--pal-ipe-225);
 
   /* ---------- ilustração (Figma: traço marrom, halo creme; iguais nos dois temas) ---------- */
   --cor-ilustracao-traco:var(--pal-marrom-750);
@@ -79,14 +79,15 @@
   --cor-sombra:31 23 15;
 
   /* ---------- uma cor por aba (capelos do Figma) e o tom de botão de cada uma ---------- */
-  --aba-mapa:var(--acao-mapa); --aba-ru:var(--pal-terracota-350); --aba-eventos:var(--pal-turquesa-375);
+  /* mapa: um azul só (o do botão); os fundos tingidos saem do mesmo azul, num tom mais claro */
+  --aba-mapa:var(--acao-mapa); --tema-mapa:var(--acao-mapa); --aba-ru:var(--pal-terracota-350); --aba-eventos:var(--pal-turquesa-375);
   --aba-milton:var(--pal-marrom-475); --aba-perfil:var(--pal-lilas-450);
   /* Tom de botão e de link de cada aba, no nível AAA (7:1, scripts/contraste_kit.mjs): no claro, o capelo
      fechado com texto creme; no escuro, aberto com texto grafite. O link é mais fechado que o botão porque
      fica sobre os fundos tingidos. */
   --acao-mapa:var(--pal-azul-650); --acao-ru:var(--pal-terracota-350); --acao-eventos:var(--pal-turquesa-700);
   --acao-milton:var(--pal-marrom-750); --acao-perfil:var(--pal-lilas-750);
-  --link-mapa:var(--pal-azul-800); --link-ru:var(--pal-terracota-800); --link-eventos:var(--pal-turquesa-800);
+  --link-mapa:var(--acao-mapa); --link-ru:var(--pal-terracota-800); --link-eventos:var(--pal-turquesa-800);
   --link-milton:var(--pal-marrom-750); --link-perfil:var(--pal-lilas-750);
   /* módulos que não são aba (cartões da agenda): transporte é verde, matéria é roxo */
   --modulo-transporte:var(--pal-verde-400); --modulo-transporte-texto:var(--pal-verde-800);
@@ -143,10 +144,10 @@
   --cor-ia-fundo:color-mix(in srgb, var(--pal-ipe-225) 16%, var(--cor-fundo-superficie)); --cor-ia-icone:var(--pal-ipe-225);
   --cor-sombra:0 0 0;
   --sombra-barra:0 -2px 16px rgb(var(--cor-sombra) / .30), 0 6px 20px rgb(var(--cor-sombra) / .40);   /* no escuro a sombra precisa de mais força */
-  --aba-mapa:var(--acao-mapa); --cor-marca:var(--acao-mapa);
+  --aba-mapa:var(--acao-mapa); --cor-marca:var(--acao-mapa); --tema-mapa:var(--acao-mapa);
   --aba-ru:var(--pal-terracota-300); --aba-eventos:var(--pal-turquesa-350); --aba-milton:var(--pal-ipe-350); --aba-perfil:var(--pal-lilas-350);
   --acao-mapa:var(--pal-azul-250); --acao-ru:var(--pal-terracota-290); --acao-eventos:var(--pal-turquesa-250); --acao-milton:var(--pal-ipe-275); --acao-perfil:var(--pal-lilas-250);
-  --link-mapa:var(--pal-azul-160); --link-ru:var(--pal-terracota-160); --link-eventos:var(--pal-turquesa-150); --link-milton:var(--pal-ipe-75); --link-perfil:var(--pal-lilas-150);
+  --link-mapa:var(--acao-mapa); --link-ru:var(--pal-terracota-160); --link-eventos:var(--pal-turquesa-150); --link-milton:var(--pal-ipe-75); --link-perfil:var(--pal-lilas-150);
   --modulo-transporte:var(--pal-verde-375); --modulo-transporte-texto:var(--pal-verde-100);
   --modulo-aula:var(--pal-lilas-350); --modulo-aula-texto:var(--pal-lilas-150);
   --acao-texto:var(--pal-grafite-900); --acao-texto-mapa:var(--pal-grafite-900); --acao-texto-ru:var(--pal-grafite-900); --controle-ru:var(--acao-ru);
@@ -164,12 +165,14 @@
 [data-aba] { --cor-controle:var(--cor-acao-fundo); --cor-acao-texto:var(--acao-texto); --cor-grafico-barra:color-mix(in srgb, var(--tema) var(--tinta-grafico), var(--base-grafico)); }
 /* no escuro a barra parte do tom de botão da aba (o tom aberto, feito para o fundo grafite) */
 :root[data-theme=dark] [data-aba] { --cor-grafico-barra:color-mix(in srgb, var(--cor-acao-fundo) var(--tinta-grafico), var(--base-grafico)); }
-[data-aba=mapa] { --cor-acao-texto:var(--acao-texto-mapa); --cor-acao-fundo:var(--acao-mapa); --cor-texto-link:var(--link-mapa); --tema:var(--aba-mapa); --tema-forca:0; }
+/* Mapa no claro: base neutra (o azul sobre o creme dava cinza-esverdeado) */
+:root:not([data-theme=dark]) [data-aba=mapa] { --base-pagina:var(--pal-papel-10); --base-superficie:var(--pal-branco); --base-sutil:var(--pal-papel-10); }
+[data-aba=mapa] { --cor-acao-texto:var(--acao-texto-mapa); --cor-acao-fundo:var(--acao-mapa); --cor-texto-link:var(--link-mapa); --tema:var(--tema-mapa); }
 [data-aba=ru] { --cor-controle:var(--controle-ru); --cor-acao-texto:var(--acao-texto-ru); --cor-acao-fundo:var(--acao-ru); --cor-texto-link:var(--link-ru); --tema:var(--aba-ru); }
 [data-aba=eventos] { --cor-acao-fundo:var(--acao-eventos); --cor-texto-link:var(--link-eventos); --tema:var(--aba-eventos); }
 [data-aba=milton] { --cor-acao-fundo:var(--acao-milton); --cor-texto-link:var(--link-milton); --tema:var(--aba-milton); }
 [data-aba=perfil] { --cor-acao-fundo:var(--acao-perfil); --cor-texto-link:var(--link-perfil); --tema:var(--aba-perfil); }
-:root:not([data-contraste]) :is([data-aba=ru], [data-aba=eventos], [data-aba=milton], [data-aba=perfil]) {
+:root:not([data-contraste]) :is([data-aba=mapa], [data-aba=ru], [data-aba=eventos], [data-aba=milton], [data-aba=perfil]) {
   --cor-fundo-pagina:color-mix(in srgb, var(--tema) var(--tinta-pagina), var(--base-pagina));
   --cor-fundo-superficie:color-mix(in srgb, var(--tema) var(--tinta-superficie), var(--base-superficie));
   --cor-fundo-sutil:color-mix(in srgb, var(--tema) var(--tinta-sutil), var(--base-sutil));

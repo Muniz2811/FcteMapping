@@ -436,11 +436,11 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar)[hidden] { display:none; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) > :is(svg, img, .ic-app) { width:20px; height:20px; flex:none; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota {
-  flex:1 0 100%; height:48px; padding:0 20px; border:0 !important; background:var(--pal-azul-450) !important; color:var(--pal-branco);
+  flex:1 0 100%; height:48px; padding:0 20px; border:0 !important; background:var(--cor-acao-fundo) !important; color:var(--cor-acao-texto);
   font:700 var(--t-lg)/1 var(--fonte); margin-right:0;
 }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota .ic-rota { display:block; width:20px; height:20px; padding:0; background:none; color:inherit; }
-:root[data-theme=dark] #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota { background:var(--pal-azul-250) !important; color:var(--pal-grafite-900); }
+:root[data-theme=dark] #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota { background:var(--cor-acao-fundo) !important; color:var(--cor-acao-texto); }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-entrar { animation:none; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota :is(.rotulo, svg) { color:var(--pal-branco) !important; font:700 var(--t-lg)/1 var(--fonte); }
 :root[data-theme=dark] #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota :is(.rotulo, svg) { color:var(--pal-grafite-900) !important; }

@@ -27,6 +27,7 @@
 .aba-eventos { --cor-aba:var(--aba-eventos); }
 .aba-perfil { --cor-aba:var(--aba-perfil); }
 .aba .icone { width:26px; height:26px; transition:transform var(--rapido) var(--curva); }
+.aba .aba-icone-mapa { color:var(--aba-mapa); }
 .aba-milton:not(.ativa) .icone { opacity:.55; }  /* as outras já vêm a 45% do Figma */
 .aba:active { transform:scale(.94); }
 .aba.ativa { background:color-mix(in srgb, var(--cor-aba) 16%, var(--cor-fundo-superficie)); color:var(--cor-texto-primario); font-weight:700; }

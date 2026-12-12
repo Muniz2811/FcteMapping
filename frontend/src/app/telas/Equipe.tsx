@@ -4,9 +4,9 @@
    - "IA do app": chamadas, falhas e tempo de cada função de IA (GET /api/ia/estado, sem conteúdo).
    Quem não é da equipe recebe 401/403 e vê o aviso. */
 import {useEffect, useState} from 'react';
-import {Botao, BotaoRedondo, Milton} from '../../ui/componentes.tsx';
 import {comConta} from '../conta.ts';
 import {voltar} from '../navegacao.ts';
+import {Botao, BotaoIcone, Milton} from '../../ui/index.ts';
 
 interface ItemFila {id: string; motivo: string; por: string; tipo: 'avaliacao' | 'evento'; titulo: string; texto: string; quando: string}
 interface EstadoIA {ativa: boolean; modelo: string | null; funcoes: Record<string, {chamadas: number; falhas: number; ms_mediana: number; ms_p95: number; tokens: number}>}
@@ -51,7 +51,7 @@ export function Equipe() {
   return (
     <div className="pagina">
       <header className="topo">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" onClick={() => voltar('perfil')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" onClick={() => voltar('perfil')} />
         <div className="topo-texto"><h1 className="t-h1">Equipe</h1><p>Moderação e uso da IA</p></div>
       </header>
       {erro ? (

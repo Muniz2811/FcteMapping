@@ -4,7 +4,6 @@
    A escolha é para sempre (não tem troca). Fica em CHAVES.pet (este aparelho) e, com conta, sobe para `preferencias` (conta.ts).
    Um toque ou Enter no pacote rasga sozinho; com movimento reduzido tudo acontece sem animação. */
 import {useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as EventoPonteiro} from 'react';
-import {Botao} from '../../ui/componentes.tsx';
 import {irPara} from '../navegacao.ts';
 import {CHAVES, CHAVE_PACOTINHO_DEPOIS, gravar, ler, useGuardado} from '../armazem.ts';
 import {PETS, carregarPet, carregarPlayer, petPorId, type PetId} from '../../pets/index.ts';
@@ -13,6 +12,7 @@ import {COPA, FAISCA, TABUA} from '../../pets/capelo.js';
 import {Adesivos, Motivo} from './PacotinhoAdesivos.tsx';
 import {AZUL} from './pacotinho-arte.ts';
 import '../pacotinho.css';
+import {Botao} from '../../ui/index.ts';
 
 type Fase = 'fechado' | 'abrindo' | 'cartas' | 'escolhido';
 
@@ -356,7 +356,7 @@ export function Pacotinho({tela}: {tela: string}) {
       <footer className="pacotinho-rodape">
         {fase === 'cartas' && <Botao bloco disabled={!escolha} onClick={confirmar}>{escolhido ? `Escolher ${escolhido.nome}` : 'Toque numa carta'}</Botao>}
         {fase === 'escolhido' && <Botao bloco onClick={() => irPara(destino(tela), {substituir: true})}>{doPerfil ? 'Voltar pro perfil' : 'Bora'}</Botao>}
-        {fase !== 'escolhido' && <Botao tipo="texto" onClick={depois}>{doPerfil ? 'Cancelar' : 'Agora não'}</Botao>}
+        {fase !== 'escolhido' && <Botao tipo="discreto" onClick={depois}>{doPerfil ? 'Cancelar' : 'Agora não'}</Botao>}
       </footer>
       <p className="pacotinho-aviso" aria-live="polite">{fase === 'cartas' ? 'Pacotinho aberto: cinco pets para escolher.' : fase === 'escolhido' && escolhido ? `${escolhido.nome} é seu pet.` : ''}</p>
     </div>

@@ -2,12 +2,20 @@
    (icones-linha.ts); o resto são as ilustrações do Figma (badges, clima, prédios, Milton) em
    src/ui/figma. <Icone nome="acoes/buscar" /> ; <Icone nome="badges/ru" tamanho={28} />.
    Decorativos por padrão (alt vazio): o texto ao lado diz o que é. */
-import {urlFigma} from './figma-urls.ts';
+import {urlFigma} from '../figma-urls.ts';
+import './Icone.css';
 import {miolo, temIconeLinha} from './icones-linha.ts';
 
 export const urlIcone = urlFigma;
 
-export function Icone({nome, tamanho = 24, rotulo = '', className = ''}: {nome: string; tamanho?: number; rotulo?: string; className?: string}) {
+/** Tamanhos com nome (tokens --icone-*): p 16 · m 20 · g 24 · badge 32. Número só para ilustração. */
+export type TamanhoIcone = 'p' | 'm' | 'g' | 'badge' | number;
+const PX: Record<string, number> = {p: 16, m: 20, g: 24, badge: 32};
+
+export interface IconeProps {nome: string; tamanho?: TamanhoIcone; rotulo?: string; className?: string}
+
+export function Icone({nome, tamanho: t = 'g', rotulo = '', className = ''}: IconeProps) {
+  const tamanho = typeof t === 'number' ? t : PX[t];
   const acao = nome.startsWith('acoes/') ? nome.slice(6) : '';
   if (acao && temIconeLinha(acao)) {
     return (

@@ -128,7 +128,7 @@ Arquivo de destino: `src/ui/<Nome>/<Nome>.tsx` + `<Nome>.css`, lendo só tokens.
 | **Espaço** | `--e-1…--e-8` existe, mas 31 `gap` e 210 `padding` soltos | Só a escala `--e-*`; a trava reprova px em `gap`/`padding`/`margin` fora de `ui/` |
 | **Raio** | tokens existem, já zerados | Ligados ao papel: `--raio-cartao`, `--raio-cartao-grande`, `--raio-campo`, `--raio-pilula`, `--raio-folha` |
 | **Sombra** | 113 valores | `--sombra-1/2/3` + `--sombra-foco`; nada mais |
-| **Toque** | 8 alturas | `--toque-sm` 36, `--toque` 44, `--toque-lg` 52 |
+| **Toque** | 8 alturas | `--toque-sm` 36, `--toque` 44, `--toque-lg` 48 (mantido: o Figma usa 48 nos botões grandes) |
 | **Tamanho de ícone** | `tamanho={14|16|18|20|22|24|26|28|32|40}` à mão | `Icone tamanho="pequeno" | "medio" | "grande" | "badge"` (16, 20, 24, 32) |
 | **Movimento** | `movimento.css` + durações soltas | `--mov-rapido`, `--mov-normal`, `--curva-saida` (já parcialmente em `movimento.css`) |
 
@@ -173,6 +173,7 @@ Arquivo de destino: `src/ui/<Nome>/<Nome>.tsx` + `<Nome>.css`, lendo só tokens.
 | **`CabecalhoDeCartao`** | `Icone`/`Avatar` + `Titulo 3` + `Texto legenda` + direita | `ru-cartao-cab`, `nota-card-topo`, `avaliacao-cab`, `carta-topo`, `ru-nota-topo`, `equipe-item-topo`, `ru-espera-cab`, `milton-cartao-rotulo`, `as-cab` | 9 |
 | **`Passos`** | `Pontos` + `Texto legenda` ("2 de 4") | `Passo` (Grade), `Passos` (Abertura), `PassoApp`/`PassoConta`/`PassoJeito` (Começo), `Progresso` do kit | 4 |
 | **`Avaliar`** | `Rostos` ou `Estrelas` + `Texto` | blocos de nota em AvaliarAgora, AvaliarLugar, `NotaPrato` (AgendaDia), `AvaliarEvento` | 4 |
+| **`Citacao`** (feita) | número clicável no meio do texto que abre a fonte | `or-cita` do chat | chat |
 
 ### 4.3 Organismos (blocos que formam a tela)
 
@@ -190,6 +191,7 @@ Arquivo de destino: `src/ui/<Nome>/<Nome>.tsx` + `<Nome>.css`, lendo só tokens.
 | **`CartaoDeNota`** | `Cartao` + `CabecalhoDeCartao` + `Metrica` + `Pontos` + `Etiqueta`s + `Acoes` | `NotaGalera` (React) **e** a cópia montada por texto em `navegar.ts` (`nota-card-*`) | RU, mapa |
 | **`CartaoDeLugar`** | `Cartao` + `Titulo 3` + `Estrelas` + `BarraDeProgresso colunas` + `Acoes` | `lugar-*` e `mov-*` em `navegar.ts`, `DetalheExtra` (MapaExtras), `cp-destino` | mapa |
 | **`Balao`** (conversa) | `Avatar` + bolha + `Texto` + `Acoes` | `as-bolha-*`, `milton-cartao-balao`, `cp-mira-balao`, `MsgResposta`, `caixa-milton` | chat, Milton, mapa |
+| **`Expansivel`** (feito) | chave (`<button aria-expanded>`) + `Gaveta` com altura animada; controlado ou sozinho | `Gaveta`/`Camada`/`or-chave` do "De onde veio", "Ver mais" de listas, perguntas frequentes | chat, Origem |
 | **`BarraDeAbas`** | já existe (`BarraAbas.tsx`) | — | app |
 
 ### 4.4 Moldes de tela
@@ -333,7 +335,7 @@ conferida no Chrome (`?tela=…`) nos temas claro, escuro e alto contraste. Ver 
 |---|---|---|
 | 2.1 Fundamentos | Tokens de texto, papéis de raio, toque, sombra de foco, tamanhos de ícone, movimento (4.0) | Tokens nos temas claro, escuro e alto contraste |
 | 2.2 Átomos | Os átomos da 4.1, cada um em `ui/<Nome>/`; `componentes.tsx` desmontado (os que já existem mudam de pasta, mantendo o visual) | `tsc` e grafo verdes |
-| 2.3 Moléculas | As 14 da 4.2 | idem |
+| 2.3 Moléculas | As 15 da 4.2 (`Citacao` já feita) | idem |
 | 2.4 Organismos e moldes | Os 13 da 4.3, os 5 da 4.4 e os montadores de HTML (seção 6) | idem |
 | 2.5 Vitrine | `?tela=dev/componentes` (com `?prototipo=1`), todas as variantes | Conferida no Chrome nos 3 temas, sem erro no console |
 | 2.6 Serviços | `api.ts`, `armazem` com todas as chaves, `eventos.ts`, `shared/texto|tempo|geo|andares|lugares`, `telas.ts`, `FonteDeDados` (seção 5.1). Só criados, e os usos fora de tela já trocados (`shared/`, `app/*.ts`, `campus/movimento.ts`…) | `fetch`/`storage`/`evento` fora de tela zerados |

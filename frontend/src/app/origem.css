@@ -1,18 +1,14 @@
 /* "De onde veio" (campus/Origem.tsx): expansão da resposta do chat. A cor diz quem respondeu: azul do
    mapa, turquesa do RAG do campus (Grupo 09), laranja do RUmo (Grupo 04). O marca-texto é a faísca. */
-.origem { --quem:var(--aba-mapa); --quem-texto:var(--acao-mapa); margin:2px -6px -4px; border-radius:var(--r-md); transition:background .3s; min-width:0; }
+.origem { --quem:var(--aba-mapa); --quem-texto:var(--acao-mapa); --expansivel-realce:color-mix(in srgb, var(--quem) 10%, transparent); margin:2px -6px -4px; border-radius:var(--r-md); transition:background .3s; min-width:0; }
 .origem--campus { --quem:var(--aba-eventos); --quem-texto:var(--acao-eventos); }
 .origem--rumo { --quem:var(--aba-ru); --quem-texto:var(--acao-ru); }
 .origem.aberta { background:color-mix(in srgb, var(--quem) 9%, var(--cor-fundo-superficie)); }
-.origem button { font-family:var(--fonte); color:inherit; cursor:pointer; }
 .origem svg { fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
 .origem p { margin:0; }
 
-.or-chave { width:100%; min-height:44px; display:flex; align-items:center; gap:10px; padding:6px 8px; border:0; border-radius:var(--r-md); background:none; text-align:left; }
-.or-chave:hover { background:color-mix(in srgb, var(--quem) 10%, transparent); }
-.or-seta { width:18px; height:18px; flex:none; color:var(--cor-texto-secundario); transition:rotate .35s var(--mola, var(--curva)); }
-[aria-expanded=true] > .or-seta { rotate:180deg; }
-/* as folhinhas numeradas: empilhadas quando fechadas, abrem em leque */
+.or-chave { gap:10px; padding:6px 8px; }
+[aria-expanded=true] > /* as folhinhas numeradas: empilhadas quando fechadas, abrem em leque */
 .or-folhas { display:flex; flex:none; padding-left:2px; }
 .or-folhas i { width:20px; height:25px; display:grid; place-items:center; margin-left:-9px; border-radius:var(--r-xs) var(--r-sm) var(--r-xs) var(--r-xs); background:var(--quem); color:var(--pal-branco);
   border:2px solid var(--cor-fundo-superficie); font:normal 700 var(--t-2xs)/1 var(--fonte); transition:translate .35s var(--mola, var(--curva)), rotate .35s var(--mola, var(--curva)); }
@@ -24,9 +20,6 @@
 .or-resumo strong, .or-camada-chave strong { font:700 var(--t-sm)/var(--a-xs) var(--fonte); }
 .or-resumo small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
-.or-gaveta { display:grid; grid-template-rows:0fr; transition:grid-template-rows .38s var(--curva); }
-.or-gaveta.aberta { grid-template-rows:1fr; }
-.or-gaveta > div { min-height:0; min-width:0; overflow:hidden; }
 .or-dentro { display:grid; grid-template-columns:minmax(0, 1fr); gap:10px; padding:6px 10px 10px; }
 
 .or-quem { display:flex; align-items:center; gap:10px; }
@@ -58,13 +51,12 @@
 :root[data-theme=dark] .or-fonte mark { background-image:linear-gradient(color-mix(in srgb, var(--pal-ipe-225) 26%, transparent) 0 0); }
 @keyframes or-marca { from { background-size:0 100%; } }
 .or-fonte-acoes { display:flex; flex-wrap:wrap; gap:6px; }
-.or-fonte-acoes > * { min-height:34px; display:inline-flex; align-items:center; gap:6px; padding:0 13px; border:0; border-radius:var(--r-pill); font:700 var(--t-sm)/1 var(--fonte); text-decoration:none; }
+.or-fonte-acoes > a { min-height:34px; display:inline-flex; align-items:center; gap:6px; padding:0 13px; border:0; border-radius:var(--r-pill); font:700 var(--t-sm)/1 var(--fonte); text-decoration:none; }
 .or-fonte-acoes a { background:var(--quem-texto); color:var(--pal-branco); }
 .or-fonte-acoes a svg { width:13px; height:13px; }
 :root[data-theme=dark] .origem:not(.origem--mapa) .or-fonte-acoes a { color:var(--pal-grafite-900); }
-.or-fonte-acoes button { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
 
-.or-camada-chave { width:100%; min-height:40px; display:flex; align-items:center; gap:8px; padding:4px 2px; border:0; background:none; text-align:left; }
+.or-camada-chave { min-height:40px; gap:8px; padding:4px 2px; }
 .or-camada-chave > span { flex:1; display:flex; align-items:baseline; gap:8px; }
 .or-camada-chave small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
 
@@ -85,12 +77,6 @@
 .or-lidos a { color:var(--cor-texto-primario); text-underline-offset:3px; text-decoration-color:var(--quem); }
 .or-lidos small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
 
-/* citação no texto: número pequeno que abre a fonte dela */
-.as-texto .or-cita { display:inline-grid; place-items:center; min-width:17px; height:17px; padding:0 4px; margin:0 1px; border:0; border-radius:var(--r-xs) var(--r-xs) var(--r-xs) var(--r-xs); vertical-align:2px; cursor:pointer;
-  background:var(--cor-fundo-sutil); color:var(--cor-texto-secundario); font:700 var(--t-2xs)/1 var(--fonte); position:relative; transition:background .2s, color .2s; }
-.as-texto .or-cita::after { content:""; position:absolute; inset:-9px -4px; }
-.as-texto .or-cita:hover { background:var(--pal-ipe-225); color:var(--pal-grafite-725); }
 
 @media (prefers-reduced-motion: reduce) {
-  .origem *, .origem *::before, .or-gaveta { animation:none !important; transition:none !important; }
-}
+  .origem *, .origem *::before, }

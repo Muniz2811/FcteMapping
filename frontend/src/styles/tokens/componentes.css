@@ -1,26 +1,67 @@
 /* Tokens de componente: decisões de cada peça do kit (src/ui), em cima dos semânticos e da escala.
-   Mudou o visual de um componente em todas as telas? É aqui. */
+   Mudou o visual de um componente em todas as telas? É aqui. Mesmos nomes do Figma (Fundamentos). */
 :root {
-  /* botão */
+  /* ---------- estilos de texto (os únicos 8 do app) ----------
+     Use como `font:var(--texto-corpo)`. Em React, o componente Texto/Titulo já escolhe. */
+  --texto-titulo-1:var(--peso-titulo) var(--t-titulo)/var(--a-titulo) var(--fonte-titulo);   /* título da tela */
+  --texto-titulo-2:var(--peso-titulo) var(--t-xl)/var(--a-xl) var(--fonte-titulo);           /* seção, folha */
+  --texto-titulo-3:var(--peso-forte) var(--t-lg)/var(--a-md) var(--fonte);                   /* cartão, linha */
+  --texto-corpo:var(--peso-normal) var(--t-lg)/var(--a-xl) var(--fonte);
+  --texto-corpo-forte:var(--peso-forte) var(--t-lg)/var(--a-xl) var(--fonte);
+  --texto-apoio:var(--peso-normal) var(--t-sm)/var(--a-sm) var(--fonte);
+  --texto-legenda:var(--peso-normal) var(--t-xs)/var(--a-xs) var(--fonte);
+  --texto-rotulo:var(--peso-negrito) var(--t-xs)/var(--a-xs) var(--fonte);                   /* + caixa alta */
+  --texto-botao:var(--peso-negrito) var(--t-md)/var(--a-md) var(--fonte);
+  --texto-campo:var(--peso-normal) var(--t-xl)/var(--a-xl) var(--fonte);                     /* 16: sem zoom no iOS */
+
+  /* ---------- raio por papel ---------- */
+  --raio-cartao:var(--r-lg);
+  --raio-cartao-grande:var(--r-xl);
+  --raio-interno:var(--r-md);      /* ladrilho, imagem dentro de cartão */
+  --raio-campo:var(--r-lg);
+  --raio-pilula:var(--r-pill);
+  --raio-folha:var(--r-2xl);
+
+  /* ---------- foco ---------- */
+  --sombra-foco:0 0 0 3px color-mix(in srgb, var(--cor-acao-fundo) 45%, transparent);
+
+  /* ---------- botão ---------- */
   --botao-altura:var(--toque);
-  --botao-altura-bloco:var(--toque-lg);
-  --botao-raio:var(--r-pill);
-  --botao-fonte:700 var(--t-lg)/var(--a-md) var(--fonte);
-  /* chip */
-  --chip-altura:36px;
-  --chip-raio:var(--r-pill);
-  /* cartão */
-  --cartao-raio:var(--r-lg);
-  --cartao-raio-grande:var(--r-xl);
+  --botao-altura-sm:var(--toque-sm);
+  --botao-altura-lg:var(--toque-lg);
+  --botao-raio:var(--raio-pilula);
+  --botao-padding:0 var(--e-6);
+  --botao-padding-sm:0 var(--e-4);
+  --botao-fonte:var(--texto-botao);
+  --botao-icone-fundo:var(--cor-fundo-sutil);
+  /* ---------- chip ---------- */
+  --chip-altura:var(--toque-sm);
+  --chip-raio:var(--raio-pilula);
+  --chip-padding:0 var(--e-3);
+  /* ---------- campo ---------- */
+  --campo-altura:var(--toque-lg);
+  --campo-padding:0 var(--e-3);
+  /* ---------- cartão ---------- */
+  --cartao-raio:var(--raio-cartao);
+  --cartao-raio-grande:var(--raio-cartao-grande);
   --cartao-padding:var(--e-4);
+  --cartao-padding-compacto:var(--e-3);
+  --cartao-gap:var(--e-3);
   --cartao-fundo:var(--cor-fundo-superficie);
   --cartao-borda:1px solid var(--cor-borda-suave);
   --cartao-sombra:var(--sombra-1);
-  /* folha (bottom sheet) */
-  --folha-raio:var(--r-2xl);
-  /* topo de tela */
+  --cartao-sombra-grande:var(--sombra-2);
+  /* ---------- linha de lista ---------- */
+  --linha-padding:var(--e-3);
+  --linha-gap:var(--e-3);
+  --linha-altura:56px;
+  /* ---------- folha (bottom sheet) ---------- */
+  --folha-raio:var(--raio-folha);
+  /* ---------- topo de tela ---------- */
   --topo-gap:var(--e-3);
-  /* tela */
+  /* ---------- tela ---------- */
   --tela-padding:var(--e-4);
-  --tela-gap:var(--e-4);
+  --tela-gap:var(--e-5);
+  --tela-largura:560px;
+  --secao-gap:var(--e-3);
 }

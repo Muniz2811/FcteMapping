@@ -4,11 +4,12 @@
    dia sai do Google, com o trânsito previsto para a hora de chegar na primeira aula e de sair da
    última. Sem o Google no servidor, volta ao bairro e ao tempo digitado. Fica só neste aparelho. */
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {BotaoRedondo, Botao, Chip} from '../../ui/componentes.tsx';
 import {voltar} from '../navegacao.ts';
 import {useGuardado} from '../armazem.ts';
 import {BAIRROS, CHAVE_CASA, fimDasAulas, linkMaps, minutosIda, minutosVolta, MODOS, type Casa, type LugarCasa} from '../casa.ts';
 import {DIAS_LONGOS, lerGrade, type AulaGrade} from '../grade.ts';
+import {Botao, BotaoIcone} from '../../ui/index.ts';
+import {Chip} from '../../ui/componentes.tsx';
 
 const horaMin = (h: string) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
 const minParaHora = (m: number) => `${Math.floor(((m % 1440) + 1440) % 1440 / 60)}:${String(((m % 60) + 60) % 60).padStart(2, '0')}`;
@@ -117,7 +118,7 @@ export function ComoChega() {
   return (
     <div className="pagina pagina--perfil">
       <header className="topo">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
         <div className="topo-texto"><h1 className="titulo-perfil">Como você chega</h1><p>Para eu dizer a hora de sair de casa</p></div>
       </header>
 
@@ -209,7 +210,7 @@ export function ComoChega() {
 
       <div className="chega-rodape">
         <Botao bloco disabled={!pronto} onClick={() => { salvar({...c, bairro: c.bairro.trim()}); setOk(true); }}>{ok ? 'Guardado' : 'Guardar'}</Botao>
-        {salva && <Botao tipo="texto" onClick={() => { salvar(null); setC(VAZIA); setTexto(''); }}>Apagar</Botao>}
+        {salva && <Botao tipo="discreto" onClick={() => { salvar(null); setC(VAZIA); setTexto(''); }}>Apagar</Botao>}
       </div>
       <p className="fonte">Fica só neste aparelho. A hora de sair é o tempo de viagem daquele dia, mais 5 minutos de folga; no mapa, soma a caminhada até a sala.</p>
     </div>

@@ -15,7 +15,6 @@ import {EXTRAS as EXTRAS_RU, GRUPOS_DESJEJUM, GRUPOS_PRATO, NOME_GRUPO, desenhar
 import {Loja, useLoja} from './loja.ts';
 import {$} from '../shared/dom.ts';
 import {modoAvancado} from '../shared/modo.ts';
-import {Icone} from '../ui/Icone.tsx';
 import {guia} from '../pets/guia.ts';
 import {useGuia} from '../pets/usarGuia.ts';
 import {ORIGEM_GPS, resolverNavegacao, limparOrigemNavegacaoChat, type PlanoNavegacao, type EscolhasNavegacao, type ResolucaoNavegacao} from './navegacao_chat.ts';
@@ -29,6 +28,7 @@ import {lerGrade} from '../app/grade.ts';
 import {Origem, type Foco, type TraceRumo} from './Origem.tsx';
 import type {Afirmacao, Fonte} from './origem.ts';
 import '../app/origem.css';
+import {Citacao, Icone} from '../ui/index.ts';
 
 const CHAVE = 'campus-fcte-chat-v1';
 const MAX_TURNOS = 30;
@@ -162,7 +162,7 @@ function inline(texto: string, fontes: Fonte[], aoCitar?: (n: number) => void): 
       const fonte = fontes.find((f) => Number(f.n) === Number(n));
       if (fonte) {
         const titulo = [fonte.titulo, fonte.pagina ? `p. ${fonte.pagina}` : ''].filter(Boolean).join(', ');
-        nos.push(<button key={m.index} type="button" className="or-cita" title={titulo} aria-label={`Ver a fonte ${n}: ${titulo}`} onClick={() => aoCitar?.(Number(n))}>{n}</button>);
+        nos.push(<Citacao key={m.index} n={n} titulo={titulo} aoAbrir={() => aoCitar?.(Number(n))} />);
       } else nos.push(m[0]);
     }
     ultimo = re.lastIndex;

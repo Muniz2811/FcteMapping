@@ -7,11 +7,11 @@ import {useEffect, useState} from 'react';
 import {resumoDe, type Resumo} from '../conta.ts';
 import {NotaGalera} from './NotaGalera.tsx';
 import {lerGrade} from '../grade.ts';
-import {BotaoRedondo, CaixaMilton, Chip, Milton} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {DISCIPLINA as D} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
+import {BotaoIcone, Icone, Milton} from '../../ui/index.ts';
+import {CaixaMilton, Chip} from '../../ui/componentes.tsx';
 
 const ABAS = ['Conteúdo', 'Materiais', 'Avaliações'];
 
@@ -29,7 +29,7 @@ export function Disciplina({tela = ''}: {tela?: string}) {
     return (
       <div className="pagina">
         <header className="disc-cab">
-          <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('grade/semana')} />
+          <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('grade/semana')} />
           <small className="t-rotulo">Disciplina<span className="sep"> </span>{codigo}</small>
           {nota && <span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />{nota.nota!.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})} <small>({nota.total})</small></span>}
         </header>
@@ -46,7 +46,7 @@ export function Disciplina({tela = ''}: {tela?: string}) {
   return (
     <div className="pagina">
       <header className="disc-cab">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('perfil')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('perfil')} />
         <small className="t-rotulo">Disciplina<span className="sep"> </span>{codigo}</small>
         {nota && <span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />{nota.nota!.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})} <small>({nota.total})</small></span>}
       </header>

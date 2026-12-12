@@ -7,8 +7,6 @@
    - #nav-extra: faixa da instrução no topo e "Chega 9:56, Encerrar" na rota em andamento (real). */
 import {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
-import {Botao, Folha, Milton} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {CHAVES, ler, useGuardado} from '../armazem.ts';
 import {comoInstalar, instalado, instalarPeloNavegador, usePodeInstalar, LOJA_APPLE, LOJA_PLAY, ehIos} from '../instalar.ts';
 import {CHAVE_GRADE, DIAS_LONGOS, proximaAula, textoFalta, type AulaGrade} from '../grade.ts';
@@ -27,6 +25,8 @@ import {cartaoProativo, dispensarCartao, semCitacoes, telaDaAcao} from '../proat
    da rota 'milton' (MiltonTela.tsx): antes, o mesmo menu levava a telas diferentes. */
 const abrirConversa = () => { void import('../../campus/chat.tsx').then(() => window.milton?.abrir()); };
 import {FolhaInicial, FolhaMais} from './FolhaInicial.tsx';
+import {Botao, Icone, Milton} from '../../ui/index.ts';
+import {Folha} from '../../ui/componentes.tsx';
 
 const el = (id: string) => document.getElementById(id);
 

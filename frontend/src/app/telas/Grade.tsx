@@ -3,8 +3,6 @@
    o arquivo ao RAG do Grupo 09, que devolve as turmas em JSON (app/grade.ts). O arquivo não fica
    guardado; a grade fica no aparelho e, com conta, na tabela `grades`. */
 import {useEffect, useRef, useState} from 'react';
-import {Botao, BotaoRedondo, Chip, Contador, Folha, Interruptor, Opcao, Progresso} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {CURSOS} from '../dados.ts';
 import {irDepoisDaIntro, irPara, voltar} from '../navegacao.ts';
 import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
@@ -15,6 +13,8 @@ import {CHAVE_FALTAS, juntarFrequenciaSigaa, situacao, textoSituacao, type Regis
 import {carregarOferta} from '../salas_livres.ts';
 import {AgendaDia} from './AgendaDia.tsx';
 import {deduzirCurso} from '../curso_do_documento.ts';
+import {Botao, BotaoIcone, Contador, Icone, Pontos} from '../../ui/index.ts';
+import {Chip, Folha, Interruptor, Opcao} from '../../ui/componentes.tsx';
 
 /* Alertas da semana pelo RUmo (Grupo 04, #64, POST /minha-semana): feriado e recesso do calendário
    oficial, intervalo apertado entre aulas e janela para o RU. Vai só código e turma de cada
@@ -26,8 +26,8 @@ function Passo({passo, titulo, subtitulo, children, rodape}: {passo: number; tit
   return (
     <div className="fluxo">
       <div className="fluxo-topo">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
-        <Progresso total={3} atual={passo} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
+        <Pontos total={3} atual={passo} />
         <span style={{width: 40}} />
       </div>
       <h1 className="t-h1 fluxo-titulo">{titulo}</h1>
@@ -50,7 +50,7 @@ function Curso() {
   return (
     <Passo passo={1} titulo={lido ? 'Confere seu curso?' : 'Qual seu curso?'}
       subtitulo={lido ? `Li ${lido.disciplinas} disciplinas do seu documento. Se algo estiver errado, é só trocar.` : 'Pra eu achar suas salas e os eventos do seu curso.'}
-      rodape={<><Botao bloco disabled={!atual.nome} onClick={() => irPara('grade/semana')}>Continuar</Botao><Botao tipo="texto" onClick={() => irPara('grade/semana')}>Pular</Botao></>}>
+      rodape={<><Botao bloco disabled={!atual.nome} onClick={() => irPara('grade/semana')}>Continuar</Botao><Botao tipo="discreto" onClick={() => irPara('grade/semana')}>Pular</Botao></>}>
       {lido && <p className="nota-sutil nota-lida" role="status">{`Pelo documento: ${lido.nome}, ${lido.semestre}º semestre.`}</p>}
       <div className="lista-opcoes" role="radiogroup" aria-label="Curso">
         {CURSOS.map((c) => (
@@ -143,7 +143,7 @@ function ComoTrazer() {
     <Passo passo={0} titulo={sigaaAtivo ? 'Como trago seus dados?' : 'Manda seu histórico?'}
            subtitulo={sigaaAtivo ? 'Eu preencho tudo pra você. Você só confere.' : 'Com ele eu já sei seu curso, semestre e aulas.'}
            rodape={<><Botao bloco disabled={lendo} onClick={continuar}>{lendo ? 'Lendo o documento…' : modo === 'digitar' ? 'Preencher à mão' : modo === 'sigaa' ? 'Entrar com o SIGAA' : modo === 'foto' ? 'Escolher imagem' : 'Escolher PDF'}</Botao>
-             <Botao tipo="texto" onClick={() => { cancelar.current?.abort(); if (jaLida) voltar('grade/semana'); else irDepoisDaIntro(); }}>{jaLida ? 'Voltar' : 'Agora não'}</Botao></>}>
+             <Botao tipo="discreto" onClick={() => { cancelar.current?.abort(); if (jaLida) voltar('grade/semana'); else irDepoisDaIntro(); }}>{jaLida ? 'Voltar' : 'Agora não'}</Botao></>}>
       {/* LGPD: o que acontece com o arquivo aparece antes de escolher, não depois (#132). */}
       {jaLida && modo !== 'digitar' && <p className="nota-sutil" role="note">As aulas do comprovante anterior serão trocadas pelas do novo. As que você digitou ficam.</p>}
             <div className="lista-opcoes">
@@ -279,7 +279,7 @@ function EntrarSigaa() {
     <form className="fluxo-form" onSubmit={enviar} autoComplete="on">
       <Passo passo={0} titulo="Entrar com o SIGAA" subtitulo="Curso, semestre, aulas, faltas e o que você já cursou, sem digitar nada."
              rodape={<><Botao bloco disabled={!pronto} type="submit">{enviando ? 'Lendo seu SIGAA…' : 'Entrar e importar'}</Botao>
-               <Botao tipo="texto" onClick={() => { cancelar.current?.abort(); voltar('grade/como'); }}>Prefiro mandar o comprovante</Botao></>}>
+               <Botao tipo="discreto" onClick={() => { cancelar.current?.abort(); voltar('grade/como'); }}>Prefiro mandar o comprovante</Botao></>}>
         <fieldset className="campos-sigaa" disabled={enviando}>
           <label className="campo-rotulo">Matrícula
             <input className="campo" name="username" autoComplete="username" inputMode="numeric" pattern="\d{9}" maxLength={9} placeholder="9 números"
@@ -352,7 +352,7 @@ function EditarAula({aula, aoSalvar, aoApagar, aoFechar}: {aula: AulaGrade; aoSa
       )}
       {a.local && !a.sala && <p className="t-legenda">Não achei no mapa ainda. Fica com o nome que você escreveu.</p>}
       <Botao bloco disabled={!pronta} onClick={() => aoSalvar(a)}>Salvar</Botao>
-      {aoApagar && <Botao tipo="texto" onClick={aoApagar}>Apagar esta aula</Botao>}
+      {aoApagar && <Botao tipo="discreto" onClick={aoApagar}>Apagar esta aula</Botao>}
     </Folha>
   );
 }

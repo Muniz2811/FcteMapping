@@ -3,8 +3,6 @@
    pet) com o mapa carregando por trás. Aqui, já com o mapa: o pet se apresenta e quem é você; no
    fim, a grade só para aluno e professor (visitante vai direto pro mapa). */
 import {Fragment, useEffect, useState, type CSSProperties} from 'react';
-import {Botao, Milton} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {Carregando} from '../../ui/Carregando.tsx';
 import {Comeco} from './Comeco.tsx';
 import {irDepoisDaIntro, irPara} from '../navegacao.ts';
@@ -12,6 +10,7 @@ import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
 import {estourarConfete} from '../confete.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {ligarDemo} from '../demo.ts';
+import {Botao, Icone, Milton} from '../../ui/index.ts';
 
 /* O topo mostra o mapa 3D de verdade (a tela é transparente em cima, main.tsx: sobreOMapa) e a
    câmera passeia devagar em volta do campus enquanto a pessoa lê (cena.ts: "mapa-passeio"). */

@@ -1,6 +1,4 @@
 /* Componentes do design system (src/ui/componentes.tsx). Medidas do Figma. */
-.icone { display:block; flex:none; }
-.icone.apagada { filter:grayscale(1) opacity(.35); }
 
 /* tipografia */
 
@@ -78,12 +76,6 @@ a.cartao, button.cartao { display:block; width:100%; text-align:left; text-decor
 .topo h1 { margin:0; font:600 var(--t-3xl)/var(--a-3xl) var(--fonte-titulo); color:var(--cor-texto-primario); }
 .topo p { margin:2px 0 0; font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
 
-/* progresso das entrevistas (Figma "indicador": 8px, atual 28px, gap 6) */
-.progresso { display:flex; align-items:center; gap:6px; }
-.progresso i { width:8px; height:8px; border-radius:var(--r-xs); background:var(--cor-borda-suave); transition:width var(--medio) var(--curva), background var(--medio); }
-.progresso i.feito { background:var(--cor-destaque-selecao); }
-.progresso i.atual { width:28px; background:var(--cor-destaque-selecao); }
-
 /* opção grande (entrevistas): 14/12, raio 20, selecionada com borda 2,5 terracota */
 .opcao {
   display:flex; align-items:center; gap:14px; width:100%; padding:12px 14px; text-align:left; cursor:pointer;
@@ -105,29 +97,6 @@ a.cartao, button.cartao { display:block; width:100%; text-align:left; text-decor
 .interruptor input::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:var(--cor-fundo-superficie); box-shadow:0 1px 3px color-mix(in srgb, var(--pal-grafite-950) 20%, transparent); transition:translate var(--medio) var(--curva); }
 .interruptor input:checked { background:var(--cor-acao-fundo); }
 .interruptor input:checked::after { translate:18px 0; }
-
-/* contador */
-.contador { display:flex; align-items:center; justify-content:space-between; padding:8px; border-radius:var(--r-xl); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
-.contador button { width:42px; height:42px; border-radius:50%; border:0; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:700 var(--t-3xl)/1 var(--fonte); cursor:pointer; }
-.contador button:disabled { opacity:.4; cursor:default; }
-.contador > span { display:grid; text-align:center; }
-.contador small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.contador strong { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); }
-
-/* estrelas */
-.estrelas { display:inline-flex; gap:4px; align-items:center; }
-.estrelas--editar button { padding:2px; border:0; background:none; cursor:pointer; transition:transform var(--rapido) var(--curva); }
-.estrelas--editar button:active { transform:scale(1.2); }
-
-/* rostos (Ruim / Ok / Bom) */
-.rostos { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
-.rostos button {
-  display:grid; justify-items:center; gap:4px; padding:10px 6px; border-radius:var(--r-lg); cursor:pointer;
-  border:1.5px solid var(--cor-borda-suave); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario);
-  font:700 var(--t-sm)/var(--a-sm) var(--fonte); transition:border-color var(--rapido), background var(--rapido);
-}
-.rostos button.ativo { border:2.5px solid var(--cor-destaque-selecao); background:var(--cor-fundo-selecionado); padding:9px 5px; }
-.rostos button { padding:12px 6px; border-radius:var(--r-lg); border-width:1px; font:700 var(--t-md)/var(--a-md) var(--fonte); }
 
 /* folha (bottom sheet) */
 .folha-fundo { position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center; background:color-mix(in srgb, var(--pal-marrom-750) 38%, transparent); animation:folha-fundo .2s ease-out; }
@@ -177,17 +146,6 @@ button.linha, a.linha { cursor:pointer; }
 .confete i { position:absolute; width:8px; height:12px; border-radius:var(--r-xs); animation:confete 1.3s cubic-bezier(.2,.7,.4,1) forwards; }
 @keyframes confete { to { translate:var(--dx) calc(var(--dy) + 260px); rotate:var(--r); opacity:0; } }
 
-/* (11/12) rosto da nota (componentes.tsx, Rosto): cor de status do tema, boca diz a nota */
-.rosto { display:block; flex:none; }
-.rosto circle:first-child { fill:var(--cor-fundo-sutil); stroke:var(--cor-texto-secundario); stroke-width:2; }
-.rosto-olho { fill:var(--cor-texto-primario); }
-.rosto-boca { fill:none; stroke:var(--cor-texto-primario); stroke-width:3; stroke-linecap:round; }
-.rosto--ruim circle:first-child { fill:var(--cor-status-alerta-fundo); stroke:var(--cor-status-alerta-texto); }
-.rosto--ruim .rosto-olho { fill:var(--cor-status-alerta-texto); }
-.rosto--ruim .rosto-boca { stroke:var(--cor-status-alerta-texto); }
-.rosto--bom circle:first-child { fill:var(--cor-status-sucesso-fundo); stroke:var(--cor-status-sucesso-texto); }
-.rosto--bom .rosto-olho { fill:var(--cor-status-sucesso-texto); }
-.rosto--bom .rosto-boca { stroke:var(--cor-status-sucesso-texto); }
 /* sem o ícone, a dica e a pílula da câmera ficam com o mesmo respiro dos dois lados */
 .dica:not(:has(> .milton)) { padding-left:12px; }
 .camera-pilula:not(:has(> .milton)) { padding-left:12px; }

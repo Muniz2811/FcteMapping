@@ -4,8 +4,6 @@
    Telas do Figma 40:1257: Para você 40:1317 · Detalhe 40:1514 · Foto do cartaz 40:1692 ·
    Milton confirma 40:1744 · Publicado 52:2660. A foto fica só no aparelho (não sobe). */
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {Botao, BotaoRedondo, CaixaMilton, Chip, Folha, Milton} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {INTERESSES} from '../dados.ts';
 import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
@@ -16,6 +14,8 @@ import {MODO_DEMO, publicarEventoDemo, situacaoDemo} from '../demo.ts';
 import type {EventoComSigaa} from '../eventos-sigaa.ts';
 import {EntrarGoogle} from '../avaliar.tsx';
 import {Cartaz} from './Eventos.tsx';
+import {Botao, BotaoIcone, Icone, Milton} from '../../ui/index.ts';
+import {CaixaMilton, Chip, Folha} from '../../ui/componentes.tsx';
 
 const ZONA = 'America/Sao_Paulo';
 const dataLocal = (iso: string) => new Date(iso).toLocaleDateString('sv-SE', {timeZone: ZONA});
@@ -78,7 +78,7 @@ export function InteressesReal() {
       </div>
       <div className="fluxo-rodape">
         <Botao bloco onClick={() => irPara('eventos', {substituir: true})}>Ver eventos</Botao>
-        <Botao tipo="texto" onClick={() => irPara('eventos', {substituir: true})}>Pular</Botao>
+        <Botao tipo="discreto" onClick={() => irPara('eventos', {substituir: true})}>Pular</Botao>
       </div>
     </div>
   );
@@ -207,7 +207,7 @@ export function DetalheReal({id}: {id: string}) {
   if (!e) {
     return (
       <div className="pagina">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" onClick={() => voltar('eventos')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" onClick={() => voltar('eventos')} />
         <div className="vazio"><Milton tamanho={64} humor={erro || eventos ? 'erro' : 'pensando'} /><p className="t-pequeno centro">{eventos ? 'Esse evento saiu do ar ou já passou.' : erro ? 'Não consegui carregar o evento.' : 'Carregando…'}</p></div>
       </div>
     );
@@ -220,7 +220,7 @@ export function DetalheReal({id}: {id: string}) {
   };
   return (
     <div className="pagina pagina--sem-margem">
-      <div className="evento-capa">{e.cartaz ? <img className="evento-capa-foto" src={e.cartaz} alt={`Cartaz: ${e.titulo}`} /> : <CapaTema temas={e.sigaa?.area ? [e.sigaa.area] : e.temas} />}<BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={36} className="sobre-capa" onClick={() => voltar('eventos')} /></div>
+      <div className="evento-capa">{e.cartaz ? <img className="evento-capa-foto" src={e.cartaz} alt={`Cartaz: ${e.titulo}`} /> : <CapaTema temas={e.sigaa?.area ? [e.sigaa.area] : e.temas} />}<BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={36} className="sobre-capa" onClick={() => voltar('eventos')} /></div>
       <div className="pagina-miolo">
         <h1 className="t-h1">{e.titulo}</h1>
         {e.sigaa ? <DetalheSigaa e={e} /> : (
@@ -306,7 +306,7 @@ export function FotoCartazReal() {
   };
   return (
     <div className="camera">
-      <BotaoRedondo icone="acoes/fechar" rotulo="Fechar" tamanho={36} className="camera-fechar" onClick={() => voltar('eventos')} />
+      <BotaoIcone icone="acoes/fechar" rotulo="Fechar" tamanho={36} className="camera-fechar" onClick={() => voltar('eventos')} />
       <p className="camera-pilula"><Milton tamanho={22} seguir={false} />Enquadra o cartaz</p>
       <div className="camera-quadro"><Cartaz className="cartaz--torto" /><i className="canto a" /><i className="canto b" /><i className="canto c" /><i className="canto d" /></div>
       <input ref={arquivo} type="file" accept="image/*" capture="environment" hidden
@@ -385,8 +385,8 @@ export function ConfereReal() {
 
   return (
     <div className="fluxo">
-      <header className="topo topo--confere"><BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('eventos')} /><Milton tamanho={48} humor="feliz" /><div className="topo-texto"><h1 className="t-h1">Confere o cartaz</h1><p>Preenche o que está escrito nele</p></div>
-        <BotaoRedondo icone="acoes/fechar" rotulo="Cancelar" tamanho={36} onClick={() => voltar('eventos')} /></header>
+      <header className="topo topo--confere"><BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('eventos')} /><Milton tamanho={48} humor="feliz" /><div className="topo-texto"><h1 className="t-h1">Confere o cartaz</h1><p>Preenche o que está escrito nele</p></div>
+        <BotaoIcone icone="acoes/fechar" rotulo="Cancelar" tamanho={36} onClick={() => voltar('eventos')} /></header>
       {fotoDoCartaz ? <img className="cartaz-foto" src={fotoDoCartaz} alt="Foto do cartaz que você tirou" /> : <div className="cartaz-mini"><Cartaz /></div>}
       {fotoDoCartaz && (
         <div className="ler-ia">

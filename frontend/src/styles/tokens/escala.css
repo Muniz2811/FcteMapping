@@ -14,14 +14,18 @@
   --t-lg:15px;
   --t-xl:16px;  --a-xl:22px;
   --t-2xl:18px; --a-2xl:24px;
+  --t-titulo:20px; --a-titulo:26px;   /* título de tela (Figma H1) */
   --t-3xl:22px; --a-3xl:28px;
   --t-4xl:24px; --a-4xl:30px;
   --t-5xl:28px; --a-5xl:34px;
   --t-6xl:40px; --a-6xl:46px;
+  --peso-normal:400;
   --peso-medio:500;
+  --peso-negrito:700;
   --peso-forte:600;
   --peso-titulo:500;
   --entreletra-titulo:0;
+  --entreletra-rotulo:.04em;
 
   /* ---------- espaço ---------- */
   --e-1:4px; --e-2:8px; --e-3:12px; --e-4:16px; --e-5:20px; --e-6:24px; --e-8:32px;
@@ -35,8 +39,12 @@
   --sombra-3:0 8px 24px rgb(var(--cor-sombra) / .14);
 
   /* ---------- toque (alvo mínimo) ---------- */
+  --toque-sm:36px;   /* só dentro de algo já tocável (chip, botão de texto) */
   --toque:44px;
   --toque-lg:48px;
+
+  /* ---------- ícone ---------- */
+  --icone-p:16px; --icone-m:20px; --icone-g:24px; --icone-badge:32px;
 
   /* ---------- movimento ---------- */
   --rapido:.15s;

@@ -3,14 +3,14 @@
      avaliações: contagem, nota e data; sem autor nem texto, por privacidade).
    - sala (sem nada): a I-9 de exemplo do Figma, só no modo protótipo. */
 import {useEffect, useRef, useState} from 'react';
-import {Botao, CaixaMilton, Milton} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
 import {contaDisponivel, resumoDe, resumoIA, type Resumo, type ResumoIA} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
 import {idDaSala, lembrarSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
+import {Botao, Icone, Milton} from '../../ui/index.ts';
+import {CaixaMilton} from '../../ui/componentes.tsx';
 
 /* Alça da folha da sala: toque fecha; arrastar para baixo leva a folha junto e, passando de
    90 px, fecha e volta ao mapa. Área de toque de 44 px (a barrinha sozinha era pequena demais). */

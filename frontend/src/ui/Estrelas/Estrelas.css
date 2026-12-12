@@ -1,0 +1,4 @@
+.k-estrelas { display:inline-flex; gap:var(--e-1); align-items:center; }
+.k-estrelas--editar button { display:grid; padding:2px; border:0; background:none; cursor:pointer; transition:transform var(--rapido) var(--curva); }
+.k-estrelas--editar button:active { transform:scale(1.2); }
+.k-estrelas--editar button:focus-visible { outline:none; box-shadow:var(--sombra-foco); border-radius:var(--r-xs); }

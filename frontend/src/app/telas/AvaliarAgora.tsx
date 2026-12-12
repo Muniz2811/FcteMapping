@@ -5,8 +5,6 @@
    Rotas: avaliar/lugar/<prédio>/<sala><span className="sep"> </span>avaliar/aula/<prédio>/<sala><span className="sep"> </span>avaliar/almoco ·
    avaliar/evento/<id>. */
 import {useEffect, useRef, useState} from 'react';
-import {Botao, Chip, Milton, Rostos, type Nota3} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {irPara, voltar} from '../navegacao.ts';
 import {NOTA_DO_ROSTO, useEnviarAvaliacao} from '../avaliar.tsx';
 import {registrarPulo} from '../gatilhos.ts';
@@ -14,6 +12,8 @@ import {idDaSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts
 import {tipoDoLugar} from './AvaliarLugar.tsx';
 import type {AlvoTipo} from '../conta.ts';
 import {ler} from '../armazem.ts';
+import {Botao, Icone, Milton, type Nota3, Rostos} from '../../ui/index.ts';
+import {Chip} from '../../ui/componentes.tsx';
 
 interface Pedido {
   titulo: string; sub: string; alvo: AlvoTipo; id: string; marcas: string[];

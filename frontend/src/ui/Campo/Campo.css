@@ -1,0 +1,18 @@
+/* O invólucro (.k-campo) desenha a caixa; o input dentro dele não tem borda própria. */
+.k-campo {
+  position:relative; display:flex; align-items:center; gap:var(--e-2); width:100%; min-height:var(--campo-altura); padding:var(--campo-padding);
+  border:1px solid var(--cor-borda-suave); border-radius:var(--raio-campo); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario);
+  transition:border-color var(--rapido), box-shadow var(--rapido);
+}
+.k-campo:focus-within { border-color:var(--cor-acao-fundo); box-shadow:var(--sombra-foco); }
+.k-campo--erro { border-color:var(--cor-status-erro); }
+.k-campo :is(input, select, textarea) {
+  flex:1; min-width:0; align-self:stretch; margin:0; padding:0; border:0; outline:none; background:none; color:inherit; font:var(--texto-campo);
+}
+.k-campo :is(input, textarea)::placeholder { color:var(--cor-texto-suave); }
+.k-campo-icone { color:var(--cor-texto-secundario); }
+.k-campo-limpar { display:grid; place-items:center; width:28px; height:28px; margin-right:calc(-1 * var(--e-1)); padding:0; border:0; border-radius:50%; background:var(--cor-fundo-sutil); color:var(--cor-texto-secundario); cursor:pointer; }
+.k-campo--seletor select { appearance:none; padding-right:var(--e-6); cursor:pointer; }
+.k-campo-seta { position:absolute; right:var(--e-3); rotate:90deg; pointer-events:none; color:var(--cor-texto-secundario); }
+.k-campo--area { align-items:stretch; padding:var(--e-3); }
+.k-campo--area textarea { resize:none; }

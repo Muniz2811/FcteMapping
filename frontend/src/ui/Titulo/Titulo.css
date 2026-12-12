@@ -1,0 +1,4 @@
+.k-titulo { margin:0; letter-spacing:var(--entreletra-titulo); text-wrap:balance; }
+.k-titulo--1 { font:var(--texto-titulo-1); }
+.k-titulo--2 { font:var(--texto-titulo-2); }
+.k-titulo--3 { font:var(--texto-titulo-3); letter-spacing:0; }

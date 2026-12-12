@@ -5,8 +5,6 @@
    e contribuições são de exemplo (modo protótipo). */
 import {useEffect, useState, type CSSProperties, type ReactNode} from 'react';
 import {flushSync} from 'react-dom';
-import {Botao, BotaoRedondo, Folha, Milton} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {CONTRIBUICOES as C} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
 import {trocarTemaDe} from '../tema-transicao.ts';
@@ -30,6 +28,8 @@ import {apagarPreferenciasDaConta, comConta, contaDisponivel, entrarComGoogle, m
 import {useGuia} from '../../pets/usarGuia.ts';
 import {CHAVE_PERSONA, PERSONAS, aplicarPersona, limparPersona} from '../personas.ts';
 import {rumoGet} from '../../shared/rumo.ts';
+import {Botao, BotaoIcone, Icone, Milton} from '../../ui/index.ts';
+import {Folha} from '../../ui/componentes.tsx';
 
 declare global {
   interface Window {temaFcte?: {atual(): string; preferencia(): string; trocar(): string; aplicar(p?: string): string}}
@@ -186,7 +186,7 @@ function PerfilInicio() {
       <header className="perfil-cab">
         <span className="avatar" aria-hidden="true">{usuario ? usuario.inicial : PROTOTIPO && !contaDisponivel ? 'M' : <Icone nome="abas/perfil-inativo" tamanho={30} />}</span>
         <div className="topo-texto"><h1>{usuario ? `Oi, ${usuario.nome}` : 'Seu perfil'}</h1><p>{cursoCurto}</p></div>
-        <BotaoRedondo icone="acoes/editar" rotulo="Editar curso e semestre" tamanho={40} className="redondo--limpo" onClick={() => irPara('grade/curso')} />
+        <BotaoIcone icone="acoes/editar" rotulo="Editar curso e semestre" tamanho={40} className="redondo--limpo" onClick={() => irPara('grade/curso')} />
       </header>
       {PROTOTIPO && <div className="dica dica--legenda"><Milton tamanho={28} seguir={false} /><p>Essa semana aprendi: você prefere a UED e almoça às 12h. Certo?</p></div>}
 
@@ -286,7 +286,7 @@ function Privacidade() {
   return (
     <div className="pagina pagina--perfil pagina--texto">
       <header className="topo">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
         <div className="topo-texto"><h1 className="titulo-perfil">Seus dados e a LGPD</h1><p>Lei Geral de Proteção de Dados (Lei nº 13.709/2018)</p></div>
       </header>
       <section className="cartao texto-lgpd">
@@ -415,7 +415,7 @@ function OQueSei() {
   return (
     <div className="pagina pagina--perfil">
       <header className="topo">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
         <Milton tamanho={44} seguir={false} />
         <div className="topo-texto"><h1 className="titulo-perfil">O que eu sei de você</h1><p>Tudo fica no seu celular</p></div>
       </header>
@@ -438,7 +438,7 @@ function OQueSei() {
         <h2 className="t-h1">Apagar tudo?</h2>
         <p className="t-pequeno">Curso, perfil do RU, interesses e o que eu aprendi (menos o seu pet) saem deste aparelho{contaDisponivel ? ' e da sua conta' : ''}. Não dá pra desfazer.</p>
         <Botao bloco onClick={apagarTudo}>Apagar tudo</Botao>
-        <Botao tipo="texto" onClick={() => setConfirmar(false)}>Cancelar</Botao>
+        <Botao tipo="discreto" onClick={() => setConfirmar(false)}>Cancelar</Botao>
       </Folha>
     </div>
   );
@@ -466,7 +466,7 @@ function Contribuicoes() {
     return (
       <div className="pagina pagina--perfil">
         <header className="topo">
-          <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
+          <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
           <Milton tamanho={48} humor="feliz" />
           <div className="topo-texto"><h1 className="titulo-perfil">Suas contribuições</h1><p>{minhas === null ? 'Carregando…' : `${lista.length} ${lista.length === 1 ? 'avaliação' : 'avaliações'}`}</p></div>
         </header>
@@ -487,7 +487,7 @@ function Contribuicoes() {
     return (
       <div className="pagina pagina--perfil">
         <header className="topo">
-          <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
+          <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
           <Milton tamanho={48} humor="feliz" />
           <div className="topo-texto"><h1 className="titulo-perfil">Suas contribuições</h1><p>{locais.length} {locais.length === 1 ? 'avaliação' : 'avaliações'} neste celular</p></div>
         </header>
@@ -506,7 +506,7 @@ function Contribuicoes() {
   return (
     <div className="pagina pagina--perfil">
       <header className="topo">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
         <Milton tamanho={48} humor="feliz" />
         <div className="topo-texto"><h1 className="titulo-perfil">Suas contribuições</h1><p>Você ajudou {C.ajudou} pessoas este mês</p></div>
       </header>

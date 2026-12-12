@@ -1,0 +1,4 @@
+.k-contador { display:flex; align-items:center; justify-content:space-between; padding:var(--e-2); border-radius:var(--raio-cartao-grande); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
+.k-contador > span { display:grid; text-align:center; }
+.k-contador small { font:var(--texto-legenda); color:var(--cor-texto-secundario); }
+.k-contador strong { font:var(--texto-titulo-2); font-size:var(--t-2xl); line-height:var(--a-2xl); }

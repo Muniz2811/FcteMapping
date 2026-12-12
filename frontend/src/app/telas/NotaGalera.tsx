@@ -2,9 +2,8 @@
    estrelas, a frase do resumo da IA e os pontos em "Ver o que falaram". Mesmo cartão do RU
    (classes .nota-card.ru-nota em app.css). Sem nenhuma avaliação, mostra só o convite (ou nada). */
 import {useEffect, useState} from 'react';
-import {Botao} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {resumoDe, resumoIA, type AlvoTipo, type Resumo, type ResumoIA} from '../conta.ts';
+import {Botao, Icone} from '../../ui/index.ts';
 
 export function NotaGalera({alvo, id, titulo = 'O que a galera diz', de, acao, vazio}: {
   alvo: AlvoTipo; id: string; titulo?: string; de: string;

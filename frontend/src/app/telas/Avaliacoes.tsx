@@ -3,8 +3,6 @@
    O envio é real quando o Supabase está configurado (conta.ts, avaliar.tsx): pede o login
    Google só na hora de enviar. Os lugares e textos de exemplo seguem no modo protótipo. */
 import {useEffect, useRef, useState} from 'react';
-import {Botao, BotaoRedondo, Chip, Estrelas, Etiqueta, Folha, Milton, Rostos, type Nota3} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {LOCAL_EXEMPLO as L} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
@@ -15,6 +13,8 @@ import {ler} from '../armazem.ts';
 import {idDaSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {Ru} from './Ru.tsx';
 import {AvaliarLugar} from './AvaliarLugar.tsx';
+import {Botao, BotaoIcone, Estrelas, Etiqueta, Icone, Milton, type Nota3, Rostos} from '../../ui/index.ts';
+import {Chip, Folha} from '../../ui/componentes.tsx';
 
 function Marcas({opcoes, sel, setSel}: {opcoes: string[]; sel: string[]; setSel: (v: string[]) => void}) {
   return (
@@ -33,7 +33,7 @@ function Resumo() {
   return (
     <div className="pagina">
       <header className="topo topo--local">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('')} />
         <Icone nome={L.icone} tamanho={40} />
         <div className="topo-texto"><h1>{L.nome}</h1><p>{L.linha}</p></div>
       </header>
@@ -167,7 +167,7 @@ function FotoDaSala({prato = false}: {prato?: boolean}) {
   const arquivo = useRef<HTMLInputElement>(null);
   return (
     <div className="camera">
-      <BotaoRedondo icone="acoes/fechar" rotulo="Fechar" tamanho={36} className="camera-fechar" onClick={() => voltar('')} />
+      <BotaoIcone icone="acoes/fechar" rotulo="Fechar" tamanho={36} className="camera-fechar" onClick={() => voltar('')} />
       <p className="camera-pilula"><Milton tamanho={22} seguir={false} />{prato ? 'Enquadra o prato de cima' : 'Enquadra a frente da sala'}</p>
       <div className="camera-quadro camera-quadro--sala" aria-hidden="true">
         <i className="sala-projetor" /><i className="sala-quadro" /><i className="sala-tela" />

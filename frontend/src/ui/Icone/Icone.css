@@ -1,0 +1,2 @@
+.icone { display:block; flex:none; }
+.icone.apagada { filter:grayscale(1) opacity(.35); }

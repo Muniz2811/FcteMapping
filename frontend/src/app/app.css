@@ -4,11 +4,7 @@
   /* espaçamento (29/11): uma escala só. Borda da tela 16 (grade do Figma), entre itens 12,
      entre seções 24. */
   --margem:16px; --vao:12px; --secao:24px;
-  /* traço de gibi (contorno marrom e sombra dura), o mesmo dos badges ilustrados */
-  --gibi-traco:var(--cor-texto-primario); --gibi-borda:color-mix(in srgb, var(--gibi-traco) 22%, transparent);
-  --gibi-sombra:0 4px 14px color-mix(in srgb, var(--pal-grafite-725) 10%, transparent); }
-/* no escuro, contorno claro fica estranho: borda sutil e sombra escura */
-:root[data-theme=dark] { --gibi-borda:color-mix(in srgb, var(--pal-branco) 9%, transparent); --gibi-sombra:0 6px 18px color-mix(in srgb, var(--pal-grafite-950) 35%, transparent); }
+}
 
 /* ---------------------------------------------------------------- barra de abas
    (28/11) Pílula flutuante, só ícones; a aba ativa ganha um círculo na cor dela. Traço de

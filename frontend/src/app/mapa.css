@@ -346,15 +346,10 @@ body:has(#dentro:not([hidden])) :is(.cp-quick, .cl-chip, .hoje-cartao) { display
 .ru-cartao-status[hidden] { display:none; }
 .ru-cartao-seta { flex:none; color:var(--cor-texto-secundario); }
 
-/* ---------------------------------------------------------------- estilo gibi (28/11)
-   Os cartões do início seguem os badges ilustrados do Figma: contorno marrom de 2 px, sombra
-   dura logo abaixo (sem desfoque) e papel creme. Tokens em app.css (--gibi-traco/--gibi-sombra). */
-.gibi, .hoje-cartao, .cp-search {
-  border:1px solid var(--gibi-borda) !important; box-shadow:var(--gibi-sombra) !important;
-}
-/* (08/12) busca e cartão do dia: sem a sombra dura de baixo (lia como uma borda cinza), só a suave */
-.hoje-cartao, .cp-search { box-shadow:0 6px 18px color-mix(in srgb, var(--pal-marrom-750) 10%, transparent) !important; }
-:root[data-theme=dark] .hoje-cartao, :root[data-theme=dark] .cp-search { box-shadow:0 6px 18px color-mix(in srgb, var(--pal-grafite-950) 35%, transparent) !important; }
+/* (12/12) Busca e cartão do dia com as mesmas bordas e sombras do kit (CaixaMilton e Cartao): sem o contorno
+   do antigo estilo gibi, que tinha ficado só aqui. */
+.cp-search { background:var(--cor-fundo-superficie); border:var(--borda-fina) solid var(--contorno); box-shadow:var(--sombra-2); }
+.hoje-cartao { border:var(--cartao-borda); box-shadow:var(--sombra-2); }
 
 /* tempo e RU num cartão só, logo abaixo da busca */
 .hoje-cartao {
@@ -363,7 +358,7 @@ body:has(#dentro:not([hidden])) :is(.cp-quick, .cl-chip, .hoje-cartao) { display
   animation:hoje-entra .35s cubic-bezier(.3,1.4,.5,1) both;
 }
 @keyframes hoje-entra { from { opacity:0; transform:translateY(-6px); } }
-.hoje-cartao-div { width:1px; margin:12px 0; background:var(--gibi-borda); }
+.hoje-cartao-div { width:1px; margin:12px 0; background:var(--cor-borda-suave); }
 .hoje-cartao .inicio-dia, .hoje-cartao .ru-cartao {
   display:flex; align-items:center; gap:8px; min-width:0; padding:8px 12px; border:0; border-radius:0; box-shadow:none;
   background:none; color:var(--cor-texto-primario); text-align:left; text-decoration:none; cursor:pointer;

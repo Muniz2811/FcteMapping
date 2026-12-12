@@ -192,7 +192,7 @@
 :root[data-contraste] {
   --cor-fundo-pagina:var(--pal-papel-10); --cor-fundo-superficie:var(--pal-branco); --cor-fundo-sutil:var(--pal-papel-160);
   --cor-borda-suave:var(--pal-tinta-900); --cor-texto-primario:var(--pal-preto); --cor-texto-secundario:var(--pal-tinta-900);
-  --cor-texto-link:var(--pal-verde-900); --gibi-borda:var(--pal-tinta-900); --cor-borda-controle:var(--pal-tinta-900);
+  --cor-texto-link:var(--pal-verde-900); --cor-borda-controle:var(--pal-tinta-900);
   --foco:0 0 0 3px var(--pal-branco), 0 0 0 6px var(--pal-azul-800);
 }
 /* alto contraste: barra neutra e bem visível nos dois temas, sem a cor da aba */
@@ -200,7 +200,7 @@
 :root[data-contraste][data-theme=dark] {
   --cor-fundo-pagina:var(--pal-preto); --cor-fundo-superficie:var(--pal-grafite-990); --cor-fundo-sutil:var(--pal-grafite-910);
   --cor-borda-suave:var(--pal-nevoa-25); --cor-texto-primario:var(--pal-branco); --cor-texto-secundario:var(--pal-nevoa-25);
-  --cor-texto-link:var(--pal-ipe-75); --gibi-borda:var(--pal-nevoa-25); --cor-borda-controle:var(--pal-nevoa-25);
+  --cor-texto-link:var(--pal-ipe-75); --cor-borda-controle:var(--pal-nevoa-25);
   --foco:0 0 0 3px var(--pal-preto), 0 0 0 6px var(--pal-ipe-75);
 }
 @media (prefers-contrast: more) { :root:not([data-contraste]) { --cor-texto-secundario:var(--cor-texto-primario); } }

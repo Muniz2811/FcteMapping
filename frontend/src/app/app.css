@@ -246,6 +246,9 @@ button.tile-info { cursor:pointer; }
   border:0; border-radius:20px; background:var(--p-ipe-luz); color:#3b2b1c; font:inherit; padding:14px;
 }
 .evento-destaque > span { display:grid; gap:1px; }
+/* (11/12) o ícone do pet tem amarelo (faísca, risquinhos) e sumia no fundo ipê: contorno creme
+   de adesivo, sem círculo atrás (icones-sem-circulo) */
+.evento-destaque .milton img { filter:drop-shadow(1.5px 0 0 #fff8ec) drop-shadow(-1.5px 0 0 #fff8ec) drop-shadow(0 1.5px 0 #fff8ec) drop-shadow(0 -1.5px 0 #fff8ec) drop-shadow(0 2px 3px rgb(59 43 28 / .25)); }
 .evento-destaque small { font:400 12px/16px var(--fonte); }
 .evento-destaque strong { font:600 16px/24px var(--fonte-titulo); }
 .evento-destaque span span { font:400 14px/20px var(--fonte); opacity:.9; }

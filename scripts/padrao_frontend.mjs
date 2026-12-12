@@ -29,6 +29,16 @@ const css = (r) => r.endsWith('.css');
 const tsx = (r) => r.endsWith('.tsx');
 const codigo = (r) => /\.(ts|tsx|js)$/.test(r);
 const tokens = (r) => r.startsWith('src/styles/tokens/');
+/** Peça do kit: src/ui/<Nome>/… (o ui.css e o milton.css soltos em src/ui/ são CSS antigo de tela). */
+const kit = (r) => /^src\/ui\/[A-Z][^/]*\//.test(r);
+
+/** Papéis que só o kit desenha: classe de tela com um desses nomes é um componente copiado. */
+const PAPEIS_DO_KIT = ['topo', 'cartao', 'card', 'chip', 'campo', 'titulo', 'botao', 'btn', 'etiqueta', 'selo',
+  'badge', 'linha', 'lista', 'vazio', 'erro', 'aviso', 'dica'];
+/** Utilitários que moram em src/shared/ (texto, tempo, geo, andares). */
+const COPIADAS = ['semAcento', 'hhmm', 'metros', 'nomeAndar', 'minDoDia', 'diaDaSemana'];
+/** Ilustrações desenhadas de propósito em SVG (não são ícone). */
+const ILUSTRACOES = ['src/app/telas/Pacotinho.tsx', 'src/app/telas/PacotinhoAdesivos.tsx'];
 
 /** Cada regra: em que arquivos vale, onde é permitida e o que procura (por linha). */
 export const REGRAS = {
@@ -114,6 +124,45 @@ export const REGRAS = {
     vale: (r) => codigo(r),
     acha: /\bwindow\.(?!location\b|history\b|scrollTo\b|onerror\b)[A-Za-z_$][\w$]*\s*=(?!=)/g,
   },
+  'elemento-cru': {
+    texto: '<input>, <select>, <textarea> ou <h1-3> fora de src/ui: use Campo, Seletor, AreaDeTexto, Busca ou Titulo',
+    vale: (r) => tsx(r) && !r.startsWith('src/ui/'),
+    acha: /<(?:input|select|textarea|h[1-3])\b/g,
+  },
+  'texto-solto': {
+    texto: '<p>, <small>, <strong> ou <span> com classe de texto fora de src/ui: use Texto (tipo e tom por prop)',
+    vale: (r) => tsx(r) && !r.startsWith('src/ui/'),
+    acha: /<(?:p|small|strong|span)\b(?=[^>]*\bclassName=)/g,
+  },
+  'classe-do-kit': {
+    texto: 'classe com nome de papel do kit (cartao, botao, chip, titulo, linha…) em CSS de tela: use o componente do kit',
+    vale: (r) => css(r) && !tokens(r) && !kit(r),
+    acha: new RegExp(`\\.(?!k-)(?:[\\w-]*-)?(?:${PAPEIS_DO_KIT.join('|')})(?:-[\\w-]*)?(?![\\w-])`, 'g'),
+    // Só seletor conta (o que vem antes de '{', ou linha de lista de seletores terminada em ','):
+    // valor de propriedade (url(foto.cartao.png), var(--…)) não é classe.
+    parte: (linha) => (linha.includes('{') ? linha.slice(0, linha.indexOf('{')) : /,\s*$/.test(linha) ? linha : ''),
+  },
+  'svg-inline': {
+    texto: '<svg> desenhado na tela: use Icone (glifos em ui/figma) ou declare a ilustração em ILUSTRACOES',
+    vale: (r) => tsx(r) && !r.startsWith('src/ui/') && !ILUSTRACOES.includes(r),
+    acha: /<svg\b/g,
+  },
+  'html-de-componente': {
+    texto: 'classe do kit (k-*, u-btn) escrita à mão: use o componente (no React) ou o montador classesDo… (em HTML)',
+    vale: (r) => codigo(r) && !r.startsWith('src/ui/'),
+    acha: /\bclass(?:Name)?=[^>\n]*?(?<![\w-])(?:u-btn|k-[a-z])/g,
+  },
+  'funcao-copiada': {
+    texto: 'utilitário que já existe em src/shared (texto, tempo, geo, andares): importe de lá',
+    vale: (r) => codigo(r) && !r.startsWith('src/shared/'),
+    acha: new RegExp(`\\b(?:function\\s+(?:${COPIADAS.join('|')})\\s*\\(|const\\s+(?:${COPIADAS.join('|')})\\s*=\\s*(?:\\([^)]*\\)|\\w+)\\s*(?::[^=]*)?=>)`, 'g'),
+  },
+  'prototipo-espalhado': {
+    texto: 'PROTOTIPO/prototipo() fora de app/prototipo.ts e da FonteDeDados: a tela não sabe se o dado é de exemplo',
+    vale: (r) => codigo(r) && r !== 'src/app/prototipo.ts' && !/^src\/app\/FonteDeDados/.test(r),
+    acha: /\bPROTOTIPO\b|\bprototipo\(\)/g,
+    ignora: (r, linha) => /^\s*import\b/.test(linha),
+  },
   'arquivo-grande': {
     texto: `arquivo com mais de ${LIMITE_LINHAS} linhas: separe por responsabilidade`,
     vale: (r) => codigo(r),
@@ -154,7 +203,7 @@ export function conferirArquivo(abs) {
     }
     linhas.forEach((l, i) => {
       if (regra.ignora?.(r, l)) return;
-      for (const m of l.matchAll(regra.acha)) achados.push({regra: id, arquivo: r, linha: i + 1, trecho: m[0].trim()});
+      for (const m of (regra.parte ? regra.parte(l) : l).matchAll(regra.acha)) achados.push({regra: id, arquivo: r, linha: i + 1, trecho: m[0].trim()});
     });
   }
   return achados;

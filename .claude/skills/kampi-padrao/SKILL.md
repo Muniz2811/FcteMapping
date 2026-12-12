@@ -71,6 +71,13 @@ frontend/src/
 | `tamanho-solto` | `width:42px`, `min-height:44px` | `--toque*`, `--icone-*` ou token do componente |
 | `duracao-solta` | `transition:… .2s` | `var(--rapido\|medio\|lento\|pulso)` |
 | `botao-cru` | `<button>` fora de `src/ui/` | `Botao`, `BotaoRedondo`, `Chip`, `Segmentado`… |
+| `elemento-cru` | `<input>`, `<select>`, `<textarea>`, `<h1-3>` fora de `src/ui/` | `Campo`, `Seletor`, `AreaDeTexto`, `Busca`, `Titulo` |
+| `texto-solto` | `<p className=…>`, `<span className=…>`, `<small>`/`<strong>` com classe, fora de `src/ui/` | `Texto` (tipo e tom por prop) |
+| `classe-do-kit` | seletor de tela com papel do kit no nome (`.ag-cartao`, `.fi-botao`, `.ru-tag`→`selo`, `.lista-x`…) | o componente do kit; o CSS da tela só posiciona |
+| `svg-inline` | `<svg>` numa tela (ilustração declarada em `ILUSTRACOES` pode) | `Icone` com glifo de `ui/figma` |
+| `html-de-componente` | `className="u-btn …"`, `class="k-…"` escrito à mão | o componente, ou `classesDoBotao()` e afins em HTML |
+| `funcao-copiada` | `function semAcento`, `const hhmm = (…) =>`… fora de `shared/` | `shared/texto\|tempo\|geo\|andares.ts` |
+| `prototipo-espalhado` | `PROTOTIPO`/`prototipo()` fora de `app/prototipo.ts` e da `FonteDeDados` | `FonteDeDados` (dado de exemplo e real com a mesma interface) |
 | `fetch-direto` | `fetch(` fora de `shared/api.ts` (worker e sw podem) | função em `api.ts` |
 | `storage-direto` | `localStorage.*` fora de `shared/armazem.ts` | `ler`/`gravar`/`useGuardado` |
 | `evento-string` | `new CustomEvent('…')` fora de `shared/eventos.ts` | `emitir`/`ouvir` |

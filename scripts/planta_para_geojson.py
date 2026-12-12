@@ -2125,6 +2125,12 @@ def main():
             from modelos_paisagismo import aplicar_paisagismo
         aplicar_paisagismo(geo, cfg_modelos['paisagismo'], para_lonlat(cfg_modelos['ancora']),
                            de_lonlat(cfg_modelos['ancora']))
+    if cfg_modelos.get('mobiliario'):
+        if __package__:
+            from .modelos_mobiliario import aplicar_mobiliario
+        else:
+            from modelos_mobiliario import aplicar_mobiliario
+        aplicar_mobiliario(geo, cfg_modelos['mobiliario'], para_lonlat(cfg_modelos['ancora']))
     if __package__:
         from .geometria import sanear
     else:

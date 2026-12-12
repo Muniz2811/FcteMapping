@@ -17,12 +17,14 @@ from pathlib import Path
 if __package__:
     from .modelos_acessos import aplicar_escadas, aplicar_rampa_lances
     from .geometria import sanear
+    from .modelos_mobiliario import aplicar_mobiliario
     from .modelos_paisagismo import aplicar_paisagismo
     from .planta_para_geojson import (aplicar_acessos_verticais, aplicar_guarda_corpo, de_lonlat,
                                       para_lonlat, rebaixar_jardins)
 else:
     from modelos_acessos import aplicar_escadas, aplicar_rampa_lances
     from geometria import sanear
+    from modelos_mobiliario import aplicar_mobiliario
     from modelos_paisagismo import aplicar_paisagismo
     from planta_para_geojson import (aplicar_acessos_verticais, aplicar_guarda_corpo, de_lonlat,
                                      para_lonlat, rebaixar_jardins)
@@ -36,6 +38,8 @@ def aplicar(cfg, geo):
     rebaixar_jardins(geo, cfg)
     if cfg.get('paisagismo'):
         aplicar_paisagismo(geo, cfg['paisagismo'], para_lonlat(cfg['ancora']), de_lonlat(cfg['ancora']))
+    if cfg.get('mobiliario'):
+        aplicar_mobiliario(geo, cfg['mobiliario'], para_lonlat(cfg['ancora']))
     geo, rel = sanear(geo)
     print('Saneamento:', rel)
     return geo

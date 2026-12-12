@@ -62,6 +62,7 @@ export const ICONES: Record<string, string> = {
 export function infoDe(p: Props): Categoria {
   const info = CATEGORIAS[p.categoria] || CATEGORIAS.outro;
   if (/^biblioteca\b/i.test(p.nome || '')) return {...info, cor: '#8063a5', icone: 'livro'};
+  if (p.categoria === 'circulacao' && /estudo/i.test(p.nome || '')) return {...info, um: 'Estudo'};
   if (p.categoria === 'circulacao' && /acesso/i.test(p.nome || '')) return {...info, cor: '#9fd1c0', icone: 'entrada'};
   return info;
 }

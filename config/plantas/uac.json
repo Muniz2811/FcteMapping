@@ -4715,28 +4715,18 @@
       {
         "jardim": "T-046",
         "centro": [
-          30.1,
-          40
+          29.5,
+          35.75
         ],
-        "tipo": "arvore",
-        "raio_m": 0.6,
-        "altura_m": 2.05
+        "tipo": "arbusto",
+        "raio_m": 0.4,
+        "altura_m": 0.65
       },
       {
         "jardim": "T-046",
         "centro": [
-          33.8,
-          46.5
-        ],
-        "tipo": "arvore",
-        "raio_m": 0.55,
-        "altura_m": 2.05
-      },
-      {
-        "jardim": "T-046",
-        "centro": [
-          35.5,
-          39.1
+          30.9,
+          36.2
         ],
         "tipo": "arbusto",
         "raio_m": 0.45,
@@ -4745,8 +4735,8 @@
       {
         "jardim": "T-046",
         "centro": [
-          30,
-          48.5
+          33.0,
+          36.7
         ],
         "tipo": "arbusto",
         "raio_m": 0.4,
@@ -4755,11 +4745,21 @@
       {
         "jardim": "T-046",
         "centro": [
-          34.5,
-          50.5
+          33.4,
+          35.0
         ],
         "tipo": "arbusto",
         "raio_m": 0.4,
+        "altura_m": 0.65
+      },
+      {
+        "jardim": "T-046",
+        "centro": [
+          30.8,
+          35.0
+        ],
+        "tipo": "arbusto",
+        "raio_m": 0.35,
         "altura_m": 0.65
       },
       {
@@ -4784,6 +4784,387 @@
       }
     ]
   },
+  "mobiliario": [
+    {
+      "andar": 0,
+      "modelo_id": "uac-mesas-rampa",
+      "observacao": "Mesas de estudo dentro do laço da rampa, pela foto da equipe de 12/12/2026 (vista do leste, jardim à direita). Tipos e cores vêm da foto; quantidade e posições são aproximadas. Pilares nos centros da planta, com topo no fundo do tabuleiro.",
+      "pilares": [
+        {
+          "centro": [13.4, 35.92],
+          "raio_m": 0.25,
+          "altura_m": 1.3
+        },
+        {
+          "centro": [20.12, 37.18],
+          "raio_m": 0.25,
+          "altura_m": 1.8
+        },
+        {
+          "centro": [15.6, 38.42],
+          "raio_m": 0.25,
+          "altura_m": 3.0
+        },
+        {
+          "centro": [20.12, 43.5],
+          "raio_m": 0.25,
+          "altura_m": 2.4
+        },
+        {
+          "centro": [13.4, 45.54],
+          "raio_m": 0.25,
+          "altura_m": 0.6
+        }
+      ],
+      "mesas": [
+        {
+          "centro": [18.75, 38.7],
+          "graus": 0
+        },
+        {
+          "centro": [18.75, 41.25],
+          "graus": 0
+        },
+        {
+          "centro": [18.45, 43.95],
+          "graus": 0
+        },
+        {
+          "centro": [16.6, 40.2],
+          "graus": 0
+        },
+        {
+          "centro": [16.45, 42.75],
+          "graus": 0
+        },
+        {
+          "centro": [14.5, 41.4],
+          "graus": 0
+        }
+      ],
+      "cadeiras": [
+        {
+          "centro": [17.75, 39.55],
+          "graus": 60
+        },
+        {
+          "centro": [19.65, 42.2],
+          "graus": -100
+        },
+        {
+          "centro": [17.5, 42.0],
+          "graus": 150
+        },
+        {
+          "centro": [17.4, 44.6],
+          "graus": 120
+        },
+        {
+          "centro": [15.5, 43.75],
+          "graus": 20
+        },
+        {
+          "centro": [15.35, 39.55],
+          "graus": -160
+        },
+        {
+          "centro": [17.3, 37.85],
+          "graus": 170
+        }
+      ],
+      "quadros": [
+        {
+          "tipo": "branco",
+          "centro": [13.42, 38.95],
+          "graus": 87,
+          "largura_m": 1.2
+        },
+        {
+          "tipo": "branco",
+          "centro": [13.42, 40.2],
+          "graus": 92,
+          "largura_m": 1.2
+        },
+        {
+          "tipo": "madeira",
+          "centro": [13.42, 42.75],
+          "graus": 94,
+          "largura_m": 1.1
+        },
+        {
+          "tipo": "branco",
+          "centro": [13.42, 44.0],
+          "graus": 88,
+          "largura_m": 1.2
+        }
+      ]
+    },
+    {
+      "andar": 0,
+      "modelo_id": "uac-salao-estudos",
+      "observacao": "Salão de estudos embaixo da arquibancada do auditório, no lugar do jardim da planta (foto da equipe de 12/12/2026, vista do pátio para o sul). Vidro paralelo à borda do auditório; sobra um canteiro na frente dele. Disposição e quantidade de móveis aproximadas.",
+      "recorte_jardim": {
+        "codigo": "T-046",
+        "rotulo": [31.4, 35.6],
+        "contorno": [
+          [28.17, 35.286],
+          [33.265, 33.43],
+          [34.62, 37.13],
+          [37.15, 37.65],
+          [37.15, 38.48],
+          [28.17, 36.85]
+        ]
+      },
+      "ambiente": {
+        "codigo": "T-062",
+        "nome": "Área de estudos",
+        "categoria": "circulacao",
+        "cor_hex": "#e9e4da",
+        "rotulo": [32.2, 45.6],
+        "contorno": [
+          [28.17, 36.85],
+          [37.15, 38.48],
+          [37.11, 52.02],
+          [28.18, 52.03]
+        ],
+        "observacao": "Jardim na planta original; hoje é um salão de estudos com mesas, confirmado por foto da equipe."
+      },
+      "vidros": [
+        {
+          "de": [28.25, 36.95],
+          "ate": [37.05, 38.55],
+          "topo_de_m": 3.1,
+          "topo_ate_m": 0.9,
+          "vaos": 4
+        },
+        {
+          "de": [28.25, 51.95],
+          "ate": [37.05, 51.95],
+          "topo_de_m": 3.1,
+          "topo_ate_m": 0.9,
+          "vaos": 4
+        }
+      ],
+      "bancadas": [
+        {
+          "centro": [30.2, 39.4],
+          "graus": 0
+        },
+        {
+          "centro": [32.9, 39.4],
+          "graus": 0
+        },
+        {
+          "centro": [30.2, 42.0],
+          "graus": 0
+        },
+        {
+          "centro": [32.9, 42.0],
+          "graus": 0
+        },
+        {
+          "centro": [30.2, 44.6],
+          "graus": 0
+        },
+        {
+          "centro": [32.9, 44.6],
+          "graus": 0
+        },
+        {
+          "centro": [30.2, 48.2],
+          "graus": 0
+        },
+        {
+          "centro": [32.9, 48.2],
+          "graus": 0
+        },
+        {
+          "centro": [30.2, 50.5],
+          "graus": 0
+        },
+        {
+          "centro": [32.9, 50.5],
+          "graus": 0
+        }
+      ],
+      "blocos": [
+        {
+          "centro": [30.3, 46.35],
+          "graus": 0,
+          "larg_m": 1.1,
+          "prof_m": 0.35,
+          "base_m": 0,
+          "topo_m": 1.9,
+          "cor": "#8d8578"
+        },
+        {
+          "centro": [32.6, 46.35],
+          "graus": 0,
+          "larg_m": 1.1,
+          "prof_m": 0.35,
+          "base_m": 0,
+          "topo_m": 1.9,
+          "cor": "#8d8578"
+        },
+        {
+          "centro": [30.3, 46.35],
+          "graus": 0,
+          "larg_m": 1.02,
+          "prof_m": 0.4,
+          "base_m": 0.5,
+          "topo_m": 0.72,
+          "cor": "#7a4a3a"
+        },
+        {
+          "centro": [30.3, 46.35],
+          "graus": 0,
+          "larg_m": 1.02,
+          "prof_m": 0.4,
+          "base_m": 1.0,
+          "topo_m": 1.22,
+          "cor": "#33617f"
+        },
+        {
+          "centro": [30.3, 46.35],
+          "graus": 0,
+          "larg_m": 1.02,
+          "prof_m": 0.4,
+          "base_m": 1.45,
+          "topo_m": 1.67,
+          "cor": "#7a4a3a"
+        },
+        {
+          "centro": [32.6, 46.35],
+          "graus": 0,
+          "larg_m": 1.02,
+          "prof_m": 0.4,
+          "base_m": 0.5,
+          "topo_m": 0.72,
+          "cor": "#7a4a3a"
+        },
+        {
+          "centro": [32.6, 46.35],
+          "graus": 0,
+          "larg_m": 1.02,
+          "prof_m": 0.4,
+          "base_m": 1.0,
+          "topo_m": 1.22,
+          "cor": "#33617f"
+        },
+        {
+          "centro": [32.6, 46.35],
+          "graus": 0,
+          "larg_m": 1.02,
+          "prof_m": 0.4,
+          "base_m": 1.45,
+          "topo_m": 1.67,
+          "cor": "#7a4a3a"
+        }
+      ]
+    },
+    {
+      "andar": 0,
+      "modelo_id": "uac-hall-moveis",
+      "observacao": "Hall da UAC: os dois pilares largos e o balcão da recepção estão na planta; faixa tátil, lixeiras e monitores vêm da foto da equipe de 12/12/2026, com posição aproximada.",
+      "blocos": [
+        {
+          "centro": [27.65, 40.21],
+          "graus": 0,
+          "larg_m": 2.0,
+          "prof_m": 0.44,
+          "base_m": 0,
+          "topo_m": 3.1,
+          "cor": "#c9bfa8"
+        },
+        {
+          "centro": [27.65, 47.76],
+          "graus": 0,
+          "larg_m": 2.0,
+          "prof_m": 0.44,
+          "base_m": 0,
+          "topo_m": 3.1,
+          "cor": "#c9bfa8"
+        },
+        {
+          "centro": [25.2, 44.5],
+          "graus": 0,
+          "larg_m": 0.3,
+          "prof_m": 15.6,
+          "base_m": 0,
+          "topo_m": 0.015,
+          "cor": "#f0b81c"
+        },
+        {
+          "centro": [26.7, 50.0],
+          "graus": 0,
+          "larg_m": 2.6,
+          "prof_m": 0.7,
+          "base_m": 0,
+          "topo_m": 0.76,
+          "cor": "#f2f1ec"
+        },
+        {
+          "centro": [26.2, 50.15],
+          "graus": 0,
+          "larg_m": 0.55,
+          "prof_m": 0.06,
+          "base_m": 0.8,
+          "topo_m": 1.2,
+          "cor": "#24282b"
+        },
+        {
+          "centro": [27.1, 50.15],
+          "graus": 0,
+          "larg_m": 0.55,
+          "prof_m": 0.06,
+          "base_m": 0.8,
+          "topo_m": 1.2,
+          "cor": "#24282b"
+        }
+      ],
+      "cadeiras": [
+        {
+          "centro": [26.2, 49.2],
+          "graus": 180,
+          "cor": "#24282b"
+        },
+        {
+          "centro": [27.1, 49.1],
+          "graus": 172
+        }
+      ],
+      "pilares": [
+        {
+          "centro": [28.0, 39.65],
+          "raio_m": 0.03,
+          "base_m": 0,
+          "altura_m": 0.6,
+          "cor": "#8b5a3c"
+        },
+        {
+          "centro": [28.0, 39.65],
+          "raio_m": 0.19,
+          "base_m": 0.6,
+          "altura_m": 1.05,
+          "cor": "#8b5a3c"
+        },
+        {
+          "centro": [27.55, 39.65],
+          "raio_m": 0.03,
+          "base_m": 0,
+          "altura_m": 0.6,
+          "cor": "#9aa0a0"
+        },
+        {
+          "centro": [27.55, 39.65],
+          "raio_m": 0.19,
+          "base_m": 0.6,
+          "altura_m": 1.05,
+          "cor": "#9aa0a0"
+        }
+      ]
+    }
+  ],
   "exterior": {
     "observacao": "Exterior para o mapa do campus (scripts/modelos_exterior.py). Volumes da laje do superior; fachadas pelas fotos da FCTE (2025) e do UnB Imagens (2023): brise cinza em quadro de concreto na ala norte (foto Entrada Norte), torres de escada em cobogó nas pontas, chapa branca nas pontas e no sul, auditório mais alto com rasgo de janela, balanço sobre o vidro da entrada sul, painéis solares (fotos aéreas). Pátio, arena, passarela, postes e jardins vêm do mapa interno, 0,65 m acima do chão externo (pátio +0,55 na planta). Alturas estimadas: 9,3 m nas alas e 11,2 m no auditório; sem levantamento.",
     "escala_altura": 1.06,

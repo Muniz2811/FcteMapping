@@ -25,7 +25,7 @@ export function DetalheSala({sala}: {sala: SalaAberta}) {
   return (
     <>
       <CartaoDeNota titulo="Avaliações" nota={nota.resumo?.nota ?? null} resumo={nota.ia} carregando={nota.carregando} aoAbrir={todas}
-        legenda={nota.resumo ? textoAvaliacoes(nota.resumo.total) : nota.carregando ? 'Carregando…' : 'Sem avaliações ainda'}
+        legenda={nota.resumo ? textoAvaliacoes(nota.resumo.total) : nota.carregando ? '' : 'Sem avaliações ainda'}
         acoes={<Botao tipo="fantasma" tamanho="sm" onClick={() => ir(`avaliar/lugar/${id}`)}>Avaliar</Botao>} />
       <FaixaDeFotos fotos={fotos} aoAbrir={todas} />
     </>

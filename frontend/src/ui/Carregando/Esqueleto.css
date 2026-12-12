@@ -1,12 +1,29 @@
-/* O mesmo brilho do esqueleto da busca do mapa (.cp-esqueleto em styles/campus.css). */
+/* Um brilho só para a tela inteira: o degradê fica preso na janela (fixed) e anda junto em todos. */
 .k-esqueleto { display:flex; flex-direction:column; gap:var(--e-2); }
 .k-esqueleto i {
-  display:block; height:var(--esqueleto-linha); border-radius:var(--r-xs);
-  background:linear-gradient(90deg, var(--cor-acao-suave) 0%, var(--cor-fundo-superficie) 50%, var(--cor-acao-suave) 100%);
-  background-size:200% 100%; animation:k-esqueleto var(--brilho) ease-in-out infinite;
+  display:block; border-radius:var(--r-xs);
+  background:linear-gradient(100deg, var(--esqueleto-cor) 40%, var(--esqueleto-brilho) 50%, var(--esqueleto-cor) 60%) 0 0 / 100vw 100% fixed;
+  animation:k-esqueleto var(--esqueleto-volta) linear infinite;
 }
-.k-esqueleto i:nth-last-child(2) { width:80%; }
-.k-esqueleto i:last-child { width:60%; }
-.k-esqueleto .k-esqueleto-bloco { width:100%; height:auto; aspect-ratio:16 / 9; border-radius:var(--raio-interno); }
-@keyframes k-esqueleto { from { background-position:100% 0; } to { background-position:-100% 0; } }
+.k-esqueleto-barra { height:var(--esqueleto-linha); }
+.k-esqueleto > .k-esqueleto-barra:nth-last-child(2):not(:first-child), .k-esqueleto-cartao > .k-esqueleto-barra:nth-last-child(2) { width:80%; }
+.k-esqueleto > .k-esqueleto-barra:last-child:not(:first-child), .k-esqueleto-cartao > .k-esqueleto-barra:last-child { width:60%; }
+.k-esqueleto .k-esqueleto-bloco { width:100%; aspect-ratio:16 / 9; border-radius:var(--raio-interno); }
+.k-esqueleto .k-esqueleto-titulo { height:var(--esqueleto-titulo); width:55%; }
+.k-esqueleto .k-esqueleto-secao { height:var(--esqueleto-titulo); width:35%; margin-top:var(--e-2); }
+.k-esqueleto .k-esqueleto-icone { flex:none; width:var(--esqueleto-icone); height:var(--esqueleto-icone); border-radius:var(--r-md); }
+
+.k-esqueleto-linha { display:flex; align-items:center; gap:var(--e-3); min-height:var(--toque-lg); }
+.k-esqueleto-texto { flex:1; display:flex; flex-direction:column; gap:var(--e-1-5); }
+.k-esqueleto-texto > i:last-child { width:60%; }
+.k-esqueleto-lista { display:flex; flex-direction:column; gap:var(--e-2); }
+.k-esqueleto-cartao {
+  display:flex; flex-direction:column; gap:var(--e-2); padding:var(--cartao-padding);
+  border-radius:var(--raio-cartao); background:var(--cor-fundo-superficie); border:var(--cartao-borda);
+}
+.k-esqueleto--tela { gap:var(--tela-gap); padding:var(--tela-topo) var(--tela-padding) var(--tela-fim); }
+.k-esqueleto-topo { display:flex; align-items:center; gap:var(--e-3); }
+.k-esqueleto-topo .k-esqueleto-titulo { width:45%; }
+
+@keyframes k-esqueleto { from { background-position:0 0; } to { background-position:100vw 0; } }
 @media (prefers-reduced-motion: reduce) { .k-esqueleto i { animation:none; } }

@@ -48,11 +48,6 @@
   .ab.saindo { transform:none; }
 }
 
-/* (11/12) Carregando de uma tela (ui/Carregando.tsx): mesma logo, só entra se a espera passar de
-   200 ms, para não piscar quando a tela já está em cache. */
-.ab--tela { animation:ab-tela-entra .25s .2s both; }
-@keyframes ab-tela-entra { from { opacity:0; } }
-@media (prefers-reduced-motion: reduce) { .ab--tela { animation:none; } }
 
 /* (11/12) Adesivos da marca (public/assets/marca/adesivos) em volta da logo: entram com um "pop"
    em sequência e ficam balançando. Sem frases: o texto fica só para leitor de tela. */

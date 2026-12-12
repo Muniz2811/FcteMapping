@@ -8,7 +8,7 @@ import {useGuia} from '../../../pets/usarGuia.ts';
 import {perguntarNaConversa} from '../../../shared/milton.ts';
 import {DIAS, DIAS_LONGOS, dataISO} from '../../../shared/tempo.ts';
 import {plural} from '../../../shared/texto.ts';
-import {Aviso, Botao, CabecalhoDeCartao, Chip, Chips, DataHora, Linha, Lista, Secao, SeletorDeDia, Texto} from '../../../ui/index.ts';
+import {Aviso, Botao, CabecalhoDeCartao, Chip, Chips, DataHora, Esqueleto, Linha, Lista, Secao, SeletorDeDia, Texto} from '../../../ui/index.ts';
 import {type AulaGrade} from '../../grade.ts';
 import {irPara} from '../../navegacao.ts';
 import {useGuardado} from '../../useGuardado.ts';
@@ -52,6 +52,8 @@ export function FolhaInicial({aoMudar, aoTer}: {aoMudar?: () => void; aoTer?: (t
     return () => { vivo = false; clearTimeout(t); };
   }, [grade, batida]);
   useEffect(() => { if (dia) { aoTer?.(Boolean(dia.heroi)); aoMudar?.(); } }, [dia]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // a primeira conta (sem as rotas do mapa) leva um instante: o esqueleto no formato do cartão da aula
+  if (dia === null && grade.length) return <Esqueleto forma="linha" rotulo="Vendo sua próxima aula" />;
   if (!dia?.heroi) return null;
   const {heroi, dica} = dia;
   return (
@@ -72,7 +74,7 @@ export function FolhaMais() {
   const g = useGuia();
   const [grade] = useGuardado<AulaGrade[]>(CHAVES.grade, []);
   const batida = useBatida(600000);
-  const [mais, setMais] = useState<Mais>({semana: null, caminho: null, semestre: []});
+  const [mais, setMais] = useState<Mais | null>(null);   // null: ainda montando (esqueleto)
   useEffect(() => {
     let vivo = true;
     const d = new Date();
@@ -88,6 +90,7 @@ export function FolhaMais() {
     return () => { vivo = false; };
   }, [grade, batida, g.nome]);
   if (!grade.length) return null;
+  if (!mais) return <div className="folha-puxada"><Secao titulo="Sua semana"><Esqueleto linhas={2} rotulo="Montando sua semana" /></Secao></div>;
   const {semana, caminho, semestre} = mais;
   return (
     <div className="folha-puxada">

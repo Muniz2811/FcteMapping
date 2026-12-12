@@ -7,7 +7,7 @@ import {HORA_INI, alunosPorHora, carregarTurmas, gradeDaSala, noSemestre, nomeCu
 import type {SalaAberta} from '../../../shared/sala-aberta.ts';
 import {DIAS, DIAS_LONGOS, dataISO, diaDaSemana, hhmm, minutoDoDia, somarDias} from '../../../shared/tempo.ts';
 import {plural, semAcento} from '../../../shared/texto.ts';
-import {Cartao, CartaoDeAgenda, Colunas, Indicador, Lista, SeletorDeDia, Texto} from '../../../ui/index.ts';
+import {Cartao, CartaoDeAgenda, Colunas, Esqueleto, Indicador, Lista, SeletorDeDia, Texto} from '../../../ui/index.ts';
 import {fonte} from '../../FonteDeDados.ts';
 
 interface EventoNaSala {titulo: string; ini: number; fim: number | null; data: string}
@@ -36,13 +36,15 @@ async function buscar({predio, codigo, nome}: SalaAberta): Promise<Dados | null>
 }
 
 export function AulaNaSala({sala}: {sala: SalaAberta}) {
-  const [dados, setDados] = useState<Dados | null>(null);
+  const [dados, setDados] = useState<Dados | null | undefined>(undefined);   // undefined: ainda buscando
   const [escolhido, setEscolhido] = useState<number | null>(null);
   useEffect(() => {
     let vivo = true;
-    void buscar(sala).then((d) => { if (vivo) setDados(d); });
+    setDados(undefined);
+    void buscar(sala).then((d) => { if (vivo) setDados(d); }).catch(() => { if (vivo) setDados(null); });
     return () => { vivo = false; };
   }, [sala.predio, sala.codigo]);   // eslint-disable-line react-hooks/exhaustive-deps
+  if (dados === undefined) return <Esqueleto forma="lista" quantos={2} rotulo="Vendo as aulas da sala" />;
   if (!dados) return null;
 
   const data = dataISO(), hoje = diaDaSemana(data), minuto = minutoDoDia(), emAula = noSemestre(data);

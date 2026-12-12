@@ -317,9 +317,12 @@ export function Vitrine() {
         <Estado titulo="Nenhum evento hoje" texto="Quando alguém publicar, aparece aqui." acao={{rotulo: 'Ver a semana', onClick: () => {}}} />
         <Estado tipo="offline" titulo="Sem conexão" texto="Mostrando o que já estava salvo." acao={{rotulo: 'Tentar de novo', onClick: () => {}}} />
       </Peca>
-      <Peca nome="Carregando · Esqueleto" nivel="organismo" origem={"a logo da abertura e o .cp-esqueleto da busca"} novas={"o bloco de foto no esqueleto"}>
+      <Peca nome="Esqueleto" nivel="organismo" origem={"a logo como carregamento de tela, \"Carregando…\" em texto e o .cp-esqueleto da busca"} novas={"formas linha, lista, cartão e tela; um brilho só para todos"}>
         <Esqueleto />
-        <Esqueleto bloco linhas={2} />
+        <Esqueleto forma="linha" />
+        <Esqueleto forma="lista" quantos={2} />
+        <Esqueleto forma="cartao" bloco linhas={2} />
+        <Esqueleto forma="tela" quantos={2} />
       </Peca>
       <Peca nome="Folha" nivel="organismo" origem={"a Folha de hoje"} novas={"o título da própria folha"}>
         <Acoes><Botao tipo="secundario" onClick={() => setFolha(true)}>Abrir a folha</Botao></Acoes>

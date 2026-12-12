@@ -8,7 +8,7 @@ import {MODO_DEMO} from '../../demo.ts';
 import {textoAvaliacoes, useNota} from '../../useNota.ts';
 import {perguntarNaConversa} from '../../../shared/milton.ts';
 import {idDaSala, salaDaRota, type SalaAberta} from '../../../shared/sala-aberta.ts';
-import {Acoes, Aviso, Botao, CaixaMilton, CartaoDeNota, Chips, Etiqueta, Icone, Linha, Lista, Rosto, Secao, Tela, Texto, Topo, notaParaRosto} from '../../../ui/index.ts';
+import {Acoes, Aviso, Botao, CaixaMilton, CartaoDeNota, Chips, Esqueleto, Etiqueta, Icone, Linha, Lista, notaParaRosto, Rosto, Secao, Tela, Texto, Topo} from '../../../ui/index.ts';
 import {tipoDoLugar} from '../avaliacoes/tiposDeLugar.ts';
 import {AulaNaSala} from './AulaNaSala.tsx';
 
@@ -23,14 +23,14 @@ function Lugar({lugar}: {lugar: SalaAberta}) {
   const id = idDaSala(lugar);
   const nota = useNota(tipo.alvo, id);
   const [marcas, setMarcas] = useState<{marca: string; vezes: number}[]>([]);
-  const [recentes, setRecentes] = useState<Recente[]>([]);
+  const [recentes, setRecentes] = useState<Recente[] | null>(null);   // null: buscando
   useEffect(() => {
     let vivo = true;
-    void detalhesDe(tipo.alvo, id).then((d) => { if (vivo) { setMarcas(d.marcas); setRecentes(d.recentes); } }).catch(() => {});
+    void detalhesDe(tipo.alvo, id).then((d) => { if (vivo) { setMarcas(d.marcas); setRecentes(d.recentes); } }).catch(() => { if (vivo) setRecentes([]); });
     return () => { vivo = false; };
   }, [tipo.alvo, id]);
   const r = nota.resumo;
-  const legenda = nota.carregando ? 'Vendo as avaliações…' : !r ? 'Ninguém avaliou ainda. Seja a primeira pessoa: leva 5 segundos.'
+  const legenda = nota.carregando ? '' : !r ? 'Ninguém avaliou ainda. Seja a primeira pessoa: leva 5 segundos.'
     : [textoAvaliacoes(r.total), r.ultima && `última ${quandoFoi(r.ultima)}`].filter(Boolean).join(' · ');
   return (
     <Tela topo={<>
@@ -51,7 +51,8 @@ function Lugar({lugar}: {lugar: SalaAberta}) {
         {nota.ia && <Texto tipo="legenda">Resumo feito por IA a partir de {nota.ia.base.comentarios} comentários publicados; pode errar.</Texto>}
       </CartaoDeNota>
       <AulaNaSala sala={lugar} />
-      {recentes.length > 0 && (
+      {recentes === null && <Secao rotulo="Recentes"><Esqueleto forma="lista" quantos={2} rotulo="Carregando os comentários" /></Secao>}
+      {recentes && recentes.length > 0 && (
         <Secao rotulo="Recentes">
           <Lista variante="agrupada">
             {recentes.map((c) => {

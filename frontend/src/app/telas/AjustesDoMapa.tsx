@@ -12,7 +12,7 @@ import {climaDoMapa} from '../../shared/clima-controle.ts';
 import {controleDoMapa} from '../../shared/controle-mapa.ts';
 import {MODO_LEVE, definirModoLeve} from '../../shared/modo.ts';
 import {ELEMENTOS_DO_MAPA, mostrarElemento} from '../../shared/elementos-do-mapa.ts';
-import {Folha, Interruptor, Linha, Lista, Secao, Segmentado, Texto} from '../../ui/index.ts';
+import {Esqueleto, Folha, Interruptor, Linha, Lista, Secao, Segmentado} from '../../ui/index.ts';
 import {SimularTempo} from './SimularTempo.tsx';
 
 type Tema = 'auto' | 'claro' | 'escuro';
@@ -54,7 +54,7 @@ export function AjustesDoMapa() {
             <Chave titulo="Postes piscando à noite" texto="Alguns postes com lâmpada falhando, como no campus" ligado={clima.pisca} aoMudar={(v) => feito(() => clima.definirPisca(v))} />
           </Lista>
           <SimularTempo clima={clima} aoMudar={redesenhar} />
-        </> : <Texto tipo="apoio">O tempo ainda está carregando…</Texto>}
+        </> : <Esqueleto forma="lista" quantos={3} rotulo="Carregando o tempo" />}
       </Secao>
 
       <Secao rotulo="Elementos da tela">

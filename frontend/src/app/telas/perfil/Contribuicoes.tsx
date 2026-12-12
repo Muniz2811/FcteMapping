@@ -6,7 +6,7 @@ import {plural} from '../../../shared/texto.ts';
 import {fonte} from '../../FonteDeDados.ts';
 import {avaliacoesLocais} from '../../useEnviarAvaliacao.tsx';
 import {minhasAvaliacoes, useConta, type MinhaAvaliacao} from '../../conta.ts';
-import {Aviso, Linha, Lista, Metrica, Metricas, Secao, Tela, Topo} from '../../../ui/index.ts';
+import {Aviso, Esqueleto, Linha, Lista, Metrica, Metricas, Secao, Tela, Topo} from '../../../ui/index.ts';
 
 const NOME_ALVO: Record<string, string> = {local: 'Lugar', sala: 'Sala', ru: 'RU', evento: 'Evento', disciplina: 'Disciplina'};
 const dia = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', {day: 'numeric', month: 'short'});
@@ -30,10 +30,11 @@ export function Contribuicoes() {
     const lista = usuario
       ? (minhas || []).map((m) => ({m, texto: `Nota ${m.nota} de 5 · ${dia(m.criado_em)}`}))
       : locais.map((m) => ({m, texto: `${nota(m.nota)}${m.marcas?.length ? `, ${m.marcas.join(', ').toLowerCase()}` : ''}, ${dia(m.criado_em)}`}));
-    const subtitulo = usuario ? (minhas === null ? 'Carregando…' : plural(lista.length, 'avaliação', 'avaliações'))
+    const subtitulo = usuario ? (minhas === null ? '' : plural(lista.length, 'avaliação', 'avaliações'))
       : `${plural(lista.length, 'avaliação', 'avaliações')} neste celular`;
     return (
       <Molde subtitulo={subtitulo}>
+        {usuario && minhas === null && <Esqueleto forma="lista" rotulo="Carregando suas avaliações" />}
         {(!usuario || minhas !== null) && !lista.length && <Aviso milton>{NADA}</Aviso>}
         <Lista>
           {lista.map(({m, texto}) => <Linha key={m.alvo_tipo + m.alvo_id + m.criado_em} titulo={alvo(m)} texto={texto} />)}

@@ -6,7 +6,7 @@ import {CHAVES, gravar, ler} from '../../../shared/armazem.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {perguntarNaConversa} from '../../../shared/milton.ts';
 import {fonte} from '../../FonteDeDados.ts';
-import {Acoes, Botao, CaixaMilton, Chip, Chips, DataHora, Estado, Etiqueta, Linha, Lista, Milton, Secao, Tela, Topo} from '../../../ui/index.ts';
+import {Acoes, Botao, CaixaMilton, Chip, Chips, DataHora, Esqueleto, Estado, Etiqueta, Linha, Lista, Secao, Tela, Topo} from '../../../ui/index.ts';
 import {dataLocal, diaEMes, hojeLocal, hora, inscricaoSigaa, quando, useEventos, type Evento} from './useEventos.ts';
 
 const FILTROS = ['Para você', 'Hoje', 'Semana', 'Editais'] as const;
@@ -57,7 +57,7 @@ export function ListaDeEventos() {
       <Chips rolar>{FILTROS.map((f) => <Chip key={f} contorno ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}</Chips>
 
       {erro && <Estado tipo="erro" titulo="Não consegui carregar os eventos" texto="Tenta de novo daqui a pouco." />}
-      {!erro && eventos === null && <Estado titulo="Vendo o que tem no campus…" figura={<Milton tamanho={72} humor="pensando" />} />}
+      {!erro && eventos === null && <Esqueleto forma="lista" quantos={5} rotulo="Vendo o que tem no campus" />}
 
       {destaque && (
         <Secao rotulo="Esse é a sua cara">

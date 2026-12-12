@@ -23,7 +23,7 @@ import {instalarMissoes} from './missoes_uso.ts';
 import {Ilha} from './ilha/Ilha.tsx';
 // (11/12) sem faixa no topo: o modo demonstração se desliga pela chave no Perfil
 import {ligarDemo, atualizarDemo} from './demo.ts';
-import {Carregando} from '../ui/index.ts';
+import {Esqueleto} from '../ui/index.ts';
 import {telaDe} from './telas.ts';
 import {emitir, ouvir} from '../shared/eventos.ts';
 import {fecharConversa, perguntarNaConversa} from '../shared/milton.ts';
@@ -58,7 +58,7 @@ function App() {
       <AjustesDoMapa />
       {Componente && (
         <main className={`app-tela ${semBarra ? 'sem-barra' : ''} ${folha ? 'app-tela--folha' : ''}`} data-aba={aba} data-tela={tela}>
-          <Suspense fallback={<Carregando />}><Componente tela={tela} /></Suspense>
+          <Suspense fallback={<Esqueleto forma="tela" rotulo="Abrindo a tela…" />}><Componente tela={tela} /></Suspense>
         </main>
       )}
       {!semBarra && <Ilha />}

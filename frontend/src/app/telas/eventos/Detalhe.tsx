@@ -7,7 +7,7 @@ import {useGuardado} from '../../useGuardado.ts';
 import {NotaGalera} from '../NotaGalera.tsx';
 import {denunciarEvento, entrarEFazer, useConta} from '../../conta.ts';
 import {EntrarGoogle} from '../../EntrarGoogle.tsx';
-import {Acoes, Botao, Chip, Chips, Estado, Folha, Icone, Imagem, Linha, Lista, Milton, Secao, Tela, Texto, Topo, TelaDeDetalhe} from '../../../ui/index.ts';
+import {Acoes, Botao, Chip, Chips, Esqueleto, Estado, Folha, Icone, Imagem, Linha, Lista, Secao, Tela, TelaDeDetalhe, Texto, Topo} from '../../../ui/index.ts';
 import {ddmm, iconeDoTema, lembrarIda, lembrarNome, quando, useEventos, type Evento} from './useEventos.ts';
 
 const MOTIVOS = ['Ofensivo', 'Data ou local errado', 'Não é do campus', 'Spam'];
@@ -71,8 +71,9 @@ export function Detalhe({id}: {id: string}) {
   if (!e) {
     return (
       <Tela topo={<Topo titulo="Evento" aoVoltar={sairDaqui} />}>
-        <Estado tipo={eventos || erro ? 'erro' : 'vazio'} figura={eventos || erro ? undefined : <Milton tamanho={72} humor="pensando" />}
-          titulo={eventos ? 'Esse evento saiu do ar ou já passou' : erro ? 'Não consegui carregar o evento' : 'Carregando…'} />
+        {eventos || erro
+          ? <Estado tipo="erro" titulo={eventos ? 'Esse evento saiu do ar ou já passou' : 'Não consegui carregar o evento'} />
+          : <Esqueleto forma="cartao" bloco linhas={4} rotulo="Carregando o evento" />}
       </Tela>
     );
   }

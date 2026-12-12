@@ -135,7 +135,9 @@
   /* ---------- aviso flutuante ---------- */
   --aviso-flutuante-topo:68px;   /* abaixo da busca do mapa */
   /* ---------- esqueleto (carregando) ---------- */
-  --esqueleto-linha:12px;
+  --esqueleto-linha:12px; --esqueleto-titulo:18px; --esqueleto-icone:40px;
+  /* um brilho só para todos (preso na janela): a faixa clara atravessa a tela a cada volta */
+  --esqueleto-cor:var(--cor-acao-suave); --esqueleto-brilho:var(--cor-fundo-superficie); --esqueleto-volta:1.6s;
   /* ---------- tela (os valores do .pagina de hoje) ---------- */
   --tela-padding:var(--e-4);
   --tela-topo:var(--e-5);

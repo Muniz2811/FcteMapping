@@ -5,7 +5,7 @@
    Quem não é da equipe recebe 401/403 e vê o aviso. */
 import {useEffect, useState} from 'react';
 import {voltar} from '../navegacao.ts';
-import {Acoes, Aviso, Botao, CabecalhoDeCartao, Cartao, Estado, Etiqueta, Linha, Lista, Secao, Tela, Texto, Topo} from '../../ui/index.ts';
+import {Acoes, Aviso, Botao, CabecalhoDeCartao, Cartao, Esqueleto, Estado, Etiqueta, Linha, Lista, Secao, Tela, Texto, Topo} from '../../ui/index.ts';
 import {ErroDeApi, decidirModeracao, estadoDaIA, filaDaModeracao} from '../../shared/api.ts';
 
 interface ItemFila {id: string; motivo: string; por: string; tipo: 'avaliacao' | 'evento'; titulo: string; texto: string; quando: string}
@@ -55,7 +55,7 @@ export function Equipe() {
   return (
     <Tela topo={topo}>
       <Secao titulo={`Para revisar${fila ? ` (${pendentes})` : ''}`}>
-        {!fila && <Texto tipo="legenda">Carregando…</Texto>}
+        {!fila && <Esqueleto forma="cartao" linhas={2} rotulo="Carregando a fila" />}
         {fila?.length === 0 && <Texto tipo="legenda">Nada esperando. A checagem automática deu conta de tudo.</Texto>}
         <Lista>
           {(fila || []).map((it) => (

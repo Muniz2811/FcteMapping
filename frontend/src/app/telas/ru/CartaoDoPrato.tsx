@@ -4,7 +4,7 @@ import {useEffect, useRef, useState} from 'react';
 import {desenharPrato, type Item} from '../../../ru/prato.ts';
 import type {Prato3D} from '../../../ru/prato3d.ts';
 import {CHAVES, lerTexto, gravarTexto} from '../../../shared/armazem.ts';
-import {AvisoFlutuante, Botao, Cartao, Chips, Etiqueta, Milton, Segmentado, Texto, Titulo} from '../../../ui/index.ts';
+import {AvisoFlutuante, Botao, Cartao, Chips, Esqueleto, Etiqueta, Milton, Segmentado, Texto, Titulo} from '../../../ui/index.ts';
 import './ru.css';
 import '../../../ru/prato.css';
 
@@ -94,8 +94,10 @@ export function CartaoDoPrato({prato, carregando, titulo, nota, etiquetas, combi
           </>
         ) : (
           <>
-            <Titulo nivel={2}>{carregando ? 'Vendo o cardápio…' : 'Cardápio ainda não publicado'}</Titulo>
-            {!carregando && <Texto tipo="apoio">{vazio}</Texto>}
+            {carregando ? <Esqueleto linhas={2} rotulo="Vendo o cardápio" /> : <>
+              <Titulo nivel={2}>Cardápio ainda não publicado</Titulo>
+              <Texto tipo="apoio">{vazio}</Texto>
+            </>}
           </>
         )}
       </div>

@@ -4,7 +4,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {irPara, voltar} from '../../navegacao.ts';
 import {estadoImportacaoSigaa, importarDoSigaa} from '../../grade.ts';
-import {Aviso, Botao, Campo, CampoRotulado, Carregando, Expansivel, Formulario, Interruptor, Linha, Lista, Marcador, TelaDePassos, Texto} from '../../../ui/index.ts';
+import {Aviso, Botao, Campo, CampoRotulado, Esqueleto, Expansivel, Formulario, Interruptor, Linha, Lista, Marcador, TelaDePassos, Texto} from '../../../ui/index.ts';
 import {aplicarImportacao} from './leitura.ts';
 import {useTurnstile} from './useTurnstile.ts';
 
@@ -46,7 +46,7 @@ export function EntrarSigaa() {
     } finally { setEnviando(false); }
   }
 
-  if (!estado) return <Carregando />;
+  if (!estado) return <Esqueleto forma="tela" rotulo="Abrindo o SIGAA" />;
   if (!estado.ativo) {
     return (
       <TelaDePassos passo={0} total={3} aoVoltar={() => voltar('grade/como')} titulo="Entrar com o SIGAA" subtitulo="A importação pelo SIGAA não está ligada neste servidor."

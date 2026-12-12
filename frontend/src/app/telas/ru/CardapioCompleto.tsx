@@ -4,7 +4,7 @@ import {useState} from 'react';
 import {voltar} from '../../navegacao.ts';
 import {EXTRAS, NOME_GRUPO, grupoDe, type Item} from '../../../ru/prato.ts';
 import {modoAvancado} from '../../../shared/modo.ts';
-import {Estado, Linha, Lista, Tela, Texto, Topo} from '../../../ui/index.ts';
+import {Esqueleto, Estado, Linha, Lista, Tela, Texto, Topo} from '../../../ui/index.ts';
 import {itensDe, useCardapio} from './useCardapio.ts';
 import {Refeicoes} from './Refeicoes.tsx';
 
@@ -30,9 +30,10 @@ export function CardapioCompleto({refeicao}: {refeicao: string | null}) {
   const {dados, erro, carregando} = useCardapio(atual);
   const grupos = porGrupo(itensDe(dados));
   return (
-    <Tela topo={<Topo titulo="Cardápio de hoje" aoVoltar={() => voltar('ru')} subtitulo={dados ? `${dados.refeicao.nome}, ${dados.refeicao.inicio}–${dados.refeicao.fim}` : '…'} />}>
+    <Tela topo={<Topo titulo="Cardápio de hoje" aoVoltar={() => voltar('ru')} subtitulo={dados ? `${dados.refeicao.nome}, ${dados.refeicao.inicio}–${dados.refeicao.fim}` : undefined} />}>
       <Refeicoes refeicoes={dados?.refeicoes || []} atual={dados?.refeicao.id || atual || 'almoco'} aoEscolher={setAtual} />
       {erro && <Estado tipo="erro" titulo={erro} />}
+      {!erro && carregando && !grupos.length && <Esqueleto forma="lista" quantos={5} rotulo="Carregando o cardápio" />}
       {!erro && !carregando && !grupos.length && <Estado titulo="Ainda não publicado" texto="O RU ainda não publicou esta refeição." />}
       {!erro && grupos.length > 0 && (
         <Lista variante="agrupada" rotulo="Cardápio">

@@ -1,7 +1,7 @@
 /* O dia em blocos, com os mesmos cartões da Sua semana: aulas (com "foi na aula?" depois que acabam) e os tempos
    livres, com lugares para "plantar". Embaixo, as salas sem turma na hora da régua. */
 import {useEffect, useState} from 'react';
-import {CartaoDeAgenda, Chip, Chips, Lista, Secao, Texto} from '../../ui/index.ts';
+import {CartaoDeAgenda, Chip, Chips, Esqueleto, Lista, Secao, Texto} from '../../ui/index.ts';
 import {CHAVES, ler} from '../../shared/armazem.ts';
 import {duracao, hm, min, type Bloco, type Lugar, type PlanoDia, type Sugestao} from '../dia.ts';
 import {marcado, projecao, situacao, textoSituacao, type RegistroFaltas} from '../faltas.ts';
@@ -58,9 +58,10 @@ export function BlocosDoDia({plano, escolhas, ...aula}: {plano: PlanoDia; escolh
 }
 
 export function SalasAgora({data, minuto}: {data: string; minuto: number}) {
-  const [salas, setSalas] = useState<SalaVazia[] | null>(null);
+  const [salas, setSalas] = useState<SalaVazia[] | null | undefined>(undefined);   // undefined: buscando
   const bloco = Math.floor(minuto / 15) * 15;
-  useEffect(() => { let vivo = true; void salasVazias(data, bloco).then((l) => { if (vivo) setSalas(l); }); return () => { vivo = false; }; }, [data, bloco]);
+  useEffect(() => { let vivo = true; void salasVazias(data, bloco).then((l) => { if (vivo) setSalas(l); }).catch(() => { if (vivo) setSalas(null); }); return () => { vivo = false; }; }, [data, bloco]);
+  if (salas === undefined) return <Secao rotulo={`Salas vazias às ${hm(bloco)}`}><Esqueleto linhas={2} rotulo="Vendo as salas vazias" /></Secao>;
   if (!salas) return null;
   const com = salas.filter((s) => s.lugar).slice(0, 6);
   return (

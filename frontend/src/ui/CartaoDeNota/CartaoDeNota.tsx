@@ -3,6 +3,7 @@
    galera: com título e a faísca da IA ("O que a galera diz": RU, eventos, disciplinas).
    Só desenha: quem busca é o app/useNota.ts. */
 import type {ReactNode} from 'react';
+import {Esqueleto} from '../Carregando/Esqueleto.tsx';
 import {Estrelas, textoNota} from '../Estrelas/Estrelas.tsx';
 import {Icone} from '../Icone/Icone.tsx';
 import './CartaoDeNota.css';
@@ -49,6 +50,7 @@ export function CartaoDeNota({variante = 'resumo', titulo, nota, legenda, resumo
           <Icone nome="acoes/estrela-cheia" tamanho={28} />
           <span><h2>{titulo}</h2><small>{legenda}</small></span>
         </div>
+        {carregando && !tem && <Esqueleto linhas={2} rotulo={`Carregando ${titulo.toLowerCase()}`} />}
         {tem && <div className="k-nota-linha"><strong>{textoNota(nota)}</strong><Estrelas exata valor={nota} /></div>}
         {resumo?.frase && <p className="k-nota-frase">{resumo.frase}</p>}
         {falas}
@@ -56,6 +58,9 @@ export function CartaoDeNota({variante = 'resumo', titulo, nota, legenda, resumo
         {acoes}
       </section>
     );
+  }
+  if (carregando && !tem) {
+    return <section className="k-nota" aria-label={titulo} aria-busy><Esqueleto forma="linha" rotulo={`Carregando ${titulo.toLowerCase()}`} /></section>;
   }
   const meio = <><Estrelas exata valor={nota ?? 0} rotulo={tem ? undefined : 'Sem avaliações'} /><small>{legenda}</small></>;
   return (

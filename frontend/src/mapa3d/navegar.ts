@@ -1,13 +1,12 @@
 /* Busca, detalhe, rotas a pé, GPS e botões do mapa no motor Three.js.
-   Usa os mesmos painéis do index.html que o campus.ts (MapLibre) usa (#busca, #v-lista,
-   #v-detalhe, #v-rota, #v-mira, botões da lateral) e o mesmo motor de rotas (rotas.ts, num
-   Web Worker): a lógica do A* não muda de um motor para o outro, só o desenho.
+   Usa os painéis do index.html (#busca, #v-lista,
+   #v-detalhe, #v-rota, #v-mira, botões da lateral) e o motor de rotas (rotas.ts, num Web Worker).
    Links: #rota=origem|destino[|a], #predio, #predio/sala e #aqui=lat,lng. */
 import type {Mapa3D, TrechoRota} from './cena.ts';
 import {alturaEm} from './relevo.ts';
 import {paraLocal} from './geo.ts';
 import {dentroDe, type Alvo, type Linha, type ResultadoRota, type Rota} from '../campus/rotas.ts';
-import {entenderFrase, lerHashRota, montarHashRota} from '../campus/rotavista.ts';
+import {entenderFrase, lerHashRota, montarHashRota} from '../campus/rota_link.ts';
 import {criarGpsCampus} from '../campus/gps.ts';
 import {registrarNavegacaoChat} from '../campus/navegacao_chat.ts';
 import {infoDe} from '../shared/ambientes.ts';
@@ -377,7 +376,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       (destino) => dispatchEvent(new CustomEvent('fcte-ir', {detail: destino})));
   }
 
-  /* O Milton (chat.tsx) pergunta ao mapa e pede para mostrar a rota: mesma ponte do campus.ts. */
+  /* O Milton (chat.tsx) pergunta ao mapa e pede para mostrar a rota: ponte em navegacao_chat.ts. */
   const dentro = ([x, y]: LngLat, anel: LngLat[]) => {
     let d = false;
     for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {

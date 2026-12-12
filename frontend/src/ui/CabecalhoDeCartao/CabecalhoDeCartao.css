@@ -1,0 +1,4 @@
+.k-cab-cartao { display:flex; align-items:center; gap:var(--e-3); min-width:0; }
+.k-cab-cartao-texto { flex:1; min-width:0; display:grid; gap:var(--e-meio); }
+.k-cab-cartao-texto > :first-child { margin:0; font:var(--texto-titulo-3); color:var(--cor-texto-primario); }
+.k-cab-cartao-texto > small { font:var(--texto-legenda); color:var(--cor-texto-secundario); }

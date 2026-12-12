@@ -1,0 +1,2 @@
+.k-formulario { display:grid; gap:var(--e-4); min-width:0; }
+.k-formulario > .k-acoes:last-child { margin-top:var(--e-2); }

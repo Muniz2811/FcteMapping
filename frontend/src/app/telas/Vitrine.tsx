@@ -1,0 +1,327 @@
+/* Vitrine do kit (?tela=dev/componentes, só com ?prototipo=1): cada peça de src/ui em todas as
+   variantes, para conferir nos temas claro, escuro e alto contraste. Nome igual ao do Figma.
+   Toda peça nova do kit entra aqui no mesmo commit. */
+import {useState, type ReactNode} from 'react';
+import {
+  Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoIcone, Busca, CabecalhoDeCartao,
+  CaixaMilton, Campo, CampoRotulado, CamposLadoALado, Cartao, Chip, Chips, Citacao, Colunas, Contador, DataHora, Esqueleto, Estado,
+  Estrelas, Etiqueta, Expansivel, Folha, Formulario, Icone, Imagem, Indicador, Interruptor, Linha, Lista, Marcador, Metrica, Metricas,
+  Milton, Opcao, Passos, Pontos, Rosto, Secao, Segmentado, Seletor, Separador, Tela, TelaDeConclusao, TelaDeDetalhe, TelaDeLista,
+  TelaDePassos, Texto, Titulo, Topo,
+  type Nota3,
+} from '../../ui/index.ts';
+import './vitrine.css';
+
+type Tema = 'claro' | 'escuro' | 'contraste';
+type Aba = 'mapa' | 'ru' | 'eventos' | 'milton' | 'perfil';
+
+function mudarTema(t: Tema) {
+  const raiz = document.documentElement;
+  raiz.dataset.theme = t === 'escuro' ? 'dark' : 'light';
+  raiz.toggleAttribute('data-contraste', t === 'contraste');
+}
+
+/** origem: de onde a peça veio no app de hoje. novas: variantes que ainda não existem em tela nenhuma (proposta). */
+function Peca({nome, nivel, origem, novas, children}: {nome: string; nivel: string; origem: string; novas?: string; children: ReactNode}) {
+  return (
+    <section className="vt-peca" id={nome}>
+      <div className="vt-peca-nome"><Titulo nivel={3} como="h3">{nome}</Titulo><Etiqueta tom="contorno" tamanho="p">{nivel}</Etiqueta></div>
+      <Texto tipo="legenda">Hoje: {origem}</Texto>
+      {novas && <Texto tipo="legenda" tom="alerta">Proposta, não existe em tela: {novas}</Texto>}
+      <div className="vt-peca-corpo">{children}</div>
+    </section>
+  );
+}
+
+const Fila = ({children}: {children: ReactNode}) => <div className="vt-fila">{children}</div>;
+
+const SUGESTOES = [
+  {id: 'uac', titulo: 'UAC', texto: 'Unidade Acadêmica', icone: 'predios/ensino'},
+  {id: 'ued', titulo: 'UED', texto: 'Unidade de Ensino e Docência', icone: 'predios/laboratorio'},
+  {id: 'ru', titulo: 'RU', texto: 'Restaurante Universitário', icone: 'ru/almoco'},
+];
+
+export function Vitrine() {
+  const [tema, setTema] = useState<Tema>(document.documentElement.dataset.theme === 'dark' ? 'escuro' : 'claro');
+  const [aba, setAba] = useState<Aba>('ru');
+  const [lig, setLig] = useState(true);
+  const [caixa, setCaixa] = useState(true);
+  const [radio, setRadio] = useState('a');
+  const [texto, setTexto] = useState('');
+  const [area, setArea] = useState('');
+  const [sel, setSel] = useState('manha');
+  const [busca, setBusca] = useState('');
+  const [chips, setChips] = useState<string[]>(['Hoje']);
+  const [seg, setSeg] = useState<'dia' | 'semana' | 'mes'>('dia');
+  const [pil, setPil] = useState<'almoco' | 'jantar'>('almoco');
+  const [opcao, setOpcao] = useState('doc');
+  const [rosto, setRosto] = useState<Nota3 | null>('ok');
+  const [estrelas, setEstrelas] = useState(4);
+  const [cont, setCont] = useState(2);
+  const [passo, setPasso] = useState(1);
+  const [folha, setFolha] = useState(false);
+  const [toast, setToast] = useState(false);
+  const [nome, setNome] = useState('');
+  const [erroForm, setErroForm] = useState('');
+  const [listaCheia, setListaCheia] = useState(true);
+  const alternar = (c: string) => setChips(chips.includes(c) ? chips.filter((x) => x !== c) : [...chips, c]);
+
+  return (
+    <div className="vt" data-aba={aba}>
+      <header className="vt-topo">
+        <Titulo nivel={1}>Vitrine do kit</Titulo>
+        <Texto tipo="apoio">Cada peça de src/ui, em todas as variantes, com a cor de cada aba. Embaixo do nome: de onde veio no app de hoje e, em laranja, o que é proposta nova.</Texto>
+        <Segmentado rotulo="Tema" valor={tema} aoMudar={(t) => { setTema(t); mudarTema(t); }}
+          opcoes={[{id: 'claro', rotulo: 'Claro'}, {id: 'escuro', rotulo: 'Escuro'}, {id: 'contraste', rotulo: 'Alto contraste'}]} />
+        <Segmentado rotulo="Cor da aba" valor={aba} aoMudar={setAba}
+          opcoes={[{id: 'mapa', rotulo: 'Mapa'}, {id: 'ru', rotulo: 'RU'}, {id: 'eventos', rotulo: 'Eventos'}, {id: 'milton', rotulo: 'Milton'}, {id: 'perfil', rotulo: 'Perfil'}]} />
+      </header>
+
+      <Titulo nivel={2} como="h2">Átomos</Titulo>
+
+      <Peca nome="Titulo" nivel="átomo" origem={"o título das telas (.topo h1) e das folhas"}>
+        <Titulo nivel={1}>Título 1 · tela</Titulo><Titulo nivel={2}>Título 2 · seção</Titulo><Titulo nivel={3}>Título 3 · cartão</Titulo>
+      </Peca>
+      <Peca nome="Texto" nivel="átomo" origem={"os textos soltos das telas (p, small, .rotulo-secao)"}>
+        <Texto>Corpo: o RU abre às 11h e fecha às 14h.</Texto>
+        <Texto tipo="corpo-forte">Corpo forte</Texto>
+        <Texto tipo="apoio">Apoio: texto de ajuda embaixo de algo.</Texto>
+        <Texto tipo="legenda">Legenda: 12 px, secundária.</Texto>
+        <Texto tipo="rotulo">Rótulo de seção</Texto>
+        <Fila>{(['acao', 'sucesso', 'alerta', 'perigo'] as const).map((t) => <Texto key={t} como="span" tom={t}>tom {t}</Texto>)}</Fila>
+      </Peca>
+      <Peca nome="Icone" nivel="átomo" origem={"o Icone de hoje (ui/Icone)"}>
+        <Fila>
+          {(['p', 'm', 'g', 'badge'] as const).map((t) => <Icone key={t} nome="acoes/estrela" tamanho={t} />)}
+          {['acoes/buscar', 'acoes/voltar', 'acoes/fechar', 'acoes/somar', 'acoes/subtrair', 'acoes/microfone', 'acoes/camera', 'acoes/check', 'acoes/notificacao'].map((n) => <Icone key={n} nome={n} />)}
+        </Fila>
+      </Peca>
+      <Peca nome="Botao" nivel="átomo" origem={"o Botao (.botao): primário, secundário e \"texto\" (aqui discreto)"} novas={"fantasma, perigo, texto (link), tamanhos sm/lg, carregando"}>
+        <Fila>{(['principal', 'secundario', 'fantasma', 'perigo', 'texto', 'discreto'] as const).map((t) => <Botao key={t} tipo={t}>{t}</Botao>)}</Fila>
+        <Fila><Botao tamanho="sm">Pequeno</Botao><Botao>Médio</Botao><Botao tamanho="lg">Grande</Botao></Fila>
+        <Fila><Botao icone="acoes/camera">Com ícone</Botao><Botao tipo="secundario" iconeDepois="acoes/avancar">Depois</Botao><Botao carregando>Enviando</Botao><Botao disabled>Desligado</Botao></Fila>
+        <Botao bloco>Bloco</Botao>
+      </Peca>
+      <Peca nome="BotaoIcone" nivel="átomo" origem={"o BotaoRedondo (.redondo)"} novas={"contorno, limpo, principal"}>
+        <Fila>{(['neutro', 'contorno', 'limpo', 'principal'] as const).map((t) => <BotaoIcone key={t} tipo={t} icone="acoes/compartilhar" rotulo={t} />)}
+          <BotaoIcone icone="acoes/estrela" rotulo="Pressionado" pressionado /><BotaoIcone icone="acoes/fechar" rotulo="Pequeno" tamanho={32} /></Fila>
+      </Peca>
+      <Peca nome="Etiqueta" nivel="átomo" origem={"a Etiqueta (.etiqueta): sutil, sucesso, alerta, ação"} novas={"perigo, ia, contorno, tamanho p"}>
+        <Fila>{(['sutil', 'acao', 'sucesso', 'alerta', 'perigo', 'ia', 'contorno'] as const).map((t) => <Etiqueta key={t} tom={t}>{t}</Etiqueta>)}</Fila>
+        <Fila><Etiqueta tom="sucesso" icone="acoes/check">Com ícone</Etiqueta><Etiqueta tamanho="p">Pequena</Etiqueta></Fila>
+      </Peca>
+      <Peca nome="Separador" nivel="átomo" origem={"o ponto \"·\" entre informações (.sep)"}>
+        <Fila><Texto como="span">UAC</Texto><Separador /><Texto como="span">Sala 12</Texto><Separador /><Texto como="span">14h</Texto></Fila>
+        <Separador tipo="linha" />
+      </Peca>
+      <Peca nome="Avatar · Milton" nivel="átomo" origem={"o Milton e as iniciais do Perfil"}>
+        <Fila><Avatar iniciais="MS" /><Avatar iniciais="AB" tamanho={44} /><Avatar icone="acoes/camera" /><Avatar pet tamanho={44} /><Milton tamanho={56} /></Fila>
+      </Peca>
+      <Peca nome="Imagem" nivel="átomo" origem={"fotos de prato, sala e cartaz"}>
+        <div className="vt-grade2"><Imagem src="/assets/icons/icon-512.png" alt="Logo" proporcao="1/1" /><Imagem proporcao="1/1" /></div>
+      </Peca>
+      <Peca nome="Interruptor · Marcador" nivel="átomo" origem={"a chave do Perfil e as caixas de seleção"}>
+        <Fila><Interruptor ligado={lig} aoMudar={setLig} rotulo="Exemplo" /><Interruptor ligado={false} aoMudar={() => {}} rotulo="Desligado" desligado /></Fila>
+        <Fila><Marcador marcado={caixa} aoMudar={setCaixa} rotulo="Caixa" />
+          <Marcador tipo="radio" nome="vt" marcado={radio === 'a'} aoMudar={() => setRadio('a')} rotulo="Rádio A" />
+          <Marcador tipo="radio" nome="vt" marcado={radio === 'b'} aoMudar={() => setRadio('b')} rotulo="Rádio B" /></Fila>
+      </Peca>
+      <Peca nome="Campo · Seletor · AreaDeTexto" nivel="átomo" origem={"o .campo das telas de formulário"}>
+        <Campo valor={texto} aoMudar={setTexto} placeholder="Texto" />
+        <Campo tipo="busca" valor={texto} aoMudar={setTexto} limpar placeholder="Busca" aria-label="Busca" />
+        <Campo erro placeholder="Com erro" aria-label="Com erro" />
+        <Seletor valor={sel} aoMudar={setSel} aria-label="Turno" opcoes={[{valor: 'manha', rotulo: 'Manhã'}, {valor: 'tarde', rotulo: 'Tarde'}, {valor: 'noite', rotulo: 'Noite'}]} />
+        <AreaDeTexto valor={area} aoMudar={setArea} placeholder="Conte mais…" aria-label="Comentário" />
+      </Peca>
+      <Peca nome="BarraDeProgresso · Colunas" nivel="átomo" origem={"as barras de faltas e de movimento"}>
+        {(['acao', 'sucesso', 'alerta', 'perigo'] as const).map((t, i) => <BarraDeProgresso key={t} tom={t} valor={(i + 1) / 5} rotulo={t} espessura={i % 2 ? 'grossa' : 'fina'} />)}
+        <Colunas valores={[.2, .4, .7, 1, .8, .5, .3, .2]} destaque={3} rotulo="Movimento por hora" />
+      </Peca>
+      <Peca nome="Pontos · Indicador" nivel="átomo" origem={"o Progresso (pontinhos) e a bolinha \"aberto agora\""}>
+        <Pontos total={5} atual={2} />
+        <Fila>{(['sucesso', 'alerta', 'perigo', 'acao', 'neutro'] as const).map((t) => <Indicador key={t} tom={t} rotulo={t} />)}<Indicador pulsar rotulo="Ao vivo" /></Fila>
+      </Peca>
+      <Peca nome="Estrelas · Rosto · Contador" nivel="átomo" origem={"Estrelas, Rostos e Contador do kit (iguais)"}>
+        <Fila><Estrelas valor={3.5} /><Estrelas valor={estrelas} aoMudar={setEstrelas} tamanho={28} /></Fila>
+        <Fila><Rosto nota="ruim" /><Rosto nota="ok" /><Rosto nota="bom" /></Fila>
+        <Contador rotulo="Pessoas" valor={cont} aoMudar={setCont} min={1} max={6} />
+      </Peca>
+      <Peca nome="Citacao" nivel="átomo" origem={"o número de fonte no chat (.or-cita)"}>
+        <Texto>O RU abre às 11h<Citacao n={1} titulo="Cardápio do RU" aoAbrir={() => {}} /> e o almoço custa R$ 5,20<Citacao n={2} titulo="Tabela de preços" aoAbrir={() => {}} />.</Texto>
+      </Peca>
+
+      <Titulo nivel={2} como="h2">Moléculas</Titulo>
+
+      <Peca nome="Chip · Chips" nivel="molécula" origem={"o Chip, .chip-contorno, .chip-filtro e .chips-grandes"}>
+        <Chips>{['Hoje', 'Semana', 'Editais'].map((c) => <Chip key={c} ativo={chips.includes(c)} onClick={() => alternar(c)}>{c}</Chip>)}</Chips>
+        <Chips>{['Hoje', 'Semana', 'Editais'].map((c) => <Chip key={c} contorno tamanho="p" ativo={chips.includes(c)} onClick={() => alternar(c)}>{c}</Chip>)}</Chips>
+        <Chips>{['Glúten', 'Lactose'].map((c) => <Chip key={c} contorno tamanho="g" ativo={chips.includes(c)} onClick={() => alternar(c)}>{c}</Chip>)}<Chip contorno>Só rótulo</Chip></Chips>
+        <Chips rolar>{['Tecnologia', 'Robótica', 'Bolsas', 'Esporte', 'Cultura', 'Extensão', 'Pesquisa'].map((c) => <Chip key={c} icone="acoes/estrela">{c}</Chip>)}</Chips>
+      </Peca>
+      <Peca nome="Segmentado" nivel="molécula" origem={".segmentado e .segmentado--pilula (classes nas telas)"}>
+        <Segmentado rotulo="Período" valor={seg} aoMudar={setSeg} opcoes={[{id: 'dia', rotulo: 'Dia'}, {id: 'semana', rotulo: 'Semana'}, {id: 'mes', rotulo: 'Mês'}]} />
+        <Segmentado rotulo="Refeição" variante="pilula" valor={pil} aoMudar={setPil} opcoes={[{id: 'almoco', rotulo: 'Almoço'}, {id: 'jantar', rotulo: 'Jantar'}]} />
+      </Peca>
+      <Peca nome="CampoRotulado" nivel="molécula" origem={".campo-rotulo + .erro-envio (classes nas telas)"}>
+        <CampoRotulado rotulo="Nome do evento" ajuda="Como vai aparecer no cartaz."><Campo valor={texto} aoMudar={setTexto} /></CampoRotulado>
+        <CamposLadoALado>
+          <CampoRotulado rotulo="Data"><Campo tipo="data" /></CampoRotulado>
+          <CampoRotulado rotulo="Hora" erro="Escolha uma hora."><Campo tipo="hora" /></CampoRotulado>
+        </CamposLadoALado>
+      </Peca>
+      <Peca nome="Busca" nivel="molécula" origem={"as buscas do mapa, do Começo e do chat (cada uma de um jeito)"} novas={"a lista de sugestões unificada"}>
+        <Busca rotulo="Buscar no campus" placeholder="Sala, prédio, serviço…" valor={busca} aoMudar={setBusca} aoVoltar={() => setBusca('')}
+          sugestoes={busca ? SUGESTOES.filter((s) => s.titulo.toLowerCase().includes(busca.toLowerCase()) || s.texto.toLowerCase().includes(busca.toLowerCase())) : []}
+          aoEscolher={(s) => setBusca(String(s.titulo))} vazio="Nada com esse nome." />
+      </Peca>
+      <Peca nome="Linha" nivel="molécula" origem={"a Linha do kit (sem uso) e as ~20 linhas de lista das telas"}>
+        <Linha icone="acoes/notificacao" titulo="Notificações" texto="Avisos do RU e das aulas" seta onClick={() => {}} />
+        <Linha milton titulo="Falar com o Milton" texto="Guia do campus com IA" direita={<Etiqueta tom="ia" tamanho="p">IA</Etiqueta>} />
+        <Linha inicio={<Avatar iniciais="MS" />} titulo="Maria Souza" texto="Eng. de Software" />
+        <Linha rotulo titulo="Manter conectado" texto="Até fechar o navegador." direita={<Interruptor ligado={lig} aoMudar={setLig} />} />
+      </Peca>
+      <Peca nome="Opcao" nivel="molécula" origem={"a Opcao da Grade"}>
+        <Opcao figura="grade/documento" titulo="PDF do SIGAA" texto="Histórico ou comprovante." ativo={opcao === 'doc'} onClick={() => setOpcao('doc')} />
+        <Opcao figura="grade/foto" titulo="Foto ou print" texto="Do mesmo documento." ativo={opcao === 'foto'} onClick={() => setOpcao('foto')} />
+        <Opcao icone="acoes/editar" titulo="Preencher à mão" ativo={opcao === 'mao'} onClick={() => setOpcao('mao')} />
+      </Peca>
+      <Peca nome="DataHora" nivel="molécula" origem={".data-badge dos Eventos"} novas={"o selo de hora e o tom sutil"}>
+        <Fila><DataHora dia={15} mes="dez" /><DataHora dia={3} mes="jan" tom="sutil" /><DataHora hora="14:00" fim="16:00" /><DataHora hora="9h" tom="sutil" /></Fila>
+      </Peca>
+      <Peca nome="Metrica · Metricas" nivel="molécula" origem={".numero/.numeros (classes nas telas)"} novas={"os tons"}>
+        <Metricas><Metrica valor="4,2" legenda="nota" /><Metrica valor="12 min" legenda="fila" tom="alerta" /><Metrica valor="87%" legenda="presença" tom="sucesso" /></Metricas>
+        <Fila><Metrica valor="3" legenda="faltas" moldura={false} /></Fila>
+      </Peca>
+      <Peca nome="Aviso" nivel="molécula" origem={"a DicaMilton (.dica) e .nota-sutil"} novas={"os tons info, sucesso, alerta, perigo e a ação"}>
+        {(['sutil', 'info', 'sucesso', 'alerta', 'perigo'] as const).map((t) => <Aviso key={t} tom={t} icone="acoes/notificacao">Aviso no tom {t}.</Aviso>)}
+        <Aviso tom="ia">Quem é de Software costuma curtir Tecnologia e Robótica. Já sugeri.</Aviso>
+        <Aviso tom="sutil" compacto acao={{rotulo: 'Desfazer', onClick: () => {}}}>Avaliação enviada.</Aviso>
+      </Peca>
+      <Peca nome="Acoes" nivel="molécula" origem={"as fileiras de botões de cada tela (ag-acoes, ilha-acoes…)"}>
+        <Acoes><Botao>Salvar</Botao><Botao tipo="secundario">Cancelar</Botao></Acoes>
+        <Acoes alinhar="fim"><Botao tipo="discreto">Agora não</Botao><Botao>Continuar</Botao></Acoes>
+        <Acoes bloco><Botao>Continuar</Botao><Botao tipo="discreto">Pular</Botao></Acoes>
+      </Peca>
+      <Peca nome="CabecalhoDeCartao" nivel="molécula" origem={"o topo dos cartões (ru-cartao-cab, nota-card-topo…)"}>
+        <CabecalhoDeCartao inicio="acoes/estrela" titulo="Nota da galera" legenda="32 avaliações hoje" direita={<Etiqueta tom="sucesso">Bom</Etiqueta>} />
+        <CabecalhoDeCartao inicio={<DataHora dia={15} mes="dez" />} titulo="Hackathon FCTE" legenda="09h · UAC, Auditório" direita={<BotaoIcone icone="acoes/compartilhar" rotulo="Compartilhar" tipo="limpo" />} />
+      </Peca>
+      <Peca nome="Passos" nivel="molécula" origem={"o Progresso das entrevistas"} novas={"o texto \"2 de 4\""}>
+        <Passos atual={passo} total={4} />
+        <Acoes><Botao tamanho="sm" tipo="secundario" onClick={() => setPasso(Math.max(0, passo - 1))}>Voltar</Botao><Botao tamanho="sm" onClick={() => setPasso(Math.min(3, passo + 1))}>Avançar</Botao></Acoes>
+      </Peca>
+      <Peca nome="Avaliar" nivel="molécula" origem={"os blocos de nota de AvaliarAgora e AvaliarLugar"}>
+        <Avaliar tipo="rostos" pergunta="Como estava o almoço?" valor={rosto} aoMudar={setRosto} />
+        <Avaliar tipo="estrelas" pergunta="E a sala?" valor={estrelas} aoMudar={setEstrelas} />
+      </Peca>
+
+      <Titulo nivel={2} como="h2">Organismos</Titulo>
+
+      <Peca nome="Expansivel" nivel="organismo" origem={"a gaveta do \"De onde veio\""}>
+        <Expansivel chave={<Texto como="span" tipo="corpo-forte">Como cuido da sua senha</Texto>}>
+          <Texto tipo="apoio">A senha vai direto para o SIGAA e não fica guardada em lugar nenhum.</Texto>
+        </Expansivel>
+      </Peca>
+
+      <Peca nome="Topo" nivel="organismo" origem={"o header.topo de 13 telas (escrito à mão em cada uma)"}>
+        <Topo titulo="Avaliações" subtitulo="O que a galera diz do campus" aoVoltar={() => {}} />
+        <Topo titulo="Seu perfil" inicio={<Avatar iniciais="MS" />} direita={<BotaoIcone icone="acoes/configuracoes" rotulo="Configurações" tipo="limpo" />} />
+      </Peca>
+      <Peca nome="Cartao" nivel="organismo" origem={".cartao e .cartao--grande"} novas={"destaque, ia, sutil, imagem e o cartão tocável"}>
+        <Cartao cabecalho={<CabecalhoDeCartao inicio="acoes/estrela" titulo="Nota da galera" legenda="32 avaliações hoje" />}>
+          <Texto>Arroz soltinho, feijão no ponto. O suco estava aguado.</Texto>
+        </Cartao>
+        <Cartao variante="grande" acoes={<Acoes><Botao tamanho="sm">Ver cardápio</Botao></Acoes>}><Texto tipo="corpo-forte">Cartão grande</Texto><Texto tipo="apoio">Cantos maiores e sombra.</Texto></Cartao>
+        <div className="vt-grade2">
+          <Cartao variante="destaque"><Texto tipo="corpo-forte">Destaque</Texto></Cartao>
+          <Cartao variante="ia"><Texto tipo="corpo-forte">IA</Texto></Cartao>
+          <Cartao variante="sutil"><Texto tipo="corpo-forte">Sutil</Texto></Cartao>
+          <Cartao onClick={() => {}} rotulo="Abrir a sala I-9"><Texto tipo="corpo-forte">Tocável</Texto></Cartao>
+        </div>
+        <Cartao variante="imagem"><Imagem proporcao="16/9" /><div className="vt-cartao-miolo"><Texto tipo="corpo-forte">Com imagem</Texto></div></Cartao>
+      </Peca>
+      <Peca nome="Secao" nivel="organismo" origem={".rotulo-secao e os grupos do Perfil"} novas={"o título 2 e a ação \"Ver tudo\""}>
+        <Secao rotulo="Preferências"><Linha icone="acoes/notificacao" titulo="Notificações" seta onClick={() => {}} /></Secao>
+        <Secao titulo="Hoje no campus" acao={{rotulo: 'Ver tudo', onClick: () => {}}}><Texto tipo="apoio">3 eventos e o RU aberto até 14h.</Texto></Secao>
+      </Peca>
+      <Peca nome="Lista" nivel="organismo" origem={".grupo-lista (Perfil) e .lista-simples"}>
+        <Lista variante="agrupada" rotulo="Preferências">
+          <Linha icone="acoes/notificacao" titulo="Notificações" texto="Avisos do RU e das aulas" seta onClick={() => {}} />
+          <Linha icone="acoes/configuracoes" titulo="Tema" texto="Automático" seta onClick={() => {}} />
+          <Linha rotulo titulo="Manter conectado" direita={<Interruptor ligado={lig} aoMudar={setLig} rotulo="Manter conectado" />} />
+        </Lista>
+        <Lista rotulo="Salas">
+          <Linha titulo="I-9 · UED" texto="Livre até 16h" seta onClick={() => {}} />
+          <Linha titulo="S-1 · UAC" texto="Aula às 14h" seta onClick={() => {}} />
+        </Lista>
+      </Peca>
+      <Peca nome="Estado" nivel="organismo" origem={".vazio, SemIa, SemSala, AvisoOffline"} novas={"os tipos erro e offline com ação"}>
+        <Estado titulo="Nenhum evento hoje" texto="Quando alguém publicar, aparece aqui." acao={{rotulo: 'Ver a semana', onClick: () => {}}} />
+        <Estado tipo="offline" titulo="Sem conexão" texto="Mostrando o que já estava salvo." acao={{rotulo: 'Tentar de novo', onClick: () => {}}} />
+      </Peca>
+      <Peca nome="Carregando · Esqueleto" nivel="organismo" origem={"a logo da abertura e o .cp-esqueleto da busca"} novas={"o bloco de foto no esqueleto"}>
+        <Esqueleto />
+        <Esqueleto bloco linhas={2} />
+      </Peca>
+      <Peca nome="Folha" nivel="organismo" origem={"a Folha de hoje"} novas={"o título da própria folha"}>
+        <Acoes><Botao tipo="secundario" onClick={() => setFolha(true)}>Abrir a folha</Botao></Acoes>
+        <Folha aberta={folha} aoFechar={() => setFolha(false)} rotulo="Tema" titulo="Tema">
+          <Segmentado rotulo="Tema" valor={seg} aoMudar={setSeg} opcoes={[{id: 'dia', rotulo: 'Claro'}, {id: 'semana', rotulo: 'Escuro'}, {id: 'mes', rotulo: 'Automático'}]} />
+          <Acoes bloco><Botao onClick={() => setFolha(false)}>Pronto</Botao></Acoes>
+        </Folha>
+      </Peca>
+      <Peca nome="AvisoFlutuante" nivel="organismo" origem={".cp-toast e as Notificacoes"} novas={"a ação Desfazer e as cores invertidas pelo tema"}>
+        <Acoes><Botao tipo="secundario" onClick={() => setToast(true)}>Mostrar aviso</Botao></Acoes>
+        <AvisoFlutuante aberto={toast} aoFechar={() => setToast(false)} acao={{rotulo: 'Desfazer', onClick: () => {}}}>Avaliação enviada</AvisoFlutuante>
+      </Peca>
+      <Peca nome="Formulario" nivel="organismo" origem={"form-evento, fluxo-form, EntrarSigaa (cada um de um jeito)"}>
+        <Formulario rotulo="Publicar evento" erro={erroForm} aoEnviar={() => setErroForm(nome ? '' : 'Dê um nome ao evento para publicar.')}
+          acoes={<Acoes bloco><Botao type="submit">Publicar</Botao></Acoes>}>
+          <CampoRotulado rotulo="Nome do evento" erro={erroForm && !nome ? 'Obrigatório' : undefined}><Campo valor={nome} aoMudar={setNome} placeholder="Hackathon FCTE" /></CampoRotulado>
+          <CampoRotulado rotulo="Detalhes" ajuda="Opcional"><AreaDeTexto valor={area} aoMudar={setArea} placeholder="Conte mais…" /></CampoRotulado>
+        </Formulario>
+      </Peca>
+      <Peca nome="CaixaMilton" nivel="organismo" origem={"a CaixaMilton de hoje (mesma barra da busca do mapa)"}>
+        <CaixaMilton placeholder="Pergunte do RU {ao}…" aoEnviar={() => {}} aoFalar={() => {}} />
+      </Peca>
+      <Peca nome="Balao" nivel="organismo" origem={".as-bolha e .as-bolha-bot do chat"} novas={"a sua fala no tom de botão da aba (AAA)"}>
+        <Balao autor="voce">Onde almoço perto da UED?</Balao>
+        <Balao autor="guia" acoes={<Chips><Chip onClick={() => {}}>Como chego?</Chip><Chip onClick={() => {}}>Cardápio</Chip></Chips>}>O RU fica a 4 min a pé. Hoje tem feijoada.</Balao>
+      </Peca>
+
+      <Titulo nivel={2} como="h2">Moldes de tela</Titulo>
+
+      <Peca nome="Tela" nivel="molde" origem={".pagina (28 telas)"}>
+        <div className="vt-molde"><Tela topo={<Topo titulo="Faltas" subtitulo="Semestre 2026.2" aoVoltar={() => {}} />} rodape={<Acoes bloco><Botao>Salvar</Botao></Acoes>}>
+          <Aviso milton compacto>Você pode faltar mais 3 aulas de Cálculo.</Aviso>
+        </Tela></div>
+      </Peca>
+      <Peca nome="TelaDePassos" nivel="molde" origem={"Fluxo, entrevista do RU, Começo, Grade (5 versões)"}>
+        <div className="vt-molde"><TelaDePassos passo={passo} total={4} titulo="O que você come?" subtitulo="Escolha quantas quiser." aoVoltar={() => setPasso(Math.max(0, passo - 1))}
+          acoes={<><Botao onClick={() => setPasso(Math.min(3, passo + 1))}>Continuar</Botao><Botao tipo="discreto">Pular</Botao></>}>
+          <Opcao titulo="De tudo" texto="Carne, frango e peixe" ativo={opcao === 'doc'} onClick={() => setOpcao('doc')} />
+          <Opcao titulo="Vegetariano" ativo={opcao === 'veg'} onClick={() => setOpcao('veg')} />
+        </TelaDePassos></div>
+      </Peca>
+      <Peca nome="TelaDeLista" nivel="molde" origem={"Eventos, Avaliações, Equipe, Faltas"}>
+        <Acoes><Botao tamanho="sm" tipo="secundario" onClick={() => setListaCheia(!listaCheia)}>{listaCheia ? 'Esvaziar' : 'Encher'}</Botao></Acoes>
+        <div className="vt-molde"><TelaDeLista titulo="Eventos" aoVoltar={() => {}} filtros={<Chips rolar>{['Hoje', 'Semana', 'Grátis'].map((c) => <Chip key={c} ativo={chips.includes(c)} onClick={() => setChips(chips.includes(c) ? chips.filter((x) => x !== c) : [...chips, c])}>{c}</Chip>)}</Chips>}
+          vazio={{titulo: 'Nenhum evento', texto: 'Tire um filtro para ver mais.'}}>
+          {listaCheia ? [
+            <Cartao key="a" cabecalho={<CabecalhoDeCartao inicio={<DataHora dia={15} mes="dez" />} titulo="Hackathon FCTE" legenda="09h · UAC" />} />,
+            <Cartao key="b" cabecalho={<CabecalhoDeCartao inicio={<DataHora dia={16} mes="dez" />} titulo="Feira de robótica" legenda="14h · UED" />} />,
+          ] : []}
+        </TelaDeLista></div>
+      </Peca>
+      <Peca nome="TelaDeDetalhe" nivel="molde" origem={"Detalhe de evento, Disciplina, Sala, ComoChega"}>
+        <div className="vt-molde"><TelaDeDetalhe titulo="Hackathon FCTE" subtitulo="15 de dez · 09h" aoVoltar={() => {}} capa={<Imagem proporcao="16/9" />}
+          acoes={<><Botao>Vou</Botao><Botao tipo="secundario">Como chegar</Botao></>}>
+          <Secao rotulo="Onde"><Texto>UAC, Auditório</Texto></Secao>
+        </TelaDeDetalhe></div>
+      </Peca>
+      <Peca nome="TelaDeConclusao" nivel="molde" origem={"Publicado, Obrigado, fim do fluxo"}>
+        <div className="vt-molde"><TelaDeConclusao titulo="Evento publicado!" texto="Já aparece para quem curte Tecnologia." acoes={<><Botao>Ver o evento</Botao><Botao tipo="discreto">Voltar ao início</Botao></>} /></div>
+      </Peca>
+    </div>
+  );
+}

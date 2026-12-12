@@ -3,9 +3,9 @@
    legenda e a barra de abas embaixo (a aba do Milton fica ativa). */
 .as-painel { z-index:35 !important; background:var(--cor-fundo-pagina); color:var(--cor-texto-primario); }
 .as-topo { background:var(--cor-fundo-pagina); border-bottom:0; color:var(--cor-texto-primario); padding:calc(16px + env(safe-area-inset-top, 0px)) 16px 8px; }
-.as-topo-av { width:40px !important; height:40px !important; padding:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; }
-.as-titulo h2 { margin:0; font:600 18px/24px var(--fonte-titulo); color:var(--cor-texto-primario); }
-.as-titulo small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
+
+.as-titulo h2 { margin:0; font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); color:var(--cor-texto-primario); }
+.as-titulo small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
 .as-icone { width:36px; height:36px; border-radius:50%; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); border:1px solid var(--cor-borda-suave); }
 .as-icone:hover { background:var(--cor-borda-suave); }
 
@@ -14,33 +14,30 @@
 .as-av { width:32px !important; height:32px !important; padding:0; border-radius:0; background:none; box-shadow:none; }
 .as-msg.usuario { justify-content:flex-end; }
 .as-bolha {
-  max-width:78%; padding:9px 13px; border-radius:20px 20px 4px 20px;
-  background:var(--aba-milton); color:var(--cor-acao-texto); font:400 14px/20px var(--fonte);
+  max-width:78%; padding:9px 13px; border-radius:var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg);
+  background:var(--aba-milton); color:var(--cor-acao-texto); font:400 var(--t-md)/var(--a-md) var(--fonte);
 }
-.as-bolha-bot, .as-parte, .as-pensando {
+.as-bolha-bot,
+.as-parte {
   background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); border:1px solid var(--cor-borda-suave);
-  border-radius:24px; box-shadow:none; font:400 14px/20px var(--fonte);
+  border-radius:var(--r-xl); box-shadow:none; font:400 var(--t-md)/var(--a-md) var(--fonte);
 }
 .as-fala { background:var(--cor-fundo-sutil); }
-.as-selo { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:600 12px/16px var(--fonte); }
+.as-selo { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:600 var(--t-xs)/var(--a-xs) var(--fonte); }
 .as-parte.grupo04 .as-selo { background:color-mix(in srgb, var(--aba-ru) 18%, var(--cor-fundo-superficie)); color:var(--cor-texto-primario); }
 .as-sub, .as-fontes, .as-fontes a, .as-estado { color:var(--cor-texto-secundario); }
-.as-fontes { font:400 12px/16px var(--fonte); }
-.as-cita { background:var(--p-ipe-luz); color:#3b2b1c; }
+.as-fontes { font:400 var(--t-xs)/var(--a-xs) var(--fonte); }
+.as-cita { background:var(--p-ipe-luz); color:var(--pal-marrom-750); }
 .as-acoes .u-btn, .as-localizacao .u-btn { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); border:1px solid var(--cor-borda-suave); }
 .as-acoes .u-btn--principal, .as-localizacao .u-btn--principal { background:var(--aba-milton); color:var(--cor-acao-texto); border-color:var(--aba-milton); }
 .as-pontos i { background:var(--aba-milton); }
-.as-erro { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); border-radius:24px; }
+.as-erro { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); border-radius:var(--r-xl); }
 
 .as-rodape { background:var(--cor-fundo-pagina); border-top:0; padding:8px 16px 12px; }
-.as-sugestoes button {
-  background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); border:1px solid transparent;
-  border-radius:var(--raio-pill); font:400 14px/20px var(--fonte);
-}
-.as-sugestoes button:hover { border-color:var(--cor-borda-suave); }
-.as-form { background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); border-radius:24px; box-shadow:0 4px 14px rgb(74 51 38 / .1); }
+
+.as-form { background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); border-radius:var(--r-xl); box-shadow:0 4px 14px color-mix(in srgb, var(--pal-marrom-750) 10%, transparent); }
 .as-form:focus-within { border-color:var(--aba-milton); box-shadow:0 0 0 3px color-mix(in srgb, var(--aba-milton) 22%, transparent); }
-.as-form textarea { color:var(--cor-texto-primario); font:400 16px/22px var(--fonte); }
+.as-form textarea { color:var(--cor-texto-primario); font:400 var(--t-xl)/var(--a-xl) var(--fonte); }
 .as-form textarea::placeholder { color:var(--cor-texto-secundario); }
 .as-enviar { background:var(--aba-milton); color:var(--cor-acao-texto); }
 
@@ -56,27 +53,26 @@
 }
 
 /* sem o fundo amarelo da gravata do mascote antigo */
-.mi-avatar, .mi-avatar::after, .as-topo-av { background:none !important; background-image:none !important; }
+.mi-avatar,
+.mi-avatar::after { background:none !important; background-image:none !important; }
 
 /* Milton sem IA (Figma 52:2967) */
-.as-sem-ia { display:grid; gap:10px; padding:13px; border-radius:24px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
-.as-sem-ia > p { margin:0; font:400 14px/20px var(--fonte); color:var(--cor-texto-primario); }
-.as-ainda { display:grid; gap:4px; padding:10px 12px; border-radius:20px; background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
-.as-ainda strong { font:600 13px/18px var(--fonte); }
-.as-ainda span { font:400 13px/18px var(--fonte); }
+.as-sem-ia { display:grid; gap:10px; padding:13px; border-radius:var(--r-xl); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
+.as-sem-ia > p { margin:0; font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
+
 .as-sem-ia-acoes { display:flex; flex-wrap:wrap; gap:8px; }
-.as-sem-ia-acoes > * { padding:8px 14px; border-radius:999px; border:0; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:400 14px/20px var(--fonte); text-decoration:none; cursor:pointer; }
+.as-sem-ia-acoes > * { padding:8px 14px; border-radius:var(--r-pill); border:0; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:400 var(--t-md)/var(--a-md) var(--fonte); text-decoration:none; cursor:pointer; }
 
 /* escolher a partida/andar (no lugar do <select> nativo) */
 .as-escolher { display:grid; gap:8px; }
-.as-escolher-titulo { font:600 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
-.as-escolher-busca { width:100%; padding:10px 12px; border-radius:16px; border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-pagina); color:var(--cor-texto-primario); font:400 15px/20px var(--fonte); }
+.as-escolher-titulo { font:600 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
+.as-escolher-busca { width:100%; padding:10px 12px; border-radius:var(--r-md); border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-pagina); color:var(--cor-texto-primario); font:400 var(--t-lg)/var(--a-md) var(--fonte); }
 .as-escolher-lista { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
-.as-escolher-lista button { width:100%; text-align:left; padding:8px 12px; border-radius:16px; border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:400 14px/20px var(--fonte); cursor:pointer; }
-.as-escolher-lista button small { color:var(--cor-texto-secundario); font-size:12px; }
+.as-escolher-lista button { width:100%; text-align:left; padding:8px 12px; border-radius:var(--r-md); border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:400 var(--t-md)/var(--a-md) var(--fonte); cursor:pointer; }
+.as-escolher-lista button small { color:var(--cor-texto-secundario); font-size:var(--t-xs); }
 .as-escolher-lista button:hover { border-color:var(--aba-milton); }
-.as-escolher-vazio { font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); padding:4px 2px; }
-.as-calculando { margin:0; font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
+.as-escolher-vazio { font:400 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-secundario); padding:4px 2px; }
+.as-calculando { margin:0; font:400 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-secundario); }
 .as-fontes summary { cursor:pointer; list-style:none; }
 .as-fontes summary::-webkit-details-marker { display:none; }
 .as-parte { padding:12px 14px; display:grid; gap:8px; }
@@ -84,8 +80,8 @@
 
 /* (11/12) A caixa da conversa segue o mesmo desenho das barras do Milton (mapa.css): cantos de
    20px, 52px de altura mínima, texto 15px e o botão redondo de 40px na cor do módulo. */
-html:root body .as-painel .as-form { min-height:52px; padding:6px 6px 6px 16px; border-radius:20px; background:var(--cor-fundo-superficie);
-  border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-flutuante); }
-html:root body .as-painel .as-form:focus-within { border-color:var(--cor-acao-fundo); box-shadow:var(--sombra-flutuante); }
-html:root body .as-painel .as-form textarea { font:400 15px/20px var(--fonte); }
+html:root body .as-painel .as-form { min-height:52px; padding:6px 6px 6px 16px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie);
+  border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-2); }
+html:root body .as-painel .as-form:focus-within { border-color:var(--cor-acao-fundo); box-shadow:var(--sombra-2); }
+html:root body .as-painel .as-form textarea { font:400 var(--t-lg)/var(--a-md) var(--fonte); }
 html:root body .as-painel .as-enviar { width:40px; height:40px; border-radius:50%; background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }

@@ -1,0 +1,9 @@
+.k-marcador { appearance:none; flex:none; display:grid; place-items:center; width:var(--marcador); height:var(--marcador); margin:0; border:var(--borda-media) solid var(--cor-borda-controle); background:var(--cor-fundo-superficie); cursor:pointer; transition:background var(--rapido), border-color var(--rapido); }
+.k-marcador--caixa { border-radius:var(--r-xs); }
+.k-marcador--radio { border-radius:50%; }
+.k-marcador:checked { border-color:var(--cor-acao-fundo); background:var(--cor-acao-fundo); }
+.k-marcador--caixa:checked::after { content:""; width:var(--marcador-visto-largura); height:var(--marcador-visto-altura); margin-top:calc(-1 * var(--e-meio)); border:solid var(--cor-acao-texto); border-width:0 var(--borda-selecao) var(--borda-selecao) 0; rotate:45deg; }
+.k-marcador--radio:checked { box-shadow:inset 0 0 0 var(--marcador-anel) var(--cor-fundo-superficie); }
+.k-marcador:disabled { opacity:var(--opacidade-desligado); cursor:default; }
+.k-marcador:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
+.k-marcador-rotulo { display:flex; align-items:center; gap:var(--e-3); min-height:var(--toque); cursor:pointer; }

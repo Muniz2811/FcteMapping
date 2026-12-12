@@ -1,0 +1,6 @@
+.k-interruptor { appearance:none; position:relative; flex:none; width:var(--interruptor-largura); height:var(--interruptor-altura); margin:0; border-radius:var(--raio-pilula); background:var(--cor-borda-controle); cursor:pointer; transition:background var(--rapido); }
+.k-interruptor::after { content:""; position:absolute; top:calc((var(--interruptor-altura) - var(--interruptor-bolinha)) / 2); left:calc((var(--interruptor-altura) - var(--interruptor-bolinha)) / 2); width:var(--interruptor-bolinha); height:var(--interruptor-bolinha); border-radius:50%; background:var(--cor-fundo-superficie); box-shadow:var(--sombra-1); transition:translate var(--medio) var(--curva); }
+.k-interruptor:checked { background:var(--cor-acao-fundo); }
+.k-interruptor:checked::after { translate:calc(var(--interruptor-largura) - var(--interruptor-altura)) 0; }
+.k-interruptor:disabled { opacity:var(--opacidade-desligado); cursor:default; }
+.k-interruptor:focus-visible { outline:none; box-shadow:var(--sombra-foco); }

@@ -1,7 +1,3 @@
-/* Milton, o guia do campus: botão flutuante com o avatar e a conversa, no jeito do Waze:
-   cartões bem redondos, cores vivas, balões curtos, sugestões em pílulas e um campo grande.
-   Só tokens de tokens.css (claro e escuro). Prefixos: "mi-" (Milton) e "as-" (conversa). */
-
 /* ---------------------------------------------------------------- avatar */
 .mi-avatar { display:block; aspect-ratio:1; }
 .mi-avatar > * { width:100%; height:100%; display:block; }
@@ -17,41 +13,41 @@
 .mi-fab-area > * { pointer-events:auto; }
 .mi-fab {
   order:0; position:relative; display:grid; place-items:center; width:70px; height:70px; padding:6px; border:0; border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #fff 0%, #fbf6ec 60%, #f2ead8 100%); box-shadow:0 8px 22px rgb(31 23 15 / .18), 0 0 0 3px #fff;
+  background:radial-gradient(circle at 35% 30%, var(--pal-branco) 0%, var(--pal-papel-50) 60%, var(--pal-papel-125) 100%); box-shadow:0 8px 22px color-mix(in srgb, var(--pal-tinta-850) 18%, transparent), 0 0 0 3px var(--pal-branco);
   cursor:pointer; transition:transform var(--rapido) var(--curva), box-shadow var(--rapido);
   animation:mi-chega .6s 1.2s cubic-bezier(.3,1.6,.5,1) both;
 }
-.mi-fab:hover { transform:translateY(-2px) scale(1.04); box-shadow:0 12px 28px rgb(0 40 80 / .36), 0 0 0 3px #fff; }
+.mi-fab:hover { transform:translateY(-2px) scale(1.04); box-shadow:0 12px 28px color-mix(in srgb, var(--pal-azul-850) 36%, transparent), 0 0 0 3px var(--pal-branco); }
 .mi-fab:active { transform:scale(.95); }
 .mi-fab .mi-avatar { width:100%; }
-.mi-fab[aria-expanded=true] { box-shadow:0 8px 22px rgb(31 23 15 / .18), 0 0 0 3px var(--azul-500); }
+.mi-fab[aria-expanded=true] { box-shadow:0 8px 22px color-mix(in srgb, var(--pal-tinta-850) 18%, transparent), 0 0 0 3px var(--cor-marca); }
 @keyframes mi-chega { from { opacity:0; transform:translateY(24px) scale(.6); } }
 /* Anel "respirando" em volta do Milton: chama atenção sem piscar. */
 .mi-fab::before { content:""; position:absolute; inset:-6px; border-radius:50%; pointer-events:none;
-  box-shadow:0 0 0 0 rgb(42 160 224 / .5); animation:mi-respira 2.8s ease-out infinite 2s; }
-@keyframes mi-respira { 0% { box-shadow:0 0 0 0 rgb(42 160 224 / .45); } 80%, 100% { box-shadow:0 0 0 14px rgb(42 160 224 / 0); } }
-.mi-fab-selo { position:absolute; right:-4px; top:-2px; padding:1px 6px; border-radius:var(--r-pill); background:linear-gradient(120deg, #3089dc, #3089dc);
-  color:#fff; font:700 11px/14px var(--fonte); letter-spacing:.05em; box-shadow:0 0 0 2px #fff; }
+  box-shadow:0 0 0 0 color-mix(in srgb, var(--pal-azul-375) 50%, transparent); animation:mi-respira 2.8s ease-out infinite 2s; }
+@keyframes mi-respira { 0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--pal-azul-375) 45%, transparent); } 80%, 100% { box-shadow:0 0 0 14px color-mix(in srgb, var(--pal-azul-375) 0%, transparent); } }
+.mi-fab-selo { position:absolute; right:-4px; top:-2px; padding:1px 6px; border-radius:var(--r-pill); background:linear-gradient(120deg, var(--pal-azul-450), var(--pal-azul-450));
+  color:var(--pal-branco); font:700 var(--t-2xs)/var(--a-2xs) var(--fonte); letter-spacing:.05em; box-shadow:0 0 0 2px var(--pal-branco); }
 @media (prefers-reduced-motion: reduce) { .mi-fab::before { animation:none; } }
 
 .mi-balao {
-  order:1; position:relative; max-width:230px; margin:0 0 10px; padding:10px 14px; border-radius:20px 20px 20px 6px;
-  background:var(--superficie); color:var(--tinta); box-shadow:var(--sombra-3); font:var(--peso-medio) var(--t-sm)/1.35 var(--fonte);
+  order:1; position:relative; max-width:230px; margin:0 0 10px; padding:10px 14px; border-radius:var(--r-lg) var(--r-lg) var(--r-lg) var(--r-xs);
+  background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); box-shadow:var(--sombra-3); font:var(--peso-medio) var(--t-md)/1.35 var(--fonte);
   animation:mi-balao .45s 2s cubic-bezier(.3,1.4,.5,1) both; cursor:pointer;
 }
-.mi-balao strong { display:block; color:var(--azul-700); font-weight:var(--peso-forte); }
+.mi-balao strong { display:block; color:var(--cor-acao-fundo); font-weight:var(--peso-forte); }
 @keyframes mi-balao { from { opacity:0; transform:translateX(-10px) scale(.9); } }
 body.assistente-aberto .mi-balao { display:none; }
 
 /* Cartão do Milton no painel (início). */
 .mi-heroi {
-  position:relative; margin:0 0 var(--e-3); padding:var(--e-3); border-radius:var(--r-xl); overflow:hidden; color:#fff;
-  background:radial-gradient(120% 140% at 0% 0%, #3089dc 0%, #3089dc 45%, #1b4f86 100%);
-  box-shadow:0 10px 26px rgb(0 51 102 / .30);
+  position:relative; margin:0 0 var(--e-3); padding:var(--e-3); border-radius:var(--r-2xl); overflow:hidden; color:var(--pal-branco);
+  background:radial-gradient(120% 140% at 0% 0%, var(--pal-azul-450) 0%, var(--pal-azul-450) 45%, var(--pal-azul-650) 100%);
+  box-shadow:0 10px 26px color-mix(in srgb, var(--pal-azul-850) 30%, transparent);
 }
 /* Brilho que passa devagar: o cartão parece vivo sem distrair. */
 .mi-heroi::after { content:""; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .16) 45%, transparent 60%); background-size:250% 100%;
+  background:linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--pal-branco) 16%, transparent) 45%, transparent 60%); background-size:250% 100%;
   animation:mi-brilho 6s ease-in-out infinite; }
 @keyframes mi-brilho { 0%, 55% { background-position:150% 0; } 100% { background-position:-100% 0; } }
 .mi-cartao {
@@ -59,38 +55,37 @@ body.assistente-aberto .mi-balao { display:none; }
   border:0; background:none; color:inherit; text-align:left; cursor:pointer;
 }
 .mi-cartao .mi-avatar { flex:none; width:64px; padding:5px; border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #fff 0%, #fbf6ec 60%, #f2ead8 100%); box-shadow:0 0 0 3px rgb(255 255 255 / .35);
+  background:radial-gradient(circle at 35% 30%, var(--pal-branco) 0%, var(--pal-papel-50) 60%, var(--pal-papel-125) 100%); box-shadow:0 0 0 3px color-mix(in srgb, var(--pal-branco) 35%, transparent);
   animation:mi-flutua 3.6s ease-in-out infinite; }
 @keyframes mi-flutua { 50% { translate:0 -3px; } }
 .mi-cartao .txt { display:flex; flex-direction:column; gap:2px; min-width:0; }
-.mi-cartao strong { font-size:var(--t-lg); font-weight:var(--peso-titulo); letter-spacing:-0.01em; }
-.mi-cartao small { font-size:var(--t-sm); color:#f3eee4; line-height:1.35; }
-.mi-selo { align-self:flex-start; padding:1px 7px; border-radius:var(--r-pill); background:rgb(255 255 255 / .2); color:#fff;
-  font:var(--peso-forte) 11px/14px var(--fonte); letter-spacing:.06em; }
+.mi-cartao strong { font-size:var(--t-xl); font-weight:var(--peso-titulo); letter-spacing:-0.01em; }
+.mi-cartao small { font-size:var(--t-md); color:var(--pal-papel-100); line-height:1.35; }
+.mi-selo { align-self:flex-start; padding:1px 7px; border-radius:var(--r-pill); background:color-mix(in srgb, var(--pal-branco) 20%, transparent); color:var(--pal-branco);
+  font:var(--peso-forte) var(--t-2xs)/var(--a-2xs) var(--fonte); letter-spacing:.06em; }
 .mi-sugestoes { position:relative; z-index:1; display:flex; gap:var(--e-2); margin-top:var(--e-3); overflow-x:auto; scrollbar-width:none; }
 .mi-sugestoes::-webkit-scrollbar { display:none; }
 .mi-sugestoes button { flex:none; height:34px; padding:0 14px; border:0; border-radius:var(--r-pill); cursor:pointer;
-  background:rgb(255 255 255 / .95); color:var(--unb-azul); font:var(--peso-forte) var(--t-sm)/1 var(--fonte); }
-.mi-sugestoes button:hover { background:#fff; }
+  background:color-mix(in srgb, var(--pal-branco) 95%, transparent); color:var(--cor-marca); font:var(--peso-forte) var(--t-md)/1 var(--fonte); }
+.mi-sugestoes button:hover { background:var(--pal-branco); }
 
 /* Rostinho do Milton dentro de botões e linhas. */
 .mi-mini { display:inline-grid; place-items:center; flex:none; width:30px; height:30px; padding:2px; border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #fff 0%, #fbf6ec 60%, #f2ead8 100%); }
+  background:radial-gradient(circle at 35% 30%, var(--pal-branco) 0%, var(--pal-papel-50) 60%, var(--pal-papel-125) 100%); }
 .mi-mini svg { width:100%; height:100%; }
-.u-btn--milton { background:linear-gradient(120deg, #3089dc, #3089dc); border-color:transparent; color:#fff; }
-.u-btn--milton:hover { filter:brightness(1.06); }
+
 .mi-linha { display:flex; align-items:center; gap:var(--e-3); width:100%; margin:var(--e-3) 0 0; padding:var(--e-2) var(--e-3);
-  border:0; border-radius:var(--r-lg); background:var(--azul-50); color:var(--tinta); text-align:left; cursor:pointer; }
+  border:0; border-radius:var(--r-lg); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); text-align:left; cursor:pointer; }
 .mi-linha[hidden] { display:none; }
 .mi-linha .txt { display:flex; flex-direction:column; gap:1px; }
-.mi-linha strong { font-size:var(--t-md); font-weight:var(--peso-forte); color:var(--azul-700); }
-.mi-linha small { font-size:var(--t-sm); color:var(--suave); }
-:root[data-theme=dark] .mi-linha strong { color:#5aa6ec; }
+.mi-linha strong { font-size:var(--t-lg); font-weight:var(--peso-forte); color:var(--cor-acao-fundo); }
+.mi-linha small { font-size:var(--t-md); color:var(--cor-texto-suave); }
+:root[data-theme=dark] .mi-linha strong { color:var(--pal-azul-375); }
 @media (prefers-reduced-motion: reduce) { .mi-heroi::after, .mi-cartao .mi-avatar { animation:none; } }
 
 /* ---------------------------------------------------------------- painel da conversa */
 .as-painel {
-  position:fixed; z-index:20; inset:0; display:flex; flex-direction:column; background:var(--fundo); color:var(--tinta);
+  position:fixed; z-index:20; inset:0; display:flex; flex-direction:column; background:var(--cor-fundo-pagina); color:var(--cor-texto-primario);
   animation:as-sobe .32s var(--curva);
 }
 @keyframes as-sobe { from { transform:translateY(24px); opacity:0; } }
@@ -98,115 +93,102 @@ body.assistente-aberto .mi-balao { display:none; }
 .as-topo {
   flex:none; display:flex; align-items:center; gap:var(--e-3);
   padding:calc(var(--e-3) + env(safe-area-inset-top, 0px)) var(--e-3) var(--e-3) var(--e-4);
-  background:linear-gradient(120deg, #1f5f9e 0%, #3089dc 60%, #3089dc 100%); color:#fff;
+  background:linear-gradient(120deg, var(--pal-azul-650) 0%, var(--pal-azul-450) 60%, var(--pal-azul-450) 100%); color:var(--pal-branco);
 }
-.as-topo-av { flex:none; width:48px; padding:3px; border-radius:50%; background:rgb(255 255 255 / .92); box-shadow:0 2px 8px rgb(0 0 0 / .2); }
+
 .as-titulo { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-.as-titulo h2 { margin:0; font-size:var(--t-lg); font-weight:var(--peso-forte); letter-spacing:-.01em; }
-.as-titulo small { font-size:var(--t-xs); color:#f3eee4; }
+.as-titulo h2 { margin:0; font-size:var(--t-xl); font-weight:var(--peso-forte); letter-spacing:-.01em; }
+.as-titulo small { font-size:var(--t-xs); color:var(--pal-papel-100); }
 .as-icone {
   display:grid; place-items:center; flex:none; width:40px; height:40px; border:0; border-radius:50%;
-  background:rgb(255 255 255 / .16); color:#fff; cursor:pointer; transition:background var(--rapido);
+  background:color-mix(in srgb, var(--pal-branco) 16%, transparent); color:var(--pal-branco); cursor:pointer; transition:background var(--rapido);
 }
-.as-icone:hover { background:rgb(255 255 255 / .28); }
+.as-icone:hover { background:color-mix(in srgb, var(--pal-branco) 28%, transparent); }
 .as-icone svg { width:20px; height:20px; }
 
 .as-corpo { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:var(--e-4) var(--e-3) var(--e-2); }
-.as-boas-vindas { margin-bottom:var(--e-2); }
+
 .as-log { display:flex; flex-direction:column; gap:var(--e-3); }
 
 /* Balões: o Milton à esquerda com o rostinho; você à direita, em azul. */
 .as-msg { display:flex; gap:var(--e-2); align-items:flex-end; animation:as-msg .3s var(--curva); }
 @keyframes as-msg { from { opacity:0; transform:translateY(8px); } }
 .as-msg.usuario { justify-content:flex-end; }
-.as-av { flex:none; width:34px; height:34px; border-radius:50%; background:var(--superficie); box-shadow:var(--sombra-1); padding:2px; }
+.as-av { flex:none; width:34px; height:34px; border-radius:50%; background:var(--cor-fundo-superficie); box-shadow:var(--sombra-1); padding:2px; }
 .as-av svg { width:100%; height:100%; display:block; }
 .as-bolha {
-  max-width:82%; padding:10px 14px; border-radius:24px 24px 6px 24px; background:var(--azul-500); color:#fff;
-  font:var(--peso-medio) var(--t-md)/1.4 var(--fonte); white-space:pre-wrap; overflow-wrap:anywhere;
+  max-width:82%; padding:10px 14px; border-radius:var(--r-xl) var(--r-xl) var(--r-xs) var(--r-xl); background:var(--cor-marca); color:var(--pal-branco);
+  font:var(--peso-medio) var(--t-lg)/1.4 var(--fonte); white-space:pre-wrap; overflow-wrap:anywhere;
 }
 .as-bolha-bot, .as-parte {
-  max-width:calc(100% - 42px); padding:12px 14px; border-radius:24px 24px 24px 6px; background:var(--superficie);
-  box-shadow:var(--sombra-1); font-size:var(--t-md); line-height:1.45;
+  max-width:calc(100% - 42px); padding:12px 14px; border-radius:var(--r-xl) var(--r-xl) var(--r-xl) var(--r-xs); background:var(--cor-fundo-superficie);
+  box-shadow:var(--sombra-1); font-size:var(--t-lg); line-height:1.45;
 }
 .as-bolha-bot p, .as-texto p { margin:0 0 6px; }
 .as-bolha-bot p:last-child, .as-texto p:last-child { margin-bottom:0; }
 .as-respostas { display:flex; flex-direction:column; gap:var(--e-2); min-width:0; flex:1; }
 .as-respostas .as-parte { max-width:100%; }
-.as-parte + .as-parte { border-top-left-radius:24px; }
+.as-parte + .as-parte { border-top-left-radius:var(--r-xl); }
 .as-texto ul { margin:4px 0 6px; padding-left:20px; }
 .as-texto li { margin:2px 0; }
 .as-cita {
-  display:inline-grid; place-items:center; min-width:18px; height:18px; padding:0 4px; margin:0 1px; border-radius:9px;
-  background:var(--azul-100); color:var(--azul-700); font-size:11px; font-weight:var(--peso-titulo); text-decoration:none; vertical-align:2px;
+  display:inline-grid; place-items:center; min-width:18px; height:18px; padding:0 4px; margin:0 1px; border-radius:var(--r-sm);
+  background:var(--cor-acao-suave); color:var(--cor-acao-fundo); font-size:var(--t-2xs); font-weight:var(--peso-titulo); text-decoration:none; vertical-align:2px;
 }
 
 /* De quem é a resposta (combinado entre os grupos): uma etiqueta pequena, sem cara de sistema. */
 .as-cab { display:flex; align-items:center; gap:6px; margin-bottom:6px; }
 .as-selo {
   display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:var(--r-pill);
-  font-size:11px; font-weight:var(--peso-titulo); letter-spacing:.02em; background:var(--azul-100); color:var(--azul-700);
+  font-size:var(--t-2xs); font-weight:var(--peso-titulo); letter-spacing:.02em; background:var(--cor-acao-suave); color:var(--cor-acao-fundo);
 }
-.as-parte.grupo04 .as-selo { background:#fdebd9; color:#a3540f; }
-:root[data-theme=dark] .as-parte.grupo04 .as-selo { background:#3a2a1a; color:#ffb27a; }
-.as-sub { font-size:var(--t-xs); color:var(--suave); }
+.as-parte.grupo04 .as-selo { background:var(--pal-papel-125); color:var(--pal-terracota-575); }
+:root[data-theme=dark] .as-parte.grupo04 .as-selo { background:var(--pal-marrom-750); color:var(--pal-pessego-275); }
+.as-sub { font-size:var(--t-xs); color:var(--cor-texto-suave); }
 .as-parte.fora { opacity:.85; }
-.as-parte.fora .as-texto { color:var(--suave); }
-.as-alerta { margin:8px 0 0; padding:8px 10px; border-radius:var(--r-md); background:var(--alerta-100); color:var(--alerta-600); font-size:var(--t-sm); }
+.as-parte.fora .as-texto { color:var(--cor-texto-suave); }
+.as-alerta { margin:8px 0 0; padding:8px 10px; border-radius:var(--r-md); background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta); font-size:var(--t-md); }
 .as-acoes { display:flex; flex-wrap:wrap; gap:var(--e-2); margin-top:10px; }
-.as-acoes .u-btn { min-height:38px; padding:0 var(--e-4); font-size:var(--t-sm); }
-.as-fontes { margin-top:8px; font-size:var(--t-sm); color:var(--suave); }
+.as-acoes .u-btn { min-height:38px; padding:0 var(--e-4); font-size:var(--t-md); }
+.as-fontes { margin-top:8px; font-size:var(--t-md); color:var(--cor-texto-suave); }
 .as-fontes summary { cursor:pointer; font-weight:var(--peso-forte); list-style:none; }
 .as-fontes summary::-webkit-details-marker { display:none; }
 .as-fontes summary::before { content:"▸ "; }
 .as-fontes[open] summary::before { content:"▸ "; }
 .as-fontes ol { margin:6px 0 0; padding-left:20px; }
-.as-fontes a { color:var(--azul-500); }
-.as-erro { margin:0; padding:12px 14px; border-radius:24px 24px 24px 6px; background:var(--erro-100); color:var(--erro-600); font-size:var(--t-md); }
+.as-fontes a { color:var(--cor-marca); }
+.as-erro { margin:0; padding:12px 14px; border-radius:var(--r-xl) var(--r-xl) var(--r-xl) var(--r-xs); background:var(--cor-status-erro-fundo); color:var(--cor-status-erro); font-size:var(--t-lg); }
 .as-erro a { color:inherit; font-weight:var(--peso-forte); }
 
 /* Milton pensando: três pontinhos pulando. */
-.as-pensando {
-  display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:24px 24px 24px 6px; background:var(--superficie);
-  box-shadow:var(--sombra-1); color:var(--suave); font-size:var(--t-sm);
-}
+
 .as-pontos { display:inline-flex; gap:4px; }
-.as-pontos i { width:7px; height:7px; border-radius:50%; background:var(--azul-500); animation:as-pulo 1s infinite ease-in-out; }
+.as-pontos i { width:7px; height:7px; border-radius:50%; background:var(--cor-marca); animation:as-pulo 1s infinite ease-in-out; }
 .as-pontos i:nth-child(2) { animation-delay:.15s; }
 .as-pontos i:nth-child(3) { animation-delay:.3s; }
 @keyframes as-pulo { 0%, 60%, 100% { transform:none; opacity:.5; } 30% { transform:translateY(-5px); opacity:1; } }
 
 /* ---------------------------------------------------------------- rodapé: sugestões e campo */
-.as-rodape { flex:none; padding:var(--e-2) var(--e-3) calc(var(--e-3) + env(safe-area-inset-bottom, 0px)); background:var(--fundo); }
-.as-sugestoes {
-  display:flex; gap:var(--e-2); overflow-x:auto; margin:0 calc(var(--e-3) * -1) var(--e-2); padding:2px var(--e-3) 4px; scrollbar-width:none;
-}
-.as-sugestoes::-webkit-scrollbar { display:none; }
-.as-sugestoes button {
-  flex:none; height:36px; padding:0 14px; border:1.5px solid var(--azul-100); border-radius:var(--r-pill);
-  background:var(--superficie); color:var(--azul-700); font:var(--peso-forte) var(--t-sm)/1 var(--fonte); cursor:pointer; white-space:nowrap;
-  transition:background var(--rapido), border-color var(--rapido), transform var(--rapido) var(--curva);
-}
-.as-sugestoes button:hover { border-color:var(--azul-500); }
-.as-sugestoes button:active { transform:scale(.96); }
+.as-rodape { flex:none; padding:var(--e-2) var(--e-3) calc(var(--e-3) + env(safe-area-inset-bottom, 0px)); background:var(--cor-fundo-pagina); }
+
 .as-form {
-  display:flex; align-items:flex-end; gap:var(--e-2); padding:5px 5px 5px var(--e-4); border-radius:28px;
-  background:var(--superficie); box-shadow:var(--sombra-2); border:1.5px solid transparent; transition:border-color var(--rapido);
+  display:flex; align-items:flex-end; gap:var(--e-2); padding:5px 5px 5px var(--e-4); border-radius:var(--r-2xl);
+  background:var(--cor-fundo-superficie); box-shadow:var(--sombra-2); border:1.5px solid transparent; transition:border-color var(--rapido);
 }
-.as-form:focus-within { border-color:var(--azul-500); }
+.as-form:focus-within { border-color:var(--cor-marca); }
 .as-form textarea {
-  flex:1; min-height:44px; max-height:150px; padding:11px 0; border:0; resize:none; background:transparent; color:var(--tinta);
-  font:var(--peso-medio) 16px/22px var(--fonte); outline:none;
+  flex:1; min-height:44px; max-height:150px; padding:11px 0; border:0; resize:none; background:transparent; color:var(--cor-texto-primario);
+  font:var(--peso-medio) var(--t-xl)/var(--a-xl) var(--fonte); outline:none;
 }
-.as-form textarea::placeholder { color:var(--suave); }
+.as-form textarea::placeholder { color:var(--cor-texto-suave); }
 .as-enviar {
   display:grid; place-items:center; flex:none; width:44px; height:44px; border:0; border-radius:50%;
-  background:var(--azul-500); color:#fff; cursor:pointer; transition:transform var(--rapido) var(--curva), opacity var(--rapido);
+  background:var(--cor-marca); color:var(--pal-branco); cursor:pointer; transition:transform var(--rapido) var(--curva), opacity var(--rapido);
 }
 .as-enviar svg { width:20px; height:20px; transform:translateX(1px); }
 .as-enviar:disabled { opacity:.35; cursor:default; }
 .as-enviar:not(:disabled):active { transform:scale(.92); }
-.as-estado { margin:6px 4px 0; font-size:var(--t-xs); color:var(--suave); text-align:center; }
+.as-estado { margin:6px 4px 0; font-size:var(--t-xs); color:var(--cor-texto-suave); text-align:center; }
 .as-estado:empty { display:none; }
 .as-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
@@ -214,10 +196,10 @@ body.assistente-aberto .mi-balao { display:none; }
    A conversa abre como um cartão sobre o mapa, acima do Milton, com o mapa visível ao lado. */
 @media (min-width:900px) {
   .mi-fab-area { left:auto; right:var(--e-4); bottom:var(--e-5); flex-direction:row-reverse; }
-  .mi-balao { order:1; border-radius:20px 20px 6px 20px; }
+  .mi-balao { order:1; border-radius:var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg); }
   .as-painel {
     inset:auto; right:calc(var(--e-4) + var(--toque) + var(--e-3)); bottom:calc(var(--e-5) + 64px + var(--e-3)); width:400px; height:min(640px, calc(100dvh - 140px));
-    border-radius:var(--r-xl); overflow:hidden; box-shadow:0 20px 50px rgb(0 20 40 / .35);
+    border-radius:var(--r-2xl); overflow:hidden; box-shadow:0 20px 50px color-mix(in srgb, var(--pal-grafite-925) 35%, transparent);
     transform-origin:bottom right; animation:as-abre .3s var(--curva);
   }
   @keyframes as-abre { from { opacity:0; transform:translateY(12px) scale(.96); } }
@@ -245,15 +227,15 @@ body.milton-no-painel .mi-fab-area { opacity:0; pointer-events:none; transform:s
 
 .as-localizacao { display:grid; gap:var(--e-2); margin-top:var(--e-3); }
 .as-localizacao label { display:grid; gap:var(--e-2); font-weight:600; }
-.as-localizacao select, .as-localizacao input { width:100%; box-sizing:border-box; min-width:0; min-height:48px; padding:10px; border:1px solid var(--azul-300); border-radius:16px; background:var(--superficie); color:var(--tinta); font:inherit; }
-.as-localizacao [role=status] { font-size:.85rem; color:var(--suave); }
+.as-localizacao select, .as-localizacao input { width:100%; box-sizing:border-box; min-width:0; min-height:48px; padding:10px; border:1px solid var(--cor-marca-clara); border-radius:var(--r-md); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); font:inherit; }
+.as-localizacao [role=status] { font-size:var(--t-md); color:var(--cor-texto-suave); }
 
 /* Tamanho fixo do Milton em cada lugar: o canvas do avatar não pode esticar nem espremer. */
 .mi-avatar { flex:none; overflow:hidden; }
 .mi-avatar canvas, .mi-avatar svg { width:100% !important; height:100% !important; display:block; object-fit:contain; }
 .mi-fab .mi-avatar { width:52px; height:52px; }
 .mi-cartao .mi-avatar { width:56px; height:56px; }
-.as-topo-av { width:48px; height:48px; }
+
 .as-av { width:34px; height:34px; overflow:hidden; }
 
 /* ---------- Milton: fala própria e humores extras (chat.tsx) ---------- */
@@ -269,7 +251,7 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
 @media (prefers-reduced-motion: reduce) { body.mi-confuso .mi-avatar, body.mi-comemorando .mi-avatar { animation:none; } }
 /* Recado do Milton nos avisos do mapa (erros e estados vazios). */
 .cp-toast.mi-recado { display:flex; align-items:center; gap:var(--e-2); text-align:left; }
-.cp-toast.mi-recado .mi-mini { flex:none; width:30px; height:30px; border-radius:50%; background:var(--superficie); padding:2px; }
+.cp-toast.mi-recado .mi-mini { flex:none; width:30px; height:30px; border-radius:50%; background:var(--cor-fundo-superficie); padding:2px; }
 .cp-toast.mi-recado .mi-mini svg { width:100%; height:100%; display:block; }
 .cp-erro.mi-recado { display:flex; align-items:flex-start; gap:var(--e-2); }
 .cp-erro.mi-recado .mi-mini { flex:none; width:30px; height:30px; }
@@ -281,64 +263,62 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
    Ambos na área de conteúdo, que é o viewBox 0..100 da lib. !important porque cartão e botão
    definem o "background" inteiro do avatar. */
 .mi-avatar { position:relative;
-  background-image:radial-gradient(ellipse 5% 14% at 50% 61%, #ffcf2e 96%, transparent 100%) !important;
+  background-image:radial-gradient(ellipse 5% 14% at 50% 61%, var(--pal-ipe-200) 96%, transparent 100%) !important;
   background-origin:content-box !important; background-repeat:no-repeat !important; }
 .mi-avatar::after { content:""; position:absolute; inset:0; pointer-events:none;
   background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cpath d=%22M10 79L90 79L87 100L13 100Z%22 fill=%22%23c9a26b%22 stroke=%22%238a6a3e%22 stroke-width=%221.2%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M7 76.5L93 76.5L91 81L9 81Z%22 fill=%22%23d8b47c%22 stroke=%22%238a6a3e%22 stroke-width=%221.2%22 stroke-linejoin=%22round%22/%3E%3Cg transform=%22rotate(7 76 73.5)%22%3E%3Crect x=%2264%22 y=%2269.5%22 width=%2224%22 height=%228%22 rx=%221%22 fill=%22%234fae55%22 stroke=%22%232f7a35%22 stroke-width=%22.8%22/%3E%3Ctext x=%2276%22 y=%2275.6%22 font-size=%225.6%22 font-weight=%22800%22 text-anchor=%22middle%22 fill=%22%23123%22 font-family=%22system-ui,sans-serif%22%3EMILTON%3C/text%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 .mi-cartao .mi-avatar::after { inset:5px; }
-.as-topo-av::after { inset:3px; }
+
 /* Maior: o busto precisa de espaço para se ler. */
 .mi-fab .mi-avatar { width:60px; height:60px; }
 .mi-cartao .mi-avatar { width:76px; height:76px; }
-.as-topo-av { width:52px; height:52px; }
+
 /* Cartão: a gravata por cima do fundo claro dele (as duas camadas, nesta ordem). */
 .mi-cartao .mi-avatar {
-  background-image:radial-gradient(ellipse 5% 14% at 50% 61%, #ffcf2e 96%, transparent 100%),
-    radial-gradient(circle at 35% 30%, #fff 0%, #fbf6ec 60%, #f2ead8 100%) !important;
+  background-image:radial-gradient(ellipse 5% 14% at 50% 61%, var(--pal-ipe-200) 96%, transparent 100%),
+    radial-gradient(circle at 35% 30%, var(--pal-branco) 0%, var(--pal-papel-50) 60%, var(--pal-papel-125) 100%) !important;
   background-origin:content-box, border-box !important; }
 
 /* ---------- Paleta do Milton: balcão de papelão, marrom de barata e gravata amarela ---------- */
-:root { --mi-kraft-1:#f1d9a6; --mi-kraft-2:#d9b073; --mi-kraft-3:#b8854a; --mi-marrom:#3b2617;
-  --mi-marrom-2:#5b3a24; --mi-gravata:#ffcf2e; --mi-creme:#fff7e6; }
+:root { --mi-kraft-1:var(--pal-ipe-175); --mi-kraft-2:var(--pal-ipe-375); --mi-kraft-3:var(--pal-marrom-475); --mi-marrom:var(--pal-marrom-750);
+  --mi-marrom-2:var(--pal-marrom-775); --mi-gravata:var(--pal-ipe-200); --mi-creme:var(--pal-papel-75); }
 .mi-heroi {
   color:var(--mi-marrom);
   /* Papelão: degradê quente e fibras finas na diagonal. */
   background:
-    repeating-linear-gradient(100deg, rgb(120 80 30 / .05) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(100deg, color-mix(in srgb, var(--pal-ipe-650) 5%, transparent) 0 2px, transparent 2px 7px),
     radial-gradient(130% 150% at 0% 0%, var(--mi-kraft-1) 0%, var(--mi-kraft-2) 55%, var(--mi-kraft-3) 100%);
-  box-shadow:0 10px 24px rgb(91 58 36 / .28), inset 0 0 0 1.5px rgb(91 58 36 / .25);
+  box-shadow:0 10px 24px color-mix(in srgb, var(--pal-marrom-775) 28%, transparent), inset 0 0 0 1.5px color-mix(in srgb, var(--pal-marrom-775) 25%, transparent);
 }
-.mi-heroi::after { background:linear-gradient(115deg, transparent 30%, rgb(255 247 230 / .35) 45%, transparent 60%); background-size:250% 100%; }
+.mi-heroi::after { background:linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--pal-papel-75) 35%, transparent) 45%, transparent 60%); background-size:250% 100%; }
 .mi-cartao strong { color:var(--mi-marrom); }
-.mi-cartao small { color:#5e4128; }
-.mi-selo { background:var(--mi-gravata); color:var(--mi-marrom); box-shadow:0 1px 0 rgb(91 58 36 / .35); }
-.mi-sugestoes button { background:var(--mi-creme); color:var(--mi-marrom-2); box-shadow:inset 0 0 0 1px rgb(91 58 36 / .22); }
-.mi-sugestoes button:hover { background:#fff; }
+.mi-cartao small { color:var(--pal-marrom-650); }
+.mi-selo { background:var(--mi-gravata); color:var(--mi-marrom); box-shadow:0 1px 0 color-mix(in srgb, var(--pal-marrom-775) 35%, transparent); }
+.mi-sugestoes button { background:var(--mi-creme); color:var(--mi-marrom-2); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--pal-marrom-775) 22%, transparent); }
+.mi-sugestoes button:hover { background:var(--pal-branco); }
 .mi-cartao .mi-avatar {
   background-image:radial-gradient(ellipse 5% 14% at 50% 61%, var(--mi-gravata) 96%, transparent 100%),
-    radial-gradient(circle at 35% 30%, #fff 0%, var(--mi-creme) 65%, #f3e2bf 100%) !important;
-  box-shadow:0 0 0 3px rgb(255 247 230 / .7), 0 2px 6px rgb(91 58 36 / .3); }
-.mi-mini { background:radial-gradient(circle at 35% 30%, #fff 0%, var(--mi-creme) 65%, #f3e2bf 100%); }
-.u-btn--milton { background:linear-gradient(120deg, var(--mi-marrom-2), #7a5135); color:var(--mi-creme); }
-.u-btn--milton .rotulo::after { content:""; display:inline-block; width:.55em; height:.8em; margin-left:.45em;
-  background:var(--mi-gravata); clip-path:polygon(30% 0, 70% 0, 100% 75%, 50% 100%, 0 75%); vertical-align:-.05em; }
+    radial-gradient(circle at 35% 30%, var(--pal-branco) 0%, var(--mi-creme) 65%, var(--pal-papel-150) 100%) !important;
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--pal-papel-75) 70%, transparent), 0 2px 6px color-mix(in srgb, var(--pal-marrom-775) 30%, transparent); }
+.mi-mini { background:radial-gradient(circle at 35% 30%, var(--pal-branco) 0%, var(--mi-creme) 65%, var(--pal-papel-150) 100%); }
+
 :root[data-theme=dark] .mi-heroi {
   background:
-    repeating-linear-gradient(100deg, rgb(0 0 0 / .08) 0 2px, transparent 2px 7px),
-    radial-gradient(130% 150% at 0% 0%, #8a6338 0%, #6b4a2a 55%, #4a321c 100%);
+    repeating-linear-gradient(100deg, color-mix(in srgb, var(--pal-grafite-950) 8%, transparent) 0 2px, transparent 2px 7px),
+    radial-gradient(130% 150% at 0% 0%, var(--pal-marrom-525) 0%, var(--pal-marrom-650) 55%, var(--pal-marrom-775) 100%);
   color:var(--mi-creme); }
 :root[data-theme=dark] .mi-cartao strong { color:var(--mi-creme); }
-:root[data-theme=dark] .mi-cartao small { color:#ecd6ad; }
+:root[data-theme=dark] .mi-cartao small { color:var(--pal-ipe-175); }
 
 /* ---------- Cartão do Milton: a foto do meme em miniatura ----------
    Parede clara e chão de granilite; o Milton em pé atrás da mesinha de papelão "RECLAMAÇÕES"
    (index.html, .mi-diorama). Texto ao lado, sem balão: compacto no celular. */
 .mi-heroi.mi-cena { padding:var(--e-3); color:var(--mi-marrom);
   background:
-    radial-gradient(circle at 20% 30%, rgb(91 58 36 / .16) 0 1px, transparent 1.5px) 0 100% / 9px 7px repeat-x,
-    radial-gradient(circle at 60% 70%, rgb(91 58 36 / .12) 0 1.2px, transparent 1.7px) 3px 100% / 11px 9px repeat-x,
-    linear-gradient(180deg, #fbf7ee 0, #f1e9d9 calc(100% - 16px), #e4d7bf calc(100% - 16px), #d9cbb0 100%);
-  box-shadow:0 8px 20px rgb(91 58 36 / .2), inset 0 0 0 1.5px rgb(91 58 36 / .16); }
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--pal-marrom-775) 16%, transparent) 0 1px, transparent 1.5px) 0 100% / 9px 7px repeat-x,
+    radial-gradient(circle at 60% 70%, color-mix(in srgb, var(--pal-marrom-775) 12%, transparent) 0 1.2px, transparent 1.7px) 3px 100% / 11px 9px repeat-x,
+    linear-gradient(180deg, var(--pal-papel-50) 0, var(--pal-papel-125) calc(100% - 16px), var(--pal-papel-200) calc(100% - 16px), var(--pal-papel-250) 100%);
+  box-shadow:0 8px 20px color-mix(in srgb, var(--pal-marrom-775) 20%, transparent), inset 0 0 0 1.5px color-mix(in srgb, var(--pal-marrom-775) 16%, transparent); }
 .mi-cena::after { display:none; }
 .mi-cena .mi-cartao { align-items:center; gap:var(--e-3); }
 .mi-diorama { position:relative; flex:none; width:112px; height:113px; margin:-4px 0 -2px -4px; }
@@ -348,146 +328,137 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
   background-origin:content-box !important; }
 .mi-cena .mi-cartao .mi-avatar::after { display:none; }
 .mi-mesinha { position:absolute; left:0; top:63px; width:112px; height:50px; overflow:visible;
-  filter:drop-shadow(0 3px 2px rgb(60 40 20 / .3)); }
+  filter:drop-shadow(0 3px 2px color-mix(in srgb, var(--pal-marrom-775) 30%, transparent)); }
 .mi-cena .txt { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .mi-nome { display:flex; align-items:center; gap:6px; }
-.mi-cena .mi-cartao strong { font:800 20px/1.1 'Comic Neue', 'Comic Sans MS', var(--fonte); color:var(--mi-marrom); }
-.mi-cena .mi-cartao small { color:#6b4c30; font-size:var(--t-sm); line-height:1.35; }
+.mi-cena .mi-cartao strong { font:800 var(--t-3xl)/1.1 'Comic Neue', 'Comic Sans MS', var(--fonte); color:var(--mi-marrom); }
+.mi-cena .mi-cartao small { color:var(--pal-marrom-650); font-size:var(--t-md); line-height:1.35; }
 .mi-cta { align-self:flex-start; margin-top:4px; padding:5px 12px; border-radius:var(--r-pill); background:var(--mi-marrom-2);
-  color:var(--mi-creme); font:var(--peso-forte) var(--t-sm)/1.2 var(--fonte); box-shadow:0 4px 14px rgb(58 66 86 / .10);
+  color:var(--mi-creme); font:var(--peso-forte) var(--t-md)/1.2 var(--fonte); box-shadow:0 4px 14px color-mix(in srgb, var(--pal-grafite-725) 10%, transparent);
   transition:transform var(--rapido) var(--curva); }
 .mi-cena .mi-cartao:hover .mi-cta { transform:translateX(2px); }
 .mi-cena .mi-cartao:active .mi-cta { transform:translateY(1px); box-shadow:none; }
 /* Perguntas prontas como senhas de atendimento, no chão da cena. */
 .mi-cena .mi-sugestoes { margin-top:var(--e-2); padding:2px 2px 4px; }
-.mi-cena .mi-sugestoes button { position:relative; height:32px; padding:0 12px 0 24px; border-radius:4px; background:#fffdf6; color:var(--mi-marrom);
-  border:1px dashed rgb(91 58 36 / .4); box-shadow:0 1px 0 rgb(91 58 36 / .35); }
+.mi-cena .mi-sugestoes button { position:relative; height:32px; padding:0 12px 0 24px; border-radius:var(--r-xs); background:var(--pal-papel-50); color:var(--mi-marrom);
+  border:1px dashed color-mix(in srgb, var(--pal-marrom-775) 40%, transparent); box-shadow:0 1px 0 color-mix(in srgb, var(--pal-marrom-775) 35%, transparent); }
 .mi-cena .mi-sugestoes button::before { content:""; position:absolute; left:9px; top:50%; width:7px; height:7px; margin-top:-3.5px;
   border-radius:50%; background:var(--mi-gravata); box-shadow:0 0 0 1.5px var(--mi-marrom-2); }
-.mi-cena .mi-sugestoes button:hover { background:#fff; }
+.mi-cena .mi-sugestoes button:hover { background:var(--pal-branco); }
 @media (max-width:420px) {
   .mi-diorama { width:96px; height:97px; }
   .mi-cena .mi-cartao .mi-diorama .mi-avatar { left:7px; width:82px !important; height:82px !important; }
   .mi-mesinha { top:54px; width:96px; height:43px; }
-  .mi-cena .mi-cartao strong { font-size:18px; }
+  .mi-cena .mi-cartao strong { font-size:var(--t-2xl); }
   .mi-cena .mi-cartao small { font-size:var(--t-xs); }
 }
 
 /* ================================================================ conversa no tema do Milton
    Sóbria: mesma paleta do cartão (creme, marrom e o amarelo da gravata só como destaque),
    superfícies lisas, bordas finas e sombras leves. */
-.as-painel { background:#faf6ee; color:#2e2016; }
-@media (min-width:900px) { .as-painel { box-shadow:0 20px 50px rgb(60 36 18 / .3), 0 0 0 1px rgb(91 58 36 / .18); } }
-.as-topo { color:var(--mi-marrom); background:#f3e6cc; border-bottom:1px solid rgb(91 58 36 / .16); }
-.as-topo-av { padding:0; border-radius:16px; background-color:var(--mi-creme); box-shadow:inset 0 0 0 1px rgb(91 58 36 / .18); }
-.as-titulo h2 { color:var(--mi-marrom); }
-.as-titulo small { display:inline-flex; align-items:center; gap:6px; color:#6b4c30; }
-/* Luz de atendimento: verde livre, amarela pensando, vermelha sem internet. */
-.as-titulo small::before { content:""; width:7px; height:7px; border-radius:50%; background:#3c9a4a; }
-.as-topo[data-humor=thinking] .as-titulo small::before { background:#e0a800; animation:as-lampada .9s infinite alternate; }
-.as-topo[data-humor=offline] .as-titulo small::before { background:#c8372d; }
-@keyframes as-lampada { to { opacity:.4; } }
-.as-icone { background:rgb(91 58 36 / .08); color:var(--mi-marrom); }
-.as-icone:hover { background:rgb(91 58 36 / .16); }
+.as-painel { background:var(--pal-papel-50); color:var(--pal-tinta-850); }
+@media (min-width:900px) { .as-painel { box-shadow:0 20px 50px color-mix(in srgb, var(--pal-marrom-775) 30%, transparent), 0 0 0 1px color-mix(in srgb, var(--pal-marrom-775) 18%, transparent); } }
+.as-topo { color:var(--mi-marrom); background:var(--pal-papel-175); border-bottom:1px solid color-mix(in srgb, var(--pal-marrom-775) 16%, transparent); }
 
-.as-av { border-radius:12px; background:var(--mi-creme); box-shadow:inset 0 0 0 1px rgb(91 58 36 / .16); }
-.as-bolha-bot, .as-parte, .as-pensando { background:#fff; color:#2e2016; border:1px solid rgb(91 58 36 / .14);
-  box-shadow:0 1px 2px rgb(60 36 18 / .06); }
-.as-fala { background:#fff8e3; }
-.as-selo { background:#f3e6cc; color:#6b4426; }
-.as-parte.grupo04 .as-selo { background:#fbe4cf; color:#9a4c10; }
-.as-sub { color:#8a6c50; }
-.as-cita { background:#ffe58a; color:var(--mi-marrom); }
-.as-fontes, .as-fontes a { color:#7a5a3c; }
-.as-acoes .u-btn, .as-localizacao .u-btn { background:#fff; color:var(--mi-marrom); border:1px solid rgb(91 58 36 / .3); }
+.as-titulo h2 { color:var(--mi-marrom); }
+.as-titulo small { display:inline-flex; align-items:center; gap:6px; color:var(--pal-marrom-650); }
+/* Luz de atendimento: verde livre, amarela pensando, vermelha sem internet. */
+.as-titulo small::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--pal-verde-350); }
+.as-topo[data-humor=thinking] .as-titulo small::before { background:var(--pal-ipe-250); animation:as-lampada .9s infinite alternate; }
+.as-topo[data-humor=offline] .as-titulo small::before { background:var(--pal-terracota-600); }
+@keyframes as-lampada { to { opacity:.4; } }
+.as-icone { background:color-mix(in srgb, var(--pal-marrom-775) 8%, transparent); color:var(--mi-marrom); }
+.as-icone:hover { background:color-mix(in srgb, var(--pal-marrom-775) 16%, transparent); }
+
+.as-av { border-radius:var(--r-sm); background:var(--mi-creme); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--pal-marrom-775) 16%, transparent); }
+.as-bolha-bot,
+.as-parte { background:var(--pal-branco); color:var(--pal-tinta-850); border:1px solid color-mix(in srgb, var(--pal-marrom-775) 14%, transparent);
+  box-shadow:0 1px 2px color-mix(in srgb, var(--pal-marrom-775) 6%, transparent); }
+.as-fala { background:var(--pal-papel-125); }
+.as-selo { background:var(--pal-papel-175); color:var(--pal-marrom-650); }
+.as-parte.grupo04 .as-selo { background:var(--pal-papel-150); color:var(--pal-terracota-575); }
+.as-sub { color:var(--pal-marrom-500); }
+.as-cita { background:var(--pal-ipe-150); color:var(--mi-marrom); }
+.as-fontes, .as-fontes a { color:var(--pal-marrom-650); }
+.as-acoes .u-btn, .as-localizacao .u-btn { background:var(--pal-branco); color:var(--mi-marrom); border:1px solid color-mix(in srgb, var(--pal-marrom-775) 30%, transparent); }
 .as-acoes .u-btn:hover, .as-localizacao .u-btn:hover { border-color:var(--mi-marrom-2); }
-.as-acoes .u-btn--principal, .as-localizacao .u-btn--principal { background:var(--mi-marrom-2); color:#fff; border-color:var(--mi-marrom-2); }
+.as-acoes .u-btn--principal, .as-localizacao .u-btn--principal { background:var(--mi-marrom-2); color:var(--pal-branco); border-color:var(--mi-marrom-2); }
 .as-pontos i { background:var(--mi-marrom-2); }
-.as-bolha { background:var(--mi-marrom-2); color:#fff; }
-.as-rodape { background:#faf6ee; border-top:1px solid rgb(91 58 36 / .1); }
-.as-sugestoes button { border:1px solid rgb(91 58 36 / .22); background:#fff; color:var(--mi-marrom); }
-.as-sugestoes button:hover { border-color:var(--mi-marrom-2); }
-.as-form { background:#fff; border:1px solid rgb(91 58 36 / .2); box-shadow:0 1px 3px rgb(60 36 18 / .08); }
-.as-form:focus-within { border-color:var(--mi-marrom-2); box-shadow:0 0 0 3px rgb(255 207 46 / .45); }
-.as-form textarea { color:#2e2016; }
-.as-form textarea::placeholder { color:#9c8166; }
-.as-enviar { background:var(--mi-marrom-2); color:#fff; }
-.as-estado { color:#8a6c50; }
+.as-bolha { background:var(--mi-marrom-2); color:var(--pal-branco); }
+.as-rodape { background:var(--pal-papel-50); border-top:1px solid color-mix(in srgb, var(--pal-marrom-775) 10%, transparent); }
+
+.as-form { background:var(--pal-branco); border:1px solid color-mix(in srgb, var(--pal-marrom-775) 20%, transparent); box-shadow:0 1px 3px color-mix(in srgb, var(--pal-marrom-775) 8%, transparent); }
+.as-form:focus-within { border-color:var(--mi-marrom-2); box-shadow:0 0 0 3px color-mix(in srgb, var(--pal-ipe-200) 45%, transparent); }
+.as-form textarea { color:var(--pal-tinta-850); }
+.as-form textarea::placeholder { color:var(--pal-marrom-500); }
+.as-enviar { background:var(--mi-marrom-2); color:var(--pal-branco); }
+.as-estado { color:var(--pal-marrom-500); }
 
 /* Botão flutuante e recado de boas-vindas no mesmo tema. */
-.mi-fab { background:radial-gradient(circle at 35% 30%, #fff 0%, var(--mi-creme) 60%, #f3e2bf 100%);
-  box-shadow:0 8px 20px rgb(60 36 18 / .3), 0 0 0 3px #fff; }
-.mi-fab:hover { box-shadow:0 12px 26px rgb(60 36 18 / .36), 0 0 0 3px #fff; }
-.mi-fab[aria-expanded=true] { box-shadow:0 8px 20px rgb(60 36 18 / .3), 0 0 0 3px var(--mi-marrom-2); }
+.mi-fab { background:radial-gradient(circle at 35% 30%, var(--pal-branco) 0%, var(--mi-creme) 60%, var(--pal-papel-150) 100%);
+  box-shadow:0 8px 20px color-mix(in srgb, var(--pal-marrom-775) 30%, transparent), 0 0 0 3px var(--pal-branco); }
+.mi-fab:hover { box-shadow:0 12px 26px color-mix(in srgb, var(--pal-marrom-775) 36%, transparent), 0 0 0 3px var(--pal-branco); }
+.mi-fab[aria-expanded=true] { box-shadow:0 8px 20px color-mix(in srgb, var(--pal-marrom-775) 30%, transparent), 0 0 0 3px var(--mi-marrom-2); }
 .mi-fab::before { animation-name:mi-respira-2; }
-@keyframes mi-respira-2 { 0% { box-shadow:0 0 0 0 rgb(224 168 0 / .5); } 80%, 100% { box-shadow:0 0 0 14px rgb(224 168 0 / 0); } }
+@keyframes mi-respira-2 { 0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--pal-ipe-250) 50%, transparent); } 80%, 100% { box-shadow:0 0 0 14px color-mix(in srgb, var(--pal-ipe-250) 0%, transparent); } }
 .mi-fab-selo { background:var(--mi-gravata); color:var(--mi-marrom); }
-.mi-balao { background:#fffaf0; color:#2e2016; border:1px solid rgb(91 58 36 / .16); }
+.mi-balao { background:var(--pal-papel-50); color:var(--pal-tinta-850); border:1px solid color-mix(in srgb, var(--pal-marrom-775) 16%, transparent); }
 .mi-balao strong { color:var(--mi-marrom); }
-.u-btn--milton { background:var(--mi-marrom-2); color:#fff; }
 
 /* Escuro: as mesmas superfícies neutras do resto do app (tokens), com o amarelo da gravata
    como destaque. */
-:root[data-theme=dark] .as-painel, :root[data-theme=dark] .as-rodape { background:var(--fundo); color:var(--tinta); }
-:root[data-theme=dark] .as-rodape { border-top-color:rgb(255 255 255 / .08); }
-:root[data-theme=dark] .as-topo { background:var(--superficie); color:var(--tinta); border-bottom-color:rgb(255 255 255 / .08); }
-:root[data-theme=dark] .as-titulo h2 { color:var(--tinta); }
-:root[data-theme=dark] .as-titulo small { color:var(--suave); }
-:root[data-theme=dark] .as-icone { background:rgb(255 255 255 / .08); color:var(--tinta); }
-:root[data-theme=dark] .as-icone:hover { background:rgb(255 255 255 / .16); }
-:root[data-theme=dark] .as-bolha-bot, :root[data-theme=dark] .as-parte, :root[data-theme=dark] .as-pensando {
-  background:var(--superficie); color:var(--tinta); border-color:rgb(255 255 255 / .08); box-shadow:none; }
-:root[data-theme=dark] .as-fala { background:var(--superficie); }
-:root[data-theme=dark] .as-selo { background:rgb(255 207 46 / .14); color:#ffd95c; }
-:root[data-theme=dark] .as-parte.grupo04 .as-selo { background:rgb(255 150 80 / .14); color:#ffb27a; }
+:root[data-theme=dark] .as-painel, :root[data-theme=dark] .as-rodape { background:var(--cor-fundo-pagina); color:var(--cor-texto-primario); }
+:root[data-theme=dark] .as-rodape { border-top-color:color-mix(in srgb, var(--pal-branco) 8%, transparent); }
+:root[data-theme=dark] .as-topo { background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); border-bottom-color:color-mix(in srgb, var(--pal-branco) 8%, transparent); }
+:root[data-theme=dark] .as-titulo h2 { color:var(--cor-texto-primario); }
+:root[data-theme=dark] .as-titulo small { color:var(--cor-texto-suave); }
+:root[data-theme=dark] .as-icone { background:color-mix(in srgb, var(--pal-branco) 8%, transparent); color:var(--cor-texto-primario); }
+:root[data-theme=dark] .as-icone:hover { background:color-mix(in srgb, var(--pal-branco) 16%, transparent); }
+:root[data-theme=dark] .as-bolha-bot,
+:root[data-theme=dark] .as-parte {
+  background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); border-color:color-mix(in srgb, var(--pal-branco) 8%, transparent); box-shadow:none; }
+:root[data-theme=dark] .as-fala { background:var(--cor-fundo-superficie); }
+:root[data-theme=dark] .as-selo { background:color-mix(in srgb, var(--pal-ipe-200) 14%, transparent); color:var(--pal-ipe-100); }
+:root[data-theme=dark] .as-parte.grupo04 .as-selo { background:color-mix(in srgb, var(--pal-terracota-350) 14%, transparent); color:var(--pal-pessego-275); }
 :root[data-theme=dark] .as-sub, :root[data-theme=dark] .as-fontes, :root[data-theme=dark] .as-fontes a,
-:root[data-theme=dark] .as-estado { color:var(--suave); }
-:root[data-theme=dark] .as-acoes .u-btn, :root[data-theme=dark] .as-localizacao .u-btn { background:transparent; color:var(--tinta); border-color:rgb(255 255 255 / .2); }
-:root[data-theme=dark] .as-acoes .u-btn--principal, :root[data-theme=dark] .as-localizacao .u-btn--principal { background:var(--mi-gravata); color:#1d1406; border-color:var(--mi-gravata); }
+:root[data-theme=dark] .as-estado { color:var(--cor-texto-suave); }
+:root[data-theme=dark] .as-acoes .u-btn, :root[data-theme=dark] .as-localizacao .u-btn { background:transparent; color:var(--cor-texto-primario); border-color:color-mix(in srgb, var(--pal-branco) 20%, transparent); }
+:root[data-theme=dark] .as-acoes .u-btn--principal, :root[data-theme=dark] .as-localizacao .u-btn--principal { background:var(--mi-gravata); color:var(--pal-tinta-850); border-color:var(--mi-gravata); }
 :root[data-theme=dark] .as-pontos i { background:var(--mi-gravata); }
-:root[data-theme=dark] .as-bolha { background:var(--mi-gravata); color:#1d1406; }
-:root[data-theme=dark] .as-sugestoes button { background:var(--superficie); color:var(--tinta); border-color:rgb(255 255 255 / .14); }
-:root[data-theme=dark] .as-form { background:var(--superficie); border-color:rgb(255 255 255 / .14); box-shadow:none; }
-:root[data-theme=dark] .as-form textarea { color:var(--tinta); }
-:root[data-theme=dark] .as-form textarea::placeholder { color:var(--suave); }
-:root[data-theme=dark] .as-enviar { background:var(--mi-gravata); color:#1d1406; }
-:root[data-theme=dark] .mi-balao { background:var(--superficie); color:var(--tinta); border-color:rgb(255 255 255 / .1); }
+:root[data-theme=dark] .as-bolha { background:var(--mi-gravata); color:var(--pal-tinta-850); }
+
+:root[data-theme=dark] .as-form { background:var(--cor-fundo-superficie); border-color:color-mix(in srgb, var(--pal-branco) 14%, transparent); box-shadow:none; }
+:root[data-theme=dark] .as-form textarea { color:var(--cor-texto-primario); }
+:root[data-theme=dark] .as-form textarea::placeholder { color:var(--cor-texto-suave); }
+:root[data-theme=dark] .as-enviar { background:var(--mi-gravata); color:var(--pal-tinta-850); }
+:root[data-theme=dark] .mi-balao { background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); border-color:color-mix(in srgb, var(--pal-branco) 10%, transparent); }
 :root[data-theme=dark] .mi-balao strong { color:var(--mi-gravata); }
 /* Cartão do Milton igual nos dois temas: parede clara, texto marrom (no escuro, o fundo marrom
    apagava o Milton). Repete os valores do claro por cima das regras escuras gerais do .mi-heroi. */
 :root[data-theme=dark] .mi-heroi.mi-cena { color:var(--mi-marrom);
   background:
-    radial-gradient(circle at 20% 30%, rgb(91 58 36 / .16) 0 1px, transparent 1.5px) 0 100% / 9px 7px repeat-x,
-    radial-gradient(circle at 60% 70%, rgb(91 58 36 / .12) 0 1.2px, transparent 1.7px) 3px 100% / 11px 9px repeat-x,
-    linear-gradient(180deg, #fbf7ee 0, #f1e9d9 calc(100% - 16px), #e4d7bf calc(100% - 16px), #d9cbb0 100%);
-  box-shadow:0 8px 20px rgb(0 0 0 / .35); }
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--pal-marrom-775) 16%, transparent) 0 1px, transparent 1.5px) 0 100% / 9px 7px repeat-x,
+    radial-gradient(circle at 60% 70%, color-mix(in srgb, var(--pal-marrom-775) 12%, transparent) 0 1.2px, transparent 1.7px) 3px 100% / 11px 9px repeat-x,
+    linear-gradient(180deg, var(--pal-papel-50) 0, var(--pal-papel-125) calc(100% - 16px), var(--pal-papel-200) calc(100% - 16px), var(--pal-papel-250) 100%);
+  box-shadow:0 8px 20px color-mix(in srgb, var(--pal-grafite-950) 35%, transparent); }
 :root[data-theme=dark] .mi-cena .mi-cartao strong { color:var(--mi-marrom); }
-:root[data-theme=dark] .mi-cena .mi-cartao small { color:#6b4c30; }
-
-/* "Perguntar ao Milton" (detalhes do prédio e rota): o mesmo amarelo do botão do cartão,
-   texto marrom escuro, sem enfeite. Igual nos dois temas. */
-.u-btn--milton, :root[data-theme=dark] .u-btn--milton { background:var(--mi-gravata); color:#2a1c10; border:1px solid #d9a900;
-  box-shadow:0 1px 0 #c79a00; }
-.u-btn--milton:hover { background:#ffd84d; filter:none; }
-.u-btn--milton:active { transform:translateY(1px); box-shadow:none; }
-.u-btn--milton .rotulo::after { display:none; }
-.u-btn--milton .mi-mini { background:#fff7e0; box-shadow:0 0 0 1px rgb(91 58 36 / .2); }
+:root[data-theme=dark] .mi-cena .mi-cartao small { color:var(--pal-marrom-650); }
 
 /* "Falar com o Milton": senha de atendimento amarela, com picotes dos lados e o ícone separado
    por uma linha tracejada. Igual nos dois temas. */
-.mi-cena .mi-cta { position:relative; display:inline-flex; align-items:center; gap:0; margin-top:6px; padding:0; border-radius:7px;
-  background:var(--mi-gravata); color:#2a1c10; border:1.5px solid var(--mi-marrom); box-shadow:none;
-  font:800 var(--t-sm)/1 var(--fonte); letter-spacing:.01em;
-  -webkit-mask:radial-gradient(circle 5px at 0 50%, transparent 4.5px, #000 5px) left / 51% 100% no-repeat,
-    radial-gradient(circle 5px at 100% 50%, transparent 4.5px, #000 5px) right / 51% 100% no-repeat;
-  mask:radial-gradient(circle 5px at 0 50%, transparent 4.5px, #000 5px) left / 51% 100% no-repeat,
-    radial-gradient(circle 5px at 100% 50%, transparent 4.5px, #000 5px) right / 51% 100% no-repeat;
+.mi-cena .mi-cta { position:relative; display:inline-flex; align-items:center; gap:0; margin-top:6px; padding:0; border-radius:var(--r-sm);
+  background:var(--mi-gravata); color:var(--pal-tinta-850); border:1.5px solid var(--mi-marrom); box-shadow:none;
+  font:800 var(--t-md)/1 var(--fonte); letter-spacing:.01em;
+  -webkit-mask:radial-gradient(circle 5px at 0 50%, transparent 4.5px, var(--pal-grafite-950) 5px) left / 51% 100% no-repeat,
+    radial-gradient(circle 5px at 100% 50%, transparent 4.5px, var(--pal-grafite-950) 5px) right / 51% 100% no-repeat;
+  mask:radial-gradient(circle 5px at 0 50%, transparent 4.5px, var(--pal-grafite-950) 5px) left / 51% 100% no-repeat,
+    radial-gradient(circle 5px at 100% 50%, transparent 4.5px, var(--pal-grafite-950) 5px) right / 51% 100% no-repeat;
   transition:transform var(--rapido) var(--curva), background var(--rapido); }
 .mi-cena .mi-cta svg { flex:none; width:18px; height:18px; margin:0 9px 0 12px; }
-.mi-cena .mi-cta > span { padding:9px 16px 9px 10px; border-left:1.5px dashed rgb(59 38 23 / .5); white-space:nowrap; }
-.mi-cena .mi-cartao:hover .mi-cta { background:#ffd84d; transform:translateY(-1px); }
+.mi-cena .mi-cta > span { padding:9px 16px 9px 10px; border-left:1.5px dashed color-mix(in srgb, var(--pal-marrom-750) 50%, transparent); white-space:nowrap; }
+.mi-cena .mi-cartao:hover .mi-cta { background:var(--pal-ipe-100); transform:translateY(-1px); }
 .mi-cena .mi-cartao:active .mi-cta { transform:translateY(1px); }
-.mi-cena .mi-cartao:focus-visible .mi-cta { outline:3px solid var(--azul-500); outline-offset:3px; }
+.mi-cena .mi-cartao:focus-visible .mi-cta { outline:3px solid var(--cor-marca); outline-offset:3px; }
 
 /* Celular: cartão mais baixo (Milton menor, sem a descrição longa). */
 @media (max-width:899px) {
@@ -495,7 +466,7 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
   .mi-diorama { width:84px; height:85px; margin:-2px 0 -4px -6px; }
   .mi-cena .mi-cartao .mi-diorama .mi-avatar { left:6px; width:72px !important; height:72px !important; }
   .mi-mesinha { top:47.6px; width:84px; height:37.5px; }
-  .mi-cena .mi-cartao strong { font-size:16px; }
+  .mi-cena .mi-cartao strong { font-size:var(--t-xl); }
   .mi-cena .mi-cartao small { font-size:var(--t-xs); line-height:1.3; }
   .mi-cena .mi-cta { margin-top:4px; }
   .mi-cena .mi-cta svg { width:16px; height:16px; margin:0 7px 0 10px; }
@@ -503,19 +474,19 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
 }
 
 /* Linha "Dúvida no caminho? Pergunte ao Milton" (rota): creme com borda amarela, sem o azul. */
-.mi-linha { background:#fff8e3; border:1px solid rgb(201 150 0 / .35); }
+.mi-linha { background:var(--pal-papel-125); border:1px solid color-mix(in srgb, var(--pal-ipe-425) 35%, transparent); }
 .mi-linha strong { color:var(--mi-marrom); }
-.mi-linha small { color:#6b4c30; }
-.mi-linha .mi-mini { background:#fff; box-shadow:0 0 0 1px rgb(91 58 36 / .2); }
-:root[data-theme=dark] .mi-linha { background:var(--superficie); border-color:rgb(255 207 46 / .4); }
+.mi-linha small { color:var(--pal-marrom-650); }
+.mi-linha .mi-mini { background:var(--pal-branco); box-shadow:0 0 0 1px color-mix(in srgb, var(--pal-marrom-775) 20%, transparent); }
+:root[data-theme=dark] .mi-linha { background:var(--cor-fundo-superficie); border-color:color-mix(in srgb, var(--pal-ipe-200) 40%, transparent); }
 :root[data-theme=dark] .mi-linha strong { color:var(--mi-gravata); }
-:root[data-theme=dark] .mi-linha small { color:var(--suave); }
+:root[data-theme=dark] .mi-linha small { color:var(--cor-texto-suave); }
 
 /* Computador: a conversa abre encostada no painel lateral (ao lado do cartão que a abriu),
    na mesma altura dele, em vez de flutuar no canto por cima do mapa. */
 @media (min-width:900px) {
   .as-painel { inset:auto; left:calc(var(--e-3) * 2 + 376px); top:calc(var(--e-3) + env(safe-area-inset-top, 0px)); bottom:var(--e-3);
-    right:auto; width:min(420px, calc(100vw - 376px - var(--e-3) * 3 - 80px)); height:auto; border-radius:var(--r-xl);
+    right:auto; width:min(420px, calc(100vw - 376px - var(--e-3) * 3 - 80px)); height:auto; border-radius:var(--r-2xl);
     transform-origin:left center; animation:as-desliza .28s var(--curva); }
   @keyframes as-desliza { from { opacity:0; transform:translateX(-14px); } }
 }
@@ -523,25 +494,25 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
 
 /* Selo "IA" nos botões do Milton (no lugar do rostinho, que ficava pequeno demais para ler). */
 .mi-ia { display:inline-grid; place-items:center; flex:none; min-width:26px; height:20px; padding:0 6px; border-radius:var(--r-pill);
-  background:#2a1c10; color:var(--mi-gravata); font:700 11px/1 var(--fonte); letter-spacing:.06em; }
-.mi-linha .mi-ia { height:24px; min-width:32px; font-size:12px; }
-:root[data-theme=dark] .mi-linha .mi-ia { background:var(--mi-gravata); color:#2a1c10; }
+  background:var(--pal-tinta-850); color:var(--mi-gravata); font:700 var(--t-2xs)/1 var(--fonte); letter-spacing:.06em; }
+.mi-linha .mi-ia { height:24px; min-width:32px; font-size:var(--t-xs); }
+:root[data-theme=dark] .mi-linha .mi-ia { background:var(--mi-gravata); color:var(--pal-tinta-850); }
 
 /* Prato do RU dentro da resposta do RUmo (cardápio). */
-.as-prato { margin:4px 0 10px; padding:10px; border-radius:var(--r-lg); background:var(--superficie-2); border:1px solid var(--linha); }
+.as-prato { margin:4px 0 10px; padding:10px; border-radius:var(--r-lg); background:var(--cor-fundo-sutil); border:1px solid var(--cor-borda-suave); }
 .as-prato figcaption { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:4px; }
-.as-prato figcaption strong { font-size:var(--t-md); }
-.as-prato figcaption span { color:var(--suave); font-size:var(--t-xs); text-transform:capitalize; }
+.as-prato figcaption strong { font-size:var(--t-lg); }
+.as-prato figcaption span { color:var(--cor-texto-suave); font-size:var(--t-xs); text-transform:capitalize; }
 .as-prato-svg { max-width:280px; margin:0 auto; }
 .as-prato-svg svg { display:block; width:100%; height:auto; }
 .as-prato-svg .ru-fatia-borda { fill:none; }
 .as-prato-svg .ru-vazio path { fill:var(--cor-fundo-sutil); stroke:var(--cor-borda-suave); stroke-width:2.5; stroke-dasharray:8 8; }
-.as-prato-svg .ru-vazio text { fill:var(--cor-texto-secundario); font:600 15px/20px var(--fonte); text-anchor:middle; }
-.as-prato-svg .ru-pote-fundo { fill:#fff; stroke:var(--cor-borda-suave); stroke-width:2; }
+.as-prato-svg .ru-vazio text { fill:var(--cor-texto-secundario); font:600 var(--t-lg)/var(--a-md) var(--fonte); text-anchor:middle; }
+.as-prato-svg .ru-pote-fundo { fill:var(--pal-branco); stroke:var(--cor-borda-suave); stroke-width:2; }
 .as-prato-itens { list-style:none; margin:6px 0 8px; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px 8px; }
-.as-prato-itens li { display:flex; align-items:center; gap:6px; min-width:0; font-size:var(--t-sm); font-weight:var(--peso-medio); line-height:1.2; }
+.as-prato-itens li { display:flex; align-items:center; gap:6px; min-width:0; font-size:var(--t-md); font-weight:var(--peso-medio); line-height:1.2; }
 .as-prato-itens li > span:last-child { min-width:0; display:flex; flex-direction:column; }
-.as-prato-itens small { color:var(--suave); font-size:11px; font-weight:var(--peso-forte); text-transform:uppercase; letter-spacing:.05em; }
+.as-prato-itens small { color:var(--cor-texto-suave); font-size:var(--t-2xs); font-weight:var(--peso-forte); text-transform:uppercase; letter-spacing:.05em; }
 .as-prato-ico { display:grid; width:30px; height:30px; flex:none; }
 .as-prato-ico svg { width:100%; height:100%; }
 .as-prato-btn { width:100%; }
@@ -551,36 +522,33 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
 .as-dia-fala { margin-bottom:8px; animation:conteudo-entra .4s var(--mola) both; }
 .as-bilhete {
   position:relative; display:flex; align-items:center; gap:12px; margin:4px 0 14px; padding:10px 10px 10px 12px;
-  border-radius:24px; background:var(--superficie-2); border:1px solid var(--linha); animation:conteudo-entra .45s var(--mola) both;
-  box-shadow:0 4px 14px rgb(58 66 86 / .10);
+  border-radius:var(--r-xl); background:var(--cor-fundo-sutil); border:1px solid var(--cor-borda-suave); animation:conteudo-entra .45s var(--mola) both;
+  box-shadow:0 4px 14px color-mix(in srgb, var(--pal-grafite-725) 10%, transparent);
 }
 .as-bilhete-data {
-  flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; width:52px; height:58px; border-radius:20px;
-  background:var(--p-ipe-luz, #f6e3a6); color:var(--tinta, #3a2a1c); line-height:1;
+  flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; width:52px; height:58px; border-radius:var(--r-lg);
+  background:var(--p-ipe-luz, var(--pal-ipe-175)); color:var(--cor-texto-primario, var(--pal-marrom-750)); line-height:1;
 }
-.as-bilhete-data strong { font:600 22px/1 var(--fonte-titulo); }
-.as-bilhete-data small { font:700 10px/1.3 var(--fonte-titulo); text-transform:uppercase; letter-spacing:.04em; }
+.as-bilhete-data strong { font:600 var(--t-3xl)/1 var(--fonte-titulo); }
+.as-bilhete-data small { font:700 var(--t-2xs)/1.3 var(--fonte-titulo); text-transform:uppercase; letter-spacing:.04em; }
 .as-bilhete figcaption { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
-.as-bilhete figcaption strong { font:700 13px/18px var(--fonte); }
-.as-bilhete figcaption small { font-size:12px; color:var(--suave); }
-.as-bilhete-regua { position:relative; height:8px; border-radius:4px; background:var(--linha); overflow:hidden; }
-.as-bilhete-faixa { position:absolute; top:0; bottom:0; border-radius:4px; }
+.as-bilhete figcaption strong { font:700 var(--t-sm)/var(--a-sm) var(--fonte); }
+.as-bilhete figcaption small { font-size:var(--t-xs); color:var(--cor-texto-suave); }
+.as-bilhete-regua { position:relative; height:8px; border-radius:var(--r-xs); background:var(--cor-borda-suave); overflow:hidden; }
+.as-bilhete-faixa { position:absolute; top:0; bottom:0; border-radius:var(--r-xs); }
 .as-bilhete-faixa--aula { background:var(--acao-mapa); }
 .as-bilhete-faixa--buraco { background:repeating-linear-gradient(-45deg, var(--acao-eventos) 0 2px, transparent 2px 5px); opacity:.6; }
 .as-bilhete-acao {
-  flex:none; height:36px; padding:0 12px; border-radius:16px; border:0; background:var(--tinta, #2b2118); color:var(--superficie, #fff);
-  font:700 12px/16px var(--fonte); text-decoration:none; cursor:pointer;
+  flex:none; height:36px; padding:0 12px; border-radius:var(--r-md); border:0; background:var(--cor-texto-primario, var(--pal-tinta-850)); color:var(--cor-fundo-superficie, var(--pal-branco));
+  font:700 var(--t-xs)/var(--a-xs) var(--fonte); text-decoration:none; cursor:pointer;
 }
 
 /* (11/12) Bilhete do dia: detalhes em pedaços que não quebram no meio, separados por um ponto,
    e com contraste de leitura (o cinza antigo ficava abaixo de 4,5:1 sobre o cartão). */
-.as-bilhete figcaption .as-bilhete-info { display:flex; flex-wrap:wrap; column-gap:6px; font:400 12px/16px var(--fonte);
+.as-bilhete figcaption .as-bilhete-info { display:flex; flex-wrap:wrap; column-gap:6px; font:400 var(--t-xs)/var(--a-xs) var(--fonte);
   color:color-mix(in srgb, var(--ch-texto, currentColor) 78%, transparent); }
 .as-bilhete-info span { white-space:nowrap; }
 .as-bilhete-info span + span::before { content:'·'; margin-right:6px; opacity:.6; }
-/* logo do cabeçalho do guia no tamanho dos botões ao lado (antes 52 px, pesava mais que tudo) */
-html:root .as-topo-av { width:40px !important; height:40px !important; }
-
-/* (11/12) Data do bilhete: o fundo amarelo é o mesmo nos dois temas, mas o texto usava --tinta,
+/* (11/12) Data do bilhete: o fundo amarelo é o mesmo nos dois temas, mas o texto usava --cor-texto-primario,
    que no escuro vira creme (branco sobre amarelo, ~1,3:1). Texto escuro fixo: ~10:1. */
-.as-bilhete-data { background:#f6e3a6; color:#3a2a1c; }
+.as-bilhete-data { background:var(--pal-ipe-175); color:var(--pal-marrom-750); }

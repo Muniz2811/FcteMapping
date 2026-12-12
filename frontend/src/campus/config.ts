@@ -11,12 +11,11 @@ import {$} from '../shared/dom.ts';
 const ler = (k: string, padrao: string): string => { try { const v = localStorage.getItem(k); return v === null ? padrao : v; } catch { return padrao; } };
 const gravar = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: vale só agora */ } };
 
-// Elementos da tela: classe no <body> esconde cada um. Coletar começa escondido (fica aqui).
+// Elementos da tela: classe no <body> esconde cada um.
 const ELEMENTOS = [
   {chave: 'tela-milton', rotulo: 'Botão do guia (seu pet)', dica: 'O assistente continua no painel e na busca', classe: 'sem-milton', padrao: 'sim'},
   {chave: 'tela-clima', rotulo: 'Botão do tempo', dica: 'Temperatura e previsão no canto do mapa', classe: 'sem-clima-chip', padrao: 'sim'},
   {chave: 'tela-rotulos', rotulo: 'Nomes dos prédios', dica: 'Badges com o ícone de cada prédio', classe: 'sem-rotulos', padrao: 'sim'},
-  {chave: 'tela-coletar', rotulo: 'Botão Coletar', dica: 'Atalho para a coleta de fotos e dados', classe: 'sem-coletar', padrao: 'nao'},
 ];
 for (const e of ELEMENTOS) document.body.classList.toggle(e.classe, ler(e.chave, e.padrao) !== 'sim');
 
@@ -54,9 +53,6 @@ function desenhar() {
       <button class="cf-fechar" type="button" aria-label="Fechar as configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="cf-corpo">
-      <a class="cf-coletar" href="/coleta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
-        <span><strong>Coletar fotos e dados</strong><small>Fotografe e registre um ambiente do campus</small></span></a>
-
       <h3>Aparência</h3>
       ${grupo('Tema', [['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']], tema, 'data-tema')}
       ${chave('cf-intro', 'Animação de abertura', 'A câmera desce até o campus ao abrir', ler('sem-intro', window.modoLeveFcte ? 'sim' : 'nao') !== 'sim')}

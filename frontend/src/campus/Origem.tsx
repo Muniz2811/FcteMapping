@@ -2,7 +2,8 @@
    sem pesar para quem só quer a resposta:
      1. quem respondeu e as fontes, cada uma com a linha exata marcada e o link que abre a página nela;
      2. o trecho inteiro e o caminho da pergunta até a resposta (e, quando não achou, o que foi lido). */
-import {useEffect, useId, useRef, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
+import {Botao, Expansivel} from '../ui/index.ts';
 import {acharProva, afirmacaoDaFonte, dataCurta, documentosQueConcordam, juntarFontes, linkNoPonto, site, type Afirmacao, type Fonte} from './origem.ts';
 
 /** Trace do orquestrador do RUmo, resumido pelo backend (consultas_rag.resumir_trace). */
@@ -40,27 +41,12 @@ const Folha = ({achou}: {achou: boolean}) => (
   </svg>
 );
 
-/** Gaveta que abre com altura animada; o conteúdo só existe enquanto aberta (ou fechando). */
-function Gaveta({aberta, id, children}: {aberta: boolean; id: string; children: ReactNode}) {
-  const [montada, setMontada] = useState(aberta);
-  if (aberta && !montada) setMontada(true);
-  return (
-    <div id={id} className={`or-gaveta ${aberta ? 'aberta' : ''}`} inert={!aberta}
-         onTransitionEnd={(e) => { if (e.target === e.currentTarget && !aberta) setMontada(false); }}>
-      <div>{montada ? children : null}</div>
-    </div>
-  );
-}
-
 function Camada({titulo, resumo, children}: {titulo: string; resumo?: string; children: ReactNode}) {
-  const [aberta, setAberta] = useState(false), id = useId();
   return (
-    <div className="or-camada">
-      <button type="button" className="or-camada-chave" aria-expanded={aberta} aria-controls={id} onClick={() => setAberta(!aberta)}>
-        <span><strong>{titulo}</strong>{resumo ? <small>{resumo}</small> : null}</span><Seta />
-      </button>
-      <Gaveta aberta={aberta} id={id}>{children}</Gaveta>
-    </div>
+    <Expansivel className="or-camada" classeChave="or-camada-chave" classeGaveta="or-gaveta" seta={false}
+      chave={<><span><strong>{titulo}</strong>{resumo ? <small>{resumo}</small> : null}</span><Seta /></>}>
+      {children}
+    </Expansivel>
   );
 }
 
@@ -104,7 +90,7 @@ function CartaoFonte({f, p, foco, numerar}: {f: Fonte & {ns: number[]}; p: Parte
       <div className="or-fonte-acoes">
         {url ? <a href={url} target={interno ? undefined : '_blank'} rel={interno ? undefined : 'noopener noreferrer'}>{rotulo}{interno ? null : <Fora />}</a> : null}
         {prova && prova.linhas.length > prova.ate - prova.de + 1 ? (
-          <button type="button" aria-expanded={inteiro} onClick={() => setInteiro(!inteiro)}>{inteiro ? 'Só a parte que usei' : 'Trecho inteiro'}</button>
+          <Botao tipo="secundario" tamanho="sm" aria-expanded={inteiro} onClick={() => setInteiro(!inteiro)}>{inteiro ? 'Só a parte que usei' : 'Trecho inteiro'}</Botao>
         ) : null}
       </div>
     </li>
@@ -140,7 +126,7 @@ function Caminho({p, pergunta, roteamento}: {p: ParteComOrigem; pergunta?: strin
 }
 
 export function Origem({p, pergunta, roteamento, foco}: {p: ParteComOrigem; pergunta?: string; roteamento?: string; foco: Foco | null}) {
-  const [aberta, setAberta] = useState(false), [vez, setVez] = useState(0), id = useId();
+  const [aberta, setAberta] = useState(false), [vez, setVez] = useState(0);
   // tocar numa citação do texto abre a gaveta na fonte dela
   if (foco && foco.vez !== vez) { setVez(foco.vez); setAberta(true); }
   const fontes = p.fontes || [], lidos = p.trechos || [];
@@ -149,8 +135,8 @@ export function Origem({p, pergunta, roteamento, foco}: {p: ParteComOrigem; perg
   const concordam = documentosQueConcordam(fontes, p.afirmacoes), alertas = p.alertas || [];
   const cartoes = juntarFontes(fontes), nomes = [...new Set(fontes.map((f) => f.titulo || 'Fonte'))];
   return (
-    <div className={`origem origem--${quem.cor} ${aberta ? 'aberta' : ''}`}>
-      <button type="button" className="or-chave" aria-expanded={aberta} aria-controls={id} onClick={() => setAberta(!aberta)}>
+    <Expansivel className={`origem origem--${quem.cor} ${aberta ? 'aberta' : ''}`} classeChave="or-chave" classeGaveta="or-gaveta" seta={false}
+      aberto={aberta} aoAlternar={setAberta} chave={<>
         <Folha achou={fontes.length > 0} />
         <span className="or-resumo">
           <strong>{fontes.length ? 'De onde veio' : 'Onde procurei'}</strong>
@@ -161,8 +147,7 @@ export function Origem({p, pergunta, roteamento, foco}: {p: ParteComOrigem; perg
           </span>
         </span>
         <Seta />
-      </button>
-      <Gaveta aberta={aberta} id={id}>
+      </>}>
         <div className="or-dentro">
           {concordam > 1 && !alertas.length ? <p className="or-acordo">{`${concordam} documentos dizem a mesma coisa`}</p> : null}
           {alertas.length ? <p className="or-aviso">{`Confira na fonte: ${alertas.join(', ')} não aparece nos trechos que usei.`}</p> : null}
@@ -187,7 +172,6 @@ export function Origem({p, pergunta, roteamento, foco}: {p: ParteComOrigem; perg
             ) : null}
           </div>
         </div>
-      </Gaveta>
-    </div>
+    </Expansivel>
   );
 }

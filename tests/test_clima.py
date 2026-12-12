@@ -210,7 +210,7 @@ def test_csp_libera_o_open_meteo_e_a_pagina_carrega_o_clima(tmp_path):
     conectar = next(p for p in politica.split('; ') if p.startswith('connect-src'))
     assert 'https://api.open-meteo.com' in conectar and "'self'" in conectar and '  ' not in conectar
     assert 'clima.css' in (JS / 'main.ts').read_text(encoding='utf-8')
-    assert "import('./clima.ts')" in (JS / 'campus.ts').read_text(encoding='utf-8')
+    assert "import('../campus/clima.ts')" in (JS.parent / 'mapa3d' / 'main.ts').read_text(encoding='utf-8')
     fonte = (JS / 'clima.ts').read_text(encoding='utf-8')
     assert 'https://api.open-meteo.com/v1/forecast?latitude=-15.989&longitude=-48.044' in fonte
 

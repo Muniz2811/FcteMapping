@@ -1,0 +1,11 @@
+/* Fontes do Kampi: texto em Nunito, títulos em DynaPuff.
+   A DynaPuff fica "inchada" acima de 500 e o app pede 600/700 em vários títulos: esta face declara
+   um único peso (500), então o navegador trava o eixo wght em 500 para qualquer peso pedido
+   (e font-synthesis:none, em escala.css, impede o negrito falso). */
+@import '@fontsource-variable/nunito/wght.css';
+@font-face { font-family:'Kampi Titulo'; font-style:normal; font-display:swap; font-weight:500;
+  src:url('../../../node_modules/@fontsource-variable/dynapuff/files/dynapuff-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family:'Kampi Titulo'; font-style:normal; font-display:swap; font-weight:500;
+  src:url('../../../node_modules/@fontsource-variable/dynapuff/files/dynapuff-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0; }

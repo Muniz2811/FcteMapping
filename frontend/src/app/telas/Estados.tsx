@@ -1,13 +1,12 @@
 /* 10 · Estados e avisos (Figma 52:3315): Sem internet (real, navigator.onLine) e Notificações
    (prévia dos avisos que o app vai mandar; protótipo). "Milton sem IA" fica na aba do Milton. */
 import {useEffect, useState} from 'react';
-import {Milton} from '../../ui/componentes.tsx';
-import {urlIcone} from '../../ui/Icone.tsx';
 import {NOTIFICACOES, PROXIMA_AULA} from '../dados.ts';
 import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
 import {CHAVES, ler} from '../armazem.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
+import {Milton, urlIcone} from '../../ui/index.ts';
 
 /* navigator.onLine sozinho mente no Safari do iOS (diz offline com o Wi-Fi ligado, logo depois
    de a página carregar da rede). Só avisa "sem internet" se o próprio servidor não responder. */

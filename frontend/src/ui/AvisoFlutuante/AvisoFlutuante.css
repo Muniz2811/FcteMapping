@@ -1,0 +1,10 @@
+/* O .cp-toast do mapa, em cores invertidas que seguem o tema (claro sobre escuro e o contrário). */
+.k-aviso-flutuante-area { position:fixed; z-index:var(--z-aviso); top:calc(var(--aviso-flutuante-topo) + env(safe-area-inset-top, 0px)); left:50%; translate:-50% 0; width:max-content; max-width:calc(100% - var(--e-6)); pointer-events:none; }
+.k-aviso-flutuante {
+  display:flex; align-items:center; gap:var(--e-2); padding:var(--e-2-5) var(--e-4); border-radius:var(--raio-pilula);
+  background:var(--cor-texto-primario); color:var(--cor-fundo-superficie); font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte);
+  box-shadow:var(--sombra-2); pointer-events:auto; animation:k-aviso-entra var(--lento) var(--mola);
+}
+.k-aviso-flutuante .k-botao { min-height:0; margin:calc(-1 * var(--e-1)) calc(-1 * var(--e-2)) calc(-1 * var(--e-1)) 0; padding:var(--e-1) var(--e-2); color:inherit; text-decoration:underline; }
+@keyframes k-aviso-entra { from { opacity:0; translate:0 calc(-1 * var(--e-3)); } }
+@media (prefers-reduced-motion: reduce) { .k-aviso-flutuante { animation:none; } }

@@ -31,22 +31,6 @@ export const CATEGORIAS: Record<string, Categoria> = {
 };
 export const DISCRETOS = new Set(['circulacao', 'jardim', 'patio']);
 
-// A seleção muda a cor do piso sem elevar corredores sobre rampas ou escadas.
-export function elevacaoSelecao(): unknown[] {
-  return ['case', ['all', ['boolean', ['feature-state', 'sel'], false], ['!', ['has', 'altura_m']],
-    ['!', ['in', ['get', 'categoria'], ['literal', [...DISCRETOS, 'rampa', 'escada']]]]], 0.8, 0];
-}
-
-// Mesma cota dos blocos 3D, incluindo o andar e o realce da seleção.
-export function alturaDoRotulo(p: Props, meta: Props, selecionado = false): number {
-  const topo = p.rampa_id ? CATEGORIAS.circulacao.altura
-    : (p.altura_m ?? infoDe(p).altura);
-  const realce = selecionado && p.altura_m == null
-    && ![...DISCRETOS, 'rampa', 'escada'].includes(p.categoria) ? .8 : 0;
-  return (meta.referencia_vertical_m || 0) + p.andar * (meta.pe_direito || 4.1)
-    + .12 + topo + realce;
-}
-
 export const ICONES: Record<string, string> = {
   livro: '<svg viewBox="0 0 48 48" fill="currentColor"><path fill="currentColor" fill-rule="evenodd" d="M24 46.5c-3.31 0-6.133-.068-8.5-.169V1.67a200 200 0 0 1 8.5-.169c6.41 0 10.991.254 13.976.51c3.297.282 5.791 2.858 6.032 6.135c.24 3.267.492 8.455.492 15.855s-.252 12.588-.492 15.855c-.24 3.277-2.735 5.853-6.032 6.135c-2.985.256-7.567.51-13.976.51M20 12a2 2 0 0 1 2-2h12a2 2 0 1 1 0 4H22a2 2 0 0 1-2-2m2 7a2 2 0 1 0 0 4h6a2 2 0 1 0 0-4zM10.024 2.01q1.093-.095 2.476-.183v44.347a113 113 0 0 1-2.476-.184c-3.297-.282-5.791-2.858-6.032-6.135C3.752 36.588 3.5 31.4 3.5 24s.252-12.588.492-15.855c.24-3.276 2.735-5.853 6.032-6.135" clip-rule="evenodd"/></svg>',
   wc: '<svg viewBox="0 0 48 48" fill="currentColor"><path fill="currentColor" fill-rule="evenodd" d="M24 15a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13m-5.975 1.717c1.383-.115 3.347-.217 5.976-.217s4.592.101 5.975.217c1.82.151 3.317 1.355 3.89 3.08a54.8 54.8 0 0 1 2.386 10.785c.217 1.888-1.202 3.518-3.08 3.636c-.547.034-1.164.07-1.842.103l-.657 8.866c-.119 1.605-1.325 2.945-2.96 3.11c-.3.03-.622.06-.957.086a1.48 1.48 0 0 1-1.591-1.422l-.374-8.982a.5.5 0 0 0-.5-.479h-.582a.5.5 0 0 0-.5.48l-.373 8.981a1.48 1.48 0 0 1-1.591 1.422a44 44 0 0 1-.958-.087c-1.634-.164-2.84-1.504-2.96-3.11l-.656-8.865q-1.019-.051-1.843-.103c-1.878-.118-3.297-1.748-3.08-3.636a54.8 54.8 0 0 1 2.386-10.784c.573-1.726 2.07-2.93 3.89-3.081Z" clip-rule="evenodd"/></svg>',

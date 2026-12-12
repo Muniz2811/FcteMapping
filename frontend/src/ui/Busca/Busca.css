@@ -1,0 +1,10 @@
+.k-busca { display:grid; gap:var(--e-2); min-width:0; }
+.k-busca-barra { display:flex; align-items:center; gap:var(--e-2); }
+.k-busca-barra > .k-campo { flex:1; }
+.k-busca-lista { list-style:none; margin:0; padding:var(--e-1); display:grid; gap:var(--e-meio); border-radius:var(--raio-cartao); background:var(--cor-fundo-superficie); border:var(--borda-fina) solid var(--cor-borda-suave); }
+.k-busca-lista > li { display:flex; align-items:center; gap:var(--e-3); min-height:var(--toque); padding:var(--e-2) var(--e-3); border-radius:var(--raio-interno); cursor:pointer; }
+.k-busca-lista > li:hover, .k-busca-lista > li.marcada { background:var(--cor-fundo-sutil); }
+.k-busca-lista > li > span { display:grid; gap:var(--e-meio); min-width:0; }
+.k-busca-lista strong { font:var(--peso-forte) var(--t-md)/var(--a-md) var(--fonte); }
+.k-busca-lista small { font:var(--texto-legenda); color:var(--cor-texto-secundario); }
+.k-busca-vazio { margin:0; padding:var(--e-2) var(--e-3); font:var(--texto-apoio); color:var(--cor-texto-secundario); }

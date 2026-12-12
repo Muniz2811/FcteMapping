@@ -4,8 +4,6 @@
    Real: cardápio do RU e o estado da IA (/api/chat/estado). Aula, ônibus, evento e a sugestão
    amarela são de exemplo (modo protótipo). */
 import {useEffect, useRef, useState} from 'react';
-import {Botao, BotaoRedondo, CaixaMilton, Chip, Milton} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {GRUPOS_PRATO, grupoDe, type Item} from '../../ru/prato.ts';
 import {EVENTOS, ONIBUS} from '../dados.ts';
@@ -17,6 +15,8 @@ import {cardapioAgora} from '../../shared/cardapio.ts';
 import {cartaoProativo, dispensarCartao, fonteCurta, semCitacoes, telaDaAcao} from '../proativo.ts';
 import type {CartaoProativo} from '../../shared/rumo.ts';
 import '../../shared/modo.ts';
+import {Botao, BotaoIcone, Chip, Icone, Milton} from '../../ui/index.ts';
+import {CaixaMilton} from '../../ui/index.ts';
 
 /** Manda a pergunta ao chat do Milton (carrega o painel se ainda não carregou). */
 export function perguntarAoMilton(texto: string): void {
@@ -133,7 +133,7 @@ function Inicio() {
       <header className="topo">
         <Milton tamanho={40} humor="feliz" ia />
         <div className="topo-texto"><h1>{saudacao()}</h1><p>Separei umas coisinhas pra você 😉</p></div>
-        <BotaoRedondo icone="acoes/passo-a-passo" rotulo="Ver a conversa" tamanho={40} onClick={abrirConversa} />
+        <BotaoIcone icone="acoes/passo-a-passo" rotulo="Ver a conversa" tamanho={40} onClick={abrirConversa} />
       </header>
       {ia === false && <SemIa />}
       <CartaoDoMilton />

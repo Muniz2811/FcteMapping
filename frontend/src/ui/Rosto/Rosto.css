@@ -1,0 +1,21 @@
+/* Rosto da nota: cor de status do tema, a boca diz a nota (Ruim · Ok · Bom). */
+.k-rosto { display:block; flex:none; }
+.k-rosto circle:first-child { fill:var(--cor-fundo-sutil); stroke:var(--cor-texto-secundario); stroke-width:2; }
+.k-rosto-olho { fill:var(--cor-texto-primario); }
+.k-rosto-boca { fill:none; stroke:var(--cor-texto-primario); stroke-width:3; stroke-linecap:round; }
+.k-rosto--ruim circle:first-child { fill:var(--cor-status-alerta-fundo); stroke:var(--cor-status-alerta-texto); }
+.k-rosto--ruim .k-rosto-olho { fill:var(--cor-status-alerta-texto); }
+.k-rosto--ruim .k-rosto-boca { stroke:var(--cor-status-alerta-texto); }
+.k-rosto--bom circle:first-child { fill:var(--cor-status-sucesso-fundo); stroke:var(--cor-status-sucesso-texto); }
+.k-rosto--bom .k-rosto-olho { fill:var(--cor-status-sucesso-texto); }
+.k-rosto--bom .k-rosto-boca { stroke:var(--cor-status-sucesso-texto); }
+
+/* Rostos: escolher a nota (três botões grandes) */
+.k-rostos { display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--e-2); }
+.k-rostos button {
+  display:grid; justify-items:center; gap:var(--e-1); padding:var(--e-3) var(--e-1-5); border-radius:var(--raio-cartao); cursor:pointer;
+  border:var(--borda-fina) solid var(--cor-borda-suave); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario);
+  font:var(--peso-negrito) var(--t-md)/var(--a-md) var(--fonte); transition:border-color var(--rapido), background var(--rapido);
+}
+.k-rostos button.ativo { border:var(--borda-selecao) solid var(--cor-destaque-selecao); background:var(--cor-fundo-selecionado); padding:calc(var(--e-3) + var(--borda-fina) - var(--borda-selecao)) calc(var(--e-1-5) + var(--borda-fina) - var(--borda-selecao)); }
+.k-rostos button:focus-visible { outline:none; box-shadow:var(--sombra-foco); }

@@ -1,0 +1,19 @@
+.k-texto { margin:0; }
+.k-texto--corpo { font:var(--texto-corpo); }
+.k-texto--corpo-forte { font:var(--texto-corpo-forte); }
+.k-texto--apoio { font:var(--texto-apoio); }
+.k-texto--legenda { font:var(--texto-legenda); }
+.k-texto--rotulo { font:var(--texto-rotulo); text-transform:uppercase; letter-spacing:var(--entreletra-rotulo); }
+.k-texto--cortar { display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; }
+
+/* tons e alinhamento: valem para Texto e Titulo */
+.k-tom--primario { color:var(--cor-texto-primario); }
+.k-tom--secundario { color:var(--cor-texto-secundario); }
+.k-tom--acao { color:var(--cor-texto-link); }
+.k-tom--perigo { color:var(--cor-status-erro); }
+.k-tom--sucesso { color:var(--cor-status-sucesso-texto); }
+.k-tom--alerta { color:var(--cor-status-alerta-texto); }
+.k-tom--herdado { color:inherit; }
+.k-alinhar--inicio { text-align:start; }
+.k-alinhar--centro { text-align:center; }
+.k-alinhar--fim { text-align:end; }

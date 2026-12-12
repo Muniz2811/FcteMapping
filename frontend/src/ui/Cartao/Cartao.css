@@ -1,0 +1,13 @@
+.k-cartao {
+  display:grid; gap:var(--cartao-gap); padding:var(--cartao-padding); border:var(--cartao-borda); border-radius:var(--cartao-raio);
+  background:var(--cartao-fundo); color:var(--cor-texto-primario);
+}
+.k-cartao--grande { border-radius:var(--cartao-raio-grande); box-shadow:var(--cartao-sombra-grande); }
+.k-cartao--destaque { border:var(--borda-selecao) solid var(--cor-destaque-selecao); background:var(--cor-fundo-selecionado); padding:calc(var(--cartao-padding) + var(--borda-fina) - var(--borda-selecao)); }
+.k-cartao--ia { border-color:var(--cor-marca-clara); }
+.k-cartao--sutil { border-color:transparent; background:var(--cor-fundo-sutil); }
+.k-cartao--imagem { padding:0; overflow:hidden; }
+.k-cartao--imagem > .k-imagem:first-child { border-radius:0; }
+.k-cartao--toque { width:100%; text-align:left; text-decoration:none; font:inherit; cursor:pointer; transition:border-color var(--rapido), transform var(--rapido) var(--curva); }
+.k-cartao--toque:hover { border-color:var(--cor-borda-forte); }
+.k-cartao--toque:active { transform:scale(.98); }

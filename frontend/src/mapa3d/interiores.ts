@@ -297,7 +297,7 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
       const largura = Math.min(150, (r.el.textContent?.length || 0) * 7 + (r.id ? 34 : 8));
       const caixa = [x - largura / 2, y - 15, x + largura / 2, y + 15];
       // Afastado, só os prédios grandes (UED, UAC, LDTEA, RU); os outros a partir do zoom 18,
-      // a mesma regra do mapa MapLibre (campus.ts, atualizarRotulosPredio).
+      // a regra de rótulos de prédio do antigo mapa MapLibre.
       const pequeno = Boolean(r.id) && !PRINCIPAIS.has(r.id!) && zoom < 18;
       const comFoco = !semFoco() && (focoSala || focoPredio);
       const eFoco = Boolean(comFoco) && (focoSala ? r.ref === focoSala : r.id === focoPredio);

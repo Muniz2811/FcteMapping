@@ -1,4 +1,5 @@
-import '../styles/tokens.css';
+import '../styles/tokens/index.css';
+import '../styles/base.css';
 // abertura.css vai embutido no index.html (vite.config.ts, aberturaNaHora): a logo aparece antes de tudo.
 import '../styles/campus.css';
 import '../styles/clima.css';
@@ -7,8 +8,11 @@ import '../styles/config.css';
 // Barra de abas e telas do app (Figma "Milton · Design System").
 import '../app/main.tsx';
 import {preencherGuia} from '../pets/guia.ts';
+import {registrarServiceWorker} from '../shared/sw-registro.ts';
 
 preencherGuia();
+// Service worker (src/sw.ts): só depois do load, para não disputar rede com o mapa.
+addEventListener('load', () => { void registrarServiceWorker(); }, {once: true});
 
 /* Carregamento: a logo Kampi se monta (styles/abertura.css); frases mudando enquanto o mapa monta. */
 {

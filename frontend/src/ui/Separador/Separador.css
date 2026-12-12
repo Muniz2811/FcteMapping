@@ -1,0 +1,2 @@
+.k-separador--ponto { margin-inline:var(--e-1); color:var(--cor-texto-suave); }
+.k-separador--linha { width:100%; height:var(--borda-fina); margin:0; border:0; background:var(--cor-borda-suave); }

@@ -2,7 +2,8 @@
    estação por critério, câmera que voa entre elas, cartões de vidro e o mascote narrando.
    Teclas: → / espaço / PageDown avançam, ← volta, 1–6 pulam de capítulo, F tela cheia,
    na demonstração → pula a espera do passo e Shift+→ sai do tour. */
-import '../styles/tokens.css';
+import '../styles/tokens/index.css';
+import '../styles/base.css';
 import '../ui/milton.css';
 import '../styles/apresentacao.css';
 import * as THREE from 'three';

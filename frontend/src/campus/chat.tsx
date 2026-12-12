@@ -1,7 +1,7 @@
 /* Assistente do campus (Milton), em painel sobre o mapa 3D (página inicial).
    Manda a pergunta ao orquestrador (/api/chat) e mostra cada parte da resposta com o selo
    do sistema que respondeu (Grupo 09: serviços/infraestrutura e mapa; Grupo 04: RUmo).
-   "Ver no mapa" troca só o # da URL: o campus.ts abre o prédio e a sala sem recarregar.
+   "Ver no mapa" troca só o # da URL: o mapa (mapa3d/navegar.ts) abre o prédio e a sala sem recarregar.
 
    O painel é um componente React (montado no lugar de #assistente-raiz). O que fica fora
    dele (botão flutuante e cartão do Milton, balão de boas-vindas, window.milton) continua
@@ -15,7 +15,6 @@ import {EXTRAS as EXTRAS_RU, GRUPOS_DESJEJUM, GRUPOS_PRATO, NOME_GRUPO, desenhar
 import {Loja, useLoja} from './loja.ts';
 import {$} from '../shared/dom.ts';
 import {modoAvancado} from '../shared/modo.ts';
-import {Icone} from '../ui/Icone.tsx';
 import {guia} from '../pets/guia.ts';
 import {useGuia} from '../pets/usarGuia.ts';
 import {ORIGEM_GPS, resolverNavegacao, limparOrigemNavegacaoChat, type PlanoNavegacao, type EscolhasNavegacao, type ResolucaoNavegacao} from './navegacao_chat.ts';
@@ -29,6 +28,7 @@ import {lerGrade} from '../app/grade.ts';
 import {Origem, type Foco, type TraceRumo} from './Origem.tsx';
 import type {Afirmacao, Fonte} from './origem.ts';
 import '../app/origem.css';
+import {Citacao, Icone} from '../ui/index.ts';
 
 const CHAVE = 'campus-fcte-chat-v1';
 const MAX_TURNOS = 30;
@@ -98,7 +98,7 @@ const ponte: {perguntar: (texto: string) => void; fila: string | null} = {
 
 /* ---------- utilidades ---------- */
 
-/* Só links do próprio app ("/#ued/T-004", "/planta?...") ou http(s) externos. */
+/* Só links do próprio app ("/#ued/T-004", "/?tela=ru") ou http(s) externos. */
 function urlSegura(url: unknown): string | null {
   if (typeof url !== 'string' || !url) return null;
   if (url.startsWith('/') && !url.startsWith('//')) return url;
@@ -162,7 +162,7 @@ function inline(texto: string, fontes: Fonte[], aoCitar?: (n: number) => void): 
       const fonte = fontes.find((f) => Number(f.n) === Number(n));
       if (fonte) {
         const titulo = [fonte.titulo, fonte.pagina ? `p. ${fonte.pagina}` : ''].filter(Boolean).join(', ');
-        nos.push(<button key={m.index} type="button" className="or-cita" title={titulo} aria-label={`Ver a fonte ${n}: ${titulo}`} onClick={() => aoCitar?.(Number(n))}>{n}</button>);
+        nos.push(<Citacao key={m.index} n={n} titulo={titulo} aoAbrir={() => aoCitar?.(Number(n))} />);
       } else nos.push(m[0]);
     }
     ultimo = re.lastIndex;
@@ -228,7 +228,7 @@ function PratoNoChat({prato}: {prato: PratoRU}) {
           </li>
         ))}
       </ul>
-      <Link url={prato.url || '/ru'} className="u-btn u-btn--principal as-prato-btn">Montar meu prato</Link>
+      <Link url={prato.url || '/?tela=ru'} className="u-btn u-btn--principal as-prato-btn">Montar meu prato</Link>
     </figure>
   );
 }

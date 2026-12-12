@@ -1,7 +1,7 @@
 /* Ponte tipada entre o chat e o motor existente. O GPS das rotas internas fica no navegador. */
 import type {Alvo, ResultadoRota, Rota} from './rotas.ts';
 import type {LngLat} from '../shared/tipos.ts';
-import {montarHashRota} from './rotavista.ts';
+import {montarHashRota} from './rota_link.ts';
 
 export interface LocalRag {
   predio_id: string; predio: string; ambiente_id: string; nome: string;

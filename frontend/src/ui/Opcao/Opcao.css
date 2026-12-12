@@ -1,0 +1,12 @@
+/* 14/12, raio 20, selecionada com borda 2,5 da cor de destaque */
+.k-opcao {
+  display:flex; align-items:center; gap:var(--opcao-gap); width:100%; padding:var(--e-3) var(--opcao-padding-x); text-align:left; cursor:pointer;
+  border-radius:var(--raio-cartao-grande); border:var(--borda-fina) solid var(--cor-borda-suave); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario);
+  transition:border-color var(--rapido), background var(--rapido);
+}
+.k-opcao--ativa { border:var(--borda-selecao) solid var(--cor-destaque-selecao); background:var(--cor-fundo-selecionado); padding:calc(var(--e-3) + var(--borda-fina) - var(--borda-selecao)) calc(var(--opcao-padding-x) + var(--borda-fina) - var(--borda-selecao)); }
+.k-opcao:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
+.k-opcao-figura { flex:none; display:grid; }
+.k-opcao-texto { flex:1; min-width:0; display:grid; gap:var(--e-meio); }
+.k-opcao-texto strong { font:var(--peso-forte) var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
+.k-opcao-texto small { font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }

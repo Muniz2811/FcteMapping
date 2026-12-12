@@ -5,49 +5,40 @@
 .tres-predio, .tres-sala {
   position:absolute; left:0; top:0; display:inline-flex; align-items:center; gap:5px; max-width:170px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; cursor:pointer;
-  border-radius:var(--raio-pill); font:600 12px/16px var(--fonte); color:var(--cor-texto-primario);
+  border-radius:var(--r-pill); font:600 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-primario);
   background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:0 2px 8px rgb(var(--cor-sombra) / .16);
 }
 .tres-predio { padding:2px 10px 2px 2px; }
-.tres-sala { padding:2px 8px 2px 2px; font-size:11px; }
+.tres-sala { padding:2px 8px 2px 2px; font-size:var(--t-2xs); }
 .tres-predio > .icone-figma { width:26px; height:26px; }
 .tres-sala > .icone-figma { width:22px; height:22px; }
-.tres-predio > svg, .tres-sala > svg { width:22px; height:22px; flex:none; border-radius:50%; padding:4px; background:var(--tipo); color:#fff; }
+.tres-predio > svg, .tres-sala > svg { width:22px; height:22px; flex:none; border-radius:50%; padding:4px; background:var(--tipo); color:var(--pal-branco); }
 .tres-sala:not(:has(> .icone-figma, > svg)) { padding:2px 8px; }
 /* áreas abertas (jardim, pátio, circulação): só o nome, sem pílula, para não disputar com os lugares */
-.tres-sala.discreto { background:none; border:0; box-shadow:none; padding:0 4px; font:500 11px/14px var(--fonte); color:var(--cor-texto-secundario);
+.tres-sala.discreto { background:none; border:0; box-shadow:none; padding:0 4px; font:500 var(--t-2xs)/var(--a-2xs) var(--fonte); color:var(--cor-texto-secundario);
   text-shadow:0 0 3px var(--cor-fundo-superficie), 0 0 3px var(--cor-fundo-superficie); }
 
 /* Marcadores presos ao mapa (navegar.ts): você está aqui, origem, destino e a prévia andando. */
 .tres-marcas { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .tres-marcas > * { position:absolute; left:0; top:0; }
-.tres-eu { width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:var(--aba-mapa, #3089dc); border:3px solid #fff;
-  box-shadow:0 0 0 6px rgb(47 102 144 / .25), 0 2px 6px rgb(0 0 0 / .3); }
-.tres-pino.origem { width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#a9c98f; border:3px solid #4a3426; }
+.tres-eu { width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:var(--aba-mapa, var(--pal-azul-450)); border:3px solid var(--pal-branco);
+  box-shadow:0 0 0 6px color-mix(in srgb, var(--pal-azul-550) 25%, transparent), 0 2px 6px color-mix(in srgb, var(--pal-grafite-950) 30%, transparent); }
+.tres-pino.origem { width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:var(--pal-verde-250); border:3px solid var(--pal-marrom-750); }
 .tres-pino.destino { width:36px; height:36px; margin:-34px 0 0 -18px; }
 .tres-pino.destino > .icone-figma { width:36px; height:36px; }
-.tres-pino.previa { width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:50%; background:#f3d27a; border:3px solid #4a3426; box-shadow:0 2px 8px rgb(0 0 0 / .3); }
+.tres-pino.previa { width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:50%; background:var(--pal-ipe-150); border:3px solid var(--pal-marrom-750); box-shadow:0 2px 8px color-mix(in srgb, var(--pal-grafite-950) 30%, transparent); }
 
 /* Véu do clima sobre a cena 3D (cena.ts): multiplica as cores pela tinta da noite/tempo. */
-.tres-veu { position:absolute; inset:0; pointer-events:none; mix-blend-mode:multiply; opacity:0; transition:opacity 1.2s ease, background-color 1.2s ease; }
-.tres-veu { z-index:0; }
+
 .tres-rotulos, .tres-marcas { z-index:1; }
 /* Pino de evento (28/11): badge do Figma + título, flutuando devagar sobre o prédio. */
-.tres-evento {
-  display:flex; align-items:center; gap:4px; padding:3px 10px 3px 3px; margin:-36px 0 0 -14px; border-radius:999px; cursor:pointer;
-  background:var(--cor-fundo-superficie, #fbf6ec); color:var(--cor-texto-primario, #3b3a36); border:2px solid #e2706f;
-  font:600 12px/16px var(--fonte, system-ui); white-space:nowrap; box-shadow:0 4px 12px rgb(0 0 0 / .25); pointer-events:auto;
-  animation:evento-flutua 3.2s ease-in-out infinite;
-}
-.tres-evento::after { content:""; position:absolute; left:16px; bottom:-8px; width:2px; height:8px; background:#e2706f; }
-.tres-evento > img { width:26px; height:26px; }
+
 @keyframes evento-flutua { 50% { translate:0 -4px; } }
-@media (prefers-reduced-motion: reduce) { .tres-evento { animation:none; } }
 /* Milton (Wobnimo) andando na rota */
 /* quem anda na rota: um ponto azul com borda branca e um halo que pulsa (29/11) */
 .tres-ponto-rota { position:relative; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; pointer-events:none;
-  background:var(--aba-mapa, #3089dc); border:3px solid #fff; box-sizing:border-box; box-shadow:0 2px 6px rgb(0 0 0 / .35); }
-.tres-ponto-rota::after { content:""; position:absolute; inset:-9px; border-radius:50%; background:color-mix(in srgb, var(--aba-mapa, #3089dc) 35%, transparent);
+  background:var(--aba-mapa, var(--pal-azul-450)); border:3px solid var(--pal-branco); box-sizing:border-box; box-shadow:0 2px 6px color-mix(in srgb, var(--pal-grafite-950) 35%, transparent); }
+.tres-ponto-rota::after { content:""; position:absolute; inset:-9px; border-radius:50%; background:color-mix(in srgb, var(--aba-mapa, var(--pal-azul-450)) 35%, transparent);
   animation:ponto-rota 1.6s ease-out infinite; z-index:-1; }
 @keyframes ponto-rota { from { transform:scale(.5); opacity:.9; } to { transform:scale(1.6); opacity:0; } }
 @media (prefers-reduced-motion: reduce) { .tres-ponto-rota::after { animation:none; opacity:.4; } }
@@ -55,21 +46,21 @@
 /* o lugar aberto na folha (29/11): o único nome no mapa, um pouco maior e com anel */
 /* O destaque cresce pelo --escala, que entra no fim do transform montado em interiores.ts. A
    propriedade `scale` multiplicava também o translate da posição e jogava o rótulo para longe. */
-.tres-predio.foco, .tres-sala.foco { z-index:2; --escala:1.12; box-shadow:0 0 0 3px color-mix(in srgb, var(--tipo, #3089dc) 55%, transparent), 0 6px 16px rgb(0 0 0 / .3); }
+.tres-predio.foco, .tres-sala.foco { z-index:2; --escala:1.12; box-shadow:0 0 0 3px color-mix(in srgb, var(--tipo, var(--pal-azul-450)) 55%, transparent), 0 6px 16px color-mix(in srgb, var(--pal-grafite-950) 30%, transparent); }
 
 /* (29/11) Nomes discretos no mapa: sem o fundo branco. Fica o ícone colorido e o nome em
    texto claro com contorno escuro (lê no chão claro de dia e no escuro de noite). O lugar
    aberto na folha (.foco) volta a ter a pílula, para se destacar dos outros. */
 .tres-predio:not(.foco), .tres-sala:not(.foco) {
-  background:none; border:0; box-shadow:none; padding:0 2px; gap:4px; color:#fff;
-  text-shadow:0 0 2px rgb(20 14 8 / .95), 0 0 4px rgb(20 14 8 / .8), 0 1px 6px rgb(20 14 8 / .6);
+  background:none; border:0; box-shadow:none; padding:0 2px; gap:4px; color:var(--pal-branco);
+  text-shadow:0 0 2px color-mix(in srgb, var(--pal-grafite-950) 95%, transparent), 0 0 4px color-mix(in srgb, var(--pal-grafite-950) 80%, transparent), 0 1px 6px color-mix(in srgb, var(--pal-grafite-950) 60%, transparent);
 }
-.tres-predio:not(.foco) { font:700 12px/16px var(--fonte); }
-.tres-sala:not(.foco) { font:600 11px/14px var(--fonte); }
-.tres-predio:not(.foco) > .icone-figma { width:22px; height:22px; filter:drop-shadow(0 1px 3px rgb(0 0 0 / .45)); }
-.tres-sala:not(.foco) > .icone-figma { width:18px; height:18px; filter:drop-shadow(0 1px 3px rgb(0 0 0 / .45)); }
-.tres-predio:not(.foco) > svg, .tres-sala:not(.foco) > svg { width:18px; height:18px; padding:3px; box-shadow:0 1px 3px rgb(0 0 0 / .45); }
-.tres-sala.discreto:not(.foco) { color:rgb(255 255 255 / .8); font-weight:500; }
+.tres-predio:not(.foco) { font:700 var(--t-xs)/var(--a-xs) var(--fonte); }
+.tres-sala:not(.foco) { font:600 var(--t-2xs)/var(--a-2xs) var(--fonte); }
+.tres-predio:not(.foco) > .icone-figma { width:22px; height:22px; filter:drop-shadow(0 1px 3px color-mix(in srgb, var(--pal-grafite-950) 45%, transparent)); }
+.tres-sala:not(.foco) > .icone-figma { width:18px; height:18px; filter:drop-shadow(0 1px 3px color-mix(in srgb, var(--pal-grafite-950) 45%, transparent)); }
+.tres-predio:not(.foco) > svg, .tres-sala:not(.foco) > svg { width:18px; height:18px; padding:3px; box-shadow:0 1px 3px color-mix(in srgb, var(--pal-grafite-950) 45%, transparent); }
+.tres-sala.discreto:not(.foco) { color:color-mix(in srgb, var(--pal-branco) 80%, transparent); font-weight:500; }
 .tres-predio.foco, .tres-sala.foco { padding:2px 10px 2px 2px; }
 
 /* (11/12) Nas boas-vindas o mapa é só cenário: sem nomes nem pinos por cima. */

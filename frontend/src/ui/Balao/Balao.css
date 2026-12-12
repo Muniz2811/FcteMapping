@@ -1,0 +1,12 @@
+/* a bolha do chat de hoje (app/conversa.css .as-bolha / .as-bolha-bot) */
+.k-balao { display:flex; align-items:flex-end; gap:var(--e-2); }
+.k-balao--voce { justify-content:flex-end; }
+.k-balao-bolha {
+  display:grid; gap:var(--e-2); min-width:0; max-width:var(--balao-largura); font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte);
+  white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.k-balao--guia .k-balao-bolha {
+  padding:var(--balao-padding-guia); border:var(--borda-fina) solid var(--cor-borda-suave); border-radius:var(--r-xl) var(--r-xl) var(--r-xl) var(--r-xs);
+  background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); white-space:normal;
+}
+.k-balao--voce .k-balao-bolha { padding:var(--balao-padding-voce); border-radius:var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg); background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }

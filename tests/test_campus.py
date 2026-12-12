@@ -20,15 +20,16 @@ def mosaico(lat, lon, z):
     return x, y
 
 
-def test_inicio_e_o_mapa_do_campus_e_a_coleta_fica_em_coleta(tmp_path):
+def test_inicio_e_o_mapa_e_as_paginas_retiradas_caem_no_app(tmp_path):
     with TestClient(create_app(make_settings(tmp_path))) as client:
         inicio = client.get('/')
         assert inicio.status_code == 200 and pagina_de(inicio.text) == 'campus'
-        coleta = client.get('/coleta')
-        assert coleta.status_code == 200 and pagina_de(coleta.text) == 'coleta'
-        # Link antigo da coleta guiada pela planta continua funcionando.
-        antigo = client.get('/?predio=ued&sala=T-012', follow_redirects=False)
-        assert antigo.status_code == 307 and antigo.headers['location'] == '/coleta?predio=ued&sala=T-012'
+        # /coleta, /planta e /entrar saíram (12/12/2026): links guardados abrem o app.
+        for antiga in ('/coleta', '/planta', '/entrar'):
+            r = client.get(antiga, follow_redirects=False)
+            assert r.status_code == 301 and r.headers['location'] == '/', antiga
+        # Link antigo da coleta guiada pela planta fica no mapa.
+        assert pagina_de(client.get('/?predio=ued&sala=T-012').text) == 'campus'
 
 
 def test_satelite_busca_uma_vez_e_so_no_campus(tmp_path):

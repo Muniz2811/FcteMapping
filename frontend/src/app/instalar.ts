@@ -12,7 +12,6 @@ addEventListener('appinstalled', () => { pedido = null; dispatchEvent(new Event(
 
 export const instalado = () => matchMedia('(display-mode: standalone)').matches || (navigator as {standalone?: boolean}).standalone === true;
 export const ehIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
-export const ehAndroid = () => /android/i.test(navigator.userAgent);
 
 const env = import.meta.env as Record<string, string | undefined>;
 export const LOJA_PLAY = env.VITE_LOJA_PLAY || '';

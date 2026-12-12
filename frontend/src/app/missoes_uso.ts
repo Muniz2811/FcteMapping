@@ -6,8 +6,6 @@ import {VAZIO, aplicarAcao, fase, type Acao, type EstadoMissoes, type Missao} fr
 export const CHAVE_MISSOES = 'fcte-missoes';
 const ACOES: readonly Acao[] = ['avaliar', 'ru', 'presenca', 'foto', 'evento', 'rota', 'placa'];
 
-export const contarAcao = (acao: Acao) => dispatchEvent(new CustomEvent('fcte-acao', {detail: acao}));
-
 /** Última conquista, para o pet reagir quando a pessoa abrir o Perfil. */
 export interface Conquista {missoes: Missao[]; subiu: boolean; fase: string; quando: number}
 export const CHAVE_CONQUISTA = 'fcte-missao-conquista';

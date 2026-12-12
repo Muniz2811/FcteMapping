@@ -1,0 +1,6 @@
+.k-acoes { display:flex; flex-wrap:wrap; align-items:center; gap:var(--e-2); }
+.k-acoes--fim { justify-content:flex-end; }
+.k-acoes--centro { justify-content:center; }
+.k-acoes--espalhar { justify-content:space-between; }
+.k-acoes--bloco { flex-direction:column; align-items:stretch; }
+.k-acoes--fixa { position:sticky; bottom:0; z-index:var(--z-acima); padding:var(--e-3) 0 calc(var(--e-3) + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--cor-fundo-pagina) var(--e-3)); }

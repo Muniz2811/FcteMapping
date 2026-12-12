@@ -3,9 +3,9 @@
    (/api/ru/cardapio, com cache no servidor). Sem cardápio, o cartão fica só como atalho. */
 import {$} from '../shared/dom.ts';
 import {grupoDe, type Item} from '../ru/prato.ts';
-import {urlIcone} from '../ui/Icone.tsx';
 import {irPara} from '../app/navegacao.ts';
 import {cardapioAgora} from '../shared/cardapio.ts';
+import {urlIcone} from '../ui/index.ts';
 
 interface Cardapio {data: string; dia_semana: string; refeicao: {id: string; nome: string; inicio: string; fim: string}; situacao?: {estado: string; texto: string}; cardapio: {itens: Item[]}}
 

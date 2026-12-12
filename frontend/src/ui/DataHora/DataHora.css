@@ -1,0 +1,8 @@
+.k-datahora { display:grid; place-items:center; align-content:center; flex:none; width:var(--datahora-largura); height:var(--datahora-altura); border-radius:var(--raio-interno); }
+.k-datahora strong { font:var(--peso-forte) var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); }
+.k-datahora small { font:var(--peso-normal) var(--t-2xs)/var(--a-2xs) var(--fonte); text-transform:lowercase; }
+.k-datahora--hora { width:auto; min-width:var(--datahora-altura); height:auto; padding:var(--e-1-5) var(--e-2); }
+.k-datahora--hora strong { font:var(--peso-negrito) var(--t-md)/var(--a-md) var(--fonte); }
+.k-datahora--destaque { background:var(--p-rosa-luz); color:var(--pal-terracota-850); }
+.k-datahora--sutil { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
+:root[data-theme=dark] .k-datahora--destaque { background:var(--cor-acao-suave); color:var(--cor-texto-primario); }

@@ -1,0 +1,13 @@
+/* Vitrine do kit (dev): só o layout da página de conferência. */
+.vt { display:grid; gap:var(--tela-gap); max-width:var(--tela-largura); margin:0 auto; padding:var(--tela-padding); padding-bottom:var(--e-8); }
+.vt-topo { display:grid; gap:var(--e-3); }
+.vt > h2 { margin:var(--e-4) 0 0; padding-top:var(--e-4); border-top:var(--borda-fina) solid var(--cor-borda-suave); }
+.vt-peca { display:grid; gap:var(--e-3); padding:var(--cartao-padding); border-radius:var(--raio-cartao); background:var(--cor-fundo-pagina); border:var(--borda-fina) dashed var(--cor-borda-forte); }
+.vt-peca-nome { display:flex; align-items:center; justify-content:space-between; gap:var(--e-2); }
+.vt-peca-corpo { display:grid; gap:var(--e-3); }
+.vt-fila { display:flex; flex-wrap:wrap; align-items:center; gap:var(--e-2); }
+.vt-grade2 { display:grid; grid-template-columns:1fr 1fr; gap:var(--e-3); }
+.vt-cartao-miolo { padding:0 var(--cartao-padding) var(--cartao-padding); }
+/* moldes: uma janela do tamanho de um celular, com o fundo da tela */
+.vt-molde { height:var(--vt-molde-altura); overflow:auto; border-radius:var(--raio-cartao); background:var(--cor-fundo-pagina); border:var(--borda-fina) solid var(--cor-borda-suave); }
+.app-tela .vt .vt-molde > .k-tela { min-height:100%; }   /* a janela, não o celular inteiro (100dvh) */

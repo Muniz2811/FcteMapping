@@ -1,0 +1,16 @@
+/* A subida com mola e a descida ao fechar estão em app/movimento.css (junto das outras animações). */
+.k-folha-fundo {
+  position:fixed; inset:0; z-index:var(--z-folha); display:flex; align-items:flex-end; justify-content:center;
+  background:var(--cor-veu); animation:k-folha-fundo var(--medio) ease-out;
+}
+.k-folha {
+  width:min(100%, var(--folha-largura)); max-height:88dvh; overflow:auto; display:grid; gap:var(--e-3);
+  padding:var(--e-2) var(--e-4) calc(var(--e-4) + env(safe-area-inset-bottom, 0px)); border-radius:var(--folha-raio) var(--folha-raio) 0 0;
+  background:var(--cor-fundo-superficie); border:var(--borda-fina) solid var(--cor-borda-suave); border-bottom:0; box-shadow:var(--sombra-2);
+}
+.k-folha:focus { outline:none; }
+/* :is(.folha-alca, …): a AvaliarAgora ainda desenha a alça à mão. */
+:is(.folha-alca, .k-folha-alca) { justify-self:center; width:var(--folha-alca-largura); height:var(--folha-alca-altura); border-radius:var(--r-xs); background:var(--cor-borda-suave); }
+.k-folha-titulo { margin:0; font:var(--texto-titulo-2); color:var(--cor-texto-primario); }
+@keyframes k-folha-fundo { from { opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .k-folha, .k-folha-fundo { animation:none; } }

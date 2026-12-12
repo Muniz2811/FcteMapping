@@ -1,0 +1,129 @@
+/* Tokens de componente: decisões de cada peça do kit (src/ui), em cima dos semânticos e da escala.
+   Mudou o visual de um componente em todas as telas? É aqui. Mesmos nomes do Figma (Fundamentos). */
+:root {
+  /* ---------- estilos de texto (os únicos 8 do app) ----------
+     Use como `font:var(--texto-corpo)`. Em React, o componente Texto/Titulo já escolhe. */
+  --texto-titulo-1:var(--peso-forte) var(--t-3xl)/var(--a-3xl) var(--fonte-titulo);       /* título da tela (o .topo h1 de hoje) */
+  --texto-titulo-2:var(--peso-forte) var(--t-2xl)/var(--a-2xl) var(--fonte-titulo);       /* seção, folha (o título das folhas de hoje) */
+  --texto-titulo-3:var(--peso-forte) var(--t-lg)/var(--a-md) var(--fonte);                   /* cartão, linha */
+  --texto-corpo:var(--peso-normal) var(--t-lg)/var(--a-xl) var(--fonte);
+  --texto-corpo-forte:var(--peso-forte) var(--t-lg)/var(--a-xl) var(--fonte);
+  --texto-apoio:var(--peso-normal) var(--t-sm)/var(--a-sm) var(--fonte);
+  --texto-legenda:var(--peso-normal) var(--t-xs)/var(--a-xs) var(--fonte);
+  --texto-etiqueta:var(--peso-forte) var(--t-sm)/var(--a-sm) var(--fonte);                    /* 13/600: lê-se ao lado do corpo */
+  --texto-etiqueta-p:var(--peso-forte) var(--t-xs)/var(--a-xs) var(--fonte);
+  --texto-rotulo:var(--peso-negrito) var(--t-xs)/var(--a-xs) var(--fonte);                   /* + caixa alta */
+  --texto-botao:var(--peso-negrito) var(--t-lg)/var(--a-md) var(--fonte);
+  --texto-campo:var(--peso-normal) var(--t-xl)/var(--a-xl) var(--fonte);                     /* 16: sem zoom no iOS */
+
+  /* ---------- raio por papel ---------- */
+  --raio-cartao:var(--r-lg);
+  --raio-cartao-grande:var(--r-xl);
+  --raio-interno:var(--r-md);      /* ladrilho, imagem dentro de cartão */
+  --raio-campo:var(--r-lg);
+  --raio-pilula:var(--r-pill);
+  --raio-folha:var(--r-2xl);
+
+  /* ---------- foco ---------- */
+  --sombra-foco:0 0 0 3px color-mix(in srgb, var(--cor-acao-fundo) 45%, transparent);
+
+  /* ---------- botão ---------- */
+  --botao-altura:var(--toque);
+  --botao-altura-sm:var(--toque-sm);
+  --botao-altura-lg:var(--toque-lg);
+  --botao-raio:var(--raio-pilula);
+  --botao-padding:var(--e-3) var(--e-6);
+  --botao-padding-sm:0 var(--e-4);
+  --botao-fonte:var(--texto-botao);
+  --botao-icone-fundo:var(--cor-fundo-sutil);
+  /* ---------- chip ---------- */
+  --chip-altura:var(--toque-sm);
+  --chip-raio:var(--raio-pilula);
+  --chip-padding:0 var(--e-3);
+  /* ---------- peças pequenas do kit (medida própria de cada uma) ---------- */
+  --barra-fina:6px; --barra-grossa:10px; --coluna-min:3px;
+  --campo-limpar:28px;
+  --citacao-tamanho:17px;
+  --contador-botao:42px;
+  --datahora-largura:44px; --datahora-altura:52px;
+  --indicador:8px; --indicador-halo:5px;
+  --interruptor-largura:44px; --interruptor-altura:26px; --interruptor-bolinha:20px;
+  --marcador:22px; --marcador-visto-largura:6px; --marcador-visto-altura:11px; --marcador-anel:4px;
+  --opcao-gap:14px; --opcao-padding-x:14px;
+  --chip-padding-g:0 18px;
+  --pontos:8px; --pontos-atual:28px;
+  --segmentado-folga:3px;
+
+  /* ---------- "De onde veio" (app/origem.css): medidas e tempos da peça ---------- */
+  --origem-raio:18px; --origem-raio-aviso:14px; --origem-raio-ponta:7px;
+  --origem-entrelinha:17px; --origem-entrelinha-trecho:21px; --origem-numero:10.5px;
+  --origem-folga:7px; --origem-vao-fonte:9px; --origem-vao-minimo:1px; --origem-vao-numeros:3px; --origem-botao-x:13px;
+  --origem-recuo-rota:26px; --origem-passo-rota:14px; --origem-linha-rota:18px; --origem-ponto-rota:5px;
+  --origem-seta:18px; --origem-folha-largura:27px; --origem-folha-altura:31px; --origem-trecho-max:260px;
+  --origem-botao:34px; --origem-icone-link:13px; --origem-camada:40px; --origem-parada:10px; --origem-chegada:14px; --origem-pontilhado:4px;
+  --origem-sombra:0 1px 3px rgb(var(--cor-sombra) / .08);
+  --origem-opacidade-rota:.75;
+  --origem-fundo:.3s; --origem-gira:.35s; --origem-abre:.38s; --origem-troca:.4s; --origem-sobe:.45s; --origem-folha:.5s;
+  --origem-caneta:.6s; --origem-caneta-atraso:.12s; --origem-marca:.9s; --origem-foco:1.7s; --origem-seta-link:.25s;
+  --origem-atraso:.08s; --origem-passo:.07s; --origem-marca-2:.6s; --origem-marca-passo:.2s; --origem-foco-atraso:.25s;
+  --origem-curva-caneta:cubic-bezier(.45,.05,.35,1);
+
+  /* ---------- etiqueta ---------- */
+  --etiqueta-padding:var(--e-1) var(--e-2-5);   /* M: 26 de altura */
+  --etiqueta-padding-p:var(--e-meio) var(--e-2); /* P: 20 */
+
+  /* ---------- campo ---------- */
+  --campo-altura:var(--toque-lg);
+  --campo-padding:0 var(--e-3);
+  /* ---------- cartão ---------- */
+  --cartao-raio:var(--raio-cartao);
+  --cartao-raio-grande:var(--raio-cartao-grande);
+  --cartao-padding:var(--e-3);   /* o .cartao de hoje */
+  --cartao-padding-compacto:var(--e-3);
+  --cartao-gap:var(--e-3);
+  --cartao-fundo:var(--cor-fundo-superficie);
+  --cartao-borda:1px solid var(--cor-borda-suave);
+  --cartao-sombra:var(--sombra-1);
+  --cartao-sombra-grande:var(--sombra-2);
+  /* ---------- linha de lista ---------- */
+  --linha-padding:var(--e-3);
+  --linha-gap:var(--e-3);
+  --linha-altura:56px;
+  /* ---------- folha (bottom sheet) ---------- */
+  --folha-raio:var(--r-xl);
+  --folha-largura:480px;
+  --folha-alca-largura:40px; --folha-alca-altura:4px;
+  /* ---------- topo de tela ---------- */
+  --topo-gap:var(--e-2-5);
+  --topo-altura:40px;
+  /* ---------- caixa do Milton (a mesma barra da busca do mapa) ---------- */
+  --caixa-milton-raio:var(--r-xl);
+  /* ---------- balão de conversa ---------- */
+  --balao-largura:78%;
+  --balao-padding-voce:9px 13px;
+  --balao-padding-guia:var(--e-3) 14px;
+  /* ---------- estado (vazio, erro, offline) ---------- */
+  --estado-figura:72px;
+  /* ---------- aviso flutuante ---------- */
+  --aviso-flutuante-topo:68px;   /* abaixo da busca do mapa */
+  /* ---------- esqueleto (carregando) ---------- */
+  --esqueleto-linha:12px;
+  /* ---------- tela (os valores do .pagina de hoje) ---------- */
+  --tela-padding:var(--e-4);
+  --tela-topo:var(--e-5);
+  --tela-fim:var(--e-6);
+  --tela-gap:var(--e-3);
+  --tela-largura:520px;
+  --secao-gap:var(--e-3);
+  --vt-molde-altura:560px;   /* vitrine: a janela de celular dos moldes */
+}
+
+/* Os papéis que apontam para uma cor são declarados de novo onde a aba tinge a tela: uma variável que
+   aponta para outra é resolvida onde foi declarada, e no :root ela não vê a cor da aba. */
+[data-aba], :root[data-contraste] [data-aba] {
+  --sombra-foco:0 0 0 3px color-mix(in srgb, var(--cor-acao-fundo) 45%, transparent);
+  --botao-icone-fundo:var(--cor-fundo-sutil);
+  --cartao-fundo:var(--cor-fundo-superficie);
+  --cartao-borda:1px solid var(--cor-borda-suave);
+}
+

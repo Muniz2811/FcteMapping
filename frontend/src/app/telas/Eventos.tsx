@@ -3,8 +3,6 @@
    Com o Supabase configurado, as telas reais estão em EventosReais.tsx. Sem ele: no protótipo,
    os eventos de exemplo (dados.ts); no site, o aviso de que ainda não há eventos. */
 import {useRef, useState} from 'react';
-import {Botao, BotaoRedondo, CaixaMilton, Chip, DicaMilton, Folha, Milton, Rostos, type Nota3} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import fotoMapa from '../../ui/figma/fotos/mapa.jpg';
 import {EVENTOS, INTERESSES, type Evento} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
@@ -16,6 +14,8 @@ import {contaDisponivel} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
 import {CapaTema, ConfereReal, DetalheReal, FotoCartazReal, InteressesReal, ListaReal, PublicadoReal} from './EventosReais.tsx';
 import {useGuia} from '../../pets/usarGuia.ts';
+import {Botao, BotaoIcone, Chip, Icone, Milton, Rostos, type Nota3} from '../../ui/index.ts';
+import {CaixaMilton, Aviso, Folha} from '../../ui/index.ts';
 
 /* cartaz desenhado (o do Figma): formas, sem texto */
 export function Cartaz({className = ''}: {className?: string}) {
@@ -34,15 +34,15 @@ function Interesses() {
       <Milton tamanho={48} />
       <h1 className="t-h1 fluxo-titulo">Do que você curte?</h1>
       <div className="fluxo-intro">
-        <DicaMilton className="dica--legenda" tamanho={28}>Quem é de Software costuma curtir Tecnologia e Robótica. Já sugeri.</DicaMilton>
+        <Aviso milton compacto>Quem é de Software costuma curtir Tecnologia e Robótica. Já sugeri.</Aviso>
         <p className="t-pequeno">Assim eu só te mostro o que importa. Marque quantos quiser.</p>
       </div>
       <div className="chips chips-grandes fluxo-corpo">
-        {INTERESSES.map((i) => <Chip key={i} className="chip-contorno" ativo={escolhidos.includes(i)} onClick={() => alternar(i)}>{i}</Chip>)}
+        {INTERESSES.map((i) => <Chip tamanho="g" key={i} contorno ativo={escolhidos.includes(i)} onClick={() => alternar(i)}>{i}</Chip>)}
       </div>
       <div className="fluxo-rodape">
         <Botao bloco onClick={() => irPara('eventos', {substituir: true})}>Ver eventos</Botao>
-        <Botao tipo="texto" onClick={() => irPara('eventos', {substituir: true})}>Pular</Botao>
+        <Botao tipo="discreto" onClick={() => irPara('eventos', {substituir: true})}>Pular</Botao>
       </div>
     </div>
   );
@@ -66,7 +66,7 @@ function Lista() {
           Para você, {interesses.map((i) => i.toLowerCase()).join(', ') || 'tudo'}</button>
       </header>
       <div className="chips chips--rolar">
-        {['Para você', 'Hoje', 'Semana', 'Editais'].map((f) => <Chip key={f} className="chip-contorno chip-filtro" ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}
+        {['Para você', 'Hoje', 'Semana', 'Editais'].map((f) => <Chip key={f} contorno tamanho="p" ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}
       </div>
       <button type="button" className="evento-destaque" onClick={() => irPara(`eventos/${destaque.id}`)}>
         <Milton tamanho={44} seguir={false} humor="feliz" ia />
@@ -117,7 +117,7 @@ function Detalhe({e}: {e: Evento}) {
   const [vou, setVou] = useState(false);
   return (
     <div className="pagina pagina--sem-margem">
-      <div className="evento-capa"><CapaTema temas={e.interesses.length ? e.interesses : [e.tema]} /><BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={36} className="sobre-capa" onClick={() => voltar('eventos')} /></div>
+      <div className="evento-capa"><CapaTema temas={e.interesses.length ? e.interesses : [e.tema]} /><BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={36} className="sobre-capa" onClick={() => voltar('eventos')} /></div>
       <div className="pagina-miolo">
         <h1 className="t-h1">{e.titulo.replace(', hoje 18h', '')}</h1>
         <dl className="tabela-info">
@@ -125,7 +125,7 @@ function Detalhe({e}: {e: Evento}) {
           <div><dt>Onde</dt><dd>{e.onde}</dd></div>
           <div><dt>Quem vai</dt><dd>{e.quem}</dd></div>
         </dl>
-        <DicaMilton className="dica--legenda" tamanho={28}>{e.motivo}</DicaMilton>
+        <Aviso milton compacto>{e.motivo}</Aviso>
         <div className="botoes-dupla">
           <Botao onClick={() => setVou(!vou)} aria-pressed={vou}>{vou ? 'Vou ✓' : 'Quero ir'}</Botao>
           <Botao tipo="secundario" onClick={() => irPara('')}>Ver no mapa</Botao>
@@ -148,7 +148,7 @@ function FotoCartaz() {
   const arquivo = useRef<HTMLInputElement>(null);
   return (
     <div className="camera">
-      <BotaoRedondo icone="acoes/fechar" rotulo="Fechar" tamanho={36} className="camera-fechar" onClick={() => voltar('eventos')} />
+      <BotaoIcone icone="acoes/fechar" rotulo="Fechar" tamanho={36} className="camera-fechar" onClick={() => voltar('eventos')} />
       <p className="camera-pilula"><Milton tamanho={22} seguir={false} />Enquadra o cartaz que eu leio</p>
       <div className="camera-quadro"><Cartaz className="cartaz--torto" /><i className="canto a" /><i className="canto b" /><i className="canto c" /><i className="canto d" /></div>
       <input ref={arquivo} type="file" accept="image/*" capture="environment" hidden onChange={() => irPara('eventos/confere', {substituir: true})} />
@@ -161,7 +161,7 @@ function Confere() {
   const linhas = [['Título', 'Hackathon FCTE'], ['Data', 'Hoje, 27/11'], ['Hora', '18h às 23h'], ['Local', 'UED, auditório']];
   return (
     <div className="fluxo">
-      <header className="topo topo--confere"><BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('eventos')} /><Milton tamanho={48} humor="feliz" /><div className="topo-texto"><h1 className="t-h1">Li o cartaz!</h1><p>Confere antes de publicar</p></div></header>
+      <header className="topo topo--confere"><BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('eventos')} /><Milton tamanho={48} humor="feliz" /><div className="topo-texto"><h1 className="t-h1">Li o cartaz!</h1><p>Confere antes de publicar</p></div></header>
       <div className="cartaz-mini"><Cartaz /></div>
       <dl className="tabela-info tabela-info--check">
         {linhas.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd><span aria-label="conferido">✓</span></div>)}

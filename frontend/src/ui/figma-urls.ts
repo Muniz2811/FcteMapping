@@ -2,7 +2,7 @@
    sem React (mapa, listas, clima). Os ícones já vêm coloridos, com contorno e borda creme:
    não precisam de fundo colorido atrás (ver .icone-figma em ui.css). */
 // Fora do Vite (testes no Node importando clima.ts), import.meta.glob não existe: fica sem ícones.
-import {svgLinha, temIconeLinha} from './icones-linha.ts';
+import {svgLinha, temIconeLinha} from './Icone/icones-linha.ts';
 
 let URLS: Record<string, string> = {};
 try { URLS = import.meta.glob('./figma/**/*.svg', {query: '?url', import: 'default', eager: true}) as Record<string, string>; } catch { /* Node */ }

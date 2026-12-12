@@ -4,14 +4,14 @@
    O que a pessoa marca como cursado fica só neste aparelho; "Cursando" vem da grade (Perfil). Nada
    é presumido: sem marcação, nenhuma disciplina conta como aprovada. */
 import {useEffect, useMemo, useState} from 'react';
-import {Botao, BotaoRedondo, Etiqueta, Folha, Milton} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {CHAVES, ler, useGuardado} from '../armazem.ts';
 import {irPara, voltar} from '../navegacao.ts';
 import {lerGrade} from '../grade.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {ErroRumo, rumoGet, rumoPost, type CurriculoResumo, type GrafoCompleto, type NoGrafo, type Progresso, type TurmaOferta} from '../../shared/rumo.ts';
+import {Botao, BotaoIcone, Etiqueta, Icone, Milton} from '../../ui/index.ts';
+import {Folha} from '../../ui/index.ts';
 
 export const CHAVE_FLUXO = 'fcte-fluxo';
 interface Guardado {curriculo_id: string; aprovadas: string[]}
@@ -119,7 +119,7 @@ export function Fluxo() {
   return (
     <div className="pagina fluxo-tela">
       <header className="topo">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
         <div className="topo-texto"><h1>Fluxograma</h1><p>{grafo ? grafo.curso : 'Pré-requisitos e turmas 2026.2'}</p></div>
       </header>
 
@@ -213,7 +213,7 @@ function DetalheDisciplina({no, situacao, arestas, nomes, cursei, aoAlternar}: {
       <small className="t-rotulo">{`${no.codigo}, ${no.creditos} créditos${no.semestre ? `, ${no.semestre}º semestre` : ''}`}</small>
       <h2 className="t-h1">{no.nome}</h2>
       <Etiqueta tom={TOM[situacao]}>{ROTULO[situacao]}</Etiqueta>
-      <Botao bloco tipo={cursei ? 'secundario' : 'primario'} onClick={aoAlternar}>{cursei ? 'Desmarcar “já cursei”' : 'Já cursei'}</Botao>
+      <Botao bloco tipo={cursei ? 'secundario' : 'principal'} onClick={aoAlternar}>{cursei ? 'Desmarcar “já cursei”' : 'Já cursei'}</Botao>
 
       <h3 className="rotulo-secao">Pré-requisitos</h3>
       {pre.length ? (
@@ -249,7 +249,7 @@ function DetalheDisciplina({no, situacao, arestas, nomes, cursei, aoAlternar}: {
           ))}
         </ul>
       )}
-      <Botao tipo="texto" onClick={() => { irPara(''); perguntarAoMilton(`Quais os pré-requisitos de ${no.nome} (${no.codigo})?`); }}>{`Perguntar ${guia.ao}`}</Botao>
+      <Botao tipo="discreto" onClick={() => { irPara(''); perguntarAoMilton(`Quais os pré-requisitos de ${no.nome} (${no.codigo})?`); }}>{`Perguntar ${guia.ao}`}</Botao>
     </div>
   );
 }

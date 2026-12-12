@@ -1,0 +1,86 @@
+/* Escalas do Kampi: texto, espaço, raio, sombra, toque e movimento. Iguais nos dois temas.
+   Não crie valor fora delas: se nenhum serve, o desenho provavelmente está fora do padrão. */
+:root {
+  /* ---------- texto ----------
+     Tamanho (--t-*) e altura de linha (--a-*) andam em par: font:600 var(--t-md)/var(--a-md) var(--fonte).
+     Papéis: legenda xs · apoio sm · corpo md · botão lg · campo xl (16 evita o zoom do iOS)
+     · título de cartão xl · de seção 2xl · de página 4xl. 2xs só em selo de mapa. 5xl/6xl só na apresentação. */
+  --fonte:"Nunito Variable","Nunito",system-ui,"Segoe UI",Roboto,sans-serif;
+  --fonte-titulo:"Kampi Titulo","DynaPuff",system-ui,sans-serif;
+  --t-2xs:11px; --a-2xs:14px;
+  --t-xs:12px;  --a-xs:16px;
+  --t-sm:13px;  --a-sm:18px;
+  --t-md:14px;  --a-md:20px;
+  --t-lg:15px;
+  --t-xl:16px;  --a-xl:22px;
+  --t-2xl:18px; --a-2xl:24px;
+  --t-titulo:20px; --a-titulo:26px;   /* título de tela (Figma H1) */
+  --t-3xl:22px; --a-3xl:28px;
+  --t-4xl:24px; --a-4xl:30px;
+  --t-5xl:28px; --a-5xl:34px;
+  --t-6xl:40px; --a-6xl:46px;
+  --peso-normal:400;
+  --peso-medio:500;
+  --peso-negrito:700;
+  --peso-forte:600;
+  --peso-titulo:500;
+  --entreletra-titulo:0;
+  --entreletra-rotulo:.04em;
+
+  /* ---------- espaço ----------
+     Passos de 4. Os meios-passos (--e-meio 2, --e-1-5 6, --e-2-5 10) só para acerto fino dentro de
+     peças pequenas (etiqueta, chip, selo); entre blocos, sempre os passos inteiros. */
+  --e-meio:2px; --e-1:4px; --e-1-5:6px; --e-2:8px; --e-2-5:10px; --e-3:12px; --e-4:16px; --e-5:20px; --e-6:24px; --e-8:32px;
+
+  /* ---------- borda (espessura) ---------- */
+  --borda-fina:1px;       /* cartão, campo, separador */
+  --borda-media:2px;      /* controle (caixa, rádio), foco desenhado */
+  --borda-selecao:2.5px;  /* opção escolhida (Opcao, Rostos) */
+  --borda-grossa:3px;     /* anel de parada (rota do "De onde veio") */
+
+  /* ---------- raio ---------- */
+  --r-xs:4px; --r-sm:10px; --r-md:16px; --r-lg:20px; --r-xl:24px; --r-2xl:28px; --r-pill:999px;
+
+  /* ---------- profundidade ---------- */
+  --sombra-1:0 1px 2px rgb(var(--cor-sombra) / .08);
+  --sombra-2:0 4px 14px rgb(var(--cor-sombra) / .10);
+  --sombra-3:0 8px 24px rgb(var(--cor-sombra) / .14);
+
+  /* ---------- camadas (z-index) ---------- */
+  --z-base:0; --z-acima:1; --z-flutuante:10; --z-barra:40; --z-folha:60; --z-aviso:80; --z-topo:100;
+
+  /* ---------- estado ---------- */
+  --opacidade-desligado:.45;   /* botão e controle desligados */
+  --opacidade-apagado:.35;     /* ícone ou estrela apagados */
+  --opacidade-carregando:.6;   /* texto do botão enquanto carrega */
+  --opacidade-pulso:.55;       /* meio do pulso de um indicador */
+  --opacidade-entrada:.4;      /* de onde uma peça parte ao entrar */
+
+  /* ---------- foco ---------- */
+  --foco-espessura:3px; --foco-afastamento:3px;
+
+  /* ---------- toque (alvo mínimo) ---------- */
+  --toque-sm:36px;   /* só dentro de algo já tocável (chip, botão de texto) */
+  --toque:44px;
+  --toque-lg:48px;
+
+  /* ---------- ícone ---------- */
+  --icone-p:16px; --icone-m:20px; --icone-g:24px; --icone-badge:32px;
+
+  /* ---------- movimento ---------- */
+  --rapido:.15s;
+  --medio:.24s;
+  --lento:.36s;    /* gaveta abrindo, seta girando */
+  --pulso:1.6s;    /* indicador ao vivo */
+  --brilho:1.2s;   /* brilho correndo no esqueleto */
+  --curva:cubic-bezier(.2,.8,.2,1);
+  --mola:cubic-bezier(.34,1.56,.64,1);
+
+  font-family:var(--fonte);
+  font-optical-sizing:auto;
+  font-synthesis:none;
+  -webkit-font-smoothing:antialiased;
+}
+@media (prefers-reduced-motion:reduce) {
+  :root { --rapido:0s; --medio:0s; }
+}

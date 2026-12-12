@@ -3,7 +3,7 @@
 - /static/...  JS e CSS com hash no nome: cache longo e imutável.
 - /assets/...  dados (GeoJSON, relevo), ícones, fonte e os scripts de tema/teclado
                (frontend/public/assets), sem hash: revalidam a cada uso.
-- /, /entrar, /coleta, /planta: as páginas HTML do build.
+- /: a página HTML do build; /ru, /planta, /coleta e /entrar (retiradas) redirecionam para ela.
 
 Sem `npm run build`, as páginas caem no HTML-fonte (frontend/*.html), que só funciona pelo
 `npm run dev` do Vite; o servidor avisa no log. Dados e API continuam funcionando.
@@ -15,7 +15,7 @@ import mimetypes
 from pathlib import Path
 import re
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
@@ -28,10 +28,11 @@ log = logging.getLogger(__name__)
 
 FRONTEND = Path(__file__).resolve().parents[1] / 'frontend'
 # Rota -> HTML do build (vite.config.ts, rolldownOptions.input).
-HTML = {'/': 'index.html', '/entrar': 'entrar.html', '/coleta': 'coleta.html',
-        '/planta': 'planta.html', '/ru': 'ru.html',
+HTML = {'/': 'index.html',
         # Apresentação do Grupo 09: rota sem link em lugar nenhum (noindex no HTML).
         '/palco-g09-7q2m': 'apresentacao.html'}
+# Refeições com tela própria na aba RU (frontend/src/app/telas/Ru.tsx).
+REFEICOES = frozenset({'desjejum', 'almoco', 'jantar'})
 # Páginas do app: o navegador pode guardar, mas confere com o servidor antes de usar.
 PAGINAS = frozenset({*HTML, '/manifest.webmanifest'})
 # Já comprimidos (foto, mosaico, planilha) ou binários: gzip só gastaria CPU.
@@ -117,32 +118,23 @@ def mount_frontend(app: FastAPI, settings: Settings | None = None):
         return FileResponse(paginas / HTML[rota], media_type='text/html')
 
     @app.get('/', include_in_schema=False)
-    def home(request: Request):
-        """Mapa do campus com o assistente. Link antigo da coleta (/?predio=..&sala=..) segue para /coleta;
-        /?pergunta=... abre o assistente já perguntando e /?clima=chuva (prévia do tempo) fica no mapa."""
-        if 'predio' in request.query_params or 'sala' in request.query_params:
-            return RedirectResponse(f'/coleta?{request.url.query}', status_code=307)
+    def home():
+        """Mapa do campus com as telas do app (?tela=). /?pergunta=... abre o assistente já
+        perguntando e /?clima=chuva (prévia do tempo) fica no mapa."""
         return pagina('/')
 
-    @app.get('/entrar', include_in_schema=False)
-    def entrar():
-        """Links antigos de login seguem direto para a coleta, sem formulário."""
-        return RedirectResponse('/coleta', status_code=307)
-
-    @app.get('/coleta', include_in_schema=False)
-    def coleta():
-        """App de coleta (foto, local, formulário, fila offline)."""
-        return pagina('/coleta')
+    # Páginas antigas, retiradas em 12/12/2026: links guardados caem no app.
+    @app.get('/ru', include_in_schema=False)
+    def ru(refeicao: str | None = None):
+        """/ru?refeicao=almoco abre a aba RU já na refeição; sem ela, a aba RU."""
+        destino = f'ru/{refeicao}' if refeicao in REFEICOES else 'ru'
+        return RedirectResponse(f'/?tela={destino}', status_code=301)
 
     @app.get('/planta', include_in_schema=False)
-    def planta():
-        """Mapa interno da UED (salas, banheiros e escadas por andar)."""
-        return pagina('/planta')
-
-    @app.get('/ru', include_in_schema=False)
-    def ru():
-        """Cardápio do RU da refeição da vez, desenhado num prato visto de cima."""
-        return pagina('/ru')
+    @app.get('/coleta', include_in_schema=False)
+    @app.get('/entrar', include_in_schema=False)
+    def pagina_retirada():
+        return RedirectResponse('/', status_code=301)
 
     @app.get('/palco-g09-7q2m', include_in_schema=False)
     def apresentacao():

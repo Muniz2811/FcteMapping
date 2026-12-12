@@ -370,7 +370,6 @@ export function cenaArquitetura(p: Palco, centro: THREE.Vector3): Estacao {
     },
   };
 }
-export const ARQ = {ingestao: [-22 + 22.5, 0, -42] as V3, consulta: [-27 + 27, 0, -72] as V3, decisoes: [0, 0, -104] as V3};
 
 /* ================================ 3. DEMONSTRAÇÃO ================================ */
 
@@ -461,7 +460,6 @@ export function cenaProducao(p: Palco, centro: THREE.Vector3): Estacao {
   crescer(p, custos, () => (modo === 2 ? 1 : 0));
   return {grupo: g, centro, passo(n) { modo = n; }};
 }
-export const PROD = {ci: [-1, 0, -34] as V3, custos: [46, 0, -30] as V3};
 
 /* ======================== 5. MONITORAMENTO, DRIFT E RETREINO ======================== */
 
@@ -555,7 +553,6 @@ export function cenaMonitoramento(p: Palco, centro: THREE.Vector3): Estacao {
   crescer(p, ret, () => (modo === 4 ? 1 : 0));
   return {grupo: g, centro, passo(n) { modo = n; }};
 }
-export const MON = {lat: [-23, 0, -30] as V3, alertas: [4, 0, -34] as V3, drift: [46, 0, -32] as V3, ret: [-6, 0, -66] as V3};
 
 /* ============================ 6. AVALIAÇÃO E RESULTADOS ============================ */
 
@@ -611,7 +608,6 @@ export function cenaResultados(p: Palco, centro: THREE.Vector3): Estacao {
   crescer(p, metas, () => (modo === 2 ? 1 : 0));
   return {grupo: g, centro, passo(n) { if (n !== modo && n === 0) t0 = rel; modo = n; }};
 }
-export const RES = {grade: [-3, 0, 3] as V3, metas: [26, 0, 2] as V3};
 
 /* ================================ IA NO APP (comum) ================================ */
 

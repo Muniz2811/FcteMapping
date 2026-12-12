@@ -2,11 +2,12 @@
    na hora de enviar; volta do Google e envia sozinho. Sem Supabase configurado (build sem
    VITE_SUPABASE_*), o protótipo segue sem enviar nada. */
 import {useState} from 'react';
-import {Botao, Folha, Milton} from '../ui/componentes.tsx';
 import {contaDisponivel, enviarAvaliacao, entrarComGoogle, useConta, type NovaAvaliacao} from './conta.ts';
 import {gravar, ler} from './armazem.ts';
 import {MODO_DEMO, moderarDemo} from './demo.ts';
 import {irPara} from './navegacao.ts';
+import {Botao, Milton} from '../ui/index.ts';
+import {Folha} from '../ui/index.ts';
 
 export const NOTA_DO_ROSTO = {ruim: 1, ok: 3, bom: 5} as const;
 export const CHAVE_ULTIMA = 'fcte-ultima-avaliacao';
@@ -81,7 +82,7 @@ export function EntrarGoogle({aberta, aoFechar, aoEntrar}: {aberta: boolean; aoF
         Entrar com Google
       </button>
       <label className="aceite"><input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} /> Li e aceito os <a href="/assets/termos.html" target="_blank" rel="noopener">termos de uso e privacidade</a></label>
-      <Botao tipo="texto" onClick={aoFechar}>Agora não</Botao>
+      <Botao tipo="discreto" onClick={aoFechar}>Agora não</Botao>
     </Folha>
   );
 }

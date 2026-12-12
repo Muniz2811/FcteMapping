@@ -5,13 +5,6 @@
 import type {Anel, Colecao, Feicao, LngLat, Props} from '../shared/tipos.ts';
 import {pecasDeObra} from './obras3d.ts';
 
-// Tons calmos: a variação fica nos gramados perto dos prédios, não no cerrado.
-export const COR_CHAO: Record<string, string> = {
-  // Um tom só para todo chão verde (grama, mata e entorno): só o barro e os pisos se destacam.
-  fundo: '#a4b47e', lote: '#a4b47e', mata: '#a4b47e', grama: '#a4b47e', canteiro: '#94ad6c',
-  asfalto: '#5b5f64', calcada: '#d8d4ca', branca: '#f1f1ec', amarela: '#e6bf3a', barro: '#b97f5a', brita: '#bdb7aa',
-};
-
 function conversor([lon, lat]: LngLat): (dx: number, dy: number) => LngLat {
   const kx = 111320 * Math.cos((lat * Math.PI) / 180), ky = 110574;
   return (dx: number, dy: number): LngLat => [lon + dx / kx, lat + dy / ky];

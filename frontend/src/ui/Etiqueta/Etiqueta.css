@@ -1,0 +1,10 @@
+.k-etiqueta { display:inline-flex; align-items:center; gap:var(--e-1); flex:none; border-radius:var(--raio-pilula); white-space:nowrap; font:var(--texto-etiqueta); }
+.k-etiqueta--m { padding:var(--etiqueta-padding); }
+.k-etiqueta--p { padding:var(--etiqueta-padding-p); font:var(--texto-etiqueta-p); }
+.k-etiqueta--sutil { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
+.k-etiqueta--contorno { background:var(--cor-fundo-superficie); color:var(--cor-texto-secundario); box-shadow:inset 0 0 0 var(--borda-fina) var(--cor-borda-controle); }
+.k-etiqueta--acao { background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
+.k-etiqueta--sucesso { background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
+.k-etiqueta--alerta { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); }
+.k-etiqueta--perigo { background:var(--cor-status-erro-fundo); color:var(--cor-status-erro); }
+.k-etiqueta--ia { background:var(--cor-acao-suave); color:var(--cor-marca-texto); }

@@ -5,8 +5,6 @@
    Rotas: avaliar/lugar/<prédio>/<sala><span className="sep"> </span>avaliar/aula/<prédio>/<sala><span className="sep"> </span>avaliar/almoco ·
    avaliar/evento/<id>. */
 import {useEffect, useRef, useState} from 'react';
-import {Botao, Chip, Milton, Rostos, type Nota3} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {irPara, voltar} from '../navegacao.ts';
 import {NOTA_DO_ROSTO, useEnviarAvaliacao} from '../avaliar.tsx';
 import {registrarPulo} from '../gatilhos.ts';
@@ -14,6 +12,7 @@ import {idDaSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts
 import {tipoDoLugar} from './AvaliarLugar.tsx';
 import type {AlvoTipo} from '../conta.ts';
 import {ler} from '../armazem.ts';
+import {Botao, Chip, Icone, Milton, Rostos, type Nota3} from '../../ui/index.ts';
 
 interface Pedido {
   titulo: string; sub: string; alvo: AlvoTipo; id: string; marcas: string[];
@@ -104,7 +103,7 @@ export function AvaliarAgora({tela}: {tela: string}) {
               <>
                 <p className="t-legenda">Quer contar mais? (opcional)</p>
                 <div className="chips">
-                  {pedido.marcas.map((m) => <Chip key={m} className="chip-contorno" ativo={marcas.includes(m)} onClick={() => setMarcas(marcas.includes(m) ? marcas.filter((x) => x !== m) : [...marcas, m])}>{m}</Chip>)}
+                  {pedido.marcas.map((m) => <Chip key={m} contorno ativo={marcas.includes(m)} onClick={() => setMarcas(marcas.includes(m) ? marcas.filter((x) => x !== m) : [...marcas, m])}>{m}</Chip>)}
                 </div>
                 <input ref={comentario} className="campo" placeholder="Comentário (opcional)" maxLength={280} />
               </>

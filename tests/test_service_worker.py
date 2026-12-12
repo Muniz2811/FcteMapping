@@ -97,27 +97,26 @@ async function install() {
 }
 
 const out = {};
-net.files = {'/': 'campus-v1', '/coleta': 'coleta-v1', '/static/campus-abc.js': 'js-v1',
+net.files = {'/': 'campus-v1', '/static/campus-abc.js': 'js-v1',
              '/static/rotas_worker-def.js': 'rotas-v1', '/assets/data/chao.geojson': '{"v":1}'};
 await caches.open('coleta-shell-velho');  // cache de uma versão anterior
 await install();
 out.cachesDepois = await caches.keys();
-out.precache = [...caches.stores.get('coleta-shell-v1').keys()].map((u) => new URL(u).pathname);
+out.precache = [...caches.stores.get('kampi-shell-v1').keys()].map((u) => new URL(u).pathname);
 
 net.files['/static/campus-abc.js'] = 'js-v2';
 net.files['/'] = 'campus-v2';
 out.jsNovo = (await dispatch('/static/campus-abc.js')).text;
 out.paginaNova = (await dispatch('/', {mode: 'navigate'})).text;
-out.paginaComPredio = (await dispatch('/planta?predio=ued', {mode: 'navigate'}));
-net.files['/planta'] = 'planta-v1';
-out.paginaComPredio2 = (await dispatch('/planta?predio=ued', {mode: 'navigate'})).text;
+out.paginaComTela = (await dispatch('/?tela=ru', {mode: 'navigate'})).text;
+out.paginaRetirada = (await dispatch('/planta', {mode: 'navigate'})).intercepted;
 
 net.online = false;
 out.jsOffline = (await dispatch('/static/campus-abc.js')).text;
 out.paginaOffline = (await dispatch('/', {mode: 'navigate'})).text;
-out.plantaOffline = (await dispatch('/planta?predio=uac', {mode: 'navigate'})).text;
+out.telaOffline = (await dispatch('/?tela=eventos', {mode: 'navigate'})).text;
 out.semCopiaOffline = (await dispatch('/static/inexistente.js')).status;
-out.linkAntigoOffline = await dispatch('/?predio=ued&sala=T-001', {mode: 'navigate'});
+out.linkAntigoOffline = (await dispatch('/?predio=ued&sala=T-001', {mode: 'navigate'})).text;
 out.previaClimaOffline = (await dispatch('/?clima=chuva', {mode: 'navigate'})).text;
 net.online = true;
 
@@ -144,18 +143,19 @@ def test_service_worker_rede_primeiro_e_offline(tmp_path):
     out = json.loads(result.stdout)
     # Instalação: caches de versões antigas apagados; arquivos essenciais guardados.
     assert 'coleta-shell-velho' not in out['cachesDepois']
-    assert {'/', '/coleta', '/static/campus-abc.js', '/static/rotas_worker-def.js', '/assets/data/chao.geojson'} <= set(out['precache'])
+    assert {'/', '/static/campus-abc.js', '/static/rotas_worker-def.js', '/assets/data/chao.geojson'} <= set(out['precache'])
     # Com rede, o deploy novo aparece na hora (antes vinha a cópia velha).
     assert out['jsNovo'] == 'js-v2' and out['paginaNova'] == 'campus-v2'
-    assert out['paginaComPredio2'] == 'planta-v1'
-    # Sem rede: a última cópia, inclusive da página aberta com ?predio=.
+    assert out['paginaComTela'] == 'campus-v2'
+    # Páginas retiradas (/planta, /coleta...) vão direto ao servidor, que redireciona.
+    assert out['paginaRetirada'] is False
+    # Sem rede: a última cópia da página, qualquer que seja o ?tela=.
     assert out['jsOffline'] == 'js-v2' and out['paginaOffline'] == 'campus-v2'
-    assert out['plantaOffline'] == 'planta-v1'
+    assert out['telaOffline'] == 'campus-v2'
     assert out['semCopiaOffline'] == 503
-    assert out['linkAntigoOffline']['status'] == 302
-    assert out['linkAntigoOffline']['location'].endswith('/coleta?predio=ued&sala=T-001')
+    assert out['linkAntigoOffline'] == 'campus-v2'
     # Erro 5xx com cópia guardada: mostra a cópia em vez da página de erro.
-    # /?clima=chuva é o mapa do campus (prévia do tempo), não o link antigo da coleta.
+    # /?clima=chuva é o mapa do campus (prévia do tempo).
     assert out['previaClimaOffline'] == 'campus-v2'
     assert out['servidorDormindo'] == 'campus-v2'
     # Fora do cache: documentação, downloads, API e APIs de terceiros.
@@ -172,7 +172,7 @@ def test_tudo_que_as_paginas_carregam_esta_no_cache_offline():
     texto = SW.read_text(encoding='utf-8')
     lista = set(re.findall(r"'(/[^']*)'", texto.split('const PUBLICOS = [')[1].split('];')[0]))
     faltando = []
-    for pagina in ('index.html', 'coleta.html', 'entrar.html', 'planta.html'):
+    for pagina in ('index.html',):
         html = (FRONTEND / pagina).read_text(encoding='utf-8')
         for recurso in re.findall(r'(?:src|href)="(/assets/[^"]+\.(?:js|css|woff2))"', html):
             if recurso not in lista:

@@ -1,0 +1,5 @@
+.k-metrica { display:grid; justify-items:center; gap:var(--e-meio); min-width:0; text-align:center; }
+.k-metrica--moldura { padding:var(--e-3) var(--e-1-5); border-radius:var(--raio-cartao); background:var(--cor-fundo-superficie); border:var(--borda-fina) solid var(--cor-borda-suave); }
+.k-metrica strong { font:var(--peso-forte) var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); color:inherit; }
+.k-metrica small { font:var(--texto-legenda); color:var(--cor-texto-secundario); }
+.k-metricas { display:grid; grid-template-columns:repeat(var(--colunas, 3), 1fr); gap:var(--e-2); }

@@ -4,12 +4,12 @@
    UnB e quantos encontros o semestre tem (estimado pelos dias da aula; dá para corrigir quando
    houver feriado ou reposição). Liga/desliga a pergunta depois da aula. Tudo fica no aparelho. */
 import {useEffect, useState} from 'react';
-import {BotaoRedondo, Milton} from '../../ui/componentes.tsx';
 import {irPara, voltar} from '../navegacao.ts';
 import {useGuardado} from '../armazem.ts';
 import {lerGrade, type AulaGrade} from '../grade.ts';
 import {CHAVE_FALTAS, chaveDaAula, encontros, projecao, type RegistroFaltas} from '../faltas.ts';
 import {carregarOferta} from '../salas_livres.ts';
+import {BotaoIcone, Milton} from '../../ui/index.ts';
 
 export const CHAVE_FALTAS_AJUSTE = 'fcte-faltas-ajuste';     // {[aula]: total de encontros corrigido}
 export const CHAVE_FALTAS_PERGUNTAR = 'fcte-faltas-perguntar'; // pergunta "fui/faltei" na Ilha
@@ -46,7 +46,7 @@ export function Faltas() {
   return (
     <div className="pagina pagina--perfil">
       <header className="topo">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => voltar('perfil')} />
         <div className="topo-texto"><h1 className="titulo-perfil">Contagem de faltas</h1><p>Limite da UnB: 25% dos encontros</p></div>
       </header>
 

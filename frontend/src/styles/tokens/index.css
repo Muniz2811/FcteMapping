@@ -1,0 +1,7 @@
+/* Design system do Kampi (Figma "Milton · Design System"). Carregado antes do CSS de cada página.
+   paleta → semânticos → escala → componentes. Regras em .claude/skills/kampi-tokens/SKILL.md. */
+@import './fontes.css';
+@import './paleta.css';
+@import './semanticos.css';
+@import './escala.css';
+@import './componentes.css';

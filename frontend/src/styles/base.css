@@ -1,0 +1,88 @@
+/* Base de todas as páginas: elementos HTML, foco, rolagem, ícones do Figma, alto contraste e as
+   classes utilitárias u-* das páginas sem React (/coleta, /planta, /ru, /entrar).
+   Só tokens aqui (styles/tokens/); no React, prefira os componentes de src/ui. */
+h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-spacing:0; }
+
+/* ---------- componentes base (usados em todas as páginas) ---------- */
+
+/* Botões de ação: principal (azul cheio), secundário (contorno), fantasma. */
+.u-btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--e-2);
+  min-height:var(--toque); padding:0 var(--e-6); border-radius:var(--r-pill); border:1px solid var(--cor-borda-suave);
+  background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:600 var(--t-md)/var(--a-md) var(--fonte);
+  text-decoration:none; cursor:pointer; transition:background var(--rapido), transform var(--rapido) var(--curva);
+}
+.u-btn:active { transform:scale(.98); }
+.u-btn svg { width:20px; height:20px; flex:none; }
+.u-btn--principal { background:var(--cor-acao-fundo); border-color:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
+.u-btn--principal:hover { filter:brightness(1.06); }
+
+.u-btn--fantasma { border-color:transparent; background:transparent; }
+.u-btn--bloco { display:flex; width:100%; min-height:var(--toque-lg); }
+
+/* Etiqueta de filtro (pílula). */
+.u-chip {
+  display:inline-flex; align-items:center; gap:6px; flex:none; height:36px; padding:0 14px 0 10px;
+  border-radius:var(--r-pill); border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario);
+  font:var(--peso-medio) var(--t-md)/1 var(--fonte); cursor:pointer; white-space:nowrap;
+}
+.u-chip .bola { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; color:var(--pal-branco); }
+.u-chip .bola svg { width:13px; height:13px; }
+.u-chip[aria-pressed=true] { background:var(--cor-acao-fundo); border-color:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
+
+/* Etiqueta de tipo (pequena, dentro de cartão). */
+.u-tag {
+  display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:var(--r-pill);
+  font:var(--peso-forte) var(--t-xs)/1.4 var(--fonte); background:var(--cor-acao-suave); color:var(--cor-acao-fundo);
+}
+
+:focus-visible { outline:none; box-shadow:var(--foco); }
+
+/* ---------- barra de rolagem do app (todas as páginas, claro e escuro) ----------
+   Fina, arredondada e na cor dos neutros; engrossa um pouco ao passar o mouse. */
+* { scrollbar-width:thin; scrollbar-color:var(--cor-borda-forte) transparent; }
+::-webkit-scrollbar { width:10px; height:10px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { border-radius:var(--r-sm); border:3px solid transparent; background:var(--cor-borda-forte); background-clip:padding-box; }
+::-webkit-scrollbar-thumb:hover { border-width:2px; background-color:var(--cor-texto-suave); }
+::-webkit-scrollbar-corner, ::-webkit-scrollbar-button { display:none; background:transparent; }
+
+/* ---------- ícones do Figma (src/ui/figma-urls.ts) ----------
+   Já vêm com cor da paleta, contorno marrom e borda creme: ocupam o espaço do ícone antigo
+   e dispensam o círculo colorido que ficava atrás do desenho. */
+.icone-figma { display:block; flex:none; object-fit:contain; pointer-events:none; }
+/* Sem tamanho declarado (as <img> do index.html), o ícone ocupa a caixa onde está; com
+   width/height (imgFigma, <Icone>), vale o tamanho pedido. */
+.icone-figma:not([width]) { width:100%; height:100%; }
+:is(.bola, .ico, .cl-chip-ico):has(> .icone-figma) { background:none !important; box-shadow:none !important; padding:0 !important; }
+.u-btn > .icone-figma { width:22px; height:22px; }
+.cp-ferr > .icone-figma { width:26px; height:26px; }
+.cp-back > .icone-figma, .cp-inside-back > .icone-figma { width:20px; height:20px; }
+.cp-search-mic > .icone-figma, .cp-search-clear > .icone-figma { width:24px; height:24px; }
+#interiores[aria-pressed=false] > .icone-figma { filter:grayscale(1); opacity:.5; }
+
+/* ---------- (08/12) Alto contraste (Perfil > Acessibilidade, shared/modo.ts) ----------
+   Texto secundário vira primário, bordas fortes, foco grosso, sem transparência nos cartões. */
+:root[data-contraste] :is(.cartao, .grupo-lista, .item-perfil, .barra-abas, .cp-search, .hoje-cartao, .cp-sheet, .gibi, .k-folha, button:is(.botao, .k-botao), .chip, .k-chip, .k-opcao, .k-linha) {
+  border-color:var(--cor-borda-suave) !important; border-width:2px !important; border-style:solid;
+}
+:root[data-contraste] :is(small, .t-legenda, .t-pequeno, .aba) { color:var(--cor-texto-secundario) !important; opacity:1 !important; }
+:root[data-contraste] .aba:not(.ativa) .icone, :root[data-contraste] .aba-pet { opacity:1 !important; }
+:root[data-contraste] :focus-visible { outline:3px solid currentColor !important; outline-offset:3px; box-shadow:var(--foco) !important; }
+:root[data-contraste] a { text-decoration:underline; }
+/* texto maior: tudo em rem cresce; o resto escala pelo zoom do texto */
+:root[data-texto-maior] { font-size:118%; }
+/* o app usa px: as telas e as folhas crescem por zoom (o mapa fica igual) */
+:root[data-texto-maior] :is(.app-tela > *, .cp-sheet-body) { zoom:1.14; }
+
+/* Tela "Entre para continuar" (shared/login.ts), em /coleta e /planta. */
+.capa-login { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px;
+  background: color-mix(in srgb, var(--cor-fundo-pagina, var(--pal-papel-125)) 92%, transparent); backdrop-filter: blur(6px); }
+.capa-login-caixa { max-width: 360px; width: 100%; display: grid; gap: 12px; text-align: center; padding: 28px 24px;
+  border-radius: var(--r-xl); background: var(--cor-fundo-superficie, var(--pal-branco)); box-shadow: 0 12px 40px color-mix(in srgb, var(--pal-grafite-950) 16%, transparent); }
+.capa-login-caixa h1 { margin: 0; font-size:var(--t-3xl); }
+.capa-login-caixa p { margin: 0; line-height: 1.45; }
+.capa-login-google { min-height: 48px; border-radius: var(--r-pill); border: 1px solid var(--pal-grafite-500); background: var(--pal-branco); color: var(--pal-grafite-900);
+  font: inherit; font-weight: 600; cursor: pointer; }
+.capa-login-google:disabled { opacity: .6; cursor: default; }
+.capa-login-caixa small { opacity: .75; }

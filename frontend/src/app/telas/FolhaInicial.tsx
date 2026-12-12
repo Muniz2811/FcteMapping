@@ -1,4 +1,4 @@
-/* (11/12) Folha inicial do mapa no padrão do protótipo (prototipos/folha-mapa.html), que segue a
+/* (11/12) Folha inicial do mapa no padrão do protótipo, que segue a
    seção 03 do Figma. Duas partes:
    - meia folha (#inicio-extra, dentro do trilho que mede a altura recolhida): a aula que vem
      (selo amarelo hoje, lilás quando é amanhã ou outro dia), a dica da faísca com a fonte, o

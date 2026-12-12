@@ -7,11 +7,11 @@ import {useEffect, useState} from 'react';
 import {resumoDe, type Resumo} from '../conta.ts';
 import {NotaGalera} from './NotaGalera.tsx';
 import {lerGrade} from '../grade.ts';
-import {BotaoRedondo, CaixaMilton, Chip, Milton} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {DISCIPLINA as D} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
+import {BotaoIcone, Chip, Icone, Milton} from '../../ui/index.ts';
+import {CaixaMilton} from '../../ui/index.ts';
 
 const ABAS = ['Conteúdo', 'Materiais', 'Avaliações'];
 
@@ -29,7 +29,7 @@ export function Disciplina({tela = ''}: {tela?: string}) {
     return (
       <div className="pagina">
         <header className="disc-cab">
-          <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('grade/semana')} />
+          <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('grade/semana')} />
           <small className="t-rotulo">Disciplina<span className="sep"> </span>{codigo}</small>
           {nota && <span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />{nota.nota!.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})} <small>({nota.total})</small></span>}
         </header>
@@ -46,7 +46,7 @@ export function Disciplina({tela = ''}: {tela?: string}) {
   return (
     <div className="pagina">
       <header className="disc-cab">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('perfil')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('perfil')} />
         <small className="t-rotulo">Disciplina<span className="sep"> </span>{codigo}</small>
         {nota && <span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />{nota.nota!.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})} <small>({nota.total})</small></span>}
       </header>
@@ -56,7 +56,7 @@ export function Disciplina({tela = ''}: {tela?: string}) {
         <div className="progresso-disc-linha"><small>Semana {D.semana} de {D.semanas}</small><small className="destaque">{pct}%</small></div>
         <span className="barra barra--grossa"><i style={{width: `${pct}%`}} /></span>
         <strong className="t-h2">Agora: Árvores AVL e rotações</strong>
-        <div className="chips"><Chip className="chip-contorno">Lista 5<span className="sep"> </span>sex</Chip><Chip className="chip-contorno">Prova 2<span className="sep"> </span>em 12 dias</Chip></div>
+        <div className="chips"><Chip contorno>Lista 5<span className="sep"> </span>sex</Chip><Chip contorno>Prova 2<span className="sep"> </span>em 12 dias</Chip></div>
       </section>
 
       <div className="segmentado segmentado--pilula disc-abas" role="tablist" aria-label="Disciplina">
@@ -83,7 +83,7 @@ export function Disciplina({tela = ''}: {tela?: string}) {
       <section className="cartao cartao--grande qa">
         <p className="bolha-aluno">O que cai na prova 2?</p>
         <div className="qa-resposta"><Milton tamanho={32} seguir={false} ia /><p className="t-pequeno forte">AVL, heaps e hash. Vale 35% da nota e costuma seguir as listas 4 e 5.</p></div>
-        <div className="chips"><Chip className="chip-contorno">Plano de ensino<span className="sep"> </span>p. 3</Chip><Chip className="chip-contorno">Listas 4 e 5</Chip></div>
+        <div className="chips"><Chip contorno>Plano de ensino<span className="sep"> </span>p. 3</Chip><Chip contorno>Listas 4 e 5</Chip></div>
       </section>
       <div className="espaco-flex" />
       <div className="disc-pergunte">

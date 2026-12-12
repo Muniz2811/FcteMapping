@@ -3,8 +3,8 @@
    O Milton é uma aba como as outras (07/12): tocar abre a conversa; tocar de novo, ou em outra
    aba, fecha. */
 import {useGuia} from '../pets/usarGuia.ts';
-import {Icone} from '../ui/Icone.tsx';
 import {irPara, type Aba} from './navegacao.ts';
+import {Icone} from '../ui/index.ts';
 
 const ABAS: {id: Aba; rotulo: string; tela: string}[] = [
   {id: 'mapa', rotulo: 'Mapa', tela: ''},

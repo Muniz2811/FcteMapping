@@ -16,8 +16,8 @@ import {ler, gravar} from '../armazem.ts';
 import {irPara, telaAtual} from '../navegacao.ts';
 import {dispensadaHoje, dispensar, escolher, fixarDia, hojeIso, horaDaRegua, lerIlha, ligarMaquete, minutoAgora, type DiaFixado} from './estado.ts';
 import {salasVazias, type SalaVazia} from './lugares.ts';
-import {Icone} from '../../ui/Icone.tsx';
 import './ilha.css';
+import {Icone} from '../../ui/index.ts';
 
 export const ICONE_SUGESTAO: Record<Sugestao['tipo'], string> = {ru: 'badges/ru', estudo: 'predios/ensino', sala: 'badges/aula', lanche: 'predios/restaurante', descanso: 'clima/sol', evento: 'badges/evento'};
 

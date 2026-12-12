@@ -1,0 +1,9 @@
+.k-indicador { display:inline-block; flex:none; width:var(--indicador); height:var(--indicador); border-radius:50%; }
+.k-indicador--sucesso { background:var(--cor-status-sucesso); }
+.k-indicador--alerta { background:var(--cor-status-alerta); }
+.k-indicador--perigo { background:var(--cor-status-erro); }
+.k-indicador--acao { background:var(--cor-acao-fundo); }
+.k-indicador--neutro { background:var(--cor-texto-suave); }
+.k-indicador--pulsar { animation:k-pulsar var(--pulso) var(--curva) infinite; }
+@keyframes k-pulsar { 50% { box-shadow:0 0 0 var(--indicador-halo) color-mix(in srgb, currentColor 0%, transparent); opacity:var(--opacidade-pulso); } }
+@media (prefers-reduced-motion:reduce) { .k-indicador--pulsar { animation:none; } }

@@ -3,12 +3,11 @@
    agora?", estrelas, marcas, comentário), Entrar com Google (41:1777), Obrigado (41:1876).
    Rota: local/<predio>/<sala>[/avaliar]. Tudo público sai das views sem autor. */
 import {useEffect, useState} from 'react';
-import {Botao, BotaoRedondo, Milton, Rosto, notaParaRosto} from '../../ui/componentes.tsx';
-import {Icone} from '../../ui/Icone.tsx';
 import {irPara, voltar} from '../navegacao.ts';
 import {contaDisponivel, detalhesDe, resumoDe, resumoIA, type AlvoTipo, type Recente, type Resumo, type ResumoIA} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
 import {idDaSala, type SalaAberta} from '../../shared/sala-aberta.ts';
+import {Botao, BotaoIcone, Icone, Milton, Rosto, notaParaRosto} from '../../ui/index.ts';
 
 /* Marcas de cada tipo de lugar: as positivas aparecem em verde no resumo, as outras em laranja. */
 interface Tipo {alvo: AlvoTipo; icone: string; positivas: string[]; negativas: string[]}
@@ -46,7 +45,7 @@ export function AvaliarLugar({lugar, abrirAvaliar}: {lugar: SalaAberta; abrirAva
   return (
     <div className="pagina">
       <header className="topo topo--local">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('')} />
         <Icone nome={tipo.icone} tamanho={40} />
         <div className="topo-texto"><h1>{lugar.nome}</h1><p>{linha || lugar.categoria}</p></div>
       </header>

@@ -1,0 +1,61 @@
+/* Paleta do Kampi: as cores cruas, com nome. Nenhuma tela usa estas variáveis para algo que
+   deve mudar com o tema: para isso existem os tokens semânticos (semanticos.css). Use --pal-*
+   direto só em cor que é a mesma nos dois temas (desenho, selo colorido, marca).
+   Nome = família + luminosidade (50 = quase branco, 950 = quase preto).
+   Cor nova: confira se uma destas serve (diferença pequena não justifica outra). */
+:root {
+  /* branco e preto */
+  --pal-branco:#ffffff; --pal-preto:#000000;
+  /* papel (neutros quentes claros) */
+  --pal-papel-10:#fffdf7; --pal-papel-25:#fff8ee; --pal-papel-50:#fbf6ec; --pal-papel-75:#fff4e8;
+  --pal-papel-100:#f3eee4; --pal-papel-125:#f4ebd9; --pal-papel-160:#f1ead9; --pal-papel-150:#f7e3c8;
+  --pal-papel-175:#efe4cf; --pal-papel-200:#e6dac3; --pal-papel-225:#e2d9c8; --pal-papel-250:#d6c7ab;
+  --pal-papel-275:#cbbfa8; --pal-papel-300:#b7b2a8;
+  /* névoa (neutros frios claros) */
+  --pal-nevoa-25:#f4f6fb; --pal-nevoa-50:#e6f1fc; --pal-nevoa-75:#e3edf1; --pal-nevoa-250:#a9b7c4;
+  /* tinta (neutros quentes escuros) */
+  --pal-tinta-400:#8f8c86; --pal-tinta-650:#55524a; --pal-tinta-850:#2b2118; --pal-tinta-900:#1d1a16;
+  /* grafite (neutros frios escuros, base do tema escuro) */
+  --pal-grafite-500:#7d7b84; --pal-grafite-550:#6b6a72; --pal-grafite-700:#454b5c; --pal-grafite-725:#3a4256;
+  --pal-grafite-750:#1d3e58; --pal-grafite-775:#353b4b; --pal-grafite-800:#2f3442; --pal-grafite-850:#2f2540;
+  --pal-grafite-875:#252935; --pal-grafite-910:#1a2035; --pal-grafite-900:#1b1e27; --pal-grafite-925:#001a33;
+  --pal-grafite-950:#14161d; --pal-grafite-990:#0b0f1a;
+  /* marrom (traço das ilustrações, capivara) */
+  --pal-marrom-450:#a27a50; --pal-marrom-475:#a7734a; --pal-marrom-500:#8f6a48; --pal-marrom-525:#956742;
+  --pal-marrom-600:#835e3a; --pal-marrom-650:#6f4e32; --pal-marrom-750:#4a3426; --pal-marrom-775:#4a3420; --pal-marrom-800:#3b2a1c;
+  /* ipê (amarelos) */
+  --pal-ipe-75:#ffe36e; --pal-ipe-100:#ffd95c; --pal-ipe-150:#f3d27a; --pal-ipe-175:#f3cf9e;
+  --pal-ipe-200:#ffcf2e; --pal-ipe-225:#fdc53a; --pal-ipe-250:#f2b430; --pal-ipe-275:#d9ae4e; --pal-ipe-350:#c59c7b;
+  --pal-ipe-375:#c49a6c; --pal-ipe-400:#d9822b; --pal-ipe-425:#b8860b; --pal-ipe-500:#a06f10;
+  --pal-ipe-600:#7a5300; --pal-ipe-650:#7a4a1c;
+  /* pêssego */
+  --pal-pessego-100:#f6ddd5; --pal-pessego-250:#eda9a6; --pal-pessego-275:#f0a274; --pal-pessego-300:#f0a08e;
+  --pal-pessego-325:#e9a271;
+  /* terracota (laranjas e vermelhos; aba RU) */
+  --pal-terracota-300:#ee8b58; --pal-terracota-350:#ec7e45; --pal-terracota-375:#d3827f;
+  --pal-terracota-400:#c97c4c; --pal-terracota-450:#ff3d00; --pal-terracota-475:#f44336;
+  --pal-terracota-500:#bf4e14; --pal-terracota-550:#a5522d; --pal-terracota-575:#a3540f;
+  --pal-terracota-600:#c62828; --pal-terracota-625:#b3412e; --pal-terracota-650:#a3473f;
+  --pal-terracota-700:#8a2416; --pal-terracota-725:#8c0000; --pal-terracota-760:#7b0000; --pal-terracota-800:#4a2626; --pal-terracota-850:#432322;
+  /* vermelho */
+  --pal-vermelho-350:#f97e96;
+  /* verde (sálvia, sucesso) */
+  --pal-verde-100:#dcebcf; --pal-verde-150:#bfe0a8; --pal-verde-200:#86d2a8; --pal-verde-250:#a9c98f;
+  --pal-verde-275:#a9c2a6; --pal-verde-300:#34c759; --pal-verde-350:#4caf50; --pal-verde-375:#7fa567;
+  --pal-verde-400:#5f9a3f; --pal-verde-500:#2f8a5b; --pal-verde-550:#4f7a3a; --pal-verde-600:#4f6b3e;
+  --pal-verde-650:#3b5a2c; --pal-verde-800:#263a2e; --pal-verde-900:#123d0c;
+  /* turquesa (aba Eventos) */
+  --pal-turquesa-150:#cee5ee; --pal-turquesa-250:#7ccdbd; --pal-turquesa-350:#65aec9; --pal-turquesa-375:#5aa8c5;
+  --pal-turquesa-700:#345864; --pal-turquesa-800:#29414a;   /* (12/12) tons AAA: botão e texto da aba Eventos */
+  /* azul (marca, aba Mapa) */
+  --pal-azul-200:#9ccbe3; --pal-azul-250:#8fc1f2; --pal-azul-350:#73a8c6; --pal-azul-375:#2aa0e0;
+  --pal-azul-450:#3089dc; --pal-azul-500:#1a73e8; --pal-azul-525:#337992; --pal-azul-550:#3c6a99;
+  --pal-azul-600:#1f5fb8; --pal-azul-650:#1b4f86; --pal-azul-800:#0b3ea8; --pal-azul-850:#002a54;
+  /* lilás (aba Perfil) */
+  --pal-lilas-150:#eadcee; --pal-lilas-250:#b9aedc; --pal-lilas-350:#bf96cb; --pal-lilas-400:#9487bf; --pal-lilas-450:#a368b4;
+  --pal-lilas-500:#9957ac; --pal-lilas-550:#8a4fb8; --pal-lilas-600:#6e4a86; --pal-lilas-750:#3a2f5c;
+  /* (12/12) tons AAA gerados das cores das abas (scripts/contraste_kit.mjs): texto claro no escuro e alerta escuro no claro */
+  --pal-azul-160:#a2caef; --pal-azul-190:#bdd9f4; --pal-terracota-160:#f9d9c8; --pal-terracota-290:#ef9465; --pal-ipe-800:#553415;
+  /* marca Google (botão "Entrar com o Google", cores exigidas pela marca) */
+  --pal-google-borda:#747775; --pal-google-texto:#1f1f1f;
+}

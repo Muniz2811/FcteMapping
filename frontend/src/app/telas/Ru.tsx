@@ -5,8 +5,6 @@
    galera contou (/api/ru/fila), o resumo da IA das avaliações (/api/avaliacoes/resumo), a avaliação
    com foto da bandeja (avaliar/almoco, /api/ru/bandeja) e perguntas ao guia montadas do cardápio. */
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {Botao, BotaoRedondo, CaixaMilton, Chip, Etiqueta, Folha, Milton, Progresso} from '../../ui/componentes.tsx';
-import {Icone, urlIcone} from '../../ui/Icone.tsx';
 import {EXTRAS, GRUPOS_DESJEJUM, GRUPOS_PRATO, NOME_GRUPO, desenharPrato, grupoDe, type Item} from '../../ru/prato.ts';
 import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
 import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
@@ -16,6 +14,8 @@ import {useGuia} from '../../pets/usarGuia.ts';
 import type {Prato3D} from '../../ru/prato3d.ts';
 import {resumoDe, resumoIA, type Resumo, type ResumoIA} from '../conta.ts';
 import {CHAVE_PRESENCA, avisarPresenca, lerEspera, pararDeAvisar, type Espera} from '../ruEspera.ts';
+import {Botao, BotaoIcone, Chip, Contador, Etiqueta, Icone, Milton, Pontos, urlIcone} from '../../ui/index.ts';
+import {CaixaMilton, Folha} from '../../ui/index.ts';
 
 /* Prato em 3D (o mesmo do /ru): gira com o dedo; tocar numa porção abre o "Montar do meu jeito".
    Sem WebGL, avisa e a tela volta para o desenho 2D. */
@@ -62,7 +62,7 @@ const PORCOES = ['Pequena', 'Normal', 'Grande'];
 // Alergias da entrevista -> etiquetas que o backend põe nos itens.
 const ALERGENO: Record<string, string> = {Glúten: 'glúten', Lactose: 'leite', Ovo: 'ovo', Amendoim: 'amendoim', 'Frutos do mar': 'frutos do mar', Soja: 'soja'};
 const ROTULO_REFEICAO: Record<string, string> = {desjejum: 'Café', almoco: 'Almoço', jantar: 'Jantar'};
-const COR_PONTO: Record<string, string> = {salada: 'var(--p-salvia-luz)', proteina: 'var(--p-terracota-sombra)', feijao: '#8a5a3b', arroz: 'var(--p-inativo-luz)',
+const COR_PONTO: Record<string, string> = {salada: 'var(--p-salvia-luz)', proteina: 'var(--p-terracota-sombra)', feijao: 'var(--pal-marrom-500)', arroz: 'var(--p-inativo-luz)',
   legume: 'var(--p-salvia-luz)', guarnicao: 'var(--p-ipe-luz)', pao: 'var(--p-ipe-sombra)', complemento: 'var(--p-rosa-luz)', fruta: 'var(--p-rosa-sombra)'};
 
 /* ---------- dados ---------- */
@@ -197,7 +197,7 @@ function MontarPrato({aberta, aoFechar, grupos, itens, escolha, extras, perfil, 
       )}
       <p className="t-legenda">As trilhas vegetarianas não são sem lactose nem sem glúten: confira as etiquetas de cada item.</p>
       <Botao bloco onClick={() => { aoSalvar(sel, ext); aoFechar(); }}>Usar este prato</Botao>
-      <Botao tipo="texto" onClick={() => { aoRestaurar(); aoFechar(); }}>Voltar para o prato sugerido</Botao>
+      <Botao tipo="discreto" onClick={() => { aoRestaurar(); aoFechar(); }}>Voltar para o prato sugerido</Botao>
     </Folha>
   );
 }
@@ -323,7 +323,7 @@ function RuHoje({inicial = null}: {inicial?: string | null}) {
       <CaixaMilton topo placeholder="Pergunte do RU {ao}…" aoEnviar={perguntarAoMilton} aoFalar={() => irPara('milton/ouvindo')} />
       <header className="topo">
         {/* (11/12) aberta pelo "Ver prato" da agenda (ru/<refeição>): volta para a semana */}
-        {inicial && <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" onClick={() => voltar('grade/semana')} />}
+        {inicial && <BotaoIcone icone="acoes/voltar" rotulo="Voltar" onClick={() => voltar('grade/semana')} />}
         <div className="topo-texto">
           <h1>Seu RU hoje</h1>
           <p>{dados ? diaCurto(dados) : 'Restaurante Universitário'}{perfil.feito && resumoPerfil(perfil) ? `, ${resumoPerfil(perfil)}` : ''}</p>
@@ -471,7 +471,7 @@ function RuHoje({inicial = null}: {inicial?: string | null}) {
             </details>
           )}
           {/* a IA confere a foto com o cardápio de hoje e já marca o que você comeu (Avaliacoes.tsx) */}
-          {itens.length > 0 && dados && <Botao tipo="primario" onClick={() => irPara(`avaliar/${dados.refeicao.id === 'desjejum' ? 'cafe' : dados.refeicao.id}`)}>{`Avaliar ${({desjejum: 'o café', almoco: 'o almoço', jantar: 'o jantar'} as Record<string, string>)[dados.refeicao.id] || 'a refeição'}`}</Botao>}
+          {itens.length > 0 && dados && <Botao tipo="principal" onClick={() => irPara(`avaliar/${dados.refeicao.id === 'desjejum' ? 'cafe' : dados.refeicao.id}`)}>{`Avaliar ${({desjejum: 'o café', almoco: 'o almoço', jantar: 'o jantar'} as Record<string, string>)[dados.refeicao.id] || 'a refeição'}`}</Botao>}
         </section>
       )}
 
@@ -513,7 +513,7 @@ function CardapioCompleto({refeicao}: {refeicao: string | null}) {
   return (
     <div className="pagina">
       <header className="topo">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" onClick={() => voltar('ru')} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" onClick={() => voltar('ru')} />
         <div className="topo-texto"><h1 className="t-h1">Cardápio de hoje</h1><p>{dados ? `${dados.refeicao.nome}, ${dados.refeicao.inicio}–${dados.refeicao.fim}` : '…'}</p></div>
       </header>
       <Abas refeicoes={dados?.refeicoes || []} atual={dados?.refeicao.id || atual || 'almoco'} aoEscolher={setAtual} />
@@ -536,7 +536,6 @@ function CardapioCompleto({refeicao}: {refeicao: string | null}) {
       )}
       <p className="t-legenda">O cardápio pode mudar sem aviso, tá?</p>
       <p className="fonte tecnico">Fonte: RUmo (Grupo 04), a partir da DRU/UnB.</p>
-      <a className="link-acao" href={dados ? `/ru?data=${dados.data}&refeicao=${dados.refeicao.id}` : '/ru'}>Ver no prato 3D</a>
     </div>
   );
 }
@@ -560,7 +559,7 @@ function Entrevista() {
         <div className="fluxo-fim-miolo">
           <Milton tamanho={96} humor="feliz" />
           <h1 className="fluxo-fim-titulo">Tudo certo!</h1>
-          <div className="chips centro-flex">{resumo.map((r) => <Chip key={r} className="chip-resumo">{r}</Chip>)}</div>
+          <div className="chips centro-flex">{resumo.map((r) => <Chip key={r} contorno>{r}</Chip>)}</div>
         </div>
         <div className="fluxo-rodape"><Botao bloco onClick={() => irPara('ru', {substituir: true})}>Ver meu RU</Botao></div>
       </div>
@@ -588,8 +587,8 @@ function Entrevista() {
   return (
     <div className="fluxo">
       <div className="fluxo-topo">
-        <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => (passo ? setPasso(passo - 1) : voltar('ru'))} />
-        <Progresso total={5} atual={passo} />
+        <BotaoIcone icone="acoes/voltar" rotulo="Voltar" tamanho={40} onClick={() => (passo ? setPasso(passo - 1) : voltar('ru'))} />
+        <Pontos total={5} atual={passo} />
         <span style={{width: 40}} />
       </div>
       <h1 className="t-h1 fluxo-titulo">{TITULOS[passo]}</h1>
@@ -604,17 +603,13 @@ function Entrevista() {
             {tile('tudo', 'De tudo', 'de-tudo', 'dieta')}{tile('vegetariano', 'Vegetariano', 'vegetariano', 'dieta')}
             {tile('vegano', 'Vegano', 'vegano', 'dieta')}{tile('sem-carne', 'Sem carne', 'sem-carne', 'dieta')}
           </div>
-          <div className="contador" role="group" aria-label="Porção">
-            <button type="button" aria-label="Menos" disabled={p.porcao <= 0} onClick={() => mudar({porcao: p.porcao - 1})}>−</button>
-            <span><small>Porção</small><strong aria-live="polite">{PORCOES[p.porcao]}</strong></span>
-            <button type="button" aria-label="Mais" disabled={p.porcao >= 2} onClick={() => mudar({porcao: p.porcao + 1})}>+</button>
-          </div>
+          <Contador rotulo="Porção" valor={p.porcao} min={0} max={2} formatar={(v) => PORCOES[v]} aoMudar={(v) => mudar({porcao: v})} />
         </>}
         {passo === 2 && <div className="chips chips-grandes">
-          {[...new Set([...Object.keys(ALERGENO), ...p.alergias])].map((a) => <Chip key={a} className="chip-contorno" ativo={p.alergias.includes(a)}
+          {[...new Set([...Object.keys(ALERGENO), ...p.alergias])].map((a) => <Chip tamanho="g" key={a} contorno ativo={p.alergias.includes(a)}
             onClick={() => mudar({alergias: p.alergias.includes(a) ? p.alergias.filter((x) => x !== a) : [...p.alergias, a]})}>{a}</Chip>)}
           {outra === null
-            ? <Chip className="chip-contorno" onClick={() => setOutra('')}>+ Outra</Chip>
+            ? <Chip tamanho="g" contorno onClick={() => setOutra('')}>+ Outra</Chip>
             : <form className="chip-campo" onSubmit={(e) => { e.preventDefault(); const t = outra.trim(); if (t && !p.alergias.includes(t)) mudar({alergias: [...p.alergias, t]}); setOutra(null); }}>
                 <input autoFocus value={outra} maxLength={30} placeholder="Qual?" aria-label="Outra alergia" onChange={(e) => setOutra(e.target.value)} onBlur={(e) => e.currentTarget.form?.requestSubmit()} />
               </form>}
@@ -631,14 +626,14 @@ function Entrevista() {
         </div>}
         {passo === 4 && <div className="chips chips-grandes" role="group" aria-label="Pratos de que você gosta">
           {GOSTOS.filter((g) => p.dieta === 'tudo' || !['frango', 'carne', 'peixe'].includes(g.id)).map((g) => (
-            <Chip key={g.id} className="chip-contorno" ativo={Boolean(p.gostos?.includes(g.id))}
+            <Chip tamanho="g" key={g.id} contorno ativo={Boolean(p.gostos?.includes(g.id))}
                   onClick={() => mudar({gostos: p.gostos?.includes(g.id) ? p.gostos.filter((x) => x !== g.id) : [...(p.gostos || []), g.id]})}>{g.rotulo}</Chip>
           ))}
         </div>}
       </div>
       <div className="fluxo-rodape">
         <Botao bloco onClick={passo === 4 ? terminar : avancar}>{passo === 4 ? 'Pronto' : 'Continuar'}</Botao>
-        {passo === 2 && <Botao tipo="texto" onClick={() => { mudar({alergias: []}); avancar(); }}>Não tenho</Botao>}
+        {passo === 2 && <Botao tipo="discreto" onClick={() => { mudar({alergias: []}); avancar(); }}>Não tenho</Botao>}
       </div>
     </div>
   );

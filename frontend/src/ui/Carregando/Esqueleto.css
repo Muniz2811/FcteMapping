@@ -1,0 +1,12 @@
+/* O mesmo brilho do esqueleto da busca do mapa (.cp-esqueleto em styles/campus.css). */
+.k-esqueleto { display:flex; flex-direction:column; gap:var(--e-2); }
+.k-esqueleto i {
+  display:block; height:var(--esqueleto-linha); border-radius:var(--r-xs);
+  background:linear-gradient(90deg, var(--cor-acao-suave) 0%, var(--cor-fundo-superficie) 50%, var(--cor-acao-suave) 100%);
+  background-size:200% 100%; animation:k-esqueleto var(--brilho) ease-in-out infinite;
+}
+.k-esqueleto i:nth-last-child(2) { width:80%; }
+.k-esqueleto i:last-child { width:60%; }
+.k-esqueleto .k-esqueleto-bloco { width:100%; height:auto; aspect-ratio:16 / 9; border-radius:var(--raio-interno); }
+@keyframes k-esqueleto { from { background-position:100% 0; } to { background-position:-100% 0; } }
+@media (prefers-reduced-motion: reduce) { .k-esqueleto i { animation:none; } }

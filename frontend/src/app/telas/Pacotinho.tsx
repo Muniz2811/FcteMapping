@@ -4,14 +4,15 @@
    A escolha é para sempre (não tem troca). Fica em CHAVES.pet (este aparelho) e, com conta, sobe para `preferencias` (conta.ts).
    Um toque ou Enter no pacote rasga sozinho; com movimento reduzido tudo acontece sem animação. */
 import {useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as EventoPonteiro} from 'react';
-import {Botao} from '../../ui/componentes.tsx';
 import {irPara} from '../navegacao.ts';
 import {CHAVES, CHAVE_PACOTINHO_DEPOIS, gravar, ler, useGuardado} from '../armazem.ts';
 import {PETS, carregarPet, carregarPlayer, petPorId, type PetId} from '../../pets/index.ts';
 import {PetVivo} from '../../pets/PetVivo.tsx';
 import {COPA, FAISCA, TABUA} from '../../pets/capelo.js';
 import {Adesivos, Motivo} from './PacotinhoAdesivos.tsx';
+import {AZUL} from './pacotinho-arte.ts';
 import '../pacotinho.css';
+import {Botao} from '../../ui/index.ts';
 
 type Fase = 'fechado' | 'abrindo' | 'cartas' | 'escolhido';
 
@@ -19,7 +20,6 @@ const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const destino = (tela: string) => (tela === 'pacotinho/perfil' ? 'perfil' : ler(CHAVES.boasVindas, false) ? '' : 'boas-vindas/quem');
 
-const AZUL = {base: '#3089dc', sombra: '#2878c8', selo: '#2371bd', luz: '#5aa4e6', escuro: '#1f63a8'};
 const Y_PICOTE = 44, X0 = 16, X1 = 204;
 const CORPO = `M ${X0} ${Y_PICOTE} C 9 110 9 210 ${X0} 274 L ${X1} 274 C 211 210 211 110 ${X1} ${Y_PICOTE} Z`;
 
@@ -356,7 +356,7 @@ export function Pacotinho({tela}: {tela: string}) {
       <footer className="pacotinho-rodape">
         {fase === 'cartas' && <Botao bloco disabled={!escolha} onClick={confirmar}>{escolhido ? `Escolher ${escolhido.nome}` : 'Toque numa carta'}</Botao>}
         {fase === 'escolhido' && <Botao bloco onClick={() => irPara(destino(tela), {substituir: true})}>{doPerfil ? 'Voltar pro perfil' : 'Bora'}</Botao>}
-        {fase !== 'escolhido' && <Botao tipo="texto" onClick={depois}>{doPerfil ? 'Cancelar' : 'Agora não'}</Botao>}
+        {fase !== 'escolhido' && <Botao tipo="discreto" onClick={depois}>{doPerfil ? 'Cancelar' : 'Agora não'}</Botao>}
       </footer>
       <p className="pacotinho-aviso" aria-live="polite">{fase === 'cartas' ? 'Pacotinho aberto: cinco pets para escolher.' : fase === 'escolhido' && escolhido ? `${escolhido.nome} é seu pet.` : ''}</p>
     </div>

@@ -9,8 +9,10 @@ Rode na raiz do repositório, nesta ordem, e corrija até passar.
 
 ## 1. Tipos e build
 ```bash
-cd frontend && npx tsc -b && cd ..
+cd frontend && npx tsc -b && npm run build && cd ..
 ```
+O `npm run build` é o mesmo do CI e do Render: o minificador de CSS de produção recusa erro de sintaxe que o
+`npm run dev` deixa passar (12/12: uma sobra `.k-botao) {…}` no `app.css` derrubou o deploy).
 
 ## 2. Padrão
 ```bash

@@ -4,7 +4,7 @@ import {useEffect, useRef, useState} from 'react';
 import {desenharPrato, type Item} from '../../../ru/prato.ts';
 import type {Prato3D} from '../../../ru/prato3d.ts';
 import {lerTexto, gravarTexto} from '../../../shared/armazem.ts';
-import {Botao, Cartao, Chips, Etiqueta, Milton, Segmentado, Texto, Titulo} from '../../../ui/index.ts';
+import {AvisoFlutuante, Botao, Cartao, Chips, Etiqueta, Milton, Segmentado, Texto, Titulo} from '../../../ui/index.ts';
 import './ru.css';
 
 const CHAVE_PRATO_MODO = 'fcte-prato-modo';
@@ -19,7 +19,7 @@ interface Prato {grupos: string[]; escolha: Record<string, Item | null>; extras:
 
 /* Prato em 3D (o mesmo do /ru): tocar numa porção abre o "Montar do meu jeito". Sem WebGL, a tela
    volta para o desenho 2D. O toque no prato gira e escolhe; não abre o cardápio. */
-function PratoEm3D({prato, aoTocar, semWebGL}: {prato: Prato; aoTocar: () => void; semWebGL: () => void}) {
+function PratoEm3D({prato, aoTocar, semWebGL}: {prato: Prato; aoTocar: () => void; semWebGL: (erro?: unknown) => void}) {
   const caixa = useRef<HTMLDivElement>(null);
   const tres = useRef<Prato3D | null>(null);
   const tocar = useRef(aoTocar);
@@ -34,7 +34,7 @@ function PratoEm3D({prato, aoTocar, semWebGL}: {prato: Prato; aoTocar: () => voi
       if (!tres.current) { semWebGL(); return; }
       tres.current.atualizar(atual.current);
       tres.current.apresentar(120);
-    }).catch(() => semWebGL());
+    }).catch((erro) => semWebGL(erro));
     return () => { vivo = false; tres.current?.destruir(); tres.current = null; };
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { tres.current?.atualizar(prato); }, [prato]);
@@ -62,15 +62,18 @@ export interface CartaoDoPratoProps {
 
 export function CartaoDoPrato({prato, carregando, titulo, nota, etiquetas, combina, notaHoje, descricao, vazio, aoAbrir, aoMontar}: CartaoDoPratoProps) {
   const [modo, setModo] = usePratoModo();
+  // (12/12) Sem o 3D, a tela avisa em vez de voltar para o 2D calada (parecia que o botão não funcionava).
+  const [sem3D, setSem3D] = useState(false);
   const temPrato = vazio === null;
   return (
+    <>
     <Cartao className="prato-do-dia" aoTocar={aoAbrir} ocupado={carregando}
       rotulo={temPrato ? `Seu prato. ${descricao}. Abrir o cardápio completo` : 'Ver o cardápio completo'}>
       {temPrato
         ? <div className={`prato-imagem prato-imagem--${modo}`}>
             {notaHoje && <Etiqueta className="prato-nota" icone="acoes/estrela-cheia">{notaHoje.texto} ({notaHoje.total})</Etiqueta>}
             {modo === '3d'
-              ? <PratoEm3D prato={prato} aoTocar={aoMontar} semWebGL={() => setModo('2d')} />
+              ? <PratoEm3D prato={prato} aoTocar={aoMontar} semWebGL={(erro) => { console.error('Prato 3D não abriu:', erro ?? 'sem WebGL'); setSem3D(true); setModo('2d'); }} />
               : <div className="prato-2d" aria-hidden="true" dangerouslySetInnerHTML={{__html: desenharPrato(prato)}} />}
             <Segmentado variante="pilula" className="prato-modo" rotulo="Ver o prato em" valor={modo} aoMudar={setModo}
               opcoes={[{id: '2d', rotulo: '2D'}, {id: '3d', rotulo: '3D'}]} />
@@ -97,5 +100,7 @@ export function CartaoDoPrato({prato, carregando, titulo, nota, etiquetas, combi
         )}
       </div>
     </Cartao>
+    <AvisoFlutuante aberto={sem3D} aoFechar={() => setSem3D(false)}>O 3D não abriu neste aparelho. Mostrei o desenho 2D.</AvisoFlutuante>
+    </>
   );
 }

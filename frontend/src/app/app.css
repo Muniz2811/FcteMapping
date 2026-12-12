@@ -48,7 +48,9 @@ body.teclado-aberto .barra-abas { display:none; }
 /* sem View Transitions (navegacao.ts), a tela ainda entra suave */
 @supports not (view-transition-name:a) { .app-tela { animation:tela-entra .22s var(--curva); } }
 .app-tela.sem-barra { padding-bottom:0; }
-@media (max-width:899px) { .app-tela { scrollbar-width:none; } .app-tela::-webkit-scrollbar { display:none; } }
+/* (12/12) Sem barra de rolagem também no computador: no painel de cantos arredondados ela invadia o canto e a caixa do Milton. A roda e o trackpad continuam rolando. */
+.app-tela { scrollbar-width:none; }
+.app-tela::-webkit-scrollbar { display:none; }
 @keyframes tela-entra { from { opacity:0; translate:0 8px; } }
 
 body.app-tela-aberta .cp-top, body.app-tela-aberta .cp-fabs, body.app-tela-aberta #painel, body.app-tela-aberta .cp-toast { visibility:hidden; }

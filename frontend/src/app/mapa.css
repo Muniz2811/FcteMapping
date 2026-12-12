@@ -10,7 +10,7 @@ html, body { background:var(--cor-fundo-pagina); }
 .cp-top {
   /* (11/12) busca e cartão do tempo separados pela mesma medida da margem lateral */
   flex-direction:column; align-items:stretch; gap:var(--e-3);
-  padding:calc(14px + env(safe-area-inset-top, 0px)) var(--e-3) 0;
+  padding:calc(var(--tela-borda-v) + env(safe-area-inset-top, 0px)) var(--tela-padding) 0;   /* a mesma borda das outras telas */
 }
 .cp-search {
   display:flex; align-items:center; gap:var(--e-2-5); height:52px; margin:0; padding:var(--e-1-5) var(--e-1-5) var(--e-1-5) var(--e-2);
@@ -83,7 +83,7 @@ html, body { background:var(--cor-fundo-pagina); }
 .cp-busca-voltar[hidden] { display:none; }
 .cp-busca-voltar .icone-figma { width:var(--icone-m); height:var(--icone-m); }
 @media (max-width:899px) {
-  body.buscando .cp-top { display:grid; grid-template-columns:44px minmax(0, 1fr); align-items:center; gap:var(--e-2-5); padding:calc(20px + env(safe-area-inset-top, 0px)) var(--e-4) var(--e-3); background:var(--cor-fundo-pagina); }
+  body.buscando .cp-top { display:grid; grid-template-columns:44px minmax(0, 1fr); align-items:center; gap:var(--e-2-5); padding:calc(var(--tela-borda-v) + env(safe-area-inset-top, 0px)) var(--tela-padding) var(--e-3); background:var(--cor-fundo-pagina); }
   body.buscando .cp-top > :not(.cp-busca-voltar, .cp-search) { display:none !important; }
   body.buscando .cp-search { border:2px solid var(--cor-acao-fundo); box-shadow:0 4px 16px color-mix(in srgb, var(--pal-tinta-850) 14%, transparent); }
   body.buscando .cp-search-milton { display:none; }

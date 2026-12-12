@@ -140,7 +140,8 @@
   --esqueleto-volta:1.6s;
   /* ---------- tela (os valores do .pagina de hoje) ---------- */
   --tela-padding:var(--e-4);
-  --tela-topo:var(--e-5);
+  --tela-borda-v:var(--e-3);   /* da borda de cima e da de baixo da tela até a primeira/última peça fixa (busca, barra de abas) */
+  --tela-topo:var(--tela-borda-v);
   --tela-fim:var(--e-6);
   --tela-gap:var(--e-5);   /* (12/12) blocos da tela separados de verdade */
   --tela-largura:520px; --coluna-pc:400px;   /* no computador, o painel ao lado do mapa */

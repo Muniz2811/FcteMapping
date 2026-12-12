@@ -1,7 +1,7 @@
 {
   "espaco-solto": {
-    "src/app/app.css": 15,
-    "src/app/mapa.css": 26,
+    "src/app/app.css": 14,
+    "src/app/mapa.css": 24,
     "src/mapa3d/interiores.css": 6,
     "src/mapa3d/maquete.css": 3,
     "src/styles/abertura.css": 1,

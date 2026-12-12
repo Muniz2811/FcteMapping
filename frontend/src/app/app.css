@@ -1,8 +1,8 @@
 /* Telas do app (src/app). Medidas do Figma (tela de 360 px): margem 16, cartões 14–24 de raio,
    barra de abas de 72 px flutuando a 8 px das bordas. */
 :root {
-  /* a barra de abas ocupa 76 px (66 + 10 de margem); o conteúdo de todo módulo para um respiro (--e-3) acima dela */
-  --abas-ocupa:calc(76px + env(safe-area-inset-bottom, 0px)); --abas-respiro:var(--e-3);
+  /* a barra de abas ocupa 66 px + a borda da tela (--tela-borda-v); o conteúdo de todo módulo para um respiro (--e-3) acima dela */
+  --abas-ocupa:calc(66px + var(--tela-borda-v) + env(safe-area-inset-bottom, 0px)); --abas-respiro:var(--e-3);
   --abas-h:calc(var(--abas-ocupa) + var(--abas-respiro));
   /* espaçamento (29/11): uma escala só. Borda da tela 16 (grade do Figma), entre itens 12,
      entre seções 24. */
@@ -13,7 +13,7 @@
    (28/11) Pílula flutuante, só ícones; a aba ativa ganha um círculo na cor dela. Traço de
    gibi como os cartões. O conteúdo termina antes dela (padding-bottom: var(--abas-h)). */
 .barra-abas {
-  position:fixed; z-index:40; left:max(var(--margem), env(safe-area-inset-left, 0px)); right:max(var(--margem), env(safe-area-inset-right, 0px)); bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+  position:fixed; z-index:40; left:max(var(--margem), env(safe-area-inset-left, 0px)); right:max(var(--margem), env(safe-area-inset-right, 0px)); bottom:calc(var(--tela-borda-v) + env(safe-area-inset-bottom, 0px));
   display:flex; align-items:center; justify-content:space-between; gap:var(--e-1);
   height:66px; padding:0 var(--e-2); box-sizing:border-box;
   background:var(--cor-fundo-superficie); border:var(--cartao-borda); border-radius:var(--r-xl);

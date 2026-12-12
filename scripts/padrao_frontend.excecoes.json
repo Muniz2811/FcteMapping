@@ -105,7 +105,6 @@
     "src/ui/ui.css": 21
   },
   "arquivo-grande": {
-    "src/apresentacao/cenas.ts": 1,
     "src/campus/rotas.ts": 1,
     "src/mapa3d/cena.ts": 1
   }

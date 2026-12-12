@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import {paraLngLat, type LngLat} from './geo.ts';
 import {CENTRO} from './borda.ts';
+import {blocoDeRelevo, dados} from '../shared/api.ts';
 
 const Z = 15;
 // Exagero leve: o campus desce ~10 m em 500 m, quase invisível em vista de cima sem ele.
@@ -44,9 +45,7 @@ export function alturaEm(x: number, z: number): number {
 
 async function bloco(x: number, y: number): Promise<ImageData | null> {
   try {
-    const r = await fetch(`/assets/data/relevo/${Z}/${x}/${y}.png`);
-    if (!r.ok) return null;
-    const img = await createImageBitmap(await r.blob(), {colorSpaceConversion: 'none', premultiplyAlpha: 'none'});
+    const img = await createImageBitmap(await blocoDeRelevo(Z, x, y), {colorSpaceConversion: 'none', premultiplyAlpha: 'none'});
     const tela = new OffscreenCanvas(img.width, img.height);
     const ctx = tela.getContext('2d', {willReadFrequently: true})!;
     ctx.drawImage(img, 0, 0);
@@ -57,12 +56,12 @@ async function bloco(x: number, y: number): Promise<ImageData | null> {
 /** Baixa os blocos que cobrem a caixa do relevo (info.json). Chame antes de montar a cena. */
 export async function carregarRelevo(): Promise<void> {
   try {
-    const info = await (await fetch('/assets/data/relevo/info.json')).json() as {caixa: [number, number, number, number]};
+    const info = await dados<{caixa: [number, number, number, number]}>('relevo/info.json');
     const [o, s, l, n] = info.caixa;
     const [ax, ay] = pixelMundo([o, n]), [bx, by] = pixelMundo([l, s]);
     const tx0 = Math.floor(ax / 256), tx1 = Math.floor(bx / 256), ty0 = Math.floor(ay / 256), ty1 = Math.floor(by / 256);
     const largura = (tx1 - tx0 + 1) * 256, altura = (ty1 - ty0 + 1) * 256;
-    const dados = new Float32Array(largura * altura);
+    const alturas = new Float32Array(largura * altura);
     const pedidos: Promise<void>[] = [];
     for (let tx = tx0; tx <= tx1; tx++) for (let ty = ty0; ty <= ty1; ty++) {
       pedidos.push(bloco(tx, ty).then((im) => {
@@ -70,12 +69,12 @@ export async function carregarRelevo(): Promise<void> {
         const ox = (tx - tx0) * 256, oy = (ty - ty0) * 256;
         for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
           const p = (j * 256 + i) * 4, d = im.data;
-          dados[(oy + j) * largura + ox + i] = d[p] * 256 + d[p + 1] + d[p + 2] / 256 - 32768;
+          alturas[(oy + j) * largura + ox + i] = d[p] * 256 + d[p + 1] + d[p + 2] / 256 - 32768;
         }
       }));
     }
     await Promise.all(pedidos);
-    grade = {dados, largura, altura, x0: tx0 * 256, y0: ty0 * 256};
+    grade = {dados: alturas, largura, altura, x0: tx0 * 256, y0: ty0 * 256};
     base = amostra(...pixelMundo(CENTRO));
   } catch (e) {
     grade = null;

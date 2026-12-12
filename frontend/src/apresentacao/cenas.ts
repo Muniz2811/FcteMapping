@@ -3,6 +3,8 @@
    Conteúdo e números: só os do documento "apresentação gp 09.md". */
 import * as THREE from 'three';
 import {COR, Palco, bloco, faisca3d, fluxo, material, rotulo, seguir, simboloKampi, type Tomada} from './palco.ts';
+import {dados} from '../shared/api.ts';
+import {esc} from '../shared/texto.ts';
 
 export interface Estacao {grupo: THREE.Object3D; centro: THREE.Vector3; passo(n: number): void}
 type V3 = [number, number, number];
@@ -12,7 +14,6 @@ export const tomada = (c: THREE.Vector3, pos: V3, alvo: V3 = [0, 0, 0], fov = 42
   ({pos: [c.x + pos[0], c.y + pos[1], c.z + pos[2]], alvo: [c.x + alvo[0], c.y + alvo[1], c.z + alvo[2]], fov});
 
 const PASTEIS = [COR.ipe, COR.rosa, COR.salvia, COR.lilas, COR.ceu, COR.terracota];
-const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]!));
 
 /** Anima a escala de um objeto até um alvo, com atraso (entradas em cascata). */
 function crescer(p: Palco, obj: THREE.Object3D, alvoFn: () => number, eixo: 'y' | 'xyz' = 'xyz', rapidez = 5) {
@@ -41,8 +42,7 @@ function base(raio: number, cor: number) {
 export async function cenaCampus(p: Palco): Promise<Estacao & {subir(v: number): void}> {
   const g = new THREE.Group();
   p.cena.add(g);
-  const resp = await fetch('/assets/data/campus.geojson');
-  const geo = await resp.json() as {features: {geometry: {type: string; coordinates: number[][][] | number[][][][]}; properties: Record<string, unknown>}[]};
+  const geo = await dados<{features: {geometry: {type: string; coordinates: number[][][] | number[][][][]}; properties: Record<string, unknown>}[]}>('campus.geojson');
   // Centro no miolo do campus (UAC, UED, RU, LDTEA); prédios soltos a mais de 400 m ficam de fora.
   const lon0 = -48.04494, lat0 = -15.98982, ESC = .3;
   const kx = 111320 * Math.cos(lat0 * Math.PI / 180), kz = 110540;

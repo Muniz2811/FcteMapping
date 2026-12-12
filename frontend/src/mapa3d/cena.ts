@@ -24,6 +24,7 @@ import {criarFordKa, type FordKa} from './fordka.ts';
 import {montarPet, type PetMontado} from '../pets/mascote.ts';
 import type {Edificio, Faixa} from './plantas.ts';
 import {CAMPO_DE_VISAO, distanciaDoZoom, paraLngLat, paraLocal, zoomDaDistancia, type LngLat} from './geo.ts';
+import {emitir, ouvir} from '../shared/eventos.ts';
 
 export interface Geometria {
   edificios: Edificio[]; faixas: Faixa[];
@@ -1159,7 +1160,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     quadro = ativo || ventoParado || vidaAtiva() ? requestAnimationFrame(desenhar) : 0;
   }
   document.addEventListener('visibilitychange', visibilidade);
-  addEventListener('mapa-visibilidade', visibilidade);
+  const pararDeOuvir = ouvir('mapa-visibilidade', visibilidade);
 
   const redimensionar = () => {
     camera.aspect = container.clientWidth / container.clientHeight;
@@ -1206,8 +1207,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   let caminho: THREE.Vector3[] = [], acum: number[] = [], cometaT0 = 0;
   // Passeio da câmera na primeira abertura (o topo da tela mostra o mapa girando devagar).
   // tocou numa sala (interiores.ts): a câmera centraliza nela, sem afastar
-  addEventListener('mapa-centrar', (e) => {
-    const c = (e as CustomEvent<LngLat>).detail;
+  ouvir('mapa-centrar', (c) => {
     if (c) irPara({centro: c, zoom: Math.max(19, zoomDaDistancia(camera.position.distanceTo(controles.target), container.clientHeight)), duracao: 650});
   });
   /** (08/12) Saiu do prédio: fecha o interior e a câmera volta à vista do campus inteiro. */
@@ -1218,8 +1218,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   }
   /* (08/12) Primeira tela: tocar num atalho ("acho sua sala", "RU", "eventos") mostra o prédio
      no mapa lá em cima: para o passeio, voa até ele e acende o contorno. */
-  addEventListener('mapa-mostrar', (e) => {
-    const id = (e as CustomEvent<string>).detail;
+  ouvir('mapa-mostrar', (id) => {
     const ed = id ? geo.edificios.find((x) => x.id === id) : null;
     if (!ed) return;
     // pausa o passeio das boas-vindas: o prédio escolhido fica girando devagar e o passeio
@@ -1257,8 +1256,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     controles.autoRotate = true;
     passeioTimer = window.setTimeout(passoDoPasseio, ed ? 9500 : 6500);
   }
-  addEventListener('mapa-passeio', (e) => {
-    const sim = Boolean((e as CustomEvent<boolean>).detail);
+  ouvir('mapa-passeio', (sim) => {
     clearTimeout(passeioFim);
     if (!sim) {
       // a próxima tela da introdução liga de novo logo em seguida: só para se ninguém ligar
@@ -1282,7 +1280,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   });
   // A introdução pode abrir antes do mapa (limite de 10 s em Abertura.tsx): o aviso de começar o
   // passeio já passou, então o mapa confere sozinho se a tela de boas-vindas está aberta.
-  if (document.querySelector('.abertura-mapa--vivo')) dispatchEvent(new CustomEvent('mapa-passeio', {detail: true}));
+  if (document.querySelector('.abertura-mapa--vivo')) emitir('mapa-passeio', true);
   /* Tela parada: depois de 20 s sem toque, rolagem ou tecla, e só no mapa livre (sem busca,
      folha, prédio aberto, rota ou outra tela por cima), a câmera abre um pouco e passa a girar
      devagar em volta do campus, como vitrine. Qualquer toque para na hora, onde estiver.
@@ -1603,7 +1601,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       interno.destruir(); piso?.geometry.dispose(); matPiso.dispose();
       ro.disconnect(); cancelAnimationFrame(quadro);
       document.removeEventListener('visibilitychange', visibilidade);
-      removeEventListener('mapa-visibilidade', visibilidade);
+      pararDeOuvir();
       controles.dispose(); renderer.dispose();
     },
   };

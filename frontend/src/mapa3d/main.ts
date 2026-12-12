@@ -3,14 +3,14 @@
    Por enquanto: visual, câmera e clique em prédio. Busca, rotas, andares e GPS continuam no
    motor MapLibre até serem portados (fase 2). */
 import {criarMapa, type Geometria} from './cena.ts';
-import {MODO_LEVE} from '../shared/modo.ts';
-window.modoLeveFcte = MODO_LEVE;
 import ConstruirWorker from './construir.worker.ts?worker';
 import {contem} from './plantas.ts';
 import {carregarRelevo} from './relevo.ts';
 import {instalarNavegacao} from './navegar.ts';
 import {instalarMaquete} from './maquete.ts';
 import type {Mapa3D} from './cena.ts';
+import {emitir, ouvir} from '../shared/eventos.ts';
+import {climaDoMapa, registrarClima} from '../shared/clima-controle.ts';
 
 /* Clima (src/campus/clima.ts) no mapa Three.js: o mesmo módulo do MapLibre, com um adaptador.
    Sol e lua na posição real, cor do céu e da névoa por hora e tempo, e os efeitos que já eram
@@ -32,7 +32,7 @@ function instalarClima3D(mapa: Mapa3D) {
       mapa.ceu(c);
       // A tinta (noite, chuva, neblina) vem do mesmo ambiente; lida depois que o clima.ts devolve o controle.
       setTimeout(() => {
-        const a = window.climaFcte?.ambiente;
+        const a = climaDoMapa()?.ambiente;
         if (!a) return;
         mapa.tinta(a.tinta.cor, a.tinta.forca);
         mapa.luzes(a.luzes, a.janelas);
@@ -45,8 +45,7 @@ function instalarClima3D(mapa: Mapa3D) {
   };
   import('../campus/clima.ts').then(({instalarClima}) => {
     // O clima.ts foi escrito para o MapLibre; o adaptador cobre só o que ele usa.
-    window.climaFcte = instalarClima(adaptador as unknown as Parameters<typeof instalarClima>[0]);
-    dispatchEvent(new Event('clima-pronto'));
+    registrarClima(instalarClima(adaptador as unknown as Parameters<typeof instalarClima>[0]));
   }).catch((e) => console.warn('clima indisponível', e));
 }
 
@@ -105,8 +104,8 @@ async function iniciar() {
   await Promise.race([
     mapa.pronto(),
     new Promise<void>((ok) => {
-      const ver = () => { if (coberto()) { removeEventListener('mapa-visibilidade', ver); ok(); } };
-      addEventListener('mapa-visibilidade', ver); ver();
+      const ver = () => { if (coberto()) { parar(); ok(); } };
+      const parar = ouvir('mapa-visibilidade', ver); ver();
     }),
     new Promise<void>((ok) => setTimeout(ok, 25000)),
   ]);
@@ -115,7 +114,7 @@ async function iniciar() {
   // a tela escura só com os rótulos. Agora espera 4 quadros seguidos rápidos (< 50 ms), até 5 s.
   // a introdução (Abertura.tsx) já monta por baixo da logo, para não aparecer vazia quando ela sair
   document.documentElement.classList.add('mapa-desenhou');
-  dispatchEvent(new Event('mapa-desenhou'));
+  emitir('mapa-desenhou');
   if (!coberto()) {
     const t1 = performance.now();
     await new Promise<void>((ok) => {
@@ -140,7 +139,7 @@ async function iniciar() {
     ab?.classList.add('saindo');
     // (08/12) a introdução (Abertura.tsx) só entra com o mapa já desenhado atrás dela
     document.documentElement.classList.add('mapa-pronto');
-    dispatchEvent(new Event('mapa-pronto'));
+    emitir('mapa-pronto');
     setTimeout(() => ab?.remove(), 700);
     const total = Math.round(performance.now() - t0);
     console.info(`[mapa3d] pronto em ${total} ms (baixar ${geo.tempos.baixar} ms, montar ${geo.tempos.montar} ms)`);

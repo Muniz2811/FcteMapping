@@ -3,13 +3,14 @@
    Com movimento reduzido, só fecha o chat e a ilha aparece. */
 import type {PlanoDia} from '../dia.ts';
 import {fixarDia} from './estado.ts';
+import {emitir} from '../../shared/eventos.ts';
 
 const REDUZIDO = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const quadro = () => new Promise<void>((ok) => requestAnimationFrame(() => ok()));
 
 export async function voarParaIlha(origem: HTMLElement | null, plano: PlanoDia, fecharChat: () => void): Promise<void> {
   fixarDia(plano);
-  if (!origem || REDUZIDO()) { fecharChat(); dispatchEvent(new Event('ilha-chegou')); return; }
+  if (!origem || REDUZIDO()) { fecharChat(); emitir('ilha-chegou'); return; }
   const de = origem.getBoundingClientRect();
   const fantasma = origem.cloneNode(true) as HTMLElement;
   fantasma.classList.add('ilha-fantasma');
@@ -31,6 +32,6 @@ export async function voarParaIlha(origem: HTMLElement | null, plano: PlanoDia, 
   await voo.finished.catch(() => undefined);
   fantasma.remove();
   origem.style.visibility = '';
-  dispatchEvent(new Event('ilha-chegou'));
+  emitir('ilha-chegou');
   navigator.vibrate?.(14);
 }

@@ -9,9 +9,9 @@ import {NotaGalera} from './NotaGalera.tsx';
 import {lerGrade} from '../grade.ts';
 import {DISCIPLINA as D} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
-import {perguntarAoMilton} from './MiltonTela.tsx';
 import {BotaoIcone, Chip, Icone, Milton} from '../../ui/index.ts';
 import {CaixaMilton} from '../../ui/index.ts';
+import {perguntarNaConversa} from '../../shared/milton.ts';
 
 const ABAS = ['Conteúdo', 'Materiais', 'Avaliações'];
 
@@ -24,7 +24,7 @@ export function Disciplina({tela = ''}: {tela?: string}) {
   // (11/12) disciplina da grade de verdade (aberta pela agenda): nome real, avaliações e pergunta;
   // o conteúdo e os materiais de exemplo só aparecem no protótipo (sem código na rota)
   const aula = tela.split('/')[1] ? lerGrade().find((a) => a.codigo?.toUpperCase() === codigo) : undefined;
-  const perguntar = (t: string) => perguntarAoMilton(`Na disciplina ${aula?.nome || D.nome}: ${t}`);
+  const perguntar = (t: string) => perguntarNaConversa(`Na disciplina ${aula?.nome || D.nome}: ${t}`);
   if (aula) {
     return (
       <div className="pagina">

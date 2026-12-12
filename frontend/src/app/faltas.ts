@@ -4,6 +4,7 @@
    professores (juntarFrequenciaSigaa); o "Fui / Faltei" continua valendo para os dias depois.
    O total de encontros vem do período letivo e dos dias da aula na grade, sem descontar feriados:
    é uma estimativa, e a tela diz isso. Lógica pura, testada em tests/test_ilha.py. */
+import {CHAVES, ler} from '../shared/armazem.ts';
 
 export interface Registro {faltas: string[]; presencas: string[]}
 export type RegistroFaltas = Record<string, Registro>;
@@ -29,8 +30,7 @@ export function encontros(dias: number[], periodo: [string, string]): number {
 export function situacao(reg: RegistroFaltas, aula: {codigo?: string; nome: string; dias: number[]}, periodo: [string, string]): Situacao {
   const r = reg[chaveDaAula(aula)] || {faltas: [], presencas: []};
   // total corrigido à mão em Perfil > Contagem de faltas (telas/Faltas.tsx), se houver
-  let ajuste = 0;
-  try { ajuste = Number((JSON.parse(localStorage.getItem('fcte-faltas-ajuste') || '{}') as Record<string, number>)[chaveDaAula(aula)]) || 0; } catch { /* Node, testes */ }
+  const ajuste = Number(ler<Record<string, number> | null>(CHAVES.faltasAjuste, null)?.[chaveDaAula(aula)]) || 0;
   const total = ajuste || encontros(aula.dias, periodo);
   const limite = Math.floor(total * 0.25);
   const restam = limite - r.faltas.length;

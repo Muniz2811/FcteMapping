@@ -8,9 +8,9 @@ import {PROTOTIPO} from '../prototipo.ts';
 import {contaDisponivel, resumoDe, resumoIA, type Resumo, type ResumoIA} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
 import {idDaSala, lembrarSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts';
-import {perguntarAoMilton} from './MiltonTela.tsx';
 import {Botao, Icone, Milton} from '../../ui/index.ts';
 import {CaixaMilton} from '../../ui/index.ts';
+import {perguntarNaConversa} from '../../shared/milton.ts';
 
 /* Alça da folha da sala: toque fecha; arrastar para baixo leva a folha junto e, passando de
    90 px, fecha e volta ao mapa. Área de toque de 44 px (a barrinha sozinha era pequena demais). */
@@ -102,7 +102,7 @@ function SalaExemplo() {
       )}
       <div className="espaco-flex" />
       <div className="sala-pergunte">
-        <CaixaMilton milton placeholder="Pergunte sobre esta sala…" aoEnviar={(t) => perguntarAoMilton(`Sobre a sala I-9 da UED: ${t}`)} aoFalar={() => irPara('milton/ouvindo')} />
+        <CaixaMilton milton placeholder="Pergunte sobre esta sala…" aoEnviar={(t) => perguntarNaConversa(`Sobre a sala I-9 da UED: ${t}`)} aoFalar={() => irPara('milton/ouvindo')} />
       </div>
     </div>
   );
@@ -142,7 +142,7 @@ function SalaReal({sala}: {sala: SalaAberta}) {
       </div>
       <div className="espaco-flex" />
       <div className="sala-pergunte">
-        <CaixaMilton milton placeholder="Pergunte sobre esta sala…" aoEnviar={(t) => perguntarAoMilton(`Sobre ${sala.nome} da ${sala.predioNome}: ${t}`)} aoFalar={() => irPara('milton/ouvindo')} />
+        <CaixaMilton milton placeholder="Pergunte sobre esta sala…" aoEnviar={(t) => perguntarNaConversa(`Sobre ${sala.nome} da ${sala.predioNome}: ${t}`)} aoFalar={() => irPara('milton/ouvindo')} />
       </div>
     </div>
   );

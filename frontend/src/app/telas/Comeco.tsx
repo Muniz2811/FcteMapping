@@ -8,13 +8,14 @@ import {useEffect, useState, type CSSProperties} from 'react';
 import {createPortal, flushSync} from 'react-dom';
 import {MODO_LEVE, altoContraste, definirAltoContraste, definirModoLeve, definirTextoMaior, textoMaior} from '../../shared/modo.ts';
 import {MODO_DEMO, prepararDemo} from '../demo.ts';
-import {CHAVES, gravar} from '../armazem.ts';
+import {CHAVES, gravar, sessao} from '../../shared/armazem.ts';
 import {irPara} from '../navegacao.ts';
 import {trocarTemaDe} from '../tema-transicao.ts';
 import {Pacotinho} from './preguica.ts';
 import {contaDisponivel, entrarComGoogle, useConta} from '../conta.ts';
 import {comoInstalar, ehIos, instalado, instalarPeloNavegador, usePodeInstalar, LOJA_APPLE, LOJA_PLAY} from '../instalar.ts';
 import {Botao, Icone} from '../../ui/index.ts';
+import {definirTema, preferenciaDeTema} from '../../shared/tema.ts';
 
 /* Por enquanto só o Campus Gama da UnB tem mapa; os outros aparecem como "em breve".
    Coordenadas aproximadas do centro de cada campus, só para achar o mais perto. */
@@ -99,10 +100,10 @@ function Chave({titulo, ligado, aoMudar}: {titulo: string; ligado: boolean; aoMu
 
 export function Comeco() {
   const [passo, setPassoBruto] = useState<Passo>(() => {
-    try { const p = sessionStorage.getItem(CHAVE_PASSO) as Passo | null; if (p && PASSOS.includes(p)) return p; } catch { /* ok */ }
-    return 'inicio';
+    const p = sessao.ler<Passo>(CHAVE_PASSO, 'inicio');
+    return PASSOS.includes(p) ? p : 'inicio';
   });
-  const setPasso = (p: Passo) => { try { sessionStorage.setItem(CHAVE_PASSO, p); } catch { /* ok */ } setPassoBruto(p); };
+  const setPasso = (p: Passo) => { sessao.gravar(CHAVE_PASSO, p); setPassoBruto(p); };
   const andar = (dir: 1 | -1) => {
     let i = PASSOS.indexOf(passo) + dir;
     while (i > 0 && i < PASSOS.length - 1 && pulado(PASSOS[i])) i += dir;
@@ -169,7 +170,7 @@ export function Comeco() {
 
   const carregar = () => {
     gravar(CHAVES.campus, `${uni}/${campus}`);
-    try { sessionStorage.removeItem(CHAVE_PASSO); } catch { /* ok */ }
+    sessao.apagar(CHAVE_PASSO);
     // (11/12) demonstração ligada (o padrão): o estudante de exemplo entra aqui e o pacotinho
     // leva direto pro mapa, sem o "quem é você"
     if (MODO_DEMO) prepararDemo({comPet: false});
@@ -298,14 +299,13 @@ function PassoApp({seguir}: {seguir: () => void}) {
 }
 
 function PassoJeito({seguir}: {seguir: () => void}) {
-  const [tema, setTema] = useState(() => window.temaFcte?.preferencia() || 'auto');
+  const [tema, setTema] = useState(preferenciaDeTema);
   const [maior, setMaior] = useState(textoMaior);
   const [contraste, setContraste] = useState(altoContraste);
   const [leve, setLeve] = useState(MODO_LEVE);
   const escolherTema = (p: string, el: HTMLElement | null) => {
     if (p === tema) return;
-    try { localStorage.setItem('tema', p); } catch { /* ok */ }
-    trocarTemaDe(el, () => { window.temaFcte?.aplicar(p); flushSync(() => setTema(p)); });
+    trocarTemaDe(el, () => { definirTema(p); flushSync(() => setTema(p)); });
   };
   const TEMAS: [string, string][] = [['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']];
   return (

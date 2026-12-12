@@ -3,23 +3,16 @@
    No site público elas não aparecem, para ninguém ler dado inventado como real.
    Liga com ?prototipo=1 (fica guardado neste aparelho)
    e desliga com ?prototipo=0. */
-const CHAVE = 'fcte-prototipo';
+import {CHAVES, gravarTexto, lerTexto} from '../shared/armazem.ts';
 
-function ler(): boolean {
+export const PROTOTIPO = (() => {
   const q = new URLSearchParams(location.search).get('prototipo');
-  try {
-    if (q === '1') localStorage.setItem(CHAVE, '1');
-    if (q === '0') localStorage.removeItem(CHAVE);
-    if (q === '0') return false;
-    return q === '1' || localStorage.getItem(CHAVE) === '1';
-  } catch {
-    return q === '1';
-  }
-}
-
-export const PROTOTIPO = ler();
+  if (q === '1') gravarTexto(CHAVES.prototipo, '1');
+  if (q === '0') { gravarTexto(CHAVES.prototipo, null); return false; }
+  return q === '1' || lerTexto(CHAVES.prototipo) === '1';
+})();
 
 export function desligarPrototipo(): void {
-  try { localStorage.removeItem(CHAVE); } catch { /* ok */ }
+  gravarTexto(CHAVES.prototipo, null);
   location.search = '?prototipo=0';
 }

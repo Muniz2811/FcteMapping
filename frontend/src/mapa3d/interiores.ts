@@ -13,6 +13,8 @@ import estilos from './interiores.css?inline';
 import {preencherDestino} from '../shared/destino.ts';
 import {lembrarSala, idDaSala} from '../shared/sala-aberta.ts';
 import {FIGMA_DE, imgIlustracao} from '../ui/figma-urls.ts';
+import {emitir, ouvir} from '../shared/eventos.ts';
+import {perguntarNaConversa} from '../shared/milton.ts';
 
 interface Rotulo {nome: string; centro: LngLat; altura: number}
 interface Sala extends Rotulo {codigo: string; nomeado: boolean; area: number; categoria: string; icone?: string; cor: string}
@@ -38,8 +40,8 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
   const semFoco = () => detalhe.hidden;
   new MutationObserver(() => { if (detalhe.hidden) { focoSala = null; focoPredio = ''; } pintarSeletor(); reposicionar = true; redesenhar(); })
     .observe(detalhe, {attributes: true, attributeFilter: ['hidden']});
-  addEventListener('mapa-foco', (e) => {
-    focoPredio = String((e as CustomEvent<string>).detail || ''); bloqueio = '';
+  ouvir('mapa-foco', (predio) => {
+    focoPredio = predio || ''; bloqueio = '';
     preCarregar(focoPredio); focoSala = null; pintarSeletor(); reposicionar = true; redesenhar();
   }, eventos);
   // Só fecha a ficha de SALA (a do prédio, aberta pelo navegar.ts, continua).
@@ -58,7 +60,7 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
     destacar(indice);
     focoSala = sala; focoPredio = ''; reposicionar = true;
     // a câmera centraliza a sala na parte livre da tela (cena.ts)
-    dispatchEvent(new CustomEvent('mapa-centrar', {detail: sala.centro}));
+    emitir('mapa-centrar', sala.centro);
     const nomePredio = elId('dentro-nome').textContent || ativo;
     const aberta = {predio: ativo, codigo: sala.codigo, nome: sala.nome, predioNome: nomePredio, andar: atual?.nome || '',
       area: Number.isFinite(sala.area) ? Math.round(sala.area) : null, categoria: sala.categoria};
@@ -69,10 +71,10 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
       fatos: [atual?.nome || '', sala.codigo, Number.isFinite(sala.area) ? `${Math.round(sala.area)} m²` : ''],
       // (08/12) mesma ficha do prédio: sem a fala do Milton, ações redondas (mapa.css)
       dica: '',
-      principal: {rotulo: 'Como chegar', ir: () => dispatchEvent(new CustomEvent('mapa3d-rota', {detail: {tipo: 'sala', predio: ativo, id: sala.codigo, nome: `${sala.nome} (${nomePredio})`}}))},
-      daqui: {ir: () => dispatchEvent(new CustomEvent('mapa3d-rota-daqui', {detail: {tipo: 'sala', predio: ativo, id: sala.codigo, nome: `${sala.nome} (${nomePredio})`}}))},
-      ficha: {ir: () => { lembrarSala(aberta); dispatchEvent(new CustomEvent('fcte-ir', {detail: `sala/${idDaSala(aberta)}`})); }},
-      milton: {ir: () => { void import('../campus/chat.tsx').then(() => window.milton?.perguntar(`Sobre ${sala.nome} da ${nomePredio}: como ela é?`)); }},
+      principal: {rotulo: 'Como chegar', ir: () => emitir('mapa3d-rota', {tipo: 'sala', predio: ativo, id: sala.codigo, nome: `${sala.nome} (${nomePredio})`})},
+      daqui: {ir: () => emitir('mapa3d-rota-daqui', {tipo: 'sala', predio: ativo, id: sala.codigo, nome: `${sala.nome} (${nomePredio})`})},
+      ficha: {ir: () => { lembrarSala(aberta); emitir('fcte-ir', `sala/${idDaSala(aberta)}`); }},
+      milton: {ir: () => perguntarNaConversa(`Sobre ${sala.nome} da ${nomePredio}: como ela é?`)},
       enviar: {ir: () => {
         const url = `${location.origin}/?motor=three#${ativo}/${encodeURIComponent(sala.codigo)}`;
         if (navigator.share) void navigator.share({title: `${sala.nome} (${nomePredio})`, url}).catch(() => {});
@@ -184,7 +186,7 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
           const aberto = ativo === id && pisos.length ? pisos.find((x) => x.nivel === p.nivel) : undefined;
           if (aberto) { if (aberto !== atual) trocar(aberto); return; }
           bloqueio = '';
-          dispatchEvent(new CustomEvent('mapa3d-entrar', {detail: {predio: id, nivel: p.nivel}}));
+          emitir('mapa3d-entrar', {predio: id, nivel: p.nivel});
         };
         return b;
       });
@@ -197,7 +199,7 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
           if (!(ativo === id && pisos.length)) return;
           bloqueio = id; pedido = ''; automatico = '';
           selecionar('');
-          dispatchEvent(new CustomEvent('mapa3d-fora', {detail: {predio: id}}));
+          emitir('mapa3d-fora', {predio: id});
         };
         botoes.push(fora);
       }

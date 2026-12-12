@@ -3,6 +3,7 @@
 
 import type {Props} from '../shared/tipos.ts';
 import {FIGMA_DE, imgIlustracao} from '../ui/figma-urls.ts';
+import {semAcento} from '../shared/texto.ts';
 
 export interface TipoPredio {rotulo: string; cor: string; icone: string}
 
@@ -35,7 +36,6 @@ const REGRAS: [RegExp, string][] = [
   [/lab|laborat/, 'laboratorio'],
 ];
 
-const semAcento = (t: string) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function tipoDoPredio(props: Props = {}): TipoPredio & {tipo: string} {
   const chave = semAcento(`${props.predio || ''}`);

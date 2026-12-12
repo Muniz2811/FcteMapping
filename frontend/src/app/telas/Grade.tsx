@@ -5,7 +5,8 @@
 import {useEffect, useRef, useState} from 'react';
 import {CURSOS} from '../dados.ts';
 import {irDepoisDaIntro, irPara, voltar} from '../navegacao.ts';
-import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
+import {CHAVES, gravar, ler} from '../../shared/armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {CHAVE_GRADE, CHAVE_ORIGEM_GRADE, CHAVE_SEMESTRE_GRADE, DIAS, aulasDoComprovante, atualizarDoSigaa, estadoImportacaoSigaa, importarDoSigaa, type ImportacaoSigaa, juntarGrade, lerComprovante, lerGrade, gravarGrade, turmasSemHorario, type AulaGrade} from '../grade.ts';
 import {CHAVE_FLUXO} from './Fluxo.tsx';
 import {procurarSalas, type SalaIndice} from '../../shared/salas.ts';

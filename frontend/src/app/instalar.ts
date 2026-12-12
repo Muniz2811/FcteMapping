@@ -4,11 +4,12 @@
    vêm do build (VITE_LOJA_PLAY e VITE_LOJA_APPLE); sem eles, o botão da loja instala pelo
    navegador mesmo. */
 import {useEffect, useState} from 'react';
+import {emitir, ouvir} from '../shared/eventos.ts';
 
 export interface PedidoInstalar extends Event { prompt(): Promise<void>; userChoice: Promise<{outcome: string}> }
 let pedido: PedidoInstalar | null = null;
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedido = e as PedidoInstalar; dispatchEvent(new Event('fcte-instalavel')); });
-addEventListener('appinstalled', () => { pedido = null; dispatchEvent(new Event('fcte-instalavel')); });
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedido = e as PedidoInstalar; emitir('fcte-instalavel'); });
+addEventListener('appinstalled', () => { pedido = null; emitir('fcte-instalavel'); });
 
 export const instalado = () => matchMedia('(display-mode: standalone)').matches || (navigator as {standalone?: boolean}).standalone === true;
 export const ehIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -20,7 +21,7 @@ export const LOJA_APPLE = env.VITE_LOJA_APPLE || '';
 /** O navegador deixa instalar agora (Android/Chrome/Edge)? Atualiza quando o pedido chega. */
 export function usePodeInstalar(): boolean {
   const [pode, setPode] = useState(() => Boolean(pedido));
-  useEffect(() => { const f = () => setPode(Boolean(pedido)); addEventListener('fcte-instalavel', f); return () => removeEventListener('fcte-instalavel', f); }, []);
+  useEffect(() => ouvir('fcte-instalavel', () => setPode(Boolean(pedido))), []);
   return pode && !instalado();
 }
 
@@ -31,7 +32,7 @@ export async function instalarPeloNavegador(): Promise<boolean> {
   await p.prompt();
   const r = await p.userChoice;
   pedido = null;
-  dispatchEvent(new Event('fcte-instalavel'));
+  emitir('fcte-instalavel');
   return r.outcome === 'accepted';
 }
 

@@ -7,17 +7,9 @@
    igual. Acompanhamentos (refresco, sobremesa, molho) ficam em potinhos na borda.
    Nada vem de fora (CSP): só formas e cores. Funções puras, testadas no Node (tests/test_ru.py). */
 
+import {esc, semAcento} from '../shared/texto.ts';
+
 export interface Item {categoria: string; nome: string; tags?: string[]; fontes?: number[]; rotulo?: string}
-
-/* ---------- utilidades ---------- */
-
-export function semAcento(texto: string): string {
-  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
-
-export function esc(texto: string): string {
-  return String(texto).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]!));
-}
 
 // Sorteio com semente (mulberry32): o mesmo nome desenha sempre o mesmo prato.
 export function sorteio(texto: string): () => number {

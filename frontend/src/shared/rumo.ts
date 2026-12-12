@@ -2,6 +2,8 @@
    Sem LLM e sem guardar nada no servidor: grafo curricular, oferta de turmas, cartão proativo,
    semana com alertas, aviso de privacidade e saúde. O token do RUmo fica só no servidor. */
 
+import {ErroDeApi, rumo} from './api.ts';
+
 export class ErroRumo extends Error {
   readonly status: number;
   constructor(mensagem: string, status = 0) { super(mensagem); this.status = status; }
@@ -9,30 +11,17 @@ export class ErroRumo extends Error {
 
 const PRAZO_MS = 20000;
 
-async function chamar<T>(caminho: string, init: RequestInit = {}): Promise<T> {
-  const controle = new AbortController();
-  const prazo = setTimeout(() => controle.abort(), PRAZO_MS);
-  let r: Response;
+async function chamar<T>(rota: string, params: Record<string, string | undefined>, corpo?: unknown, sinal?: AbortSignal): Promise<T> {
   try {
-    r = await fetch(`/api/rumo/${caminho}`, {credentials: 'same-origin', ...init, signal: init.signal || controle.signal});
+    return await rumo<T>(rota, params, corpo, sinal || AbortSignal.timeout(PRAZO_MS));
   } catch (e) {
-    throw new ErroRumo((e as Error).name === 'AbortError' ? 'O RUmo demorou a responder.' : 'Sem conexão com o servidor.');
-  } finally { clearTimeout(prazo); }
-  const dados = await r.json().catch(() => null) as T & {detail?: unknown} | null;
-  if (!r.ok || !dados) {
-    const detalhe = typeof dados?.detail === 'string' ? dados.detail : '';
-    throw new ErroRumo(r.status === 429 ? 'Muitas consultas seguidas. Espere uns segundos.' : detalhe || 'O RUmo não respondeu agora.', r.status);
+    if (!(e instanceof ErroDeApi)) throw new ErroRumo('O RUmo demorou a responder.');
+    throw new ErroRumo(e.offline ? 'Sem conexão com o servidor.' : e.status === 429 ? 'Muitas consultas seguidas. Espere uns segundos.' : e.message, e.status);
   }
-  return dados;
 }
 
-export const rumoGet = <T>(rota: string, params: Record<string, string | undefined> = {}) => {
-  const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]);
-  return chamar<T>(`${rota}${q.size ? `?${q}` : ''}`);
-};
-
-export const rumoPost = <T>(rota: string, corpo: unknown, sinal?: AbortSignal) =>
-  chamar<T>(rota, {method: 'POST', body: JSON.stringify(corpo), headers: {'Content-Type': 'application/json'}, signal: sinal});
+export const rumoGet = <T>(rota: string, params: Record<string, string | undefined> = {}) => chamar<T>(rota, params);
+export const rumoPost = <T>(rota: string, corpo: unknown, sinal?: AbortSignal) => chamar<T>(rota, {}, corpo, sinal);
 
 /* ---------- contratos ---------- */
 

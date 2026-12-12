@@ -4,14 +4,15 @@
    O que a pessoa marca como cursado fica só neste aparelho; "Cursando" vem da grade (Perfil). Nada
    é presumido: sem marcação, nenhuma disciplina conta como aprovada. */
 import {useEffect, useMemo, useState} from 'react';
-import {CHAVES, ler, useGuardado} from '../armazem.ts';
+import {CHAVES, ler} from '../../shared/armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {irPara, voltar} from '../navegacao.ts';
 import {lerGrade} from '../grade.ts';
-import {perguntarAoMilton} from './MiltonTela.tsx';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {ErroRumo, rumoGet, rumoPost, type CurriculoResumo, type GrafoCompleto, type NoGrafo, type Progresso, type TurmaOferta} from '../../shared/rumo.ts';
 import {Botao, BotaoIcone, Etiqueta, Icone, Milton} from '../../ui/index.ts';
 import {Folha} from '../../ui/index.ts';
+import {perguntarNaConversa} from '../../shared/milton.ts';
 
 export const CHAVE_FLUXO = 'fcte-fluxo';
 interface Guardado {curriculo_id: string; aprovadas: string[]}
@@ -249,7 +250,7 @@ function DetalheDisciplina({no, situacao, arestas, nomes, cursei, aoAlternar}: {
           ))}
         </ul>
       )}
-      <Botao tipo="discreto" onClick={() => { irPara(''); perguntarAoMilton(`Quais os pré-requisitos de ${no.nome} (${no.codigo})?`); }}>{`Perguntar ${guia.ao}`}</Botao>
+      <Botao tipo="discreto" onClick={() => { irPara(''); perguntarNaConversa(`Quais os pré-requisitos de ${no.nome} (${no.codigo})?`); }}>{`Perguntar ${guia.ao}`}</Botao>
     </div>
   );
 }

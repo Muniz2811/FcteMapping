@@ -1,3 +1,4 @@
+import {semAcento} from '../shared/texto.ts';
 /* "Como vai ser meu dia amanhã?": a linha do tempo do dia a partir da grade (que fica no aparelho).
    Aulas, trajetos entre as salas, buracos na grade com o que dá para fazer neles (RU, biblioteca,
    cantina, jardim, eventos), chegada do ônibus e saída. Este módulo é lógica pura (testada no Node
@@ -88,7 +89,6 @@ export const min = (hhmm: string) => { const [h, m] = String(hhmm || '').split('
 export const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export const duracao = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}`);
 const horaFala = (hhmm: string) => { const m = min(hhmm); return m % 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m / 60}h`; };
-const semAcento = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const dataIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** Reconhece o pedido e o dia: hoje, amanhã, depois de amanhã ou um dia da semana. */

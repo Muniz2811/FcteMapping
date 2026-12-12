@@ -11,15 +11,15 @@ import {registrarPulo} from '../gatilhos.ts';
 import {idDaSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {tipoDoLugar} from './AvaliarLugar.tsx';
 import type {AlvoTipo} from '../conta.ts';
-import {ler} from '../armazem.ts';
+import {ler} from '../../shared/armazem.ts';
 import {Botao, Chip, Icone, Milton, Rostos, type Nota3} from '../../ui/index.ts';
+import {dataISO} from '../../shared/tempo.ts';
 
 interface Pedido {
   titulo: string; sub: string; alvo: AlvoTipo; id: string; marcas: string[];
   foto?: {titulo: string; texto: string; tela: string}; nota: string; chavePulo: string;
 }
 
-const hojeISO = () => new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'});
 
 function pedidoDe(tela: string): Pedido | null {
   const p = tela.split('/');
@@ -28,7 +28,7 @@ function pedidoDe(tela: string): Pedido | null {
   const REFEICAO: Record<string, [string, string]> = {almoco: ['almoco', 'o almoço'], jantar: ['jantar', 'o jantar'], cafe: ['desjejum', 'o café']};
   if (REFEICAO[p[1]]) {
     const [rid, nome] = REFEICAO[p[1]];
-    return {titulo: `Como tava ${nome}?`, sub: `RU, ${new Date().toLocaleDateString('pt-BR', {weekday: 'long'})}`, alvo: 'ru', id: `${rid}-${hojeISO()}`,
+    return {titulo: `Como tava ${nome}?`, sub: `RU, ${new Date().toLocaleDateString('pt-BR', {weekday: 'long'})}`, alvo: 'ru', id: `${rid}-${dataISO()}`,
       marcas: ['Comida boa', 'Porção boa', 'Fila rápida', 'Fila grande', 'Sem sal', 'Frio'], nota: 'Leva 5 segundos, entra no resumo do RU', chavePulo: 'ru',
       foto: {titulo: 'Foto do prato?', texto: 'Mostra pra galera como veio de verdade.', tela: 'avaliar/foto-prato'}};
   }
@@ -128,6 +128,5 @@ export function AvaliarAgora({tela}: {tela: string}) {
   );
 }
 
-export const ehAvaliarAgora = (tela: string) => /^avaliar\/(almoco|jantar|cafe|evento\/|disciplina\/|aula\/|lugar\/)/.test(tela);
 
 export type {SalaAberta};

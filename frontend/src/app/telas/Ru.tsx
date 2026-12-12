@@ -7,8 +7,8 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {EXTRAS, GRUPOS_DESJEJUM, GRUPOS_PRATO, NOME_GRUPO, desenharPrato, grupoDe, type Item} from '../../ru/prato.ts';
 import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
-import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
-import {perguntarAoMilton} from './MiltonTela.tsx';
+import {CHAVES, gravar, ler, gravarTexto, lerTexto} from '../../shared/armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {GOSTOS} from '../gostos.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import type {Prato3D} from '../../ru/prato3d.ts';
@@ -16,6 +16,9 @@ import {legendaDaNota, useNota} from '../useNota.ts';
 import {CHAVE_PRESENCA, avisarPresenca, lerEspera, pararDeAvisar, type Espera} from '../ruEspera.ts';
 import {Botao, BotaoIcone, CartaoDeNota, Chip, Contador, Etiqueta, Icone, Milton, Pontos, textoNota, urlIcone} from '../../ui/index.ts';
 import {CaixaMilton, Folha} from '../../ui/index.ts';
+import {perguntarNaConversa} from '../../shared/milton.ts';
+import {cardapio, filaDoRu, talvez, type ErroDeApi} from '../../shared/api.ts';
+import {dataISO} from '../../shared/tempo.ts';
 
 /* Prato em 3D (o mesmo do /ru): gira com o dedo; tocar numa porção abre o "Montar do meu jeito".
    Sem WebGL, avisa e a tela volta para o desenho 2D. */
@@ -44,8 +47,8 @@ function PratoEm3D({grupos, escolha, extras, aoTocar, semWebGL}: {grupos: string
 
 const CHAVE_PRATO_MODO = 'fcte-prato-modo';
 function usePratoModo(): ['2d' | '3d', (m: '2d' | '3d') => void] {
-  const [modo, setModo] = useState<'2d' | '3d'>(() => { try { return localStorage.getItem(CHAVE_PRATO_MODO) === '2d' ? '2d' : '3d'; } catch { return '3d'; } });
-  return [modo, (m) => { setModo(m); try { localStorage.setItem(CHAVE_PRATO_MODO, m); } catch { /* modo privado */ } }];
+  const [modo, setModo] = useState<'2d' | '3d'>(() => (lerTexto(CHAVE_PRATO_MODO) === '2d' ? '2d' : '3d'));
+  return [modo, (m) => { setModo(m); gravarTexto(CHAVE_PRATO_MODO, m); }];
 }
 
 interface Refeicao {id: string; nome: string; inicio: string; fim: string}
@@ -73,22 +76,17 @@ function useCardapio(refeicao: string | null) {
     let vivo = true;
     setEstado((e) => ({...e, carregando: true, erro: ''}));
     // ?exemplo=1 usa o cardápio de demonstração do servidor (o mesmo da tela /ru).
-    const q = new URLSearchParams();
-    if (refeicao) q.set('refeicao', refeicao);
-    if (new URLSearchParams(location.search).get('exemplo') === '1') q.set('simular', 'true');
-    fetch(`/api/ru/cardapio${q.size ? `?${q}` : ''}`, {credentials: 'same-origin'})
-      .then(async (r) => {
-        const d = await r.json().catch(() => ({}));
+    const simular = new URLSearchParams(location.search).get('exemplo') === '1' ? 'true' : undefined;
+    cardapio<Cardapio>({refeicao, simular})
+      .then((d) => {
         if (!vivo) return;
-        if (!r.ok) setEstado({dados: null, carregando: false, erro: r.status === 429 ? 'Muitas consultas seguidas. Espere uns segundos.' : 'Não consegui carregar o cardápio.'});
-        else {
-          setEstado({dados: d as Cardapio, carregando: false, erro: ''});
-          // Fica salvo no aparelho: sem internet, a tela do RU e o aviso "Salvo no celular" usam este.
-          gravar(CHAVES.ruCache, {...(ler<Record<string, unknown>>(CHAVES.ruCache, {}) || {}), [refeicao || '']: d, salvoEm: Date.now()});
-        }
+        setEstado({dados: d, carregando: false, erro: ''});
+        // Fica salvo no aparelho: sem internet, a tela do RU e o aviso "Salvo no celular" usam este.
+        gravar(CHAVES.ruCache, {...(ler<Record<string, unknown>>(CHAVES.ruCache, {}) || {}), [refeicao || '']: d, salvoEm: Date.now()});
       })
-      .catch(() => {
+      .catch((e: ErroDeApi) => {
         if (!vivo) return;
+        if (!e.offline) { setEstado({dados: null, carregando: false, erro: e.status === 429 ? 'Muitas consultas seguidas. Espere uns segundos.' : 'Não consegui carregar o cardápio.'}); return; }
         const salvo = ler<Record<string, unknown> | null>(CHAVES.ruCache, null)?.[refeicao || ''] as Cardapio | undefined;
         setEstado(salvo ? {dados: salvo, carregando: false, erro: ''} : {dados: null, carregando: false, erro: 'Sem conexão com o servidor.'});
       });
@@ -228,7 +226,7 @@ export function resumoPerfil(p: PerfilRu): string {
 const diaCurto = (d: Cardapio) => {
   const [a, m, dia] = d.data.split('-').map(Number);
   const nome = new Date(Date.UTC(a, m - 1, dia, 12)).toLocaleDateString('pt-BR', {weekday: 'short', timeZone: 'UTC'}).replace('.', '');
-  const hoje = new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'});
+  const hoje = dataISO();
   // O cardápio de outro dia (o RU fechado hoje) aparece como "Próximo: seg, 30", sem parecer o de hoje.
   return `${d.data === hoje ? 'Hoje' : 'Próximo'}: ${nome}, ${dia}`;
 };
@@ -256,7 +254,7 @@ function RuHoje({inicial = null}: {inicial?: string | null}) {
   useEffect(() => {
     if (dados?.situacao.estado !== 'aberto') return;
     let vivo = true;
-    fetch('/api/ru/fila').then((r) => (r.ok ? r.json() : null)).then((d) => { if (vivo && d && d.nivel !== 'sem_dados') setFila(d); }).catch(() => {});
+    void talvez(filaDoRu<NonNullable<typeof fila>>()).then((d) => { if (vivo && d && d.nivel !== 'sem_dados') setFila(d); });
     return () => { vivo = false; };
   }, [dados?.situacao.estado]);
   // (11/12) espera simulada (SIGAA + quem avisou pelo app + votos de fila) e o tempo a pé daqui
@@ -311,7 +309,7 @@ function RuHoje({inicial = null}: {inicial?: string | null}) {
 
   return (
     <div className="pagina">
-      <CaixaMilton topo placeholder="Pergunte do RU {ao}…" aoEnviar={perguntarAoMilton} aoFalar={() => irPara('milton/ouvindo')} />
+      <CaixaMilton topo placeholder="Pergunte do RU {ao}…" aoEnviar={perguntarNaConversa} aoFalar={() => irPara('milton/ouvindo')} />
       <header className="topo">
         {/* (11/12) aberta pelo "Ver prato" da agenda (ru/<refeição>): volta para a semana */}
         {inicial && <BotaoIcone icone="acoes/voltar" rotulo="Voltar" onClick={() => voltar('grade/semana')} />}
@@ -459,7 +457,7 @@ function RuHoje({inicial = null}: {inicial?: string | null}) {
         <p className="ru-perguntas-titulo">Pergunte {g.ao}</p>
         <div className="chips chips--rolar">
           {/* O rótulo é curto; a pergunta enviada diz que é do RU (o roteador por regras precisa da pista). */}
-          {perguntas.map(([rotulo, pergunta]) => <Chip key={rotulo} onClick={() => perguntarAoMilton(pergunta)}>{rotulo}</Chip>)}
+          {perguntas.map(([rotulo, pergunta]) => <Chip key={rotulo} onClick={() => perguntarNaConversa(pergunta)}>{rotulo}</Chip>)}
         </div>
       </section>
     </div>

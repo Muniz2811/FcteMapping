@@ -3,6 +3,7 @@
    do Milton, a ação principal e as secundárias. Quem chama decide o que cada botão faz. */
 import {miltonSvg} from '../ui/milton.ts';
 import {urlFigma} from '../ui/figma-urls.ts';
+import {emitir} from './eventos.ts';
 
 export interface Acao {rotulo?: string; ir: () => void}
 
@@ -81,8 +82,8 @@ export function preencherDestino(d: Destino): void {
   ligar('d-daqui', d.daqui);
   $('d-cardapio').hidden = !d.cardapio;
   // O Milton (cartão do início) aponta para a folha que abriu e volta ao normal.
-  dispatchEvent(new CustomEvent('milton-humor', {detail: 'apontando'}));
-  dispatchEvent(new CustomEvent('milton-gesto', {detail: 'apontar'}));
+  emitir('milton-humor', 'apontando');
+  emitir('milton-gesto', 'apontar');
   clearTimeout(Number(v.dataset.tHumor));
-  v.dataset.tHumor = String(setTimeout(() => dispatchEvent(new CustomEvent('milton-humor', {detail: 'neutro'})), 2600));
+  v.dataset.tHumor = String(setTimeout(() => emitir('milton-humor', 'neutro'), 2600));
 }

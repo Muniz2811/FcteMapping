@@ -4,7 +4,7 @@
    trânsito previsto para a hora da aula (ida) e do fim da última aula (volta); sem ele, o tempo é o
    que a pessoa digita. Com isso a folha do mapa diz a hora de sair de casa para a primeira aula do
    dia, e à noite quanto tempo leva para voltar. */
-import {ler} from './armazem.ts';
+import {ler} from '../shared/armazem.ts';
 import {PARADAS} from './dia.ts';
 
 export type Modo = 'onibus' | 'carro' | 'carona' | 'moto' | 'bicicleta' | 'a-pe';

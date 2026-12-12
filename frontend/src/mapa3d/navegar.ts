@@ -27,6 +27,16 @@ import {MANOBRA} from '../shared/manobra.ts';
 import {guia} from '../pets/guia.ts';
 import {PARADAS} from '../app/dia.ts';
 import {registrarNavDia} from './maquete.ts';
+import {emitir, ouvir} from '../shared/eventos.ts';
+import {fecharConversa, perguntarNaConversa} from '../shared/milton.ts';
+import {alternarTema, ouvirTema} from '../shared/tema.ts';
+import {gravarLigado, ligado} from '../shared/armazem.ts';
+import {dados, filaDoRu, planta, plantas as plantasDoServidor, talvez} from '../shared/api.ts';
+import {semAcento} from '../shared/texto.ts';
+import {metros} from '../shared/geo.ts';
+import {nomeDoAndar} from '../shared/andares.ts';
+import {dataISO, minutoDoDia} from '../shared/tempo.ts';
+import {PORTARIA_NORTE} from '../shared/lugares.ts';
 
 type Ponta = Alvo & {nome: string};
 interface Item {
@@ -41,11 +51,9 @@ interface SpeechRecognitionLike {
 }
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
-const semAcento = (t: string) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const limpar = (t: string) => semAcento(t).replace(/[^a-z0-9]/g, '');
 const LARGO = matchMedia('(min-width: 900px)');
 const distTexto = (m: number) => (m < 1000 ? `${Math.max(5, Math.round(m / 5) * 5)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
-const metros = ([a, b]: LngLat, [c, d]: LngLat) => Math.hypot((c - a) * 111320 * Math.cos((b * Math.PI) / 180), (d - b) * 110574);
 
 function anelDe(f: Feicao): LngLat[] {
   const g = f.geometry as {type: string; coordinates: unknown};
@@ -119,7 +127,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     document.body.classList.toggle('folha-vazia', vazio);
     if (alt === 'baixo' || (vazio && alt === 'meio')) altura('baixo');
   };
-  addEventListener('folha-inicio-mudou', ajustarInicio);
+  ouvir('folha-inicio-mudou', ajustarInicio);
   addEventListener('popstate', () => setTimeout(ajustarInicio, 60));
   new MutationObserver(() => setTimeout(ajustarInicio, 60)).observe(document.body, {attributes: true, attributeFilter: ['class']});
   {
@@ -252,16 +260,12 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   }
 
   /* ---------------------------------------------------------------- dados e índice */
-  const json = (u: string) => fetch(u, {credentials: 'same-origin'}).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${u}: ${r.status}`))));
   let rotasProntas: (() => void) | null = null;
   const esperaRotas = new Promise<void>((ok) => { rotasProntas = ok; });
   let worker: Worker | null = null;
   const pedidos = new Map<number, (r: ResultadoRota | null) => void>();
   let seq = 0;
 
-  function nomeAndar(p: Planta, nivel: number) {
-    return p.andares.find((a) => a.nivel === nivel)?.nome || (nivel === 0 ? 'Térreo' : `${nivel}º andar`);
-  }
   function alturaPiso(predio: string, andar: number) {
     const props = (plantas.get(predio)?.doc as {properties?: {referencia_vertical_m?: number; pe_direito?: number}} | undefined)?.properties;
     if (!predio || !props) return .05;
@@ -287,7 +291,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
         if (s.tipo !== 'ambiente' || !s.nomeado) continue;
         const info = infoDe(s);
         const centro = (s.rotulo as LngLat) || centroDe(anelDe(f));
-        itens.push({rotulo: String(s.nome), extra: `${pl.nome}, ${nomeAndar(pl, Number(s.andar))}`, icone: iconeHtml(info.icone),
+        itens.push({rotulo: String(s.nome), extra: `${pl.nome}, ${nomeDoAndar(pl.andares, Number(s.andar))}`, icone: iconeHtml(info.icone),
           chave: semAcento(`${s.nome} ${info.um} ${s.id} ${pl.nome} ${pl.titulo || ''}`), limpa: limpar(`${s.nome} ${s.id}`),
           alvo: {tipo: 'sala', predio: pl.id, id: String(s.id), nome: `${s.nome} (${pl.nome})`}, centro, predio: pl.id, sala: String(s.id), andar: Number(s.andar)});
       }
@@ -309,14 +313,14 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
 
   async function carregar() {
     const [c, lista] = await Promise.all([
-      json('/assets/data/campus.geojson'), json('/api/plantas').catch(() => []),
+      dados<Colecao>('campus.geojson'), talvez(plantasDoServidor()).then((l) => l ?? []),
     ]) as [Colecao, {id: string; nome: string; titulo?: string; ambientes: number}[]];
     campus = c;
     montarIndice();
     montarListaPredios();
     const docs = await Promise.all(lista.filter((p) => p.ambientes > 0).map(async (meta) => {
       try {
-        const doc = await json(`/api/plantas/${encodeURIComponent(meta.id)}`) as Colecao & {properties: {andares: {nivel: number; nome: string}[]}};
+        const doc = await planta<Colecao & {properties: {andares: {nivel: number; nome: string}[]}}>(meta.id);
         const predio = c.features.find((f) => ['predio', 'quadra'].includes(String(f.properties.tipo)) && f.properties.predio === meta.id);
         if (!predio) return null;
         doc.features = doc.features.filter((f) => ['ambiente', 'piso', 'porta', 'parede', 'degrau', 'rampa_trecho', 'elemento_3d'].includes(String(f.properties.tipo)));
@@ -374,7 +378,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     // com o RU no cartão do topo, com o local escrito por extenso.
     const {mostrarEventosNoTopo} = await import('../shared/hoje-rodizio.ts');
     mostrarEventosNoTopo([...porPredio.entries()].flatMap(([it, lista]) => lista.map((e) => ({...e, local: e.local || it.rotulo}))),
-      (destino) => dispatchEvent(new CustomEvent('fcte-ir', {detail: destino})));
+      (destino) => emitir('fcte-ir', destino));
   }
 
   /* O Milton (chat.tsx) pergunta ao mapa e pede para mostrar a rota: ponte em navegacao_chat.ts. */
@@ -395,7 +399,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       },
       origens: () => [...plantas.values()].flatMap((p) => p.doc.features
         .filter((f) => f.properties.tipo === 'ambiente' && f.properties.nomeado && f.properties.id && !['jardim', 'outro'].includes(String(f.properties.categoria)))
-        .map((f) => ({chave: `${p.id}/${f.properties.id}`, predio: p.id, rotulo: `${p.nome}, ${nomeAndar(p, Number(f.properties.andar))}, ${f.properties.nome} (${f.properties.id})`})))
+        .map((f) => ({chave: `${p.id}/${f.properties.id}`, predio: p.id, rotulo: `${p.nome}, ${nomeDoAndar(p.andares, Number(f.properties.andar))}, ${f.properties.nome} (${f.properties.id})`})))
         .sort((a, b) => a.rotulo.localeCompare(b.rotulo)),
       gps: () => gps.obter(),
       andares: (id) => plantas.get(id)?.andares || [],
@@ -408,7 +412,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       exibir: (origem, destino, r, acessivel) => {
         rota = {origem: {...origem, nome: origem.nome || 'Partida'} as Ponta, destino: {...destino, nome: destino.nome || 'Destino'} as Ponta, acessivel, resultado: r};
         ($('r-acessivel-chk') as HTMLInputElement).checked = acessivel;
-        window.milton?.fechar();
+        fecharConversa();
         mostrar('v-rota', 'meio');
         atualizarCampos();
         mostrarResultado(r);
@@ -507,7 +511,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       const assunto = /\?|^(o que|oq|quando|qual|quais|quanto|como|tem |que horas|cad[eê])|\b(ru|card[aá]pio|almo[cç]o|jantar|caf[eé]|comida|evento|palestra|hackathon|disciplina|mat[eé]ria|aula|prova|professor|[oô]nibus|transporte|circular|metr[oô]|carona|hor[aá]rio)\b/i.test(pergunta.trim());
       const li = botaoItem(`Perguntar ${guia().pro}: “${pergunta.length > 48 ? `${pergunta.slice(0, 46)}…` : pergunta}”`,
         assunto ? 'Lugares, RU, eventos, disciplinas e transporte' : `${guia().ele} responde e te leva até lá`,
-        miltonSvg(32, assunto ? 'pensando' : 'neutro'), () => { sairDaBusca(); inicio(); perguntarMilton(pergunta); });
+        miltonSvg(32, assunto ? 'pensando' : 'neutro'), () => { sairDaBusca(); inicio(); perguntarNaConversa(pergunta); });
       li.classList.add('cp-perguntar');
       if (assunto) lis.unshift(li); else lis.push(li);
     }
@@ -593,7 +597,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
         campo.value = ev.results[0][0].transcript;
         const frase = entenderFrase(campo.value);
         if (frase) rotaPorFrase(frase);
-        else if (!procurar(campo.value).length) { const t = campo.value; sairDaBusca(); perguntarMilton(t); }
+        else if (!procurar(campo.value).length) { const t = campo.value; sairDaBusca(); perguntarNaConversa(t); }
         else { campo.focus(); campo.dispatchEvent(new Event('input')); }
       };
       r.onend = () => mic.setAttribute('aria-pressed', 'false');
@@ -602,7 +606,6 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     });
   }
 
-  function perguntarMilton(t: string) { void import('../campus/chat.tsx').then(() => window.milton?.perguntar(t)); }
 
   /* ---------------------------------------------------------------- atalhos */
   const atalhos = $('atalhos');
@@ -648,7 +651,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     }
     const f = it.alvo.tipo === 'predio' ? it.alvo.feicao : null;
     // só o nome deste prédio fica no mapa enquanto a folha dele está aberta (interiores.ts)
-    dispatchEvent(new CustomEvent('mapa-foco', {detail: it.predio}));
+    emitir('mapa-foco', it.predio);
     marcarSalaAberta(null);   // prédio: o detalhe não é de sala
     mapa.abrirInterior(null);
     preencherPredio(it);
@@ -687,7 +690,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       dica: '',
       principal: {rotulo: 'Como chegar', ir: () => abrirRota(it.alvo, ultimaPrevia?.origem ?? null)},
       // "Ver por dentro" virou o seletor Fora/andares no topo do mapa (interiores.ts)
-      milton: {ir: () => perguntarMilton(`O que tem na ${nomeCurto}?`)},
+      milton: {ir: () => perguntarNaConversa(`O que tem na ${nomeCurto}?`)},
       cardapio: it.predio === 'ru',
       enviar: {ir: () => compartilhar(`${it.rotulo} no mapa do campus`, `#${it.predio}`)},
     });
@@ -698,7 +701,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
      estrelas, ações redondas ("Como chegar" em destaque, mapa.css), a prévia da rota já
      desenhada no mapa (de você, se o GPS está no campus; senão da portaria norte) e as
      características do prédio em linhas com ícone. Só para prédio; a sala segue a ficha dela. */
-  const PORTARIA_NORTE: Ponta = {tipo: 'ponto', lngLat: [-48.043939, -15.9882964], nome: 'Portaria norte'};
+  const DA_PORTARIA: Ponta = {tipo: 'ponto', lngLat: PORTARIA_NORTE, nome: 'Portaria norte'};
   function fichaDeLugar(it: Item, rotuloTipo: string, andares: number, ambientes: number, categorias: Set<string>) {
     const predio = it.predio, mesma = lerFicha()?.predio === predio ? lerFicha() : null;
     // características do prédio, só o que a planta tem de verdade
@@ -716,7 +719,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     if (seguindo) return;
     // prévia da rota: uma vez por prédio aberto (a ficha é refeita quando a planta chega)
     const gpsNoCampus = meuPonto && metros(meuPonto, mapa.centro()) < 1500;
-    const origem: Ponta = gpsNoCampus ? {tipo: 'ponto', lngLat: meuPonto!, nome: 'Sua localização'} : PORTARIA_NORTE;
+    const origem: Ponta = gpsNoCampus ? {tipo: 'ponto', lngLat: meuPonto!, nome: 'Sua localização'} : DA_PORTARIA;
     const minha = {predio, vez: ++vezPrevia};
     previaFicha = minha;
     ultimaPrevia = null;
@@ -730,13 +733,9 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       Sem dado, nada. O desenho é do kit (Movimento, em app/telas/DetalhePredio.tsx). */
   function mostrarMovimento(predio: string) {
     if (!temMovimento(predio)) return;
-    const agora = new Date();
-    const data = agora.toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'});
-    const [hh, mm] = agora.toLocaleTimeString('pt-BR', {timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false}).split(':').map(Number);
-    const minuto = hh * 60 + mm;
     const pedido: Promise<Movimento | null> = predio === 'ru'
-      ? fetch('/api/ru/fila').then((r) => (r.ok ? r.json() : null)).then(movimentoDaFila).catch(() => null)
-      : carregarTurmas().then((d) => (d ? movimentoDoPredio(d, predio, data, minuto) : null));
+      ? talvez(filaDoRu()).then(movimentoDaFila)
+      : carregarTurmas().then((d) => (d ? movimentoDoPredio(d, predio, dataISO(), minutoDoDia()) : null));
     void pedido.then((movimento) => { if (movimento) completarFicha(predio, {movimento}); });
   }
   /** A resposta da rota na ficha. Só o tempo e a distância: o traçado aparece no mapa depois do toque. */
@@ -766,14 +765,12 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     return true;
   }
   // Seletor do topo (interiores.ts): tocar num andar entra no prédio com a ficha aberta; "Fora" volta.
-  addEventListener('mapa3d-entrar', (e) => {
-    const {predio, nivel} = (e as CustomEvent<{predio: string; nivel: number}>).detail;
+  ouvir('mapa3d-entrar', ({predio, nivel}) => {
     const centro = predioNaFicha?.predio === predio ? predioNaFicha.centro : indice.find((x) => x.predio === predio)?.centro;
     mapa.andar(predio, nivel);
     if (centro) mapa.irPara({centro, zoom: 18.7, duracao: 900});
   });
-  addEventListener('mapa3d-fora', (e) => {
-    const {predio} = (e as CustomEvent<{predio: string}>).detail;
+  ouvir('mapa3d-fora', ({predio}) => {
     const centro = predioNaFicha?.predio === predio ? predioNaFicha.centro : indice.find((x) => x.predio === predio)?.centro;
     if (centro) mapa.irPara({centro, zoom: 17.6, duracao: 800});
   });
@@ -786,10 +783,10 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   $('detalhe-fechar').addEventListener('click', () => { const volta = fichaDeLugar3d(); inicio(); if (volta) mapa.voltarAoCampus(); });
   $('sair').addEventListener('click', () => { if (fichaDePredio()) inicio(); });
   // Ficha de sala do interior (interiores.ts): "Me leva lá" chega aqui por evento.
-  addEventListener('mapa3d-rota', (e) => abrirRota((e as CustomEvent<Ponta>).detail));
+  ouvir('mapa3d-rota', (sala) => abrirRota(sala));
   // (08/12) "Sair daqui" na ficha da sala: a sala vira a partida e a lista pede o destino
   // (rota entre salas, com as salas das suas aulas primeiro).
-  addEventListener('mapa3d-rota-daqui', (e) => { abrirRota(null, (e as CustomEvent<Ponta>).detail); escolherCampo('destino'); });
+  ouvir('mapa3d-rota-daqui', (sala) => { abrirRota(null, sala); escolherCampo('destino'); });
 
   function compartilhar(titulo: string, hash: string) {
     const url = `${location.origin}/?motor=three${hash}`;
@@ -1190,7 +1187,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     if (!rota?.origem || !rota.destino) return;
     compartilhar(`Rota até ${rota.destino.nome}`, `#${montarHashRota(rota.origem.nome === 'Sua localização' ? codificar({...rota.origem}) : codificar(rota.origem), codificar(rota.destino), rota.acessivel)}`);
   });
-  $('r-milton').addEventListener('click', () => { if (rota?.destino) perguntarMilton(`Tenho uma dúvida no caminho até ${rota.destino.nome}`); });
+  $('r-milton').addEventListener('click', () => { if (rota?.destino) perguntarNaConversa(`Tenho uma dúvida no caminho até ${rota.destino.nome}`); });
 
   /* ---- marcar no mapa (mira) ---- */
   // Partida: GPS ou escolher na busca (um prédio ou uma sala).
@@ -1275,8 +1272,8 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       mapa.marcador('previa', fim, el);
       setTimeout(() => mapa.marcador('previa', null), 2600);
     }
-    dispatchEvent(new CustomEvent('milton-gesto', {detail: 'comemorar'}));
-    dispatchEvent(new CustomEvent('milton-humor', {detail: 'feliz'}));
+    emitir('milton-gesto', 'comemorar');
+    emitir('milton-humor', 'feliz');
     void import('../app/confete.ts').then((m) => m.estourarConfete(innerWidth / 2, innerHeight * .4));
     aviso(`Chegamos! ${rota?.destino?.nome || ''}`, 5000);
   }
@@ -1359,15 +1356,14 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     tresD.setAttribute('aria-pressed', String(!plano));
   });
   const interiorBtn = $('interiores');
-  let comInterior = true;
-  try { comInterior = localStorage.getItem('mapa-interiores') !== 'nao'; } catch { /* ok */ }
+  let comInterior = ligado('mapa-interiores');
   interiorBtn.setAttribute('aria-pressed', String(comInterior));
   mapa.interior(comInterior);
   interiorBtn.addEventListener('click', () => {
     comInterior = !comInterior;
     interiorBtn.setAttribute('aria-pressed', String(comInterior));
     mapa.interior(comInterior);
-    try { localStorage.setItem('mapa-interiores', comInterior ? 'sim' : 'nao'); } catch { /* ok */ }
+    gravarLigado('mapa-interiores', comInterior);
     aviso(comInterior ? 'Interior dos prédios ligado ao aproximar.' : 'Interior dos prédios desligado.', 2200);
   });
   const temaBtn = $('tema');
@@ -1378,8 +1374,8 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     temaBtn.title = escuro ? 'Modo claro' : 'Modo escuro';
   };
   marcarTema();
-  addEventListener('tema', marcarTema);
-  temaBtn.addEventListener('click', () => { trocarTemaDe(temaBtn, () => { window.temaFcte?.trocar(); }); });
+  ouvirTema(marcarTema);
+  temaBtn.addEventListener('click', () => { trocarTemaDe(temaBtn, () => { alternarTema(); }); });
   $('localizar').addEventListener('click', () => { void localizar(); });
   $('compartilhar-local').addEventListener('click', async () => {
     const p = meuPonto || (await gps.obter())?.ponto;

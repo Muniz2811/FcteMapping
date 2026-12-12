@@ -4,7 +4,7 @@
    "Ver no mapa" troca só o # da URL: o mapa (mapa3d/navegar.ts) abre o prédio e a sala sem recarregar.
 
    O painel é um componente React (montado no lugar de #assistente-raiz). O que fica fora
-   dele (botão flutuante e cartão do Milton, balão de boas-vindas, window.milton) continua
+   dele (botão flutuante e cartão do Milton, balão de boas-vindas, shared/milton.ts) continua
    aqui embaixo e conversa com o painel pela loja `estado`.
    Tudo que vem do servidor é renderizado como texto pelo React (nunca como HTML). A exceção é o
    prato do RU (parte.prato): o SVG é desenhado aqui por src/ru/prato.ts, que escapa os nomes. */
@@ -29,8 +29,11 @@ import {Origem, type Foco, type TraceRumo} from './Origem.tsx';
 import type {Afirmacao, Fonte} from './origem.ts';
 import '../app/origem.css';
 import {Citacao, Icone} from '../ui/index.ts';
+import {emitir} from '../shared/eventos.ts';
+import {CHAVES, gravar, ler, sessao} from '../shared/armazem.ts';
+import {ErroDeApi, conversar, estadoDaConversa, temRede} from '../shared/api.ts';
+import {registrarConversa} from '../shared/milton.ts';
 
-const CHAVE = 'campus-fcte-chat-v1';
 const MAX_TURNOS = 30;
 const LARGO = matchMedia('(min-width:900px)');
 
@@ -89,7 +92,7 @@ function perguntaDoDia(padrao: string): string {
 /* ---------- estado compartilhado com o resto da página ---------- */
 
 const estado = new Loja<{aberto: boolean; focar: boolean; humor: string}>({aberto: false, focar: true, humor: 'idle'});
-// O painel registra aqui a função de perguntar (window.milton e a busca do mapa usam).
+// O painel registra aqui a função de perguntar (shared/milton.ts e a busca do mapa usam).
 // Até o painel montar, a pergunta (ex.: ?pergunta= na URL) espera na fila.
 const ponte: {perguntar: (texto: string) => void; fila: string | null} = {
   fila: null,
@@ -141,11 +144,11 @@ function Link({url, className, title, rotuloAria, children}: {url?: string; clas
 }
 
 function salvar(turnos: Turno[]) {
-  try { sessionStorage.setItem(CHAVE, JSON.stringify(turnos.slice(-MAX_TURNOS))); } catch { /* modo privado */ }
+  sessao.gravar(CHAVES.conversa, turnos.slice(-MAX_TURNOS));
 }
 
 function carregar(): Turno[] {
-  try { return JSON.parse(sessionStorage.getItem(CHAVE) || '[]'); } catch { return []; }
+  return sessao.ler<Turno[]>(CHAVES.conversa, []);
 }
 
 /* ---------- texto com **negrito**, listas "- " e citações [n] ---------- */
@@ -252,7 +255,7 @@ function DiaNoChat({plano}: {plano: PlanoDia}) {
   useEffect(() => {
     if (planoNovo !== plano || plano.semGrade) return;
     planoNovo = null;
-    const t = setTimeout(() => { void voarParaIlha(raiz.current, atual.current, () => window.milton?.fechar()); }, 1400);
+    const t = setTimeout(() => { void voarParaIlha(raiz.current, atual.current, fechar); }, 1400);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -274,7 +277,7 @@ function DiaNoChat({plano}: {plano: PlanoDia}) {
       </figcaption>
       {plano.semGrade
         ? <Link url="/?tela=grade" className="as-bilhete-acao">Enviar grade</Link>
-        : <button type="button" className="as-bilhete-acao" onClick={() => { void voarParaIlha(raiz.current, atual.current, () => window.milton?.fechar()).then(() => dispatchEvent(new Event('ilha-abrir'))); }}>Acompanhar</button>}
+        : <button type="button" className="as-bilhete-acao" onClick={() => { void voarParaIlha(raiz.current, atual.current, fechar).then(() => emitir('ilha-abrir')); }}>Acompanhar</button>}
     </figure>
   );
 }
@@ -484,24 +487,15 @@ async function consultar(texto: string, turnos: Turno[]): Promise<Resposta> {
       .find((p) => p.grupo === 'grupo09' && p.dominio === 'servicos_infraestrutura' && p.encontrou_base
         && !p.navegacao
         && typeof p.request_id === 'string' && /^[a-f0-9-]{36}$/i.test(p.request_id));
-    const r = await fetch('/api/chat', {
-      method: 'POST', credentials: 'same-origin', signal: controller.signal,
-      headers: {'Content-Type': 'application/json'},
-      // guia: o pet que conversa (o backend responde com o nome dele, "Eu sou a Capitu").
-      body: JSON.stringify({mensagem: texto, historico: historicoPara(turnos), guia: guia().id,
-        contexto: anterior ? {previous_request_id: anterior.request_id} : {}}),
-    });
-    const dados = await r.json().catch(() => ({}));
-    if (r.ok && Array.isArray(dados.partes)) {
-      dados.partes = await Promise.all(dados.partes.map((p: Parte) => prepararNavegacao(p)));
-      return dados;
-    }
-    if (r.status === 429) return {erro: dados.detail || 'Ufa, muitas perguntas seguidas! Me dá uns segundinhos.'};
-    if (dados.offline) return {erro: 'Estou sem conexão com o servidor agora.', offline: true};
-    return {erro: typeof dados.detail === 'string' ? dados.detail : 'Não consegui responder agora. Tente de novo.'};
-  } catch {
-    return controller.signal.aborted ? {erro: 'A consulta demorou demais. Uma chamada iniciada pode ainda consumir cota; aguarde antes de repetir.'}
-      : {erro: 'Estou sem conexão com o servidor agora.', offline: true};
+    // guia: o pet que conversa (o backend responde com o nome dele, "Eu sou a Capitu").
+    const dados = await conversar<Resposta>({mensagem: texto, historico: historicoPara(turnos), guia: guia().id,
+      contexto: anterior ? {previous_request_id: anterior.request_id} : {}}, controller.signal);
+    if (!Array.isArray(dados.partes)) return {erro: 'Não consegui responder agora. Tente de novo.'};
+    return {...dados, partes: await Promise.all(dados.partes.map((p) => prepararNavegacao(p)))};
+  } catch (e) {
+    if (controller.signal.aborted) return {erro: 'A consulta demorou demais. Uma chamada iniciada pode ainda consumir cota; aguarde antes de repetir.'};
+    if (!(e instanceof ErroDeApi) || e.offline) return {erro: 'Estou sem conexão com o servidor agora.', offline: true};
+    return {erro: e.status === 429 && !e.detalhe ? 'Ufa, muitas perguntas seguidas! Me dá uns segundinhos.' : e.message};
   } finally {
     clearTimeout(limite);
   }
@@ -549,7 +543,7 @@ function Assistente() {
       const t: Turno = {pergunta, resposta: {partes: [{rotulo: guia().nome, resposta: 'Bora! Abri a câmera do cartaz: enquadra ele que eu leio o título, a data e o local, e você confere antes de publicar.', grupo: '', encontrou_base: true, fontes: []}]} as unknown as Resposta};
       setTurnos((x) => { const n = [...x, t]; salvar(n); return n; });
       fechar();
-      dispatchEvent(new CustomEvent('fcte-ir', {detail: 'eventos/cartaz'}));
+      emitir('fcte-ir', 'eventos/cartaz');
       return;
     }
     // "Tem sala livre agora?": salas de aula da UAC sem turma no SIGAA (app/salas_livres.ts), sem IA.
@@ -640,9 +634,7 @@ function Assistente() {
     if (estadoCarregado.current) return;
     (async () => {
       try {
-        const r = await fetch('/api/chat/estado', {credentials: 'same-origin'});
-        if (!r.ok) return;
-        const e = await r.json();
+        const e = await estadoDaConversa();
         estadoCarregado.current = true;
         // Só avisa quando falta algo (RU e disciplinas vêm do RUmo); sem jargão técnico.
         setAviso(e.rumo ? '' : 'Cardápio do RU e disciplinas fora do ar agora; o mapa responde normalmente.');
@@ -768,7 +760,7 @@ function humor(h: string, ms?: number): void {
   clearTimeout(voltaHumor);
   if (ms && EXTRAS.includes(h)) voltaHumor = setTimeout(() => document.body.classList.remove(`mi-${h}`), ms);
   estado.set({humor: h});
-  dispatchEvent(new CustomEvent('milton-humor', {detail: h}));
+  emitir('milton-humor', h);
 }
 
 // Sem internet, o Milton fica "offline" (cinza e quieto) até a conexão voltar. navigator.onLine
@@ -776,8 +768,7 @@ function humor(h: string, ms?: number): void {
 // worker não serve do cache, antes de deixar o Milton cinza (mesma regra do AvisoOffline).
 async function conferirRede(): Promise<void> {
   if (navigator.onLine) return;
-  const ok = await fetch('/ping', {cache: 'no-store', signal: AbortSignal.timeout(5000)}).then((r) => r.ok, () => false);
-  if (!ok) humor('offline');
+  if (!await temRede()) humor('offline');
 }
 addEventListener('offline', () => void conferirRede());
 addEventListener('online', () => humor('idle'));
@@ -792,14 +783,14 @@ function abrir({focar = true} = {}): void {
   document.body.classList.add('assistente-aberto');
   for (const b of botoesAbrir) b.setAttribute('aria-expanded', 'true');
   estado.set({aberto: true, focar});
-  dispatchEvent(new CustomEvent('milton-chat', {detail: true}));
+  emitir('milton-chat', true);
 }
 
 function fechar(): void {
   document.body.classList.remove('assistente-aberto');
   for (const b of botoesAbrir) b.setAttribute('aria-expanded', 'false');
   estado.set({aberto: false});
-  dispatchEvent(new CustomEvent('milton-chat', {detail: false}));
+  emitir('milton-chat', false);
 }
 
 for (const b of botoesAbrir) b.addEventListener('click', () => (estado.get().aberto ? fechar() : abrir()));
@@ -812,8 +803,8 @@ animar('milton-fab', $('milton-fab'), {profundidade: 8});
 (() => {
   const balao = $('milton-balao');
   if (!balao) return;
-  let vezes = 0;
-  try { vezes = Number(localStorage.getItem('milton-oi') || 0); localStorage.setItem('milton-oi', String(vezes + 1)); } catch { /* ok */ }
+  const vezes = ler('milton-oi', 0);
+  gravar('milton-oi', vezes + 1, false);
   if (vezes >= 3 || new URLSearchParams(location.search).get('pergunta')) return;
   balao.hidden = false;
   balao.addEventListener('click', () => { balao.hidden = true; abrir(); });
@@ -832,7 +823,8 @@ if ('IntersectionObserver' in window && $('abrir-assistente-2')) {
 createRoot($('assistente-raiz')).render(<Assistente />);
 
 // Busca do mapa e outros pontos do app falam com o Milton por aqui (AI first).
-window.milton = {abrir, fechar, humor, perguntar: (texto) => { abrir({focar: false}); ponte.perguntar(String(texto || '').slice(0, 1000)); }};
+const perguntar = (texto: string) => { abrir({focar: false}); ponte.perguntar(String(texto || '').slice(0, 1000)); };
+registrarConversa({abrir, fechar, perguntar});
 // Link "/?pergunta=..." (ex.: vindo do OpenClaw ou de um QR code) já abre o assistente com a pergunta.
 const inicial = new URLSearchParams(location.search).get('pergunta');
-if (inicial) window.milton.perguntar(inicial);
+if (inicial) perguntar(inicial);

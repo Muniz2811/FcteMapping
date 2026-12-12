@@ -1,7 +1,8 @@
 import {useEffect, useRef} from 'react';
 import {ICONE_PET_MAX, montarPet, petDoGuia, urlIconePet, type PetMontado} from '../../pets/mascote.ts';
 import {petPorId, type PetId} from '../../pets/index.ts';
-import {CHAVES, useGuardado} from '../../app/armazem.ts';
+import {CHAVES} from '../../shared/armazem.ts';
+import {useGuardado} from '../../app/useGuardado.ts';
 
 /* ---------- Milton (o guia) ---------- */
 

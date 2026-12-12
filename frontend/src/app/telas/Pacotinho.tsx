@@ -5,7 +5,8 @@
    Um toque ou Enter no pacote rasga sozinho; com movimento reduzido tudo acontece sem animação. */
 import {useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as EventoPonteiro} from 'react';
 import {irPara} from '../navegacao.ts';
-import {CHAVES, CHAVE_PACOTINHO_DEPOIS, gravar, ler, useGuardado} from '../armazem.ts';
+import {CHAVES, gravar, ler} from '../../shared/armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {PETS, carregarPet, carregarPlayer, petPorId, type PetId} from '../../pets/index.ts';
 import {PetVivo} from '../../pets/PetVivo.tsx';
 import {COPA, FAISCA, TABUA} from '../../pets/capelo.js';
@@ -273,7 +274,7 @@ export function Pacotinho({tela}: {tela: string}) {
   };
   const depois = () => {
     if (doPerfil) { irPara('perfil', {substituir: true}); return; }
-    gravar(CHAVE_PACOTINHO_DEPOIS, true);
+    gravar(CHAVES.pacotinhoDepois, true);
     irPara(destino(tela), {substituir: true});
   };
 

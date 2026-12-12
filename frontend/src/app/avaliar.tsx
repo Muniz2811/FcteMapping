@@ -3,11 +3,12 @@
    VITE_SUPABASE_*), o protótipo segue sem enviar nada. */
 import {useState} from 'react';
 import {contaDisponivel, enviarAvaliacao, entrarComGoogle, useConta, type NovaAvaliacao} from './conta.ts';
-import {gravar, ler} from './armazem.ts';
+import {gravar, ler} from '../shared/armazem.ts';
 import {MODO_DEMO, moderarDemo} from './demo.ts';
 import {irPara} from './navegacao.ts';
 import {Botao, Milton} from '../ui/index.ts';
 import {Folha} from '../ui/index.ts';
+import {emitir} from '../shared/eventos.ts';
 
 export const NOTA_DO_ROSTO = {ruim: 1, ok: 3, bom: 5} as const;
 export const CHAVE_ULTIMA = 'fcte-ultima-avaliacao';
@@ -27,8 +28,8 @@ export function useEnviarAvaliacao(depois: string | null = 'local/obrigado', aoC
   const concluir = (resultado: string, a: NovaAvaliacao, motivo: string | null = null) => {
     gravar(CHAVE_ULTIMA, {resultado, alvo_tipo: a.alvo_tipo, alvo_id: a.alvo_id, motivo});
     gravar('fcte-ultimo-pedido', new Date().toDateString());
-    dispatchEvent(new CustomEvent('milton-humor', {detail: 'feliz'}));
-    if (resultado !== 'repetida') dispatchEvent(new CustomEvent('fcte-acao', {detail: a.alvo_tipo === 'ru' ? 'ru' : 'avaliar'}));
+    emitir('milton-humor', 'feliz');
+    if (resultado !== 'repetida') emitir('fcte-acao', a.alvo_tipo === 'ru' ? 'ru' : 'avaliar');
     aoConcluir?.(resultado);
     if (depois) irPara(depois, {substituir: true});
   };

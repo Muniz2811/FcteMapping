@@ -4,7 +4,7 @@
    Sem ?tela= é o mapa. Voltar do navegador volta de tela. */
 import {useSyncExternalStore} from 'react';
 import {flushSync} from 'react-dom';
-import {CHAVES, CHAVE_PACOTINHO_DEPOIS, ler} from './armazem.ts';
+import {CHAVES, ler} from '../shared/armazem.ts';
 
 export type Aba = 'mapa' | 'ru' | 'milton' | 'eventos' | 'perfil';
 
@@ -74,19 +74,6 @@ export function useTela(): string {
   return useSyncExternalStore((f) => { ouvintes.add(f); return () => ouvintes.delete(f); }, telaAtual);
 }
 
-export function abaDe(tela: string): Aba {
-  const raiz = tela.split('/')[0];
-  if (/^avaliar\/(almoco|jantar|cafe)$/.test(tela)) return 'ru';
-  if (raiz === 'grade') return 'mapa';
-  if (raiz === 'ru' || raiz === 'milton' || raiz === 'eventos' || raiz === 'perfil') return raiz;
-  // Disciplina e sala são do mapa no Figma (12 · Sala/disciplina, ação azul).
-  if (raiz === 'disciplina') return 'mapa';
-  if (raiz === 'contribuicoes' || raiz === 'avisos' || raiz === 'fluxo' || raiz === 'equipe') return 'perfil';
-  if (/^avaliar\/evento\//.test(tela)) return 'eventos';
-  if (raiz === 'avaliar' || raiz === 'local' || raiz === 'sala') return 'mapa';
-  return 'mapa';
-}
-
 /** Volta ao mapa e abre um link dele (#predio, #predio/sala, #rota=|destino). */
 export function abrirNoMapa(hash: string): void {
   irPara('');
@@ -98,7 +85,7 @@ export function abrirNoMapa(hash: string): void {
 /** Ainda sem pet e sem "agora não" nesta sessão: o pacotinho (telas/Pacotinho.tsx) está esperando. */
 export function pacotinhoPendente(): boolean {
   if (ler(CHAVES.pet, null)) return false;
-  return !ler(CHAVE_PACOTINHO_DEPOIS, false);
+  return !ler(CHAVES.pacotinhoDepois, false);
 }
 
 /** Fim da introdução: vai pro mapa. (11/12) O pacotinho já passou no começo, logo depois do campus. */

@@ -7,11 +7,14 @@
    (?code=) ou quando já existe uma sessão salva neste aparelho. */
 import {useSyncExternalStore} from 'react';
 import type {Session, SupabaseClient} from '@supabase/supabase-js';
-import {CHAVES, gravar, ler} from './armazem.ts';
+import {CHAVES, gravar, ler, lerTexto, sessao} from '../shared/armazem.ts';
 import {CHAVE_GRADE, CHAVE_ORIGEM_GRADE, CHAVE_SEMESTRE_GRADE, lerGrade, type AulaGrade} from './grade.ts';
 import {CHAVE_FALTAS} from './faltas.ts';
 import {eventosDoSigaa, type EventoComSigaa} from './eventos-sigaa.ts';
 import {MODO_DEMO, detalhesDemo, eventosDemo, resumoDemo} from './demo.ts';
+import {emitir, ouvir} from '../shared/eventos.ts';
+import {moderarAgora, resumoDasAvaliacoes, talvez, usarToken} from '../shared/api.ts';
+import {definirTema} from '../shared/tema.ts';
 
 const URL_BRUTA = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
 const CHAVE_PUBLICA = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() || '';
@@ -74,7 +77,7 @@ function obterCliente(): Promise<SupabaseClient> {
   return cliente;
 }
 
-const temSessaoSalva = () => { try { return Boolean(localStorage.getItem(CHAVE_SESSAO)); } catch { return false; } };
+const temSessaoSalva = () => Boolean(lerTexto(CHAVE_SESSAO));
 const voltandoDoGoogle = () => new URLSearchParams(location.search).has('code');
 
 /** Chamado uma vez no início do app: retoma a sessão salva ou termina a volta do Google. */
@@ -98,7 +101,7 @@ export function iniciarConta(): void {
 
 /** Vai para o Google e volta para a mesma tela. `pendente` é refeito ao voltar (ex.: enviar a avaliação). */
 export async function entrarComGoogle(pendente?: Pendente): Promise<void> {
-  if (pendente) { try { sessionStorage.setItem(CHAVE_PENDENTE, JSON.stringify(pendente)); } catch { /* ok */ } }
+  if (pendente) sessao.gravar(CHAVE_PENDENTE, pendente);
   const c = await obterCliente();
   const volta = new URL(location.href);
   volta.searchParams.delete('code');
@@ -119,13 +122,12 @@ export async function sair(): Promise<void> {
 // O pet do pacotinho (Pacotinho.tsx) vai junto: entrar em outro aparelho traz o mesmo pet.
 // Faltas (datas de falta/presença por disciplina) e o fluxo (códigos aprovados) também, no mesmo
 // jsonb: vêm da Ilha, da tela Fluxo ou da importação do SIGAA. Sem nota, nome nem matrícula.
-const CHAVE_FLUXO = 'fcte-fluxo';   // o mesmo de telas/Fluxo.tsx (importar daqui criaria ciclo)
-const CHAVES_SINCRONIZADAS = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.avisos, CHAVES.voz, CHAVES.pet, 'tema', CHAVE_FALTAS, CHAVE_FLUXO] as const;
+const CHAVES_SINCRONIZADAS = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.avisos, CHAVES.voz, CHAVES.pet, CHAVES.tema, CHAVE_FALTAS, CHAVES.fluxo] as const;
 
 function preferenciasLocais(): Record<string, unknown> {
   const dados: Record<string, unknown> = {};
   for (const k of CHAVES_SINCRONIZADAS) {
-    const v = k === 'tema' ? (() => { try { return localStorage.getItem('tema'); } catch { return null; } })() : ler<unknown>(k, null);
+    const v = k === CHAVES.tema ? lerTexto(k) : ler<unknown>(k, null);
     if (v !== null && v !== undefined) dados[k] = v;
   }
   return dados;
@@ -143,7 +145,7 @@ async function aoEntrar(): Promise<void> {
     // O pet é um só por pessoa: o que já está na conta vence o escolhido neste aparelho.
     if (k === CHAVES.pet && v && v !== locais[k]) { gravar(k, v); continue; }
     if (k in locais) continue;
-    if (k === 'tema') { try { localStorage.setItem('tema', String(v)); } catch { /* ok */ } window.temaFcte?.aplicar(String(v)); }
+    if (k === CHAVES.tema) definirTema(String(v));
     else if ((CHAVES_SINCRONIZADAS as readonly string[]).includes(k)) gravar(k, v);
   }
   await subirPreferencias();
@@ -170,11 +172,11 @@ async function subirPreferencias(): Promise<void> {
 }
 // Cada mudança de preferência no aparelho (armazem.ts avisa) sobe em seguida, se houver conta.
 let esperaPerfil: ReturnType<typeof setTimeout> | undefined;
-addEventListener('fcte-preferencia', (e) => {
+ouvir('fcte-preferencia', (chave) => {
   if (!usuario) return;
   clearTimeout(espera);
   espera = setTimeout(() => { void subirPreferencias(); }, 1200);
-  if ((e as CustomEvent<string>).detail === CHAVES.curso) {
+  if (chave === CHAVES.curso) {
     clearTimeout(esperaPerfil);
     esperaPerfil = setTimeout(() => { void subirPerfil(); }, 1200);
   }
@@ -214,8 +216,8 @@ async function trazerOuSubirGrade(c: SupabaseClient, id: string): Promise<void> 
 }
 
 let esperaGrade: ReturnType<typeof setTimeout> | undefined;
-addEventListener('fcte-preferencia', (e) => {
-  if (!usuario || (e as CustomEvent<string>).detail !== CHAVE_GRADE) return;
+ouvir('fcte-preferencia', (chave) => {
+  if (!usuario || chave !== CHAVE_GRADE) return;
   clearTimeout(esperaGrade);
   esperaGrade = setTimeout(() => { void subirGrade(); }, 1200);
 });
@@ -242,24 +244,17 @@ export type Pendente =
   | {tipo: 'denuncia'; evento_id: string; motivo: string; depois: string};
 const CHAVE_PENDENTE = 'fcte-pendente';
 
-/** Opções do fetch com o token da conta (rotas do backend que gastam IA ou gravam exigem login). */
-export async function comConta(init: RequestInit = {}): Promise<RequestInit> {
-  // Sem Supabase configurado não há sessão: o pedido segue sem token (antes, obterCliente lançava
-  // e a leitura do cartaz/placa nem saía, mesmo onde o backend aceita sem conta, como na demonstração).
-  if (!contaDisponivel) return init;
-  const t = await obterCliente().then((c) => c.auth.getSession()).then((s) => s.data.session?.access_token).catch(() => undefined);
-  if (!t) return init;
-  const headers = new Headers(init.headers);
-  headers.set('Authorization', `Bearer ${t}`);
-  return {...init, headers};
-}
+/* api.ts põe o token nas rotas que gastam IA, gravam ou são da equipe. Sem Supabase configurado não há
+   sessão e o pedido segue sem token (o backend da demonstração aceita). */
+usarToken(async () => {
+  if (!contaDisponivel) return undefined;
+  const {data} = await (await obterCliente()).auth.getSession();
+  return data.session?.access_token;
+});
 
-/** Pede ao backend a triagem (regras + IA, backend/moderacao.py) do que acabou de entrar pendente.
-    Se não chegar, o backend decide sozinho em até 1 minuto. */
-async function moderarAgora(): Promise<void> {
-  try { await fetch('/api/moderacao/agora', await comConta({method: 'POST'})); }
-  catch { /* fica para a rodada do servidor */ }
-}
+/** Pede ao backend a triagem (regras + IA, backend/moderacao.py) do que acabou de entrar pendente. Se não
+    chegar, o backend decide sozinho em até 1 minuto. */
+const pedirTriagem = () => talvez(moderarAgora());
 
 /** 'em_analise': com comentário (ou de disciplina) a avaliação entra pendente e passa pela checagem
     automática antes de aparecer (migration 20261210_moderacao_ia.sql). */
@@ -273,14 +268,14 @@ export async function enviarAvaliacao(a: NovaAvaliacao): Promise<'ok' | 'repetid
   if (error?.code === '23505') return 'repetida';   // 1 por lugar por dia (índice único)
   if (error) throw error;
   if (!comentario && a.alvo_tipo !== 'disciplina') return 'ok';
-  await moderarAgora();
+  await pedirTriagem();
   return 'em_analise';
 }
 
 /** Ao voltar do Google: faz o que ficou esperando o login (avaliar, publicar, denunciar). */
 async function refazerPendente(): Promise<void> {
-  let p: Pendente | null = null;
-  try { p = JSON.parse(sessionStorage.getItem(CHAVE_PENDENTE) || 'null'); sessionStorage.removeItem(CHAVE_PENDENTE); } catch { /* ok */ }
+  const p = sessao.ler<Pendente | null>(CHAVE_PENDENTE, null);
+  sessao.apagar(CHAVE_PENDENTE);
   if (!p) return;
   if (p.tipo === 'avaliacao') {
     const a = p.avaliacao;
@@ -293,7 +288,7 @@ async function refazerPendente(): Promise<void> {
   } else if (p.tipo === 'denuncia') {
     try { await denunciarEvento(p.evento_id, p.motivo); } catch { /* ok */ }
   }
-  dispatchEvent(new CustomEvent('fcte-ir', {detail: p.depois}));
+  emitir('fcte-ir', p.depois);
 }
 
 /* ---------- eventos ---------- */
@@ -342,7 +337,7 @@ export async function publicarEvento(e: NovoEvento): Promise<string> {
     inscricao_url: e.inscricao_url, temas: e.temas.slice(0, 6), moderacao: 'pendente',
   }).select('id').single();
   if (error) throw error;
-  await moderarAgora();
+  await pedirTriagem();
   esquecerEventos();
   return data.id as string;
 }
@@ -356,12 +351,7 @@ export async function situacaoDoEvento(id: string): Promise<{moderacao: string; 
 
 /** "O que falam daqui": frase da IA e pontos (backend/moderacao.py). Sem IA: pontos das marcas. */
 export interface ResumoIA {frase: string | null; pontos: {texto: string; sinal: '+' | '-' | '~'}[]; base: {comentarios: number; marcas: number}; ia: boolean}
-export async function resumoIA(alvo_tipo: AlvoTipo, alvo_id: string): Promise<ResumoIA | null> {
-  try {
-    const r = await fetch(`/api/avaliacoes/resumo?${new URLSearchParams({alvo_tipo, alvo_id})}`);
-    return r.ok ? await r.json() as ResumoIA : null;
-  } catch { return null; }
-}
+export const resumoIA = (alvo_tipo: AlvoTipo, alvo_id: string): Promise<ResumoIA | null> => talvez(resumoDasAvaliacoes<ResumoIA>(alvo_tipo, alvo_id));
 
 export async function denunciarEvento(evento_id: string, motivo: string): Promise<void> {
   const c = await obterCliente();

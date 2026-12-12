@@ -1,7 +1,8 @@
 /* Grava as missões (missoes.ts) neste aparelho. Qualquer parte do app (inclusive o mapa, que não
-   importa nada de app/) conta uma ação com: dispatchEvent(new CustomEvent('fcte-acao', {detail: 'rota'})). */
-import {gravar, ler} from './armazem.ts';
+   importa nada de app/) conta uma ação com: emitir('fcte-acao', 'rota'). */
+import {gravar, ler} from '../shared/armazem.ts';
 import {VAZIO, aplicarAcao, fase, type Acao, type EstadoMissoes, type Missao} from './missoes.ts';
+import {emitir, ouvir} from '../shared/eventos.ts';
 
 export const CHAVE_MISSOES = 'fcte-missoes';
 const ACOES: readonly Acao[] = ['avaliar', 'ru', 'presenca', 'foto', 'evento', 'rota', 'placa'];
@@ -14,8 +15,7 @@ let instalado = false;
 export function instalarMissoes(): void {
   if (instalado) return;
   instalado = true;
-  addEventListener('fcte-acao', (e) => {
-    const acao = (e as CustomEvent).detail as Acao;
+  ouvir('fcte-acao', (acao) => {
     if (!ACOES.includes(acao)) return;
     const antes = ler<EstadoMissoes>(CHAVE_MISSOES, VAZIO);
     const {estado, cumpridas} = aplicarAcao(antes, acao, new Date().toLocaleDateString('sv-SE'));
@@ -23,6 +23,6 @@ export function instalarMissoes(): void {
     if (!cumpridas.length) return;
     const subiu = fase(estado.xp).indice > fase(antes.xp).indice;
     gravar<Conquista>(CHAVE_CONQUISTA, {missoes: cumpridas, subiu, fase: fase(estado.xp).nome, quando: Date.now()});
-    dispatchEvent(new CustomEvent('milton-humor', {detail: 'feliz'}));
+    emitir('milton-humor', 'feliz');
   });
 }

@@ -9,7 +9,8 @@
    (Supabase e SIGAA), oferta de salas do SIGAA, obstáculos da coleta, faltas e missões.
    Bloco sem dado não aparece. Sem grade, quem fala é o recado do guia de antes (MapaExtras). */
 import {useEffect, useState} from 'react';
-import {CHAVES, ler, useGuardado} from '../armazem.ts';
+import {CHAVES, ler} from '../../shared/armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {CHAVE_GRADE, DIAS, DIAS_LONGOS, proximaAula, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
 import {chegadaNoCampus, comoVem, horaDeSair, lerCasa, minutosIda, modoDe} from '../casa.ts';
@@ -23,12 +24,11 @@ import {CHAVE_FALTAS, situacao, type RegistroFaltas} from '../faltas.ts';
 import {progresso, VAZIO, type EstadoMissoes} from '../missoes.ts';
 import {CHAVE_MISSOES} from '../missoes_uso.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
-import {perguntarAoMilton} from './MiltonTela.tsx';
 import {urlFigma} from '../../ui/figma-urls.ts';
+import {perguntarNaConversa} from '../../shared/milton.ts';
+import {ZONA, minutosDe} from '../../shared/tempo.ts';
 
-const ZONA = 'America/Sao_Paulo';
 const diaLocal = (d: Date) => d.toLocaleDateString('sv-SE', {timeZone: ZONA});
-const minDoDia = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 const hora = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
 const duracao = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60}` : ''}` : `${min} min`);
 const localCurto = (l: string) => l.replace(/,\s*/g, ' · ');
@@ -63,7 +63,7 @@ async function montarHeroi(grade: AulaGrade[], agora: Date): Promise<{heroi: Her
   const m = agora.getHours() * 60 + agora.getMinutes();
   // primeira aula do dia e a pessoa contou de onde vem: a hora de sair de casa
   const casa = lerCasa();
-  const primeiraDoDia = !grade.some((x) => x.dias.includes(prox.dia) && minDoDia(x.inicio) < prox.inicioMin);
+  const primeiraDoDia = !grade.some((x) => x.dias.includes(prox.dia) && minutosDe(x.inicio) < prox.inicioMin);
   let sair: Heroi['sair'];
   if (casa && primeiraDoDia && prox.faltaMin > 0) {
     const peCampus = a.predio && a.sala ? await minutosAPe(chegadaNoCampus(casa), sala(a.predio, a.sala), 20000).catch(() => null) : null;
@@ -76,7 +76,7 @@ async function montarHeroi(grade: AulaGrade[], agora: Date): Promise<{heroi: Her
       : prox.faltaMin <= ida + (peCampus ?? 0) + 30 ? {texto: `Saindo agora, chega às ${hora((m + ida + (peCampus ?? 0)) % 1440)}`, icone} : undefined;
   }
   if (prox.hoje) {
-    const anterior = grade.filter((x) => x.dias.includes(agora.getDay()) && minDoDia(x.fim) <= m).sort((x, y) => x.fim.localeCompare(y.fim)).pop();
+    const anterior = grade.filter((x) => x.dias.includes(agora.getDay()) && minutosDe(x.fim) <= m).sort((x, y) => x.fim.localeCompare(y.fim)).pop();
     const gps = await posicao();
     const deOnde: Alvo | null = gps || (anterior?.predio && anterior.sala ? sala(anterior.predio, anterior.sala) : null);
     const pe = deOnde && a.predio && a.sala ? await minutosAPe(deOnde, sala(a.predio, a.sala)) : null;
@@ -130,7 +130,7 @@ async function montarSemana(grade: AulaGrade[], agora: Date): Promise<Semana | n
     const dia = (agora.getDay() + k) % 7;
     const aulas = grade.filter((a) => a.dias.includes(dia)).sort((x, y) => x.inicio.localeCompare(y.inicio));
     for (let i = 1; i < aulas.length; i++) {
-      const ini = minDoDia(aulas[i - 1].fim), fim = minDoDia(aulas[i].inicio);
+      const ini = minutosDe(aulas[i - 1].fim), fim = minutosDe(aulas[i].inicio);
       if (k === 0 && ini < agora.getHours() * 60 + agora.getMinutes()) continue;
       if (fim - ini >= 90 && (!melhor || fim - ini > melhor.fim - melhor.ini)) melhor = {dia: k, ini, fim};
     }
@@ -294,7 +294,7 @@ export function FolhaMais() {
         <p className="fi-rotulo">Pergunte {g.ao}</p>
         <div className="fi-chips">
           {perguntas.map((p) => (
-            <button key={p} type="button" className="fi-chip" onClick={() => perguntarAoMilton(p)}>
+            <button key={p} type="button" className="fi-chip" onClick={() => perguntarNaConversa(p)}>
               <img src={ico('abas/milton-ativo')} alt="" width={18} height={18} />{p}
             </button>
           ))}

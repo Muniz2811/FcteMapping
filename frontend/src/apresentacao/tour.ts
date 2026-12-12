@@ -3,6 +3,8 @@
    Um cursor falso vai até o elemento, o holofote escurece o resto da tela e a legenda explica
    o que está acontecendo; depois o clique e a digitação acontecem no próprio app. */
 import {prepararDemo} from '../app/demo.ts';
+import {CHAVES, sessao} from '../shared/armazem.ts';
+import {rumoGet, type ErroRumo} from '../shared/rumo.ts';
 
 interface PassoTour {
   legenda: string;
@@ -12,7 +14,9 @@ interface PassoTour {
   fazer(f: Ferramentas): Promise<void>;
 }
 interface Ferramentas {
-  w: Window & {milton?: {perguntar(t: string): void; fechar?(): void}};
+  w: Window;
+  /** Aviso para o app dentro do iframe (nomes em shared/eventos.ts). */
+  avisar(nome: 'fcte-ir' | 'milton-perguntar' | 'milton-fechar', dado?: string): void;
   d: Document;
   achar(sel: string | (() => Element | null | undefined), ms?: number): Promise<HTMLElement | null>;
   porTexto(sel: string, texto: RegExp, ms?: number): Promise<HTMLElement | null>;
@@ -84,7 +88,7 @@ const PASSOS: PassoTour[] = [
     async fazer(f) { await perguntarNoChat(f, 'O que tem no almoço do RU hoje?'); }},
   {legenda: 'IA com visão: em “Tirar foto” o app lê cartaz, placa de sala, foto de sala e prato do RU.',
     async fazer(f) {
-      f.w.milton?.fechar?.(); (f.d.getElementById('fechar-assistente') as HTMLElement | null)?.click();
+      f.avisar('milton-fechar'); (f.d.getElementById('fechar-assistente') as HTMLElement | null)?.click();
       f.ir(''); await f.esperar(900);
       const mais = await f.achar('#busca-mais', 3000); await f.focar(mais); await f.clicar(mais); await f.esperar(700);
       const tirar = await f.porTexto('.busca-menu button', /Tirar foto/, 3000); await f.focar(tirar, {margem: 4}); await f.esperar(1800);
@@ -149,7 +153,7 @@ async function perguntarNoChat(f: Ferramentas, texto: string) {
   const caixa = await f.achar('#mensagem', 2500) as HTMLTextAreaElement | null;
   if (caixa) { await f.focar(caixa); await f.clicar(caixa); await f.digitar(caixa, texto); await f.esperar(500); }
   const enviar = caixa?.form?.querySelector('button[type="submit"]') as HTMLElement | null;
-  if (enviar) { await f.focar(enviar); await f.clicar(enviar); } else f.w.milton?.perguntar(texto);
+  if (enviar) { await f.focar(enviar); await f.clicar(enviar); } else f.avisar('milton-perguntar', texto);
   await f.esperar(600); await f.focar(await f.achar('#conversa', 3000), {margem: 0});
   await f.esperarResposta(70000);
   const ultima = [...f.d.querySelectorAll('#conversa .as-msg.bot')].at(-1);
@@ -235,14 +239,15 @@ export function criarTour(raiz: HTMLElement, aoLegenda: (texto: string, i: numbe
         if (pulou) return;
       }
     };
-    const ir = (tela: string) => { w().dispatchEvent(new (w() as unknown as typeof globalThis).CustomEvent('fcte-ir', {detail: tela})); };
-    return {get w() { return w(); }, get d() { return d(); }, achar, porTexto, focar, clicar, digitar, ir, esperar, esperarResposta, rumo: false};
+    const avisar: Ferramentas['avisar'] = (nome, dado) => { w().dispatchEvent(new (w() as unknown as typeof globalThis).CustomEvent(nome, {detail: dado})); };
+    const ir = (tela: string) => avisar('fcte-ir', tela);
+    return {avisar, get w() { return w(); }, get d() { return d(); }, achar, porTexto, focar, clicar, digitar, ir, esperar, esperarResposta, rumo: false};
   };
 
   const carregar = () => new Promise<void>((ok) => {
     prepararDemo();
     // Conversa limpa a cada passeio (o chat guarda os turnos na sessão, que o iframe compartilha).
-    try { sessionStorage.removeItem('campus-fcte-chat-v1'); } catch { /* modo privado */ }
+    sessao.apagar(CHAVES.conversa);
     iframe.addEventListener('load', () => ok(), {once: true});
     iframe.src = '/?demo=1';
   });
@@ -260,7 +265,7 @@ export function criarTour(raiz: HTMLElement, aoLegenda: (texto: string, i: numbe
       try {
         await f.esperar(1500);
         // O RUmo responde 401 sem o token no servidor: aí os passos dele ficam de fora.
-        f.rumo = await fetch('/api/rumo/grafo?curriculo_id=software-2024-2').then((r) => r.status !== 401 && r.status < 500, () => false);
+        f.rumo = await rumoGet('grafo', {curriculo_id: 'software-2024-2'}).then(() => true, (e: ErroRumo) => e.status !== 0 && e.status !== 401 && e.status < 500);
         const ativos = PASSOS.filter((p) => !p.se || p.se(f));
         for (let i = 0; i < ativos.length; i++) {
           if (minha !== geracao) return;

@@ -9,13 +9,14 @@ import {CONTRIBUICOES as C} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
 import {trocarTemaDe} from '../tema-transicao.ts';
 import {PROTOTIPO, desligarPrototipo} from '../prototipo.ts';
-import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
+import {CHAVES, gravar, ler, apagarTudo} from '../../shared/armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {resumoPerfil, type PerfilRu} from './Ru.tsx';
 import {MODO_DEV, MODO_LEVE, altoContraste, definirAltoContraste, definirModoLeve, definirModoAvancado, definirTextoMaior, modoAvancado, textoMaior} from '../../shared/modo.ts';
 import {MODO_DEMO, desligarDemo, ligarDemo} from '../demo.ts';
 import {Faltas} from './Faltas.tsx';
 import {avaliacoesLocais} from '../avaliar.tsx';
-import {CHAVE_GRADE, estadoImportacaoSigaa, lerGrade, sairDoSigaa} from '../grade.ts';
+import {CHAVE_GRADE, estadoImportacaoSigaa, lerGrade} from '../grade.ts';
 import {CHAVE_CASA, comoVem, modoDe, type Casa} from '../casa.ts';
 import {ComoChega} from './ComoChega.tsx';
 import {CHAVE_FALTAS, projecao, situacao, type RegistroFaltas} from '../faltas.ts';
@@ -24,29 +25,22 @@ import {CHAVE_CONQUISTA, CHAVE_MISSOES, type Conquista} from '../missoes_uso.ts'
 import {carregarOferta} from '../salas_livres.ts';
 import {petPorId, type PetId} from '../../pets/index.ts';
 import {PetVivo} from '../../pets/PetVivo.tsx';
-import {apagarPreferenciasDaConta, comConta, contaDisponivel, entrarComGoogle, minhasAvaliacoes, sair, useConta, type MinhaAvaliacao} from '../conta.ts';
+import {apagarPreferenciasDaConta, contaDisponivel, entrarComGoogle, minhasAvaliacoes, sair, useConta, type MinhaAvaliacao} from '../conta.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {CHAVE_PERSONA, PERSONAS, aplicarPersona, limparPersona} from '../personas.ts';
 import {rumoGet} from '../../shared/rumo.ts';
 import {Botao, BotaoIcone, Icone, Milton} from '../../ui/index.ts';
 import {Folha} from '../../ui/index.ts';
-
-declare global {
-  interface Window {temaFcte?: {atual(): string; preferencia(): string; trocar(): string; aplicar(p?: string): string}}
-}
+import {definirTema, ouvirTema, preferenciaDeTema} from '../../shared/tema.ts';
+import {ErroDeApi, estadoDaIA, sairDoSigaa} from '../../shared/api.ts';
 
 const NOME_TEMA: Record<string, string> = {auto: 'Automático', claro: 'Claro', escuro: 'Escuro'};
 
 function useTema(): [string, (p: string, el?: Element | null, depois?: () => void) => void] {
-  const [pref, setPref] = useState(() => window.temaFcte?.preferencia() || 'auto');
-  useEffect(() => {
-    const f = (e: Event) => setPref((e as CustomEvent<{preferencia: string}>).detail.preferencia);
-    addEventListener('tema', f);
-    return () => removeEventListener('tema', f);
-  }, []);
+  const [pref, setPref] = useState(preferenciaDeTema);
+  useEffect(() => ouvirTema(setPref), []);
   const mudar = (p: string, el?: Element | null, depois?: () => void) => {
-    try { localStorage.setItem('tema', p); } catch { /* ok */ }
-    trocarTemaDe(el ?? null, () => { window.temaFcte?.aplicar(p); flushSync(() => { setPref(p); depois?.(); }); });
+    trocarTemaDe(el ?? null, () => { definirTema(p); flushSync(() => { setPref(p); depois?.(); }); });
   };
   return [pref, mudar];
 }
@@ -165,7 +159,7 @@ function PerfilInicio() {
   useEffect(() => {
     if (!quem && !MODO_DEMO) { setEquipe(false); return; }
     let vivo = true;
-    void comConta().then((init) => fetch('/api/ia/estado', init)).then((r) => { if (vivo) setEquipe(r.ok); }).catch(() => {});
+    estadoDaIA().then(() => { if (vivo) setEquipe(true); }, (e) => { if (vivo && e instanceof ErroDeApi && !e.offline) setEquipe(false); });
     return () => { vivo = false; };
   }, [quem]);
   const [tema, mudarTema] = useTema();
@@ -372,7 +366,7 @@ interface Saber {titulo: string; onde: string; apagar: () => void}
 function OQueSei() {
   const [, setTique] = useState(0);
   const atualizar = () => setTique((t) => t + 1);
-  const apagarChave = (chave: string) => () => { try { localStorage.removeItem(chave); } catch { /* ok */ } gravar(chave, null); atualizar(); };
+  const apagarChave = (chave: string) => () => { gravar(chave, null); atualizar(); };
   const curso = ler<{nome: string; semestre: number} | null>(CHAVES.curso, null);
   const ru = ler<PerfilRu | null>(CHAVES.ru, null);
   const interesses = ler<string[] | null>(CHAVES.interesses, null);
@@ -401,8 +395,8 @@ function OQueSei() {
   if (grade.length) contou.push({titulo: `Grade: ${grade.length} ${grade.length === 1 ? 'disciplina' : 'disciplinas'}`, onde: 'No Mapa', apagar: apagarChave(CHAVE_GRADE)});
   if (interesses?.length) contou.push({titulo: interesses.join(', '), onde: 'Em Eventos', apagar: apagarChave(CHAVES.interesses)});
   const [confirmar, setConfirmar] = useState(false);
-  const apagarTudo = () => {
-    try { for (const k of Object.keys(localStorage)) if (k.startsWith('fcte-') && k !== 'fcte-prototipo' && k !== CHAVES.pet) localStorage.removeItem(k); } catch { /* ok */ }
+  const recomecar = () => {
+    apagarTudo([CHAVES.prototipo, CHAVES.pet]);
     // O pet fica: escolheu, é dele (não vira um jeito de trocar).
     for (const k of Object.values(CHAVES)) if (k !== CHAVES.pet) gravar(k, null);
     void apagarPreferenciasDaConta();
@@ -437,7 +431,7 @@ function OQueSei() {
       <Folha aberta={confirmar} aoFechar={() => setConfirmar(false)} rotulo="Apagar tudo">
         <h2 className="t-h1">Apagar tudo?</h2>
         <p className="t-pequeno">Curso, perfil do RU, interesses e o que eu aprendi (menos o seu pet) saem deste aparelho{contaDisponivel ? ' e da sua conta' : ''}. Não dá pra desfazer.</p>
-        <Botao bloco onClick={apagarTudo}>Apagar tudo</Botao>
+        <Botao bloco onClick={recomecar}>Apagar tudo</Botao>
         <Botao tipo="discreto" onClick={() => setConfirmar(false)}>Cancelar</Botao>
       </Folha>
     </div>

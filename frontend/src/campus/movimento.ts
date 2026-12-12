@@ -8,6 +8,9 @@
    Fora do semestre, no domingo ou sem sala conhecida no prédio, não mostra nada. Lógica pura
    (menos carregarTurmas, que só busca o JSON). */
 
+import {dados, talvez} from '../shared/api.ts';
+import {diaDaSemana} from '../shared/tempo.ts';
+
 export type Nivel = 'calmo' | 'moderado' | 'cheio';
 
 export interface TurmaSigaa {
@@ -65,11 +68,10 @@ export const temMovimento = (predio: string) => PREDIOS.has(predio) || predio ==
 
 let carregadas: Promise<TurmasSigaa | null> | null = null;
 export function carregarTurmas(): Promise<TurmasSigaa | null> {
-  carregadas ||= fetch('/assets/data/turmas-sigaa.json').then((r) => (r.ok ? r.json() as Promise<TurmasSigaa> : null)).catch(() => null);
+  carregadas ||= talvez(dados<TurmasSigaa>('turmas-sigaa.json'));
   return carregadas;
 }
 
-const diaDaSemana = (data: string) => new Date(`${data}T12:00:00`).getDay();
 const noPeriodo = (data: string) => data >= PERIODO[0] && data <= PERIODO[1];
 
 /** Salas da turma num dia (respeita "LDS(segunda)"). */
@@ -96,14 +98,14 @@ export function nivelDe(fracao: number): Nivel {
 }
 
 /** Movimento do prédio no dia `data` (AAAA-MM-DD), no minuto `minuto`. null: sem dado. */
-export function movimentoDoPredio(dados: TurmasSigaa, predio: string, data: string, minuto: number): MovimentoAulas | null {
+export function movimentoDoPredio(oferta: TurmasSigaa, predio: string, data: string, minuto: number): MovimentoAulas | null {
   const dia = diaDaSemana(data);
   if (!noPeriodo(data) || dia === 0) return null;
   const doPredio = (s: string) => lugarDaSala(s)?.predio === predio;
-  const salas = new Set(dados.turmas.flatMap((t) => t.salas).filter(doPredio));
+  const salas = new Set(oferta.turmas.flatMap((t) => t.salas).filter(doPredio));
   if (!salas.size) return null;
-  const emAula = (m: number) => aulasEm(dados.turmas, dia, m, m + 1, doPredio);
-  const aulas = aulasEm(dados.turmas, dia, minuto, minuto + 1, doPredio).sort((a, b) => b.turma.ocupadas - a.turma.ocupadas);
+  const emAula = (m: number) => aulasEm(oferta.turmas, dia, m, m + 1, doPredio);
+  const aulas = aulasEm(oferta.turmas, dia, minuto, minuto + 1, doPredio).sort((a, b) => b.turma.ocupadas - a.turma.ocupadas);
   const comAula = new Set(aulas.flatMap((a) => a.salas)).size;
   // cada hora no meio da primeira aula dela (8h20, 9h20...)
   const horas = Array.from({length: HORA_FIM - HORA_INI}, (_, i) => emAula((HORA_INI + i) * 60 + 20));
@@ -116,10 +118,10 @@ export function movimentoDoPredio(dados: TurmasSigaa, predio: string, data: stri
 
 /** (11/12) Grade da semana de uma sala: para cada dia (1 = segunda … 6 = sábado), as aulas em
     ordem de horário. Mapa vazio: a sala não tem turma no SIGAA. */
-export function gradeDaSala(dados: TurmasSigaa, predio: string, sala: string): Map<number, AulaAgora[]> {
+export function gradeDaSala(oferta: TurmasSigaa, predio: string, sala: string): Map<number, AulaAgora[]> {
   const nesta = (s: string) => { const l = lugarDaSala(s); return l?.predio === predio && l.sala === sala; };
   const grade = new Map<number, AulaAgora[]>();
-  for (const t of dados.turmas) {
+  for (const t of oferta.turmas) {
     for (const [dia, ini, fim] of t.encontros) {
       const salas = salasNoDia(t, dia);
       const aqui = salas.filter(nesta);
@@ -149,9 +151,6 @@ export function nomeDaDisciplina(nome: string): string {
   const menores = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'a', 'o', 'para', 'na', 'no', 'à', 'ao']);
   return nome.toLowerCase().split(/\s+/).map((x, i) => (i && menores.has(x) ? x : x.charAt(0).toUpperCase() + x.slice(1))).join(' ');
 }
-/** "14:00" a partir de minutos. */
-export const hhmm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
-
 /** Fila do RU (estimativa de quem está lá). null quando ninguém marcou nada recente. */
 export function movimentoDaFila(fila: {nivel: string; texto?: string} | null): MovimentoFila | null {
   const nivel = ({curta: 'calmo', dividida: 'moderado', longa: 'cheio'} as Record<string, Nivel>)[fila?.nivel ?? ''];

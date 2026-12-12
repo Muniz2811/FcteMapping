@@ -9,6 +9,8 @@ import '../styles/config.css';
 import '../app/main.tsx';
 import {preencherGuia} from '../pets/guia.ts';
 import {registrarServiceWorker} from '../shared/sw-registro.ts';
+import {ouvir} from '../shared/eventos.ts';
+import {abrirConversa} from '../shared/milton.ts';
 
 preencherGuia();
 // Service worker (src/sw.ts): só depois do load, para não disputar rede com o mapa.
@@ -48,17 +50,18 @@ function iniciarMapaVisivel() {
   const agendar = window.requestIdleCallback || ((f: () => void) => setTimeout(f, 1000));
   agendar(() => {
     void import('./ru_cartao.ts');
-    void import('./config.ts');
+    void import('./config.ts').then(() => { configCarregada = true; });
     void import('./chat.tsx');
   }, {timeout: 2500});
 }
-addEventListener('mapa-visibilidade', iniciarMapaVisivel);
+ouvir('mapa-visibilidade', iniciarMapaVisivel);
 
 if (perguntaDireta) void import('./chat.tsx');
 
-const abrirChatUrgente = () => { void import('./chat.tsx').then(() => window.milton?.abrir()); };
-document.getElementById('abrir-assistente')?.addEventListener('click', abrirChatUrgente, {once: true});
-document.getElementById('abrir-assistente-2')?.addEventListener('click', abrirChatUrgente, {once: true});
+document.getElementById('abrir-assistente')?.addEventListener('click', abrirConversa, {once: true});
+document.getElementById('abrir-assistente-2')?.addEventListener('click', abrirConversa, {once: true});
+// Antes de o config.ts carregar (ele liga o botão sozinho), o primeiro toque espera por ele.
+let configCarregada = false;
 document.getElementById('config')?.addEventListener('click', () => {
-  if (!window.configFcte) void import('./config.ts').then(() => window.configFcte?.abrir());
+  if (!configCarregada) void import('./config.ts').then((m) => m.abrirConfiguracoes());
 }, {once: true});

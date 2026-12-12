@@ -10,21 +10,16 @@ import {EVENTOS, ONIBUS} from '../dados.ts';
 import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
 import {DIAS_LONGOS, proximaAula, textoFalta} from '../grade.ts';
-import {ler} from '../armazem.ts';
+import {ler} from '../../shared/armazem.ts';
 import {cardapioAgora} from '../../shared/cardapio.ts';
 import {cartaoProativo, dispensarCartao, fonteCurta, semCitacoes, telaDaAcao} from '../proativo.ts';
 import type {CartaoProativo} from '../../shared/rumo.ts';
 import '../../shared/modo.ts';
 import {Botao, BotaoIcone, Chip, Icone, Milton} from '../../ui/index.ts';
 import {CaixaMilton} from '../../ui/index.ts';
-
-/** Manda a pergunta ao chat do Milton (carrega o painel se ainda não carregou). */
-export function perguntarAoMilton(texto: string): void {
-  void import('../../campus/chat.tsx').then(() => window.milton?.perguntar(texto));
-}
-export function abrirConversa(): void {
-  void import('../../campus/chat.tsx').then(() => window.milton?.abrir());
-}
+import {abrirConversa, perguntarNaConversa} from '../../shared/milton.ts';
+import {estadoDaConversa, talvez} from '../../shared/api.ts';
+import {minutoDoDia} from '../../shared/tempo.ts';
 
 // Poucas na tela (persona, seção 7): três sugestões, trocando a cada dia.
 const SUGESTOES = ['Onde fica o Lab. de Hardware?', 'Banheiro no térreo da UED', 'O que tem no almoço hoje?', 'Qual ônibus pego para a FCTE?'];
@@ -44,7 +39,7 @@ function recadoCurto(texto: string): string {
 }
 
 function saudacao(): string {
-  const h = Number(new Intl.DateTimeFormat('pt-BR', {hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Sao_Paulo'}).format(new Date()));
+  const h = Math.floor(minutoDoDia() / 60);
   return h < 5 ? 'Boa noite!' : h < 12 ? 'Bom dia!' : h < 18 ? 'Boa tarde!' : 'Boa noite!';
 }
 
@@ -81,7 +76,7 @@ function useRuAgora(): RuAgora | null {
 function useIaNoAr(): boolean | null {
   const [ok, setOk] = useState<boolean | null>(null);
   useEffect(() => {
-    fetch('/api/chat/estado', {credentials: 'same-origin'}).then((r) => (r.ok ? r.json() : null)).then((e) => setOk(e ? Boolean(e.llm) : null)).catch(() => setOk(null));
+    void talvez(estadoDaConversa()).then((e) => setOk(e ? Boolean(e.llm) : null));
   }, []);
   return ok;
 }
@@ -145,7 +140,7 @@ function Inicio() {
         almocoAgora && <CardAgora key="almoco" rotulo="RU, hoje" titulo="Como tava o almoço?" texto="Um toque e entra no resumo de todo mundo" icone="badges/ru" acao="Contar" onClick={() => irPara('avaliar/almoco')} />,
         ...vou.map((e) => <CardAgora key={e.id} rotulo="Você vai" titulo={e.titulo} texto={new Date(e.fim).toLocaleString('pt-BR', {weekday: 'short', hour: '2-digit', minute: '2-digit'})} icone="badges/evento" acao="Ver" onClick={() => irPara(`eventos/${e.id}`)} />),
         ru && <CardAgora key="ru" rotulo={ru.quando} titulo={ru.titulo} texto={ru.texto} icone="badges/ru" acao="Ver" onClick={() => irPara('ru')} />,
-        PROTOTIPO && <CardAgora key="onibus" rotulo="Ônibus" titulo={`${ONIBUS.linha} ${ONIBUS.falta}`} texto={ONIBUS.texto} icone="badges/onibus" acao="Ver" onClick={() => perguntarAoMilton('Qual o próximo ônibus da FCTE?')} />,
+        PROTOTIPO && <CardAgora key="onibus" rotulo="Ônibus" titulo={`${ONIBUS.linha} ${ONIBUS.falta}`} texto={ONIBUS.texto} icone="badges/onibus" acao="Ver" onClick={() => perguntarNaConversa('Qual o próximo ônibus da FCTE?')} />,
         PROTOTIPO && <CardAgora key="evento" rotulo="Hoje 18h" titulo="Hackathon FCTE" texto="Tecnologia, 32 vão" icone="badges/evento" acao="Quero ir" onClick={() => irPara(`eventos/${evento.id}`)} />,
       ].filter(Boolean).slice(0, MAX_CARDS)}</div>
       {PROTOTIPO && sugestao && (
@@ -157,11 +152,11 @@ function Inicio() {
       {!PROTOTIPO && (
         <section className="perguntas-prontas" aria-label="Perguntas prontas">
           <p className="t-rotulo">Pergunte, por exemplo</p>
-          <div className="chips entra-escada">{sugestoesDoDia().map((s) => <Chip key={s} onClick={() => perguntarAoMilton(s)}>{s}</Chip>)}</div>
+          <div className="chips entra-escada">{sugestoesDoDia().map((s) => <Chip key={s} onClick={() => perguntarNaConversa(s)}>{s}</Chip>)}</div>
         </section>
       )}
       <div className="espaco-flex" />
-      <CaixaMilton placeholder="Peça qualquer coisa…" aoEnviar={perguntarAoMilton} aoFalar={() => irPara('milton/ouvindo')} />
+      <CaixaMilton placeholder="Peça qualquer coisa…" aoEnviar={perguntarNaConversa} aoFalar={() => irPara('milton/ouvindo')} />
     </div>
   );
 }
@@ -190,7 +185,7 @@ function Ouvindo() {
     r.onerror = (e) => setErro(e.error === 'not-allowed' ? 'Preciso da permissão do microfone pra te ouvir.' : 'Não consegui te ouvir. Tenta de novo?');
     r.onend = () => {
       const t = final.current.trim();
-      if (t) { irPara('milton', {substituir: true}); perguntarAoMilton(t); }
+      if (t) { irPara('milton', {substituir: true}); perguntarNaConversa(t); }
     };
     rec.current = r;
     try { r.start(); } catch { setErro('Não consegui abrir o microfone.'); }

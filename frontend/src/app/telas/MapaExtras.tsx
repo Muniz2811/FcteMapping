@@ -7,11 +7,12 @@
    - #nav-extra: faixa da instrução no topo e "Chega 9:56, Encerrar" na rota em andamento (real). */
 import {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
-import {CHAVES, ler, useGuardado} from '../armazem.ts';
+import {CHAVES, ler, sessao, gravar} from '../../shared/armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {comoInstalar, instalado, instalarPeloNavegador, usePodeInstalar, LOJA_APPLE, LOJA_PLAY, ehIos} from '../instalar.ts';
 import {CHAVE_GRADE, DIAS_LONGOS, proximaAula, textoFalta, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
-import {comConta, contaDisponivel, entrarComGoogle, listarEventos, useConta} from '../conta.ts';
+import {contaDisponivel, entrarComGoogle, listarEventos, useConta} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
 import {cardapioAgora} from '../../shared/cardapio.ts';
 import {idDaSala, lembrarSala, salaDoDetalhe, type SalaAberta} from '../../shared/sala-aberta.ts';
@@ -22,12 +23,15 @@ import {cartaoProativo, dispensarCartao, semCitacoes, telaDaAcao} from '../proat
 
 /* (11/12) "Perguntar" e o pet do recado abrem a mesma conversa da aba (chat.tsx), não a tela antiga
    da rota 'milton' (MiltonTela.tsx): antes, o mesmo menu levava a telas diferentes. */
-const abrirConversa = () => { void import('../../campus/chat.tsx').then(() => window.milton?.abrir()); };
 import {DetalhePredio} from './DetalhePredio.tsx';
 import {DetalheSala} from './DetalheSala.tsx';
 import {FolhaInicial, FolhaMais} from './FolhaInicial.tsx';
 import {Botao, Icone, Milton} from '../../ui/index.ts';
 import {Folha} from '../../ui/index.ts';
+import {emitir, ouvir} from '../../shared/eventos.ts';
+import {abrirConversa} from '../../shared/milton.ts';
+import {ZONA, minutosDe} from '../../shared/tempo.ts';
+import {fotoLocal, lerPlaca as lerPlacaNoServidor, textoDoErro} from '../../shared/api.ts';
 
 const el = (id: string) => document.getElementById(id);
 
@@ -60,9 +64,9 @@ function useInstalavel(): boolean {
   return !instalado();
 }
 
-const visto = (id: string) => { try { return sessionStorage.getItem(`fcte-recado-${id}`) === '1'; } catch { return false; } };
-const marcarVisto = (id: string) => { try { sessionStorage.setItem(`fcte-recado-${id}`, '1'); } catch { /* ok */ } };
-const folhaMudou = () => requestAnimationFrame(() => dispatchEvent(new Event('folha-inicio-mudou')));
+const visto = (id: string) => sessao.ler(`fcte-recado-${id}`, false);
+const marcarVisto = (id: string) => sessao.gravar(`fcte-recado-${id}`, true);
+const folhaMudou = () => requestAnimationFrame(() => emitir('folha-inicio-mudou'));
 
 interface Recado {id: string; rotulo: string; titulo: string; texto: string; acoes?: React.ReactNode; fixo?: boolean; fechavel?: boolean; humor?: string}
 
@@ -70,10 +74,8 @@ interface Recado {id: string; rotulo: string; titulo: string; texto: string; aco
    ou de amanhã (Supabase), senão o RU aberto ou abrindo na próxima hora (/api/ru/cardapio),
    senão o convite para perguntar. */
 interface Recomendacao {rotulo: string; titulo: string; texto: string; ir?: {rotulo: string; tela: string; mapa?: string}; chave?: string}
-const ZONA = 'America/Sao_Paulo';
 const diaLocal = (d: Date) => d.toLocaleDateString('sv-SE', {timeZone: ZONA});
 const horaLocal = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', {timeZone: ZONA, hour: '2-digit', minute: '2-digit'});
-const minDoDia = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 
 /** Primeira frase, até ~110 caracteres (corta na palavra). */
 function resumoDoCartao(t: string): string {
@@ -120,7 +122,7 @@ function useRecomendacao(): Recomendacao {
         const m = agora.getHours() * 60 + agora.getMinutes();
         const prato = d.cardapio?.itens?.find((i) => /prote|principal/i.test(i.categoria || ''))?.nome;
         const aberto = d.situacao?.estado === 'aberto';
-        const logo = d.data === diaLocal(agora) && minDoDia(d.refeicao.inicio) - m > 0 && minDoDia(d.refeicao.inicio) - m <= 75;
+        const logo = d.data === diaLocal(agora) && minutosDe(d.refeicao.inicio) - m > 0 && minutosDe(d.refeicao.inicio) - m <= 75;
         if (aberto || logo) opcoes.push({rotulo, titulo: aberto ? `${d.refeicao.nome} no RU até ${d.refeicao.fim}` : `${d.refeicao.nome} no RU às ${d.refeicao.inicio}`,
           texto: prato ? `Hoje tem ${prato}.` : 'Quer ver o cardápio?', ir: {rotulo: 'Ver cardápio', tela: 'ru'}});
       }
@@ -130,12 +132,12 @@ function useRecomendacao(): Recomendacao {
       {
         const m = agora.getHours() * 60 + agora.getMinutes();
         const hojeAulas = ler<AulaGrade[]>(CHAVE_GRADE, []).filter((a) => a.dias.includes(agora.getDay())).sort((a, b) => a.inicio.localeCompare(b.inicio));
-        const emAula = hojeAulas.find((a) => minDoDia(a.inicio) <= m && minDoDia(a.fim) > m);
-        const proxima = hojeAulas.find((a) => minDoDia(a.inicio) > m);
-        const anterior = hojeAulas.filter((a) => minDoDia(a.fim) <= m).pop();
+        const emAula = hojeAulas.find((a) => minutosDe(a.inicio) <= m && minutosDe(a.fim) > m);
+        const proxima = hojeAulas.find((a) => minutosDe(a.inicio) > m);
+        const anterior = hojeAulas.filter((a) => minutosDe(a.fim) <= m).pop();
         const fmt = (min: number) => (min >= 60 ? `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}` : `${min} min`);
         if (!emAula && proxima) {
-          const livre = minDoDia(proxima.inicio) - m;
+          const livre = minutosDe(proxima.inicio) - m;
           if (proxima.predio && proxima.sala && livre <= 240) {
             const de = anterior?.predio && anterior.sala ? `${anterior.predio}/${anterior.sala}` : '';
             livres.push({rotulo, titulo: `${proxima.nome} às ${proxima.inicio}`, texto: `${proxima.local}${de ? ', rota saindo da sua última sala' : ''}`,
@@ -173,11 +175,9 @@ function useRecomendacao(): Recomendacao {
           {rotulo, titulo: 'Avalie um lugar', texto: 'Sua nota ajuda a turma.', ir: {rotulo: 'Avaliar', tela: 'avaliar'}},
         );
       }
-      let vez = 0;
-      try { vez = Number(sessionStorage.getItem(CHAVE_RODIZIO) ?? localStorage.getItem(CHAVE_RODIZIO)) || 0; } catch { /* ok */ }
-      try {
-        if (sessionStorage.getItem(CHAVE_RODIZIO) === null) { vez = (Number(localStorage.getItem(CHAVE_RODIZIO)) || 0) + 1; localStorage.setItem(CHAVE_RODIZIO, String(vez)); sessionStorage.setItem(CHAVE_RODIZIO, String(vez)); }
-      } catch { /* ok */ }
+      // uma recomendação nova a cada visita; dentro da mesma visita, a mesma
+      let vez = sessao.ler<number | null>(CHAVE_RODIZIO, null);
+      if (vez === null) { vez = ler(CHAVE_RODIZIO, 0) + 1; gravar(CHAVE_RODIZIO, vez, false); sessao.gravar(CHAVE_RODIZIO, vez); }
       // com tempo livre agora, o rodízio começa por ele
       if (vivo) { setOpcoes(opcoes); setVez(livres.length ? 0 : vez); }
     })();
@@ -400,17 +400,12 @@ function CameraBusca() {
     if (!usuario && !MODO_DEMO) { setAvisoPlaca('Entre com Google no Perfil para eu ler a placa: a leitura usa a sua conta.'); return; }
     setLendo(true); setAvisoPlaca('');
     try {
-      const corpo = new FormData();
-      corpo.append('imagem', await (await fetch(foto)).blob(), 'placa.jpg');
-      corpo.append('consentimento', 'true');
-      const r = await fetch('/api/onde-estou', await comConta({method: 'POST', body: corpo}));
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) { setAvisoPlaca(d.detail || 'Não consegui ler agora. Escolha o lugar no mapa.'); return; }
-      dispatchEvent(new CustomEvent('fcte-acao', {detail: 'placa'}));
-      if (d.confianca === 'alta') { const c = d.candidatos[0] as Candidato; fecharFolha(); abrirNoMapa(c.mapa); return; }
+      const d = await lerPlacaNoServidor<Candidato>(await fotoLocal(foto));
+      emitir('fcte-acao', 'placa');
+      if (d.confianca === 'alta') { const c = d.candidatos[0]; fecharFolha(); abrirNoMapa(c.mapa); return; }
       setCandidatos(d.candidatos);
-      setAvisoPlaca(d.candidatos.length ? `Li ${(d.lido as string[]).join(', ') || 'a placa'}. Qual destes?` : 'Não achei placa de sala nessa foto. Tenta de mais perto, de frente para a placa.');
-    } catch { setAvisoPlaca('Não consegui ler agora. Escolha o lugar no mapa.'); }
+      setAvisoPlaca(d.candidatos.length ? `Li ${d.lido.join(', ') || 'a placa'}. Qual destes?` : 'Não achei placa de sala nessa foto. Tenta de mais perto, de frente para a placa.');
+    } catch (e) { setAvisoPlaca(textoDoErro(e, 'Não consegui ler agora. Escolha o lugar no mapa.')); }
     finally { setLendo(false); }
   };
   useEffect(() => {
@@ -425,7 +420,7 @@ function CameraBusca() {
     setFoto('');
     if (tipo === 'cartaz') { void import('./EventosReais.tsx').then((m) => { m.definirFotoDoCartaz(url); irPara('eventos/confere'); }); return; }
     if (tipo === 'prato') { irPara('avaliar/almoco'); return; }
-    dispatchEvent(new CustomEvent('fcte-acao', {detail: 'foto'}));
+    emitir('fcte-acao', 'foto');
     const sala = salaDoDetalhe();
     if (sala) { lembrarSala(sala); irPara(`avaliar/lugar/${idDaSala(sala)}`); }
     else irPara('avaliar/foto-sala');
@@ -479,11 +474,11 @@ function InicioDia() {
     };
     ler();
     const t = setInterval(ler, 20000);
-    addEventListener('clima-pronto', ler);
+    const parar = ouvir('clima-pronto', ler);
     const b = el('inicio-dia');
     const abrir = () => (document.querySelector('.cl-chip') as HTMLButtonElement | null)?.click();
     b?.addEventListener('click', abrir);
-    return () => { clearInterval(t); removeEventListener('clima-pronto', ler); b?.removeEventListener('click', abrir); };
+    return () => { clearInterval(t); parar(); b?.removeEventListener('click', abrir); };
   }, []);
   const dia = agora.toLocaleDateString('pt-BR', {weekday: 'long', day: 'numeric'}).replace(/^./, (c) => c.toUpperCase());
   return (

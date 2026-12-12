@@ -28,11 +28,7 @@ interface BarcodeDetectorClasse {
   getSupportedFormats?(): Promise<string[]>;
 }
 
-/* Globais que as partes da página do campus compartilham (e o tema.js, script comum). */
+/* Posto pelo public/assets/js/tema.js (script comum, roda antes do app). Use shared/tema.ts. */
 interface Window {
   temaFcte?: {aplicar(pref?: string): string; atual(): string; preferencia(): string; trocar(): string};
-  climaFcte?: import('./campus/clima.ts').ControleClima | null;
-  modoLeveFcte?: boolean;
-  configFcte?: {abrir(): void};
-  milton?: {abrir(opcoes?: {focar?: boolean}): void; fechar(): void; perguntar(texto: string): void; humor(h: string, ms?: number): void};
 }

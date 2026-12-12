@@ -5,7 +5,7 @@
    houver feriado ou reposição). Liga/desliga a pergunta depois da aula. Tudo fica no aparelho. */
 import {useEffect, useState} from 'react';
 import {irPara, voltar} from '../navegacao.ts';
-import {useGuardado} from '../armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {lerGrade, type AulaGrade} from '../grade.ts';
 import {CHAVE_FALTAS, chaveDaAula, encontros, projecao, type RegistroFaltas} from '../faltas.ts';
 import {carregarOferta} from '../salas_livres.ts';

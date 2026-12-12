@@ -1,20 +1,22 @@
 /* Índice leve de salas e prédios com planta (nome, código, prédio, andar), para quem não é o
    mapa: a grade (escolher a sala da aula), o cartaz de evento (local) e o Milton. Busca uma vez
    /api/plantas e cada planta; o navegador guarda as respostas. */
+import {nomeDoAndar} from './andares.ts';
+import {planta, plantas, talvez} from './api.ts';
+import {semAcento} from './texto.ts';
+
 export interface SalaIndice {predio: string; predioNome: string; codigo: string; nome: string; andar: string; categoria: string}
 
 let pronto: Promise<SalaIndice[]> | null = null;
-const semAcento = (t: string) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function carregarSalas(): Promise<SalaIndice[]> {
   pronto ||= (async () => {
-    const lista = await fetch('/api/plantas').then((r) => (r.ok ? r.json() : [])).catch(() => []) as {id: string; nome: string; ambientes: number}[];
+    const lista = await talvez(plantas()) ?? [];
     const docs = await Promise.all(lista.filter((p) => p.ambientes > 0).map(async (p) => {
       try {
-        const doc = await fetch(`/api/plantas/${encodeURIComponent(p.id)}`).then((r) => r.json()) as {features: {properties: Record<string, unknown>}[]; properties: {andares: {nivel: number; nome: string}[]}};
-        const andar = (n: number) => doc.properties.andares.find((a) => a.nivel === n)?.nome || (n === 0 ? 'Térreo' : `${n}º andar`);
+        const doc = await planta<{features: {properties: Record<string, unknown>}[]; properties: {andares: {nivel: number; nome: string}[]}}>(p.id);
         return doc.features.filter((f) => f.properties.tipo === 'ambiente' && f.properties.nomeado).map((f) => ({
-          predio: p.id, predioNome: p.nome, codigo: String(f.properties.id), nome: String(f.properties.nome), andar: andar(Number(f.properties.andar)), categoria: String(f.properties.categoria || ''),
+          predio: p.id, predioNome: p.nome, codigo: String(f.properties.id), nome: String(f.properties.nome), andar: nomeDoAndar(doc.properties.andares, Number(f.properties.andar)), categoria: String(f.properties.categoria || ''),
         }));
       } catch { return []; }
     }));

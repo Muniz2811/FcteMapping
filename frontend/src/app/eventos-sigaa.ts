@@ -2,6 +2,8 @@
    (GET /api/eventos/sigaa, backend/eventos_sigaa.py). Viram EventoPublico para entrar na mesma
    lista dos eventos publicados pelos alunos, com os campos a mais do SIGAA. */
 import type {EventoPublico} from './conta.ts';
+import {eventosDoPortal} from '../shared/api.ts';
+import {dataISO} from '../shared/tempo.ts';
 
 interface EventoSigaa {
   id: string; titulo: string; inicio: string | null; fim: string | null; hora_inicio: string | null; hora_fim: string | null;
@@ -22,13 +24,12 @@ export type EventoComSigaa = EventoPublico & {sigaa?: ExtraSigaa};
 
 const TEMA: [RegExp, string][] = [[/tecnolog/i, 'Tecnologia'], [/cultur/i, 'Cultura'], [/educa/i, 'Monitoria'], [/esport|sa[uú]de/i, 'Esporte'], [/trabalho|empreend/i, 'Empreender']];
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-const hoje = () => new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'});
 
 function paraEvento(e: EventoSigaa): EventoComSigaa | null {
   if (!e.inicio) return null;
   // Evento longo já em andamento (temporada): aparece como de hoje, com "em cartaz até".
-  const longo = e.fim && e.fim !== e.inicio && e.inicio < hoje();
-  const dia = longo ? hoje() : e.inicio;
+  const longo = e.fim && e.fim !== e.inicio && e.inicio < dataISO();
+  const dia = longo ? dataISO() : e.inicio;
   const inicio = `${dia}T${e.hora_inicio || '08:00'}:00-03:00`;
   const fim = e.hora_fim ? `${longo ? dia : e.fim || dia}T${e.hora_fim}:00-03:00` : null;
   const local = e.local ? (e.predio && !e.local.includes(e.predio) ? `${e.predio}, ${e.local}` : e.local) : 'Campus Gama';
@@ -42,8 +43,6 @@ function paraEvento(e: EventoSigaa): EventoComSigaa | null {
 }
 
 export async function eventosDoSigaa(): Promise<EventoComSigaa[]> {
-  const r = await fetch('/api/eventos/sigaa', {credentials: 'same-origin'});
-  if (!r.ok) throw new Error(`SIGAA: ${r.status}`);
-  const dados = await r.json() as {eventos?: EventoSigaa[]};
+  const dados = await eventosDoPortal<EventoSigaa>();
   return (dados.eventos || []).map(paraEvento).filter((e): e is EventoComSigaa => e !== null);
 }

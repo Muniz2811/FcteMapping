@@ -1,8 +1,9 @@
 /* Estado da Ilha do Dia: o dia fixado (pelo "como vai ser meu dia?" no chat ou montado sozinho
    no dia de aula), os lugares "plantados" nos buracos e a maquete ligada. Fica só no aparelho.
    Quem muda o estado avisa com o evento "ilha-dia"; a ilha e a maquete escutam. */
-import {ler, gravar} from '../armazem.ts';
+import {ler, gravar} from '../../shared/armazem.ts';
 import type {Lugar, PlanoDia} from '../dia.ts';
+import {emitir} from '../../shared/eventos.ts';
 
 export interface DiaFixado {plano: PlanoDia; escolhas: Record<number, Lugar>; auto: boolean; fixadoEm: number}
 
@@ -10,7 +11,7 @@ const CHAVE = 'fcte-ilha';
 const CHAVE_DISPENSA = 'fcte-ilha-dispensada';
 export const hojeIso = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const minutoAgora = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
-const avisar = () => dispatchEvent(new Event('ilha-dia'));
+const avisar = () => emitir('ilha-dia');
 
 export function lerIlha(): DiaFixado | null {
   const f = ler<DiaFixado | null>(CHAVE, null);
@@ -47,5 +48,5 @@ export const dispensadaHoje = () => ler<string | null>(CHAVE_DISPENSA, null) ===
 
 /* Maquete (o dia no mapa 3D): ligada pela ilha, desenhada por mapa3d/maquete.ts. A hora da
    régua vai no evento "ilha-hora" (minuto do dia); null volta para a hora real. */
-export function ligarMaquete(ligada: boolean): void { dispatchEvent(new CustomEvent('ilha-maquete', {detail: ligada})); }
-export function horaDaRegua(minuto: number | null): void { dispatchEvent(new CustomEvent('ilha-hora', {detail: minuto})); }
+export function ligarMaquete(ligada: boolean): void { emitir('ilha-maquete', ligada); }
+export function horaDaRegua(minuto: number | null): void { emitir('ilha-hora', minuto); }

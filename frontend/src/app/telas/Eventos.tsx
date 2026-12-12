@@ -6,9 +6,9 @@ import {useRef, useState} from 'react';
 import fotoMapa from '../../ui/figma/fotos/mapa.jpg';
 import {EVENTOS, INTERESSES, type Evento} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
-import {perguntarAoMilton} from './MiltonTela.tsx';
 import {PROTOTIPO} from '../prototipo.ts';
-import {CHAVES, useGuardado} from '../armazem.ts';
+import {CHAVES} from '../../shared/armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {NOTA_DO_ROSTO, useEnviarAvaliacao} from '../avaliar.tsx';
 import {contaDisponivel} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
@@ -16,6 +16,7 @@ import {CapaTema, ConfereReal, DetalheReal, FotoCartazReal, InteressesReal, List
 import {useGuia} from '../../pets/usarGuia.ts';
 import {Botao, BotaoIcone, Chip, Icone, Milton, Rostos, type Nota3} from '../../ui/index.ts';
 import {CaixaMilton, Aviso, Folha} from '../../ui/index.ts';
+import {perguntarNaConversa} from '../../shared/milton.ts';
 
 /* cartaz desenhado (o do Figma): formas, sem texto */
 export function Cartaz({className = ''}: {className?: string}) {
@@ -59,7 +60,7 @@ function Lista() {
   const [destaque, ...resto] = EVENTOS;
   return (
     <div className="pagina">
-      <CaixaMilton topo placeholder="Pergunte dos eventos {ao}…" aoEnviar={perguntarAoMilton} aoFalar={() => irPara('milton/ouvindo')} />
+      <CaixaMilton topo placeholder="Pergunte dos eventos {ao}…" aoEnviar={perguntarNaConversa} aoFalar={() => irPara('milton/ouvindo')} />
       <header className="topo-pagina">
         <h1 className="t-h1 grande">Eventos</h1>
         <button type="button" className="subtitulo-botao" onClick={() => irPara('eventos/interesses')} aria-label="Mudar meus interesses">

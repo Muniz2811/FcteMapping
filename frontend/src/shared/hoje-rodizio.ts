@@ -2,11 +2,11 @@
    em vez de o evento flutuar como pino sobre o mapa. Troca a cada 6 s; para enquanto a pessoa
    está com o dedo, o mouse ou o foco no cartão. Sem evento, fica só o RU. */
 import {imgFigma} from '../ui/figma-urls.ts';
+import {ZONA} from './tempo.ts';
 
 export interface EventoTopo {id: string; titulo: string; local: string; inicio?: string; sigaa?: {semHora?: boolean; turno?: string | null}}
 
 const TROCA_MS = 6000;
-const ZONA = 'America/Sao_Paulo';
 let relogio = 0;
 
 function quando(inicio?: string, semHora = false, turno?: string | null): string {

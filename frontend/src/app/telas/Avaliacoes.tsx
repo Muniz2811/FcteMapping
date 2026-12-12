@@ -7,14 +7,16 @@ import {LOCAL_EXEMPLO as L} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
 import {CHAVE_ULTIMA, NOTA_DO_ROSTO, useEnviarAvaliacao} from '../avaliar.tsx';
-import {comConta, resumoDe, useConta, type AlvoTipo} from '../conta.ts';
+import {resumoDe, useConta, type AlvoTipo} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
-import {ler} from '../armazem.ts';
+import {ler} from '../../shared/armazem.ts';
 import {idDaSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {Ru} from './Ru.tsx';
 import {AvaliarLugar} from './AvaliarLugar.tsx';
 import {Botao, BotaoIcone, Chip, Estrelas, Etiqueta, Icone, Milton, Rostos, type Nota3} from '../../ui/index.ts';
 import {Folha} from '../../ui/index.ts';
+import {lerBandeja, textoDoErro} from '../../shared/api.ts';
+import {dataISO} from '../../shared/tempo.ts';
 
 function Marcas({opcoes, sel, setSel}: {opcoes: string[]; sel: string[]; setSel: (v: string[]) => void}) {
   return (
@@ -97,7 +99,7 @@ function DepoisDoAlmoco() {
   const [nota, setNota] = useState<Nota3 | null>('bom');
   const [marcas, setMarcas] = useState<string[]>([]);
   const {enviar, enviando, erro, folhaLogin} = useEnviarAvaliacao();
-  const hoje = new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'});
+  const hoje = dataISO();
   const fechar = () => voltar('ru');
   // Foto da bandeja: o Gemini diz quais itens do cardápio de hoje vieram; vira sugestão de marcas.
   const {usuario} = useConta();
@@ -107,15 +109,10 @@ function DepoisDoAlmoco() {
     if (!usuario && !MODO_DEMO) { setBandeja({texto: 'Entre com Google para eu olhar a foto.'}); return; }
     setBandeja({texto: 'Olhando a bandeja…', carregando: true});
     try {
-      const corpo = new FormData();
-      corpo.append('imagem', f, 'bandeja.jpg');
-      corpo.append('consentimento', 'true');
-      const r = await fetch('/api/ru/bandeja', await comConta({method: 'POST', body: corpo}));
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) { setBandeja({texto: d.detail || 'Não consegui olhar a foto agora.'}); return; }
-      setMarcas((m) => [...new Set([...m, ...(d.marcas_sugeridas as string[])])]);
-      setBandeja({texto: d.itens.length ? `Vi na bandeja: ${(d.itens as string[]).join(', ')}.${d.faltou.length ? ` Não vi: ${(d.faltou as string[]).join(', ')}.` : ''} (IA, pode errar)` : 'Não reconheci itens do cardápio de hoje nessa foto.'});
-    } catch { setBandeja({texto: 'Não consegui olhar a foto agora.'}); }
+      const d = await lerBandeja(f);
+      setMarcas((m) => [...new Set([...m, ...d.marcas_sugeridas])]);
+      setBandeja({texto: d.itens.length ? `Vi na bandeja: ${d.itens.join(', ')}.${d.faltou.length ? ` Não vi: ${d.faltou.join(', ')}.` : ''} (IA, pode errar)` : 'Não reconheci itens do cardápio de hoje nessa foto.'});
+    } catch (e) { setBandeja({texto: textoDoErro(e, 'Não consegui olhar a foto agora.')}); }
   };
   return (
     <>

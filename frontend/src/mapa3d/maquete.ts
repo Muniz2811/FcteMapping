@@ -12,18 +12,21 @@ import {ondeEsta, roteiro, type Ponto, type Trecho} from '../app/ilha_agora.ts';
 import {PARADAS, hm, min, type Lugar, type PlanoDia, type Sugestao} from '../app/dia.ts';
 import {imgFigma} from '../ui/figma-urls.ts';
 import './maquete.css';
+import {emitir, ouvir} from '../shared/eventos.ts';
+import {climaDoMapa} from '../shared/clima-controle.ts';
+import {metros} from '../shared/geo.ts';
+import {esc} from '../shared/texto.ts';
 
 type Pos = [number, number, number];
 interface RotaDia {trechos: TrechoRota[]; internos?: boolean[]; pontos: Pos[]; minutos: number}
 export interface NavDia {ponto(p: Ponto): Pos | null; rota(de: Ponto, para: Ponto): Promise<RotaDia | null>}
 
 let nav: NavDia | null = null;
-export function registrarNavDia(n: NavDia): void { nav = n; dispatchEvent(new Event('maquete-nav')); }
+export function registrarNavDia(n: NavDia): void { nav = n; emitir('maquete-nav'); }
 
 const ICONE: Record<Sugestao['tipo'], string> = {ru: 'badges/ru', estudo: 'predios/ensino', sala: 'badges/aula', lanche: 'predios/restaurante', descanso: 'clima/sol', evento: 'badges/evento'};
 const COR = ['ceu', 'ipe', 'salvia', 'rosa', 'lilas', 'terracota'];
 const REDUZIDO = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const metros = (a: Pos, b: Pos) => Math.hypot((b[0] - a[0]) * 111320 * Math.cos((a[1] * Math.PI) / 180), (b[1] - a[1]) * 110574);
 
 function el(html: string, classe: string): HTMLDivElement {
   const d = document.createElement('div');
@@ -31,7 +34,6 @@ function el(html: string, classe: string): HTMLDivElement {
   d.innerHTML = html;
   return d;
 }
-const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]!));
 
 export function instalarMaquete(mapa: Mapa3D): void {
   let ligada = false, vez = 0, hora: number | null = null, climaAplicado = '';
@@ -47,7 +49,7 @@ export function instalarMaquete(mapa: Mapa3D): void {
     mapa.rota(null); trechosDesenhados = ''; focoAtual = '';
     mapa.miltonNoMapa(null);
     mapa.destacarPredio(null);
-    if (climaAplicado) { window.climaFcte?.simular(null, null); climaAplicado = ''; }
+    if (climaAplicado) { climaDoMapa()?.simular(null, null); climaAplicado = ''; }
     document.body.classList.remove('maquete');
   }
 
@@ -228,25 +230,23 @@ export function instalarMaquete(mapa: Mapa3D): void {
     const chuva = f.plano.chuvaHoras?.[Math.floor(m / 60)] ?? 0;
     const nome = chuva >= 60 ? 'chuva' : chuva >= 35 ? 'garoa' : 'poucas';
     const chave = `${nome}|${Math.floor(m / 10)}`;
-    if (chave !== climaAplicado && window.climaFcte?.simular) {
+    if (chave !== climaAplicado && climaDoMapa()) {
       climaAplicado = chave;
-      window.climaFcte.simular(nome, hm(Math.max(0, Math.min(1439, m))));
+      climaDoMapa()?.simular(nome, hm(Math.max(0, Math.min(1439, m))));
     }
   }
 
-  addEventListener('ilha-maquete', (e) => {
-    const ligar = Boolean((e as CustomEvent<boolean>).detail);
+  ouvir('ilha-maquete', (ligar) => {
     if (ligar && !ligada) {
       if (!lerIlha()) return;
       ligada = true;
       document.body.classList.add('maquete');
       if (nav) void montar(true);
-      else addEventListener('maquete-nav', () => { if (ligada) void montar(true); }, {once: true});
+      else ouvir('maquete-nav', () => { if (ligada) void montar(true); }, {once: true});
     } else if (!ligar && ligada) sair();
   });
-  addEventListener('ilha-dia', () => { if (!ligada) return; if (!lerIlha()) sair(); else void montar(false); });
-  addEventListener('ilha-hora', (e) => {
-    const m = (e as CustomEvent<number | null>).detail;
+  ouvir('ilha-dia', () => { if (!ligada) return; if (!lerIlha()) sair(); else void montar(false); });
+  ouvir('ilha-hora', (m) => {
     hora = typeof m === 'number' ? m : null;
     aplicar();
   });

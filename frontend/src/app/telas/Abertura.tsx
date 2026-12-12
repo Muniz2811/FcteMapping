@@ -6,18 +6,20 @@ import {Fragment, useEffect, useState, type CSSProperties} from 'react';
 import {Carregando} from '../../ui/index.ts';
 import {Comeco} from './Comeco.tsx';
 import {irDepoisDaIntro, irPara} from '../navegacao.ts';
-import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
+import {CHAVES, gravar, ler} from '../../shared/armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {estourarConfete} from '../confete.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {ligarDemo} from '../demo.ts';
 import {Botao, Icone, Milton} from '../../ui/index.ts';
+import {emitir, ouvir} from '../../shared/eventos.ts';
 
 /* O topo mostra o mapa 3D de verdade (a tela é transparente em cima, main.tsx: sobreOMapa) e a
    câmera passeia devagar em volta do campus enquanto a pessoa lê (cena.ts: "mapa-passeio"). */
 function CabecaMapa({radar = false}: {radar?: boolean}) {
   useEffect(() => {
-    dispatchEvent(new CustomEvent('mapa-passeio', {detail: true}));
-    return () => { dispatchEvent(new CustomEvent('mapa-passeio', {detail: false})); };
+    emitir('mapa-passeio', true);
+    return () => { emitir('mapa-passeio', false); };
   }, []);
   return (
     <div className="abertura-mapa abertura-mapa--vivo" aria-hidden="true">
@@ -114,7 +116,7 @@ function BoasVindas() {
     const t = tiles[i];
     setEscolhido(i); setHumor(t.humor);
     try { navigator.vibrate?.(12); } catch { /* ok */ }
-    dispatchEvent(new CustomEvent('mapa-mostrar', {detail: t.alvo}));   // o mapa voa até o prédio (cena.ts)
+    emitir('mapa-mostrar', t.alvo);   // o mapa voa até o prédio (cena.ts)
   };
   const cutucar = () => { setToques((n) => n + 1); setHumor(toques % 2 ? 'feliz' : 'comemorando'); setEscolhido(-1); try { navigator.vibrate?.(8); } catch { /* ok */ } };
   return (
@@ -164,10 +166,9 @@ function useMapaPronto(): boolean {
   useEffect(() => {
     if (pronto) return;
     const ok = () => setPronto(true);
-    addEventListener('mapa-pronto', ok);
-    addEventListener('mapa-desenhou', ok);
+    const parar = [ouvir('mapa-pronto', ok), ouvir('mapa-desenhou', ok)];
     const t = setTimeout(ok, 10000);
-    return () => { removeEventListener('mapa-pronto', ok); removeEventListener('mapa-desenhou', ok); clearTimeout(t); };
+    return () => { for (const p of parar) p(); clearTimeout(t); };
   }, [pronto]);
   return pronto;
 }

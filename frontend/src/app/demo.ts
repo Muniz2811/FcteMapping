@@ -8,43 +8,28 @@
 import {CHAVE_CASA} from './casa.ts';
 import {semanaDe} from './missoes.ts';
 import {CHAVE_MISSOES} from './missoes_uso.ts';
-import {CHAVES, gravar, ler} from './armazem.ts';
+import {CHAVES, gravar, ler, apagar, gravarTexto, lerTexto} from '../shared/armazem.ts';
 import {CHAVE_GRADE, type AulaGrade} from './grade.ts';
 import {CHAVE_FALTAS, type RegistroFaltas} from './faltas.ts';
+import {marcarDemonstracao, moderarNaDemo, talvez} from '../shared/api.ts';
 
-export const CHAVE_DEMO = 'fcte-demo';
-const CHAVE_PROTOTIPO = 'fcte-prototipo';
 const CHAVE_ANTES = 'fcte-demo-antes';
 
 export const MODO_DEMO = (() => {
-  try {
-    const q = new URLSearchParams(location.search).get('demo');
-    if (q === '1') return true;   // ?demo=1 liga pelo link (ligarDemo roda no main)
-    if (q === '0') return false;
-    const guardado = localStorage.getItem(CHAVE_DEMO);
-    // (11/12) Ligada por padrão na primeira abertura: os dados de exemplo entram quando o campus
-    // é escolhido (Comeco.tsx) e o "quem é você" fica de fora. Quem desliga no Perfil fica com '0'.
-    if (guardado === null) return !localStorage.getItem(CHAVES.boasVindas);
-    return guardado === '1';
-  } catch { return false; }
+  if (typeof location === 'undefined') return false;   // Node, testes
+  const q = new URLSearchParams(location.search).get('demo');
+  if (q === '1') return true;   // ?demo=1 liga pelo link (ligarDemo roda no main)
+  if (q === '0') return false;
+  const guardado = lerTexto(CHAVES.demo);
+  // (11/12) Ligada por padrão na primeira abertura: os dados de exemplo entram quando o campus
+  // é escolhido (Comeco.tsx) e o "quem é você" fica de fora. Quem desliga no Perfil fica com '0'.
+  if (guardado === null) return !lerTexto(CHAVES.boasVindas);
+  return guardado === '1';
 })();
 
 if (typeof document !== 'undefined') document.documentElement.toggleAttribute('data-demo', MODO_DEMO);
 
-/* (11/12) Com a demonstração ligada, toda chamada à API deste servidor leva `X-Kampi-Demo: 1`.
-   O backend (backend/demo.py) tenta o serviço de verdade (RUmo, RAG do Grupo 09, Gemini) e, se ele
-   não responder, devolve a resposta de exemplo. Sem o cabeçalho, o servidor nunca inventa nada. */
-if (MODO_DEMO && typeof window !== 'undefined' && !(window as {__kampiDemo?: boolean}).__kampiDemo) {
-  (window as {__kampiDemo?: boolean}).__kampiDemo = true;
-  const original = window.fetch.bind(window);
-  window.fetch = (entrada: RequestInfo | URL, init?: RequestInit) => {
-    const url = new URL(entrada instanceof Request ? entrada.url : String(entrada), location.href);
-    if (url.origin !== location.origin || !/^\/(api\/|perguntar)/.test(url.pathname)) return original(entrada, init);
-    const headers = new Headers(init?.headers || (entrada instanceof Request ? entrada.headers : undefined));
-    headers.set('X-Kampi-Demo', '1');
-    return original(entrada, {...init, headers});
-  };
-}
+if (MODO_DEMO) marcarDemonstracao();   // X-Kampi-Demo em todo pedido ao servidor (shared/api.ts)
 
 const aula = (id: string, nome: string, codigo: string, dias: number[], inicio: string, fim: string, predio: string, sala: string, local: string): AulaGrade =>
   ({id, nome, codigo, dias, inicio, fim, predio, sala, local, turma: 'Turma 01'});
@@ -71,7 +56,6 @@ export const FLUXO_DEMO = {
     'FGA0108', 'FGA0142', 'FGA0146', 'FGA0303', 'FGA0307', 'FGA0312',
   ],
 };
-const CHAVE_FLUXO = 'fcte-fluxo';   // o mesmo de telas/Fluxo.tsx
 
 /** Eventos de exemplo, sempre nos próximos dias (datas relativas a hoje). */
 export function eventosDemo() {
@@ -134,13 +118,13 @@ function vouDemo() {
 }
 
 /** Chaves que o modo grava (o que estava nelas antes é guardado para devolver depois). */
-const CHAVES_DEMO = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.publico, CHAVES.boasVindas, CHAVES.ruPerguntado, CHAVES.eventosPerguntado, CHAVES.eventosVou, CHAVES.pet, CHAVE_GRADE, CHAVE_FALTAS, CHAVE_FLUXO,
-  'fcte-avaliacoes-locais', 'fcte-eventos-vou-lista', CHAVE_PROTOTIPO, CHAVE_CASA, CHAVE_MISSOES];
+const CHAVES_DEMO = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.publico, CHAVES.boasVindas, CHAVES.ruPerguntado, CHAVES.eventosPerguntado, CHAVES.eventosVou, CHAVES.pet, CHAVE_GRADE, CHAVE_FALTAS, CHAVES.fluxo,
+  'fcte-avaliacoes-locais', 'fcte-eventos-vou-lista', CHAVES.prototipo, CHAVE_CASA, CHAVE_MISSOES];
 
 /** Grava o estudante fictício sem recarregar (a apresentação liga antes de abrir o app). */
 export function prepararDemo({comPet = true}: {comPet?: boolean} = {}): void {
   const antes: Record<string, string | null> = {};
-  try { for (const k of CHAVES_DEMO) antes[k] = localStorage.getItem(k); } catch { /* ok */ }
+  for (const k of CHAVES_DEMO) antes[k] = lerTexto(k);
   if (!ler(CHAVE_ANTES, null)) gravar(CHAVE_ANTES, antes);
   gravar(CHAVES.curso, {nome: 'Engenharia de Software', semestre: 5});
   gravar(CHAVES.ru, {objetivo: 'leve', dieta: 'vegetariano', porcao: 1, alergias: ['Lactose'], refeicoes: ['desjejum', 'almoco', 'jantar'], feito: true,
@@ -158,14 +142,16 @@ export function prepararDemo({comPet = true}: {comPet?: boolean} = {}): void {
   if (comPet && !ler(CHAVES.pet, null)) gravar(CHAVES.pet, 'bia');
   gravar(CHAVE_GRADE, GRADE_DEMO);
   gravar(CHAVE_FALTAS, faltasDemo());
-  gravar(CHAVE_FLUXO, FLUXO_DEMO);
+  gravar(CHAVES.fluxo, FLUXO_DEMO);
   gravar(CHAVES.eventosVou, ['demo-ev-robotica']);
   gravar('fcte-eventos-vou-lista', vouDemo());
   gravar('fcte-avaliacoes-locais', avaliacoesDemo());
   // (11/12) A demonstração usa as telas de verdade, com os dados acima e as respostas de exemplo do
   // backend (backend/demo.py). O protótipo antigo (dados fixos de dados.ts) fica desligado: ele
   // mostrava outro "Hackathon hoje" e telas de exemplo que contradiziam a demonstração.
-  try { localStorage.setItem(CHAVE_DEMO, '1'); localStorage.setItem(CHAVE_VERSAO_DEMO, VERSAO_DEMO); localStorage.removeItem(CHAVE_PROTOTIPO); } catch { /* ok */ }
+  gravarTexto(CHAVES.demo, '1');
+  gravarTexto(CHAVE_VERSAO_DEMO, VERSAO_DEMO);
+  gravarTexto(CHAVES.prototipo, null);
 }
 
 /* (11/12) Versão dos dados de exemplo: quando muda (entrou casa, gostos do RU, missões...), quem já
@@ -173,10 +159,7 @@ export function prepararDemo({comPet = true}: {comPet?: boolean} = {}): void {
 const VERSAO_DEMO = '2026-12-11-agenda';
 const CHAVE_VERSAO_DEMO = 'fcte-demo-versao';
 export function atualizarDemo(): void {
-  try {
-    if (localStorage.getItem(CHAVE_DEMO) !== '1' || localStorage.getItem(CHAVE_VERSAO_DEMO) === VERSAO_DEMO) return;
-    prepararDemo();
-  } catch { /* ok */ }
+  if (lerTexto(CHAVES.demo) === '1' && lerTexto(CHAVE_VERSAO_DEMO) !== VERSAO_DEMO) prepararDemo();
 }
 
 export function ligarDemo(irPara = '/'): void {
@@ -186,14 +169,9 @@ export function ligarDemo(irPara = '/'): void {
 
 export function desligarDemo(): void {
   const antes = ler<Record<string, string | null> | null>(CHAVE_ANTES, null) || {};
-  try {
-    for (const k of CHAVES_DEMO) {
-      const v = antes[k];
-      if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v);
-    }
-    localStorage.removeItem(CHAVE_ANTES);
-    localStorage.setItem(CHAVE_DEMO, '0');   // '0' e não vazio: vazio liga de novo na primeira abertura
-  } catch { /* ok */ }
+  for (const k of CHAVES_DEMO) gravarTexto(k, antes[k] ?? null);
+  apagar(CHAVE_ANTES);
+  gravarTexto(CHAVES.demo, '0');   // '0' e não vazio: vazio liga de novo na primeira abertura
   location.href = '/?prototipo=0';
 }
 
@@ -204,11 +182,8 @@ const CHAVE_TRIAGENS = 'fcte-demo-triagens';
 
 /** Triagem do texto pelas regras de verdade do backend e pelo verificador de exemplo (POST /api/demo/moderar). */
 export async function moderarDemo(texto: string, tipo: 'avaliacao' | 'evento'): Promise<TriagemDemo> {
-  try {
-    const r = await fetch('/api/demo/moderar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({texto: texto.slice(0, 1200), tipo})});
-    if (r.ok) return await r.json() as TriagemDemo;
-  } catch { /* sem servidor: publica, como a regra sem IA */ }
-  return {moderacao: 'publicada', motivo: null};
+  // sem servidor: publica, como a regra sem IA
+  return await talvez(moderarNaDemo<TriagemDemo>({texto: texto.slice(0, 1200), tipo})) ?? {moderacao: 'publicada', motivo: null};
 }
 
 /** "Publica" o evento só neste aparelho: a triagem decide e a tela Publicado mostra o resultado. */

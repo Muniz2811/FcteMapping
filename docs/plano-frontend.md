@@ -5,12 +5,34 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 `frontend/src`: telas React, chat, ilha, `index.html` e as partes montadas por texto (`navegar.ts`, `config.ts`,
 `ru_cartao.ts`). Cada fase, ao terminar, marca aqui o que ficou pronto.
 
+## Onde estamos agora (atualize a cada passo)
+
+**12/12/2026 · próximo passo: 2.7 (travas novas).** Exceções da trava: 3.249 (eram 3.527).
+
+| Passo | O que | Situação |
+|---|---|---|
+| 2.1 a 2.5 | Tokens, átomos, moléculas, organismos, moldes e vitrine | ✅ |
+| 2.6 | Serviços (`api`, `armazem`, `eventos`, `telas.ts`…) | ✅ falta só a `FonteDeDados`, que vai com Eventos (fase 3, tela 3) |
+| 2.7 | Travas novas da seção 7 | ⬅️ **próximo** (valores soltos já feitos) |
+| 2.8 | Skills `kampi-componentes`, `kampi-servicos`, `kampi-nova-tela` | a fazer |
+| 3 | 15 telas, uma por vez (tabela da fase 3) | 0 de 15 |
+| 4 | Mapa e motor | a fazer |
+| 5 | Fechamento | a fazer |
+
+**Como usar os serviços (valem desde já):** backend só por `shared/api.ts` (`talvez(...)` devolve null no erro);
+guardar no aparelho por `shared/armazem.ts` e, no React, `app/useGuardado.ts`; avisos por `emitir`/`ouvir` de
+`shared/eventos.ts`; conversa por `shared/milton.ts`; tema por `shared/tema.ts`; tela nova é uma linha em `app/telas.ts`;
+datas, texto, distância e andar em `shared/tempo|texto|geo|andares|lugares.ts`. As regras `fetch-direto`,
+`storage-direto`, `evento-string` e `global-window` estão em **zero** no app inteiro: caso novo reprova.
+
+## Fases
+
 | Fase | O que | Situação |
 |---|---|---|
 | 0 | Travas, skills e limpeza | ✅ `335d873` |
 | 1 | Tokens em camadas | ✅ `9b339d5` |
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
-| 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | a fazer |
+| 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | em andamento: 2.1 a 2.6 ✅ |
 | 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | a fazer |
 | 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
@@ -340,7 +362,7 @@ conferida no Chrome (`?tela=…`) nos temas claro, escuro e alto contraste. Ver 
 | 2.3 Moléculas | As 15 da 4.2 (`Citacao` já feita) | idem |
 | 2.4 Organismos e moldes | Os 13 da 4.3, os 5 da 4.4 e os montadores de HTML (seção 6). **Feito (12/12):** Topo, Folha, CaixaMilton e Carregando em pastas (DicaMilton virou Aviso), Cartao, Secao, Lista, Estado, Esqueleto, AvisoFlutuante, Formulario, Balao, os 5 moldes, CartaoDeNota, CartaoDeLugar, Movimento e FaixaDeFotos, na vitrine; o CSS do kit carrega antes do das telas. Os montadores de HTML saíram do plano (seção 6) | idem |
 | 2.5 Vitrine | `?tela=dev/componentes` (com `?prototipo=1`), todas as variantes | Conferida no Chrome nos 3 temas, sem erro no console |
-| 2.6 Serviços | `api.ts`, `armazem` com todas as chaves, `eventos.ts`, `shared/texto|tempo|geo|andares|lugares`, `telas.ts`, `FonteDeDados` (seção 5.1). Só criados, e os usos fora de tela já trocados (`shared/`, `app/*.ts`, `campus/movimento.ts`…) | `fetch`/`storage`/`evento` fora de tela zerados |
+| 2.6 Serviços | **Feito (12/12), inclusive dentro das telas:** `api.ts` (uma função por endpoint; o `demo.ts` não sobrescreve mais o `window.fetch`), `armazem.ts` em `shared/`, `eventos.ts` com nome e dado tipados, `milton.ts`, `tema.ts`, `clima-controle.ts`, `texto|tempo|geo|andares|lugares.ts` e o registro `app/telas.ts`. **Falta:** `FonteDeDados`, junto com a tela 3 (Eventos) | `fetch`/`storage`/`evento`/`window` em zero |
 | 2.7 Travas novas | Regras da seção 7 ligadas, com as exceções de hoje. **Parte feita (12/12):** espaço, borda, peso, sombra, camada, opacidade, tamanho e duração soltos; kit em zero, telas com 3.639 exceções | `pytest` verde; a lista mostra o trabalho por tela |
 | 2.8 Skills | `kampi-componentes` (como criar e estender peça do kit) e `kampi-servicos` (api, armazem, eventos, shared) | CLAUDE.md já aponta para elas |
 

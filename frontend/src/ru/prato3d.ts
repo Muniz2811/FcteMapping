@@ -9,8 +9,9 @@
    rolando a página (touch-action: pan-y). Tocar numa porção chama onTocar(grupo). Sem WebGL,
    montarPrato3D devolve null e a tela fica com o desenho em SVG (prato.ts). */
 import * as THREE from 'three';
-import {pilhas, sorteio, tem, semAcento, type Item, type Pilha} from './prato.ts';
+import {pilhas, sorteio, tem, type Item, type Pilha} from './prato.ts';
 import {modeloDe, porcaoModelo} from './comida3d.ts';
+import {semAcento} from '../shared/texto.ts';
 
 export interface Opcoes3D {grupos: string[]; escolha: Record<string, Item | null>; extras: Item[]}
 export interface Prato3D {atualizar(o: Opcoes3D): void; destacar(grupo: string | null): void; apresentar(atraso?: number): void; destruir(): void}

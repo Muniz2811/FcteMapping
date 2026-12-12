@@ -5,10 +5,12 @@
    última. Sem o Google no servidor, volta ao bairro e ao tempo digitado. Fica só neste aparelho. */
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {voltar} from '../navegacao.ts';
-import {useGuardado} from '../armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {BAIRROS, CHAVE_CASA, fimDasAulas, linkMaps, minutosIda, minutosVolta, MODOS, type Casa, type LugarCasa} from '../casa.ts';
 import {DIAS_LONGOS, lerGrade, type AulaGrade} from '../grade.ts';
 import {Botao, BotaoIcone, Chip} from '../../ui/index.ts';
+import {enderecos, temposDeTrajeto, type ErroDeApi} from '../../shared/api.ts';
+import {ZONA} from '../../shared/tempo.ts';
 
 const horaMin = (h: string) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
 const minParaHora = (m: number) => `${Math.floor(((m % 1440) + 1440) % 1440 / 60)}:${String(((m % 60) + 60) % 60).padStart(2, '0')}`;
@@ -21,7 +23,7 @@ const inicioDasAulas = (grade: AulaGrade[], dia: number) => grade.filter((a) => 
 
 /** Próxima data (no fuso de Brasília) daquele dia da semana, naquela hora: "2026-12-14T08:00:00-03:00". */
 function proximo(dia: number, hhmm: string): string {
-  const hoje = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/Sao_Paulo'}));
+  const hoje = new Date(new Date().toLocaleString('en-US', {timeZone: ZONA}));
   const d = new Date(hoje);
   d.setDate(hoje.getDate() + ((dia - hoje.getDay() + 7) % 7 || 7));
   const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -58,12 +60,8 @@ export function ComoChega() {
     if (q.length < 3) { setSugestoes([]); return; }
     const t = setTimeout(() => {
       setBuscando(true);
-      fetch(`/api/trajeto/enderecos?${new URLSearchParams({q, sessao: sessao.current})}`)
-        .then(async (r) => {
-          if (r.status === 503) { setSemGoogle(true); return; }
-          if (r.ok) setSugestoes(((await r.json()) as {sugestoes: LugarCasa[]}).sugestoes);
-        })
-        .catch(() => {})
+      enderecos<LugarCasa>(q, sessao.current)
+        .then((d) => setSugestoes(d.sugestoes), (e: ErroDeApi) => { if (e.status === 503) setSemGoogle(true); })
         .finally(() => setBuscando(false));
     }, 350);
     return () => clearTimeout(t);
@@ -90,12 +88,9 @@ export function ComoChega() {
       : [{id: 'ida-1', sentido: 'ida', quando: proximo(1, '08:00')}, {id: 'volta-1', sentido: 'volta', quando: proximo(1, '18:00')}];
     let vivo = true;
     setCalculando(true); setErroTempo('');
-    fetch('/api/trajeto/tempos', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({lugar: c.lugar.id, modo: c.modo, viagens})})
-      .then(async (r) => {
+    temposDeTrajeto({lugar: c.lugar.id, modo: c.modo, viagens})
+      .then((d) => {
         if (!vivo) return;
-        if (!r.ok) { setErroTempo(r.status === 503 ? '' : 'Não consegui calcular agora. Digite o tempo ou tente de novo.'); if (r.status === 503) setSemGoogle(true); return; }
-        const d = await r.json() as {tempos: {id: string; minutos: number | null}[]; fonte: 'google' | 'exemplo'};
         const ida: Record<number, number> = {}, volta: Record<number, number> = {};
         for (const t of d.tempos) {
           if (!t.minutos) continue;
@@ -106,7 +101,11 @@ export function ComoChega() {
         if (!idas.length) { setErroTempo('O Google não achou um caminho desse jeito. Tente outro meio de transporte.'); return; }
         mudar({ida, volta, minutos: mediana(idas), fonte: d.fonte});
       })
-      .catch(() => { if (vivo) setErroTempo('Sem conexão. Digite o tempo ou tente de novo.'); })
+      .catch((e: ErroDeApi) => {
+        if (!vivo) return;
+        if (e.status === 503) { setSemGoogle(true); return; }
+        setErroTempo(e.offline ? 'Sem conexão. Digite o tempo ou tente de novo.' : 'Não consegui calcular agora. Digite o tempo ou tente de novo.');
+      })
       .finally(() => { if (vivo) setCalculando(false); });
     return () => { vivo = false; };
   }, [c.lugar?.id, c.modo, c.fonte === 'manual']);   // eslint-disable-line react-hooks/exhaustive-deps

@@ -6,18 +6,21 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {INTERESSES} from '../dados.ts';
 import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
-import {perguntarAoMilton} from './MiltonTela.tsx';
-import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
+import {CHAVES, gravar, ler} from '../../shared/armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {NotaGalera} from './NotaGalera.tsx';
-import {CHAVE_ULTIMO_EVENTO, comConta, contaDisponivel, denunciarEvento, entrarEFazer, listarEventos, publicarEvento, situacaoDoEvento, useConta, type EventoPublico, type NovoEvento} from '../conta.ts';
+import {CHAVE_ULTIMO_EVENTO, contaDisponivel, denunciarEvento, entrarEFazer, listarEventos, publicarEvento, situacaoDoEvento, useConta, type EventoPublico, type NovoEvento} from '../conta.ts';
 import {MODO_DEMO, publicarEventoDemo, situacaoDemo} from '../demo.ts';
 import type {EventoComSigaa} from '../eventos-sigaa.ts';
 import {EntrarGoogle} from '../avaliar.tsx';
 import {Cartaz} from './Eventos.tsx';
 import {Botao, BotaoIcone, Chip, Icone, Milton} from '../../ui/index.ts';
 import {CaixaMilton, Folha} from '../../ui/index.ts';
+import {emitir} from '../../shared/eventos.ts';
+import {perguntarNaConversa} from '../../shared/milton.ts';
+import {fotoLocal, lerCartaz, textoDoErro} from '../../shared/api.ts';
+import {ZONA} from '../../shared/tempo.ts';
 
-const ZONA = 'America/Sao_Paulo';
 const dataLocal = (iso: string) => new Date(iso).toLocaleDateString('sv-SE', {timeZone: ZONA});
 const hojeLocal = () => new Date().toLocaleDateString('sv-SE', {timeZone: ZONA});
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
@@ -115,7 +118,7 @@ export function ListaReal() {
 
   return (
     <div className="pagina">
-      <CaixaMilton topo placeholder="Pergunte dos eventos {ao}…" aoEnviar={perguntarAoMilton} aoFalar={() => irPara('milton/ouvindo')} />
+      <CaixaMilton topo placeholder="Pergunte dos eventos {ao}…" aoEnviar={perguntarNaConversa} aoFalar={() => irPara('milton/ouvindo')} />
       <header className="topo-pagina">
         <h1 className="t-h1 grande">Eventos</h1>
         <button type="button" className="subtitulo-botao" onClick={() => irPara('eventos/interesses')} aria-label="Mudar meus interesses">
@@ -339,17 +342,12 @@ export function ConfereReal() {
     if (!usuario && !MODO_DEMO) { setAvisosIA(['Entre com Google para a IA ler o cartaz: a leitura usa a sua conta.']); return; }
     setLendo(true); setAvisosIA([]);
     try {
-      const corpo = new FormData();
-      corpo.append('imagem', await (await fetch(fotoDoCartaz)).blob(), 'cartaz.jpg');
-      corpo.append('consentimento', 'true');
-      const resp = await fetch('/api/eventos/ler-cartaz', await comConta({method: 'POST', body: corpo}));
-      const d = await resp.json().catch(() => ({}));
-      if (!resp.ok) { setAvisosIA([d.detail || 'Não consegui ler agora. Preencha à mão.']); return; }
+      const d = await lerCartaz<{titulo?: string; data?: string; inicio?: string; fim?: string; local?: string; link?: string; temas?: string[]; avisos?: string[]; legivel?: boolean}>(await fotoLocal(fotoDoCartaz));
       mudar({titulo: d.titulo ?? r.titulo, data: d.data ?? r.data, inicio: d.inicio ?? r.inicio, fim: d.fim ?? r.fim,
         local: d.local ?? r.local, link: d.link ?? r.link, temas: d.temas?.length ? d.temas : r.temas});
       setAvisosIA(d.avisos || []);
       setLidoPorIA(Boolean(d.legivel));
-    } catch { setAvisosIA(['Não consegui ler agora. Preencha à mão.']); }
+    } catch (e) { setAvisosIA([textoDoErro(e, 'Não consegui ler agora. Preencha à mão.')]); }
     finally { setLendo(false); }
   };
 
@@ -374,7 +372,7 @@ export function ConfereReal() {
     try {
       // Demonstração sem conta: nada é publicado de verdade; a triagem de exemplo mostra a moderação.
       const id = !usuario && MODO_DEMO ? await publicarEventoDemo(evento) : await publicarEvento(evento);
-      dispatchEvent(new CustomEvent('fcte-acao', {detail: 'evento'}));
+      emitir('fcte-acao', 'evento');
       gravar(CHAVE_ULTIMO_EVENTO, {ok: true, ...evento, id});
       gravar(RASCUNHO, null);
       cache = null;

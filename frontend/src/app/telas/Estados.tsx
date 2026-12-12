@@ -4,19 +4,13 @@ import {useEffect, useState} from 'react';
 import {NOTIFICACOES, PROXIMA_AULA} from '../dados.ts';
 import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
-import {CHAVES, ler} from '../armazem.ts';
+import {CHAVES, ler} from '../../shared/armazem.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {Milton, urlIcone} from '../../ui/index.ts';
+import {temRede} from '../../shared/api.ts';
 
 /* navigator.onLine sozinho mente no Safari do iOS (diz offline com o Wi-Fi ligado, logo depois
    de a página carregar da rede). Só avisa "sem internet" se o próprio servidor não responder. */
-async function servidorResponde(): Promise<boolean> {
-  try {
-    // /ping: o service worker não responde do cache (sw.ts), então só dá certo com rede de verdade.
-    const r = await fetch('/ping', {cache: 'no-store', signal: AbortSignal.timeout(5000)});
-    return r.ok;
-  } catch { return false; }
-}
 
 export function AvisoOffline() {
   const [online, setOnline] = useState(true);
@@ -26,7 +20,7 @@ export function AvisoOffline() {
     let espera: ReturnType<typeof setTimeout> | undefined;
     const conferir = async () => {
       clearTimeout(espera);
-      const ok = navigator.onLine || await servidorResponde();
+      const ok = navigator.onLine || await temRede();
       if (!vivo) return;
       setOnline(ok);
       if (ok) setFechado(false);

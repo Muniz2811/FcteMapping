@@ -3,7 +3,8 @@
    (café, almoço, estudo, evento, jantar) com "Aceitar" ou "Agora não", e a volta pra casa.
    A lógica fica em app/agenda.ts; aqui só os dados do dia e a tela. */
 import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
-import {CHAVES, ler, useGuardado} from '../armazem.ts';
+import {CHAVES, ler} from '../../shared/armazem.ts';
+import {useGuardado} from '../useGuardado.ts';
 import {DIAS_LONGOS, lerGrade, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
 import {chegadaNoCampus, comoVem, lerCasa, minutosIda, minutosVolta} from '../casa.ts';
@@ -14,8 +15,9 @@ import {salasVazias} from '../ilha/lugares.ts';
 import {urlFigma} from '../../ui/figma-urls.ts';
 import {CHAVE_AGENDA, hora, montarAgenda, type ItemAgenda, type RefeicaoDoDia, type Respostas, type SalaLivre} from '../agenda.ts';
 import type {PerfilRu} from './Ru.tsx';
+import {cardapio, talvez} from '../../shared/api.ts';
+import {ZONA} from '../../shared/tempo.ts';
 
-const ZONA = 'America/Sao_Paulo';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const iso = (d: Date) => d.toLocaleDateString('sv-SE', {timeZone: ZONA});
@@ -37,7 +39,7 @@ interface Cardapio {refeicoes?: {id: string; nome: string; inicio: string; fim: 
 async function refeicoesDoDia(data: string): Promise<RefeicaoDoDia[]> {
   const perfil = ler<PerfilRu | null>(CHAVES.ru, null);
   const ids = ['desjejum', 'almoco', 'jantar'] as const;
-  const r = await Promise.all(ids.map((id) => fetch(`/api/ru/cardapio?data=${data}&refeicao=${id}`).then((x) => (x.ok ? x.json() as Promise<Cardapio> : null)).catch(() => null)));
+  const r = await Promise.all(ids.map((id) => talvez(cardapio<Cardapio>({data, refeicao: id}))));
   const base = r.find((x) => x?.refeicoes)?.refeicoes || [];
   return ids.flatMap((id, i) => {
     const info = base.find((b) => b.id === id);

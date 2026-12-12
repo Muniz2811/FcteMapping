@@ -3,9 +3,11 @@
    ("chegando em N min", "no RU" ou "saiu") com um código sorteado que troca todo dia.
    Só manda quando a pessoa liga "Contar que eu tô chegando" na tela do RU e deixou usar a
    localização. */
-import {CHAVES, gravar, ler} from './armazem.ts';
+import {CHAVES, gravar, ler} from '../shared/armazem.ts';
+import {avisarPresencaNoRu, esperaDoRu, talvez} from '../shared/api.ts';
+import {metros} from '../shared/geo.ts';
+import {CENTRO_DO_RU} from '../shared/lugares.ts';
 
-export const RU: [number, number] = [-48.04421, -15.98958];   // [lng, lat] do centro do RU (campus.geojson)
 export const CHAVE_PRESENCA = 'fcte-ru-presenca';
 const CHAVE_CODIGO = 'fcte-ru-codigo';
 const PASSO_M_MIN = 75;            // caminhada (m/min)
@@ -21,10 +23,6 @@ export interface Espera {
   se_sair_agora?: {chega: string; espera: number | null};
 }
 
-export function distancia(a: [number, number], b: [number, number]): number {
-  const dx = (a[0] - b[0]) * 111320 * Math.cos((a[1] * Math.PI) / 180), dy = (a[1] - b[1]) * 110574;
-  return Math.hypot(dx, dy);
-}
 export const minutosAPe = (m: number) => Math.max(1, Math.round((m * DESVIO) / PASSO_M_MIN));
 
 export async function posicao(): Promise<[number, number] | null> {
@@ -49,7 +47,7 @@ let ultimo: string | null = null;
 /* Rota do mapa em andamento terminando no RU (navegar.ts guarda o fim e os minutos no body). */
 export function rotaParaORu(): number | null {
   const fim = document.body.dataset.rotaDestino?.split(',').map(Number);
-  if (!document.body.classList.contains('navegando') || !fim || fim.length !== 2 || distancia(fim as [number, number], RU) > 80) return null;
+  if (!document.body.classList.contains('navegando') || !fim || fim.length !== 2 || metros(fim as [number, number], CENTRO_DO_RU) > 80) return null;
   return Number(document.body.dataset.rotaMinutos) || null;
 }
 
@@ -60,15 +58,14 @@ export function rotaParaORu(): number | null {
 export async function avisarPresenca(fundo = false): Promise<number | null> {
   const p = await posicao();
   if (!p) return null;
-  const d = distancia(p, RU);
+  const d = metros(p, CENTRO_DO_RU);
   const min = minutosAPe(d);
   if (!ler<boolean>(CHAVE_PRESENCA, false)) return min;
   const indo = !fundo || rotaParaORu() != null;
   const estado = d <= NO_RU_M ? 'no_ru' : d <= LONGE_M && indo ? 'chegando' : ultimo && ultimo !== 'saiu' ? 'saiu' : null;
   if (estado) {
     ultimo = estado;
-    void fetch('/api/ru/presenca', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({codigo: codigo(), estado, em_min: estado === 'chegando' ? Math.min(30, (fundo && rotaParaORu()) || min) : 0})}).catch(() => {});
+    void talvez(avisarPresencaNoRu({codigo: codigo(), estado, em_min: estado === 'chegando' ? Math.min(30, (fundo && rotaParaORu()) || min) : 0}));
   }
   return min;
 }
@@ -77,17 +74,9 @@ export async function pararDeAvisar(): Promise<void> {
   gravar(CHAVE_PRESENCA, false);
   if (ultimo && ultimo !== 'saiu') {
     ultimo = 'saiu';
-    await fetch('/api/ru/presenca', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({codigo: codigo(), estado: 'saiu', em_min: 0})}).catch(() => {});
+    await talvez(avisarPresencaNoRu({codigo: codigo(), estado: 'saiu', em_min: 0}));
   }
 }
 
-export async function lerEspera(chegoEm: number | null, refeicao?: string): Promise<Espera | null> {
-  const q = new URLSearchParams();
-  if (chegoEm != null) q.set('chego_em', String(Math.min(120, chegoEm)));
-  if (refeicao) q.set('refeicao', refeicao);
-  try {
-    const r = await fetch(`/api/ru/espera?${q}`);
-    return r.ok ? await r.json() as Espera : null;
-  } catch { return null; }
-}
+export const lerEspera = (chegoEm: number | null, refeicao?: string): Promise<Espera | null> =>
+  talvez(esperaDoRu<Espera>({chego_em: chegoEm === null ? undefined : Math.min(120, chegoEm), refeicao}));

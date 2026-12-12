@@ -3,10 +3,10 @@
    nos mesmos cartões da "Minha semana" (AgendaDia.tsx): as aulas, com professor e matriculados, e
    os eventos marcados nesta sala. Alunos = vagas ocupadas no SIGAA (é a matrícula, não quem foi).
    Sala sem turma e sem evento: a caixa some. */
-import {HORA_INI, alunosPorHora, carregarTurmas, gradeDaSala, hhmm, noSemestre, nomeCurto, nomeDaDisciplina, type AulaAgora} from './movimento.ts';
+import {HORA_INI, alunosPorHora, carregarTurmas, gradeDaSala, noSemestre, nomeCurto, nomeDaDisciplina, type AulaAgora} from './movimento.ts';
 import {urlFigma} from '../ui/figma-urls.ts';
+import {hhmm, ZONA} from '../shared/tempo.ts';
 
-const ZONA = 'America/Sao_Paulo';
 const CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const LONGO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 

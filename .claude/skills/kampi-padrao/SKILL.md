@@ -18,7 +18,7 @@ Antes de escrever qualquer coisa nova, procure se já existe:
 | botão, cartão, lista, cabeçalho, folha, chip, estado vazio | `src/ui/` (skill `kampi-componentes`) |
 | texto sem acento, hora "08:30", minuto do dia, dia da semana, distância | `src/shared/texto.ts`, `tempo.ts`, `geo.ts` |
 | falar com o backend | `src/shared/api.ts` (skill `kampi-servicos`) |
-| guardar preferência no aparelho | `src/shared/armazem.ts` |
+| guardar preferência no aparelho | `src/shared/armazem.ts` (no React, `app/useGuardado.ts`) |
 | avisar outro módulo (mapa, Milton, telas) | `src/shared/eventos.ts` |
 | lugares fixos do campus (centro do RU etc.) | `src/shared/lugares.ts` |
 
@@ -72,7 +72,7 @@ frontend/src/
 | `duracao-solta` | `transition:… .2s` | `var(--rapido\|medio\|lento\|pulso)` |
 | `botao-cru` | `<button>` fora de `src/ui/` | `Botao`, `BotaoRedondo`, `Chip`, `Segmentado`… |
 | `fetch-direto` | `fetch(` fora de `shared/api.ts` (worker e sw podem) | função em `api.ts` |
-| `storage-direto` | `localStorage.*` fora de `shared/armazem.ts` | `ler`/`gravar`/`usePreferencia` |
+| `storage-direto` | `localStorage.*` fora de `shared/armazem.ts` | `ler`/`gravar`/`useGuardado` |
 | `evento-string` | `new CustomEvent('…')` fora de `shared/eventos.ts` | `emitir`/`ouvir` |
 | `global-window` | `window.algo = …` | export do módulo ou evento |
 | `arquivo-grande` | arquivo com mais de 600 linhas | separar |

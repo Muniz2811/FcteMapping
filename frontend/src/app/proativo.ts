@@ -3,14 +3,14 @@
    Regras do RUmo, sem LLM: no máximo um cartão, sempre com fonte, nada sensível, dispensável.
    Dispensado, não volta no mesmo dia (a chave do RUmo já traz a data). Sem perfil e sem rede,
    não há cartão e nada quebra. */
-import {CHAVES, gravar, ler} from './armazem.ts';
+import {CHAVES, gravar, ler} from '../shared/armazem.ts';
 import {lerGrade} from './grade.ts';
 import {rumoPost, type CartaoProativo} from '../shared/rumo.ts';
 import type {PerfilRu} from './telas/Ru.tsx';
 import {MODO_DEMO} from './demo.ts';
+import {ZONA} from '../shared/tempo.ts';
 
 const CHAVE_DISPENSADOS = 'fcte-proativo-dispensados';
-const ZONA = 'America/Sao_Paulo';
 
 // Dieta da entrevista do RU -> trilha do cardápio da DRU.
 const TRILHA: Record<string, string> = {tudo: 'padrao', vegetariano: 'ovolacto', 'sem-carne': 'ovolacto', vegano: 'vegano'};

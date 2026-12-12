@@ -8,9 +8,7 @@
      Liga no Perfil ou junto com o modo dev. Muda na hora: o CSS esconde tudo que tem a classe
      `.tecnico` enquanto <html> não tiver o atributo data-avancado. */
 import '../styles/milton-amigavel.css';
-
-const ler = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
-const gravar = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* sem armazenamento */ } };
+import {gravarTexto as gravar, lerTexto as ler} from './armazem.ts';
 
 export const CHAVE_LEVE = 'mapa-leve';
 export const MODO_LEVE = ler(CHAVE_LEVE) === 'sim';
@@ -36,7 +34,6 @@ export function modoAvancado(): boolean {
 export function definirModoAvancado(sim: boolean): void {
   gravar(CHAVE_AVANCADO, sim ? '1' : null);
   aplicarAvancado();
-  dispatchEvent(new CustomEvent('fcte-avancado', {detail: modoAvancado()}));
 }
 
 function aplicarAvancado(): void {
@@ -55,6 +52,6 @@ function aplicarAcessibilidade(): void {
   document.documentElement.toggleAttribute('data-contraste', altoContraste());
   document.documentElement.toggleAttribute('data-texto-maior', textoMaior());
 }
-export function definirAltoContraste(sim: boolean): void { gravar(CHAVE_CONTRASTE, sim ? '1' : null); aplicarAcessibilidade(); dispatchEvent(new Event('fcte-acessibilidade')); }
-export function definirTextoMaior(sim: boolean): void { gravar(CHAVE_TEXTO, sim ? '1' : null); aplicarAcessibilidade(); dispatchEvent(new Event('fcte-acessibilidade')); }
+export function definirAltoContraste(sim: boolean): void { gravar(CHAVE_CONTRASTE, sim ? '1' : null); aplicarAcessibilidade(); }
+export function definirTextoMaior(sim: boolean): void { gravar(CHAVE_TEXTO, sim ? '1' : null); aplicarAcessibilidade(); }
 aplicarAcessibilidade();

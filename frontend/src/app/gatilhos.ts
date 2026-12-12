@@ -6,15 +6,16 @@
    - no máximo 1 pedido por dia, sempre com "Pular";
    - pulou 3 vezes seguidas o mesmo lugar: para de pedir ali.
    Só pede com o mapa à vista (nenhuma tela aberta), sem rota em andamento. */
-import {ler, gravar, CHAVES} from './armazem.ts';
+import {ler, gravar, CHAVES} from '../shared/armazem.ts';
 import {aulaQueAcabou} from './grade.ts';
 import {irPara, telaAtual} from './navegacao.ts';
 import {lembrarSala} from '../shared/sala-aberta.ts';
 import {CHAVE_PRESENCA, avisarPresenca} from './ruEspera.ts';
+import {metros} from '../shared/geo.ts';
+import {CENTRO_DO_RU} from '../shared/lugares.ts';
 
 const CHAVE_DIA = 'fcte-ultimo-pedido';
 const CHAVE_PULOS = 'fcte-pulos';
-const RU: [number, number] = [-48.04421, -15.98958];   // [lng, lat] do centro do RU (campus.geojson)
 
 export function registrarPulo(chave: string): void {
   const pulos = ler<Record<string, number>>(CHAVE_PULOS, {});
@@ -23,11 +24,6 @@ export function registrarPulo(chave: string): void {
   gravar(CHAVE_DIA, new Date().toDateString());
 }
 const desistiu = (chave: string) => (ler<Record<string, number>>(CHAVE_PULOS, {})[chave] || 0) >= 3;
-
-function perto(a: [number, number], b: [number, number], m: number) {
-  const dx = (a[0] - b[0]) * 111320 * Math.cos((a[1] * Math.PI) / 180), dy = (a[1] - b[1]) * 110574;
-  return Math.hypot(dx, dy) <= m;
-}
 
 async function posicaoRecente(): Promise<[number, number] | null> {
   try {
@@ -68,7 +64,7 @@ async function conferir() {
     const ru = ler<{refeicoes?: string[]} | null>(CHAVES.ru, null);
     if (m >= 760 && m <= 870 && ru?.refeicoes?.includes('almoco') && !desistiu('ru')) {
       const p = await posicaoRecente();
-      if (p && perto(p, RU, 250)) {
+      if (p && metros(p, CENTRO_DO_RU) <= 250) {
         gravar(CHAVE_DIA, agora.toDateString());
         irPara('avaliar/almoco');
       }

@@ -9,6 +9,8 @@ import {climaDoCodigo} from './sol.ts';
 import {minutosAPe} from './navegacao_chat.ts';
 import type {Alvo} from './rotas.ts';
 import {guia} from '../pets/guia.ts';
+import {cardapio, falaDoDia as pedirFala, previsaoDoTempo, talvez} from '../shared/api.ts';
+import {CHAVES, ler} from '../shared/armazem.ts';
 
 const sala = (chave: string): Alvo => { const [predio, id] = chave.split('/'); return id ? {tipo: 'sala', predio, id} : {tipo: 'sala', predio, id: ''}; };
 const paradas: Alvo[] = PARADAS.map((p) => ({tipo: 'ponto', lngLat: p.lngLat, nome: p.nome}));
@@ -16,10 +18,7 @@ const paradas: Alvo[] = PARADAS.map((p) => ({tipo: 'ponto', lngLat: p.lngLat, no
 async function ru(data: string): Promise<{refeicoes: RefeicaoDia[]; pratos: Record<string, string>}> {
   // Almoço e jantar têm cardápios próprios: cada sugestão mostra o prato da sua refeição.
   const uma = async (refeicao: string) => {
-    try {
-      const r = await fetch(`/api/ru/cardapio?data=${data}&refeicao=${refeicao}`, {credentials: 'same-origin'});
-      return r.ok ? await r.json() as {refeicoes?: RefeicaoDia[]; cardapio?: {itens?: {categoria: string; nome: string}[]}} : null;
-    } catch { return null; }
+    return talvez(cardapio<{refeicoes?: RefeicaoDia[]; cardapio?: {itens?: {categoria: string; nome: string}[]}}>({data, refeicao}));
   };
   const [almoco, jantar] = await Promise.all([uma('almoco'), uma('jantar')]);
   const principal = (d: typeof almoco) => d?.cardapio?.itens?.find((i) => i.categoria === 'principal')?.nome || '';
@@ -35,17 +34,9 @@ interface Previsao {daily?: {time: string[]; weather_code: number[]; temperature
   hourly?: {time: string[]; temperature_2m: number[]; precipitation_probability: (number | null)[]}}
 
 async function clima(data: string): Promise<ClimaDia | null> {
-  let json: Previsao | null = null;
-  try {
-    const guardado = JSON.parse(localStorage.getItem('fcte-clima-v1') || 'null') as {quando: number; json: Previsao} | null;
-    if (guardado && Date.now() - guardado.quando < 3 * 3600e3 && guardado.json?.daily?.time?.includes(data)) json = guardado.json;
-  } catch { /* sem cache */ }
-  if (!json) {
-    try {
-      const r = await fetch(URL_PREVISAO, {cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'});
-      json = r.ok ? await r.json() as Previsao : null;
-    } catch { json = null; }
-  }
+  const guardado = ler<{quando: number; json: Previsao} | null>(CHAVES.clima, null);
+  const vale = guardado && Date.now() - guardado.quando < 3 * 3600e3 && guardado.json?.daily?.time?.includes(data);
+  const json = vale ? guardado.json : await talvez(previsaoDoTempo<Previsao>(URL_PREVISAO));
   const d = json?.daily, i = d?.time.indexOf(data) ?? -1;
   if (!d || i < 0) return null;
   const c = climaDoCodigo(d.weather_code[i]);
@@ -114,13 +105,8 @@ export async function prepararDia(pedido: {data: string; rotulo: string; dia: nu
 
 /** Fala do guia escrita pelo Gemini, com a personalidade do chat. null: fica o texto por regras. */
 export async function falaDoDia(plano: PlanoDia): Promise<string | null> {
-  try {
-    const r = await fetch('/api/dia/fala', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({guia: guia().id, dia: resumoParaFala(plano)})});
-    if (r.status !== 200) return null;
-    const d = await r.json() as {fala?: string};
-    return typeof d.fala === 'string' && d.fala.trim() ? d.fala.trim() : null;
-  } catch { return null; }
+  const d = await talvez(pedirFala({guia: guia().id, dia: resumoParaFala(plano)}));
+  return typeof d?.fala === 'string' && d.fala.trim() ? d.fala.trim() : null;
 }
 
 export {LUGARES};

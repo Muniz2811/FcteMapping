@@ -3,7 +3,7 @@
    2026.2 da FCTE, combinadas numa "pessoa" inventada. Nenhum tem nome, matrícula, CPF ou nota.
    Aplicar um perfil só grava neste aparelho o que a pessoa preencheria à mão; "Sem perfil"
    apaga tudo e o app volta ao comportamento genérico. */
-import {CHAVES, gravar} from './armazem.ts';
+import {CHAVES, gravar} from '../shared/armazem.ts';
 import {gravarGrade, type AulaGrade} from './grade.ts';
 import {CHAVE_FLUXO} from './telas/Fluxo.tsx';
 import {carregarSalas} from '../shared/salas.ts';

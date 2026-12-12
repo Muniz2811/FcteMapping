@@ -12,12 +12,13 @@ import {estadoAgora, type Agora} from '../ilha_agora.ts';
 import {CHAVE_FALTAS, marcado, marcar, projecao, situacao, textoSituacao, type RegistroFaltas} from '../faltas.ts';
 import {carregarOferta} from '../salas_livres.ts';
 import {lerGrade} from '../grade.ts';
-import {ler, gravar} from '../armazem.ts';
+import {ler, gravar} from '../../shared/armazem.ts';
 import {irPara, telaAtual} from '../navegacao.ts';
 import {dispensadaHoje, dispensar, escolher, fixarDia, hojeIso, horaDaRegua, lerIlha, ligarMaquete, minutoAgora, type DiaFixado} from './estado.ts';
 import {salasVazias, type SalaVazia} from './lugares.ts';
 import './ilha.css';
 import {Icone} from '../../ui/index.ts';
+import {emitir, ouvir} from '../../shared/eventos.ts';
 
 export const ICONE_SUGESTAO: Record<Sugestao['tipo'], string> = {ru: 'badges/ru', estudo: 'predios/ensino', sala: 'badges/aula', lanche: 'predios/restaurante', descanso: 'clima/sol', evento: 'badges/evento'};
 
@@ -36,8 +37,7 @@ function usarFixado(): DiaFixado | null {
   const [f, setF] = useState(() => lerIlha());
   useEffect(() => {
     const ler = () => setF(lerIlha());
-    addEventListener('ilha-dia', ler);
-    return () => removeEventListener('ilha-dia', ler);
+    return ouvir('ilha-dia', ler);
   }, []);
   return f;
 }
@@ -260,13 +260,10 @@ export function Ilha() {
   const [chegando, setChegando] = useState(false);
   useEffect(() => { void carregarOferta().then((o) => setPeriodo(o?.periodo || null)); }, []);
   useEffect(() => {
-    const g = (e: Event) => setChat(Boolean((e as CustomEvent<boolean>).detail));
     const c = () => { setChegando(true); setTimeout(() => setChegando(false), 900); };
     const abrir = () => setAberta(true);
-    addEventListener('milton-chat', g);
-    addEventListener('ilha-chegou', c);
-    addEventListener('ilha-abrir', abrir);
-    return () => { removeEventListener('milton-chat', g); removeEventListener('ilha-chegou', c); removeEventListener('ilha-abrir', abrir); };
+    const parar = [ouvir('milton-chat', setChat), ouvir('ilha-chegou', c), ouvir('ilha-abrir', abrir)];
+    return () => { for (const p of parar) p(); };
   }, []);
 
   const plano = fixado?.plano || null;
@@ -311,7 +308,7 @@ export function Ilha() {
     gravar(CHAVE_FALTAS, novo);
     setFaltas(novo);
     navigator.vibrate?.(12);
-    dispatchEvent(new CustomEvent('fcte-acao', {detail: 'presenca'}));
+    emitir('fcte-acao', 'presenca');
   };
   const perguntar = estado.perguntar && !marcado(faltas, estado.perguntar, plano.data) ? estado.perguntar : null;
   const [, mes, dia] = plano.data.split('-');

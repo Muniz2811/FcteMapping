@@ -1,8 +1,10 @@
 /* A grade da pessoa (02 · Grade): digitada no app ou lida do comprovante do SIGAA (print ou PDF,
    pelo RAG do Grupo 09). Fica no aparelho e, com conta, na tabela `grades` (app/conta.ts). Serve
    para a próxima aula no mapa, a rota antes da aula e o pedido de avaliação depois dela. */
-import {ler, gravar} from './armazem.ts';
+import {ler, gravar} from '../shared/armazem.ts';
 import {carregarSalas, type SalaIndice} from '../shared/salas.ts';
+import {ErroDeApi, estadoDoSigaa, importarComprovante, pedirAoSigaa, talvez} from '../shared/api.ts';
+import {semAcento} from '../shared/texto.ts';
 
 export interface AulaGrade {
   id: string;
@@ -80,21 +82,12 @@ interface TurmaImportada {
 export interface GradeImportada {semestre?: string | null; origem: string; turmas: TurmaImportada[]; pendencias: {codigo: string; mensagem: string}[]; reserva?: boolean}
 
 const NUM_DIA: Record<Dia, number> = {seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6};
-const normal = (t: string) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const normal = (t: string) => semAcento(t).trim();
 
 /** Manda o arquivo ao backend do Coleta, que repassa ao RAG. O arquivo não fica guardado em lugar nenhum. */
 export async function lerComprovante(arquivo: File, sinal?: AbortSignal): Promise<GradeImportada> {
-  const corpo = new FormData();
-  corpo.append('arquivo', arquivo);
-  let r: Response;
-  try {
-    r = await fetch('/api/grade/importar', {method: 'POST', body: corpo, credentials: 'same-origin', signal: sinal});
-  } catch (e) {
-    if ((e as Error).name === 'AbortError') throw e;
-    throw new Error('Sem conexão com o servidor. Tente de novo.');
-  }
-  const dados = await r.json().catch(() => null) as {grade?: GradeImportada; detail?: unknown} | null;
-  if (!r.ok || !dados?.grade) throw new Error(typeof dados?.detail === 'string' ? dados.detail : 'Não consegui ler o comprovante agora.');
+  const dados = await importarComprovante<{grade?: GradeImportada}>(arquivo, sinal);
+  if (!dados.grade) throw new Error('Não consegui ler o comprovante agora.');
   return dados.grade;
 }
 
@@ -153,38 +146,23 @@ export interface ImportacaoSigaa {
   conectado?: boolean;
 }
 
-export async function estadoImportacaoSigaa(): Promise<{ativo: boolean; turnstile: string | null; conectado?: boolean}> {
-  try {
-    const r = await fetch('/api/sigaa/importacao', {cache: 'no-store'});
-    return r.ok ? await r.json() : {ativo: false, turnstile: null};
-  } catch { return {ativo: false, turnstile: null}; }
-}
+export const estadoImportacaoSigaa = async () => await talvez(estadoDoSigaa()) ?? {ativo: false, turnstile: null, conectado: false};
 
 /** A senha vai só no corpo deste POST (HTTPS) e não é guardada em lugar nenhum, nem aqui. */
 export async function importarDoSigaa(corpo: {matricula: string; senha: string; faltas: boolean; lembrar: boolean; turnstile: string}, sinal?: AbortSignal): Promise<ImportacaoSigaa> {
-  return pedirSigaa('/api/sigaa/importar', {...corpo, consentimento: true, historico: true}, sinal);
+  return pedirSigaa('importar', {...corpo, consentimento: true, historico: true}, sinal);
 }
 
 /** Com "manter conectado": atualiza turmas e faltas usando o cookie cifrado, sem pedir a senha. */
-export const atualizarDoSigaa = (sinal?: AbortSignal) => pedirSigaa('/api/sigaa/atualizar', {faltas: true, historico: true}, sinal);
+export const atualizarDoSigaa = (sinal?: AbortSignal) => pedirSigaa('atualizar', {faltas: true, historico: true}, sinal);
 
-/** Apaga o cookie com a senha cifrada (Perfil, "Apagar tudo"). */
-export const sairDoSigaa = () => fetch('/api/sigaa/sair', {method: 'POST', credentials: 'same-origin'}).then(() => undefined, () => undefined);
-
-async function pedirSigaa(url: string, corpo: unknown, sinal?: AbortSignal): Promise<ImportacaoSigaa> {
-  let r: Response;
-  try {
-    r = await fetch(url, {
-      method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: sinal,
-      headers: {'Content-Type': 'application/json'}, body: JSON.stringify(corpo),
-    });
-  } catch (e) {
-    if ((e as Error).name === 'AbortError') throw e;
-    throw new Error('Sem conexão com o servidor. Tente de novo.');
+async function pedirSigaa(rota: 'importar' | 'atualizar', corpo: unknown, sinal?: AbortSignal): Promise<ImportacaoSigaa> {
+  let dados: ImportacaoSigaa;
+  try { dados = await pedirAoSigaa<ImportacaoSigaa>(rota, corpo, sinal); }
+  catch (e) {
+    if (e instanceof ErroDeApi && e.status === 422 && !e.detalhe) throw new Error('Confira a matrícula (9 números) e a senha.');
+    throw e;
   }
-  const dados = await r.json().catch(() => null) as (ImportacaoSigaa & {detail?: unknown}) | null;
-  if (!r.ok || !dados?.grade) {
-    throw new Error(typeof dados?.detail === 'string' ? dados.detail : r.status === 422 ? 'Confira a matrícula (9 números) e a senha.' : 'Não consegui importar agora. Tente mais tarde.');
-  }
+  if (!dados.grade) throw new Error('Não consegui importar agora. Tente mais tarde.');
   return dados;
 }

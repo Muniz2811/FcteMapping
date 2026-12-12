@@ -18,6 +18,11 @@ import type {Ambiente, Astro, Tempo} from './sol.ts';
 import type * as MapLibre from 'maplibre-gl';
 import type {FeatureCollection} from 'geojson';
 import type {Colecao} from '../shared/tipos.ts';
+import {ouvir} from '../shared/eventos.ts';
+import {CHAVES, gravar, gravarLigado, ler, ligado} from '../shared/armazem.ts';
+import {previsaoDoTempo} from '../shared/api.ts';
+import {ouvirTema} from '../shared/tema.ts';
+import {ZONA} from '../shared/tempo.ts';
 
 // Resposta do Open-Meteo e expressões do MapLibre: formatos abertos.
 type Json = any;
@@ -40,7 +45,6 @@ const URL_TEMPO = 'https://api.open-meteo.com/v1/forecast?latitude=-15.989&longi
   + '&hourly=temperature_2m,precipitation_probability,weather_code'
   + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset'
   + '&timezone=America%2FSao_Paulo&forecast_days=7';
-const CHAVE = 'fcte-clima-v1';
 const RENOVAR_MS = 10 * 60e3;
 const VELHO_MS = 3 * 3600e3;          // previsão guardada com mais de 3 h não vira efeito no mapa
 
@@ -55,8 +59,8 @@ const ACENDE: Record<string, [Json, string, string]> = {
 };
 
 const reduzMovimento = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const lerCache = (): Guardado | null => { try { return JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch { return null; } };
-const gravarCache = (v: Guardado) => { try { localStorage.setItem(CHAVE, JSON.stringify(v)); } catch { /* modo privado */ } };
+const lerCache = () => ler<Guardado | null>(CHAVES.clima, null);
+const gravarCache = (v: Guardado) => gravar(CHAVES.clima, v, false);
 
 /* Pontos de luz: src/campus/luzes.ts (também usado pelo mapa Three.js). */
 export {pontosDeLuz};
@@ -120,7 +124,7 @@ function tempoSimulado(nome: string): TempoSim | null {
 /* Quanto de seca (0 = chuvas, 1 = auge da seca) no DF: a seca vai de maio a setembro, com o
    capim mais amarelo em julho-agosto; outubro ainda é transição. */
 export function secaDoMes(data: Date | number | string): number {
-  const m = Number(new Date(data).toLocaleString('en-US', {month: 'numeric', timeZone: 'America/Sao_Paulo'})) - 1;
+  const m = Number(new Date(data).toLocaleString('en-US', {month: 'numeric', timeZone: ZONA})) - 1;
   return [0, 0, 0, 0.1, 0.45, 0.8, 1, 1, 0.9, 0.5, 0.15, 0][m] ?? 0;
 }
 
@@ -145,7 +149,7 @@ export function instalarClima(mapa: MapLibre.Map, {chao = null, exteriores = nul
 
   let dados = lerCache();                    // {quando, json}
   // Configuração: o mapa reage ao tempo e à hora? Desligado, fica num dia claro fixo (a previsão segue no painel).
-  let reativo = (() => { try { return localStorage.getItem('clima-reativo') !== 'nao'; } catch { return true; } })();
+  let reativo = ligado('clima-reativo');
   let amb: Ambiente | null = null;
   const aplicado = new Map<string, string>();                // camada -> JSON da última pintura (evita recalcular à toa)
   const originais = new Map<string, {prop: string; valor: Json}>();
@@ -246,8 +250,8 @@ export function instalarClima(mapa: MapLibre.Map, {chao = null, exteriores = nul
     }, 5000 + Math.random() * 14000);
   }
 
-  let comEfeitos = (() => { try { return localStorage.getItem('clima-efeitos') !== 'nao'; } catch { return true; } })();
-  let comPisca = (() => { try { return localStorage.getItem('clima-pisca') !== 'nao'; } catch { return true; } })();
+  let comEfeitos = ligado('clima-efeitos');
+  let comPisca = ligado('clima-pisca');
   function efeitos(a: Ambiente): void {
     if (!comEfeitos) a = {...a, neblina: 0, chuva: 0, raios: false};
     const pitch = mapa.getPitch();
@@ -287,7 +291,7 @@ export function instalarClima(mapa: MapLibre.Map, {chao = null, exteriores = nul
   const ui = criarPainel(topo ?? null, {
     simular: (nome, hora) => controle.simular(nome, hora),
     estacao: (e) => { sim.estacao = e || null; atualizar(); },
-    reativo: (ligado) => { reativo = ligado; try { localStorage.setItem('clima-reativo', ligado ? 'sim' : 'nao'); } catch { /* ok */ } atualizar(); },
+    reativo: (sim) => { reativo = sim; gravarLigado('clima-reativo', sim); atualizar(); },
   });
 
   /* ---------- ciclo ---------- */
@@ -318,9 +322,7 @@ export function instalarClima(mapa: MapLibre.Map, {chao = null, exteriores = nul
     if (dados && Date.now() - dados.quando < RENOVAR_MS - 5000) return;
     if (navigator.onLine === false) return;
     try {
-      const resposta = await fetch(URL_TEMPO, {cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'});
-      if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
-      const json = await resposta.json();
+      const json = await previsaoDoTempo<Guardado['json']>(URL_TEMPO);
       if (!json?.current) throw new Error('resposta sem tempo atual');
       dados = {quando: Date.now(), json};
       gravarCache(dados);
@@ -336,7 +338,7 @@ export function instalarClima(mapa: MapLibre.Map, {chao = null, exteriores = nul
   buscar();
   piscar();
   // Tema escuro do app (tema.js): o mapa entra no modo noturno do Waze na hora.
-  addEventListener('tema', () => atualizar());
+  ouvirTema(() => atualizar());
   const relogio = setInterval(atualizar, sim.vel > 1 ? 1000 : 60e3);
   const renovar = setInterval(buscar, RENOVAR_MS);
   const aoVisivel = () => { if (!document.hidden) { buscar(); atualizar(); } else clearTimeout(timerRaio); };
@@ -357,11 +359,11 @@ export function instalarClima(mapa: MapLibre.Map, {chao = null, exteriores = nul
     get ambiente() { return amb; },
     // Configurações (painel de configurações do app).
     get reativo() { return reativo; },
-    definirReativo(ligado: boolean) { reativo = Boolean(ligado); try { localStorage.setItem('clima-reativo', reativo ? 'sim' : 'nao'); } catch { /* ok */ } atualizar(); },
+    definirReativo(sim: boolean) { reativo = sim; gravarLigado('clima-reativo', sim); atualizar(); },
     get efeitos() { return comEfeitos; },
-    definirEfeitos(ligado: boolean) { comEfeitos = Boolean(ligado); try { localStorage.setItem('clima-efeitos', comEfeitos ? 'sim' : 'nao'); } catch { /* ok */ } atualizar(); },
+    definirEfeitos(sim: boolean) { comEfeitos = sim; gravarLigado('clima-efeitos', sim); atualizar(); },
     get pisca() { return comPisca; },
-    definirPisca(ligado: boolean) { comPisca = Boolean(ligado); try { localStorage.setItem('clima-pisca', comPisca ? 'sim' : 'nao'); } catch { /* ok */ } piscar(); },
+    definirPisca(sim: boolean) { comPisca = sim; gravarLigado('clima-pisca', sim); piscar(); },
     definirEstacao(e: string | null) { sim.estacao = e || null; atualizar(); },
     get simulacao() { return {clima: sim.clima, hora: horaBase, estacao: sim.estacao || null}; },
   };
@@ -462,7 +464,7 @@ function criarChuva(tela: HTMLCanvasElement, mapa: MapLibre.Map) {
 
   addEventListener('resize', () => estado.intensidade > 0 && reiniciar());
   document.addEventListener('visibilitychange', () => (document.hidden ? parar() : reiniciar()));
-  addEventListener('mapa-visibilidade', reiniciar);
+  ouvir('mapa-visibilidade', reiniciar);
   mapa.on('rotateend', () => reduzMovimento && estado.intensidade > 0 && desenhar(0));
 
   return {
@@ -612,7 +614,7 @@ function criarPainel(topo: Element | null, acoes: AcoesPainel = {}) {
           <small class="cl-solar" aria-label="Nascer do sol ${hhmm(dd.sunrise[i])}, pôr do sol ${hhmm(dd.sunset[i])}">☀ ${hhmm(dd.sunrise[i])}<span class="sep"> </span>${hhmm(dd.sunset[i])}</small></li>`;
       }).join('');
       partes.push(`<section class="cl-bloco"><h3 class="cl-sub">Próximos 7 dias</h3><ol class="cl-dias" aria-label="Previsão para 7 dias">${dias}</ol></section>`);
-      rodape = `<p class="cl-fonte">Atualizado às ${new Date(dados!.quando).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo'})}, Dados <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>`;
+      rodape = `<p class="cl-fonte">Atualizado às ${new Date(dados!.quando).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', timeZone: ZONA})}, Dados <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>`;
     } else if (!erro) {
       partes.push('<p class="cl-aviso">Buscando a previsão…</p>');
     }
@@ -620,7 +622,7 @@ function criarPainel(topo: Element | null, acoes: AcoesPainel = {}) {
     const simHora = ultimo.sim?.hora;
     const atual = ultimo;
     const horaAtual = simHora ? simHora.getHours() + simHora.getMinutes() / 60
-      : Number(new Date().toLocaleString('en-US', {hour: 'numeric', hour12: false, timeZone: 'America/Sao_Paulo'})) % 24;
+      : Number(new Date().toLocaleString('en-US', {hour: 'numeric', hour12: false, timeZone: ZONA})) % 24;
     const opcoes = [['', 'Real'], ['limpo', 'Limpo'], ['nublado', 'Nublado'], ['chuva', 'Chuva'], ['tempestade', 'Tempestade'], ['neblina', 'Neblina'], ['garoa', 'Garoa']];
     partes.push(`<details class="cl-bloco cl-mais"${maisAberto || simulado ? ' open' : ''}><summary class="cl-sub">Ver o campus em outra hora e tempo</summary>
       <div class="cl-sim">

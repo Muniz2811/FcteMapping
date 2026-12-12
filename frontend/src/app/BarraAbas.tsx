@@ -5,6 +5,7 @@
 import {useGuia} from '../pets/usarGuia.ts';
 import {irPara, type Aba} from './navegacao.ts';
 import {Icone} from '../ui/index.ts';
+import {abrirConversa, fecharConversa} from '../shared/milton.ts';
 
 const ABAS: {id: Aba; rotulo: string; tela: string}[] = [
   {id: 'mapa', rotulo: 'Mapa', tela: ''},
@@ -16,11 +17,6 @@ const ABAS: {id: Aba; rotulo: string; tela: string}[] = [
 
 const COR: Record<string, string> = {mapa: 'var(--aba-mapa)', ru: 'var(--aba-ru)', milton: 'var(--aba-milton)', eventos: 'var(--aba-eventos)', perfil: 'var(--aba-perfil)'};
 
-/** Abre a conversa (o painel do chat carrega na primeira vez). */
-function abrirMilton(): void {
-  void import('../campus/chat.tsx').then(() => window.milton?.abrir());
-}
-
 export function BarraAbas({aba, conversa}: {aba: Aba; humor?: string; conversa: boolean}) {
   const i = ABAS.findIndex((a) => a.id === aba);
   const g = useGuia();   // a aba do chat é o pet escolhido (Milton, Capitu, Lobato...)
@@ -31,9 +27,9 @@ export function BarraAbas({aba, conversa}: {aba: Aba; humor?: string; conversa: 
       {ABAS.map((a) => {
         const ativa = a.id === aba;
         const ir = () => {
-          if (a.id === 'milton') { if (conversa) window.milton?.fechar(); else abrirMilton(); return; }
+          if (a.id === 'milton') { if (conversa) fecharConversa(); else abrirConversa(); return; }
           // Com a conversa aberta, qualquer aba fecha a conversa.
-          if (conversa) window.milton?.fechar();
+          if (conversa) fecharConversa();
           // Mapa: tocar de novo fecha o que estiver aberto na folha.
           else if (ativa && a.id === 'mapa') { document.getElementById('detalhe-fechar')?.click(); return; }
           irPara(a.tela);

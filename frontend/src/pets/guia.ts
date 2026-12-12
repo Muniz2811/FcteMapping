@@ -2,9 +2,10 @@
    conversa com ele (a Capitu, o Lobato...). Antes da escolha, o guia é o pet padrão (petDoGuia).
    Aqui ficam o nome com artigo e contrações, para os textos do app ("Pergunte pro Milton",
    "Recomendação da Capitu"). O hook do React fica em usarGuia.ts (este arquivo não puxa o React). */
-import {CHAVES} from '../app/armazem.ts';
+import {CHAVES} from '../shared/armazem.ts';
 import {petPorId, type PetId} from './index.ts';
 import {petDoGuia} from './mascote.ts';
+import {ouvir} from '../shared/eventos.ts';
 
 export interface Guia {
   id: PetId; nome: string;
@@ -26,9 +27,7 @@ export function guia(id: PetId = petDoGuia()): Guia {
 }
 
 export const ouvirTrocaDeGuia = (f: () => void) => {
-  const h = (e: Event) => { if ((e as CustomEvent<string>).detail === CHAVES.pet) f(); };
-  addEventListener('fcte-preferencia', h);
-  return () => removeEventListener('fcte-preferencia', h);
+  return ouvir('fcte-preferencia', (chave) => { if (chave === CHAVES.pet) f(); });
 };
 
 /** Para o que é montado fora do React: chama `f` agora e a cada troca de pet. */

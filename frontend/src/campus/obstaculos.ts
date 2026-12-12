@@ -1,3 +1,4 @@
+import {obstaculos, talvez} from '../shared/api.ts';
 /* Obstáculos fotografados na coleta (/api/obstaculos) perto da rota calculada.
    O motor de rotas não muda: a rota é conferida depois e o mapa avisa ("obra aqui, fotografada em 05/12").
    Conta plana em metros (o campus é pequeno: o erro da projeção é de centímetros). */
@@ -38,10 +39,8 @@ export function textoDoObstaculo(o: Obstaculo, acessivel: boolean): string {
 let cache: {quando: number; lista: Obstaculo[]} | null = null;
 export async function carregarObstaculos(): Promise<Obstaculo[]> {
   if (cache && Date.now() - cache.quando < 10 * 60_000) return cache.lista;
-  try {
-    const r = await fetch('/api/obstaculos');
-    const lista = r.ok ? ((await r.json()).obstaculos as Obstaculo[]) : [];
-    cache = {quando: Date.now(), lista};
-    return lista;
-  } catch { return []; }
+  const r = await talvez(obstaculos<Obstaculo>());
+  if (!r) return [];
+  cache = {quando: Date.now(), lista: r.obstaculos};
+  return cache.lista;
 }

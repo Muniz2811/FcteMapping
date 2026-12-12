@@ -6,10 +6,10 @@ import {grupoDe, type Item} from '../ru/prato.ts';
 import {irPara} from '../app/navegacao.ts';
 import {cardapioAgora} from '../shared/cardapio.ts';
 import {urlIcone} from '../ui/index.ts';
+import {dataISO} from '../shared/tempo.ts';
 
 interface Cardapio {data: string; dia_semana: string; refeicao: {id: string; nome: string; inicio: string; fim: string}; situacao?: {estado: string; texto: string}; cardapio: {itens: Item[]}}
 
-const hoje = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Sao_Paulo'}).format(new Date());
 
 async function preencher(): Promise<void> {
   const cartao = document.getElementById('ru-cartao') as HTMLAnchorElement | null;
@@ -20,7 +20,7 @@ async function preencher(): Promise<void> {
     const d = await cardapioAgora<Cardapio>();
     if (!d) return;
     const itens = (d.cardapio?.itens || []).filter((i) => i && typeof i.nome === 'string');
-    const ehHoje = d.data === hoje();
+    const ehHoje = d.data === dataISO();
     // Cabeçalho: a refeição; à direita, um selo com a situação (aberto até / abre às).
     $('ru-cartao-quando').textContent = `RU, ${d.refeicao.nome}`;
     const status = $('ru-cartao-status');

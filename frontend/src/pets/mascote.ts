@@ -4,9 +4,10 @@
    biblioteca do OpenMascot. O robô antigo saiu de vez: antes da escolha (introdução, carregamento
    da primeira visita), quem aparece é o Milton (a baratinha), ou o bicho que a tela pedir (prévia do pacotinho). */
 import {urlFigma} from '../ui/figma-urls.ts';
-import {CHAVES, ler} from '../app/armazem.ts';
+import {CHAVES, ler} from '../shared/armazem.ts';
 import {carregarPet, carregarPlayer, petPorId, type PetId} from './index.ts';
 import type {MascotPlayer} from './openmascot.js';
+import {ouvir} from '../shared/eventos.ts';
 
 /** O pet desta pessoa, ou null se ainda não escolheu. */
 export const petAtual = (): PetId | null => petPorId(ler<string | null>(CHAVES.pet, null))?.id ?? null;
@@ -38,8 +39,8 @@ export interface PetMontado {humor(h: string): void; gesto(g: string): void; des
 
 // O pet da barra/folha inicial (global) responde ao humor e aos gestos do app inteiro.
 const globais = new Set<PetMontado>();
-addEventListener('milton-humor', (e) => { for (const g of globais) g.humor(String((e as CustomEvent<string>).detail || 'neutro')); });
-addEventListener('milton-gesto', (e) => { for (const g of globais) g.gesto(String((e as CustomEvent<string>).detail || '')); });
+ouvir('milton-humor', (h) => { for (const g of globais) g.humor(h || 'neutro'); });
+ouvir('milton-gesto', (h) => { for (const g of globais) g.gesto(h); });
 
 const carregar = (id: PetId) => Promise.all([carregarPlayer(), carregarPet(id)]);
 
@@ -89,17 +90,16 @@ export function montarPet(el: HTMLElement, {humor = 'neutro', global = false, in
     }).catch((e) => console.warn('Pet indisponível', e));
   };
   montar(id ?? petDoGuia());
-  const trocou = (e: Event) => {
-    if ((e as CustomEvent<string>).detail !== CHAVES.pet || id) return;
+  const pararDeOuvir = id ? () => {} : ouvir('fcte-preferencia', (chave) => {
+    if (chave !== CHAVES.pet) return;
     const novo = petDoGuia();
     if (novo !== montado) montar(novo);
-  };
-  if (!id) addEventListener('fcte-preferencia', trocou);
+  });
   const api: PetMontado = {
     humor(h) { atual = h; tocar(HUMOR[h] || HUMOR.neutro); },
     gesto(g) { if (g === 'parar') tocar(HUMOR[atual] || HUMOR.neutro); else tocar(GESTO[g]); },
     destruir() {
-      vivo = false; soltar(); globais.delete(api); removeEventListener('fcte-preferencia', trocou);
+      vivo = false; soltar(); globais.delete(api); pararDeOuvir();
       player?.destroy(); player = null; el.classList.remove('pet-mascote');
     },
   };
@@ -148,8 +148,8 @@ export function retratoPet(tamanho: number): string {
 }
 
 // Escolheu o pet agora (pacotinho): os retratos que já estavam na tela viram ele.
-addEventListener('fcte-preferencia', (e) => {
-  if ((e as CustomEvent<string>).detail !== CHAVES.pet) return;
+ouvir('fcte-preferencia', (chave) => {
+  if (chave !== CHAVES.pet) return;
   const id = petDoGuia();
   for (const el of document.querySelectorAll<HTMLImageElement>(`img.pet-icone:not([data-pet="${id}"])`)) { el.src = urlIconePet(id); el.dataset.pet = id; }
   for (const el of document.querySelectorAll<HTMLElement>(`.pet-retrato:not([data-pet="${id}"]), img.milton-retrato`)) {

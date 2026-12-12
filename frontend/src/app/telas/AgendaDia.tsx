@@ -5,7 +5,7 @@
 import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
 import {CHAVES, ler, useGuardado} from '../armazem.ts';
 import {DIAS_LONGOS, type AulaGrade} from '../grade.ts';
-import {abrirNoMapa} from '../navegacao.ts';
+import {abrirNoMapa, irPara} from '../navegacao.ts';
 import {chegadaNoCampus, comoVem, lerCasa} from '../casa.ts';
 import {minutosAPe} from '../../campus/navegacao_chat.ts';
 import {pratoQueCurte} from '../gostos.ts';
@@ -76,6 +76,11 @@ function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; r
     );
   }
   const sugestao = it.tipo === 'sugestao';
+  // (11/12) sugestão de RU: ver o cardápio completo daquela refeição; o voltar de lá volta pra cá
+  const REFEICAO: Record<string, string> = {cafe: 'desjejum', almoco: 'almoco', jantar: 'jantar'};
+  const verPrato = sugestao && it.sugestao && REFEICAO[it.sugestao]
+    ? <button type="button" className="link-acao" onClick={() => irPara(`ru/cardapio/${REFEICAO[it.sugestao!]}`)}>Ver prato</button>
+    : null;
   const corpo = (
     <>
       {/* aula: o glifo (uma cor só) vira máscara e pega o azul do cartão */}
@@ -100,12 +105,14 @@ function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; r
         {sugestao && (resposta === 'sim' ? (
           <span className="ag-acoes">
             {it.lugar && <button type="button" className="ag-botao ag-botao--leve" onClick={() => abrirNoMapa(`#rota=|${it.lugar}`)}>Como chegar</button>}
+            {verPrato}
             <button type="button" className="link-acao" onClick={() => responder(null)}>Desfazer</button>
           </span>
         ) : (
           <span className="ag-acoes">
             <button type="button" className="ag-botao" onClick={() => responder('sim')}>Aceitar</button>
             <button type="button" className="ag-botao ag-botao--leve" onClick={() => responder('nao')}>Agora não</button>
+            {verPrato}
           </span>
         ))}
       </span>

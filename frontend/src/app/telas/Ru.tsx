@@ -233,6 +233,8 @@ const diaCurto = (d: Cardapio) => {
   return `${d.data === hoje ? 'Hoje' : 'Próximo'}: ${nome}, ${dia}`;
 };
 
+const hm = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+
 function RuHoje() {
   const g = useGuia();
   const [perfil] = useGuardado<PerfilRu>(CHAVES.ru, PERFIL_PADRAO);
@@ -260,7 +262,8 @@ function RuHoje() {
   const [espera, setEspera] = useState<Espera | null>(null);
   const [aPe, setAPe] = useState<number | null>(null);
   const [avisando, setAvisando] = useGuardado<boolean>(CHAVE_PRESENCA, false);
-  const temLocal = ler<boolean | null>(CHAVES.localizacao, null) === true;
+  const [localizacao] = useGuardado<boolean | null>(CHAVES.localizacao, null);
+  const temLocal = localizacao === true;
   useEffect(() => {
     if (!dados) return;
     let vivo = true;
@@ -367,71 +370,92 @@ function RuHoje() {
         </article>
       )}
 
-      {/* (11/12) fila logo abaixo do prato e compacta: a espera simulada em destaque, o horário e o
-          tempo a pé na mesma linha, a previsão em barras baixas e o aviso "tô chegando" numa linha só */}
-      {dados && !erro && (
-        <section className="ru-espera" aria-label="Espera na fila">
-          <div className="ru-espera-cab">
-            <div className="ru-espera-num">
-              <small>Espera na fila <em>estimativa</em></small>
-              <strong>{espera?.refeicao === dados.refeicao.id && espera.aberto && espera.espera != null
-                ? (espera.espera ? `~${espera.espera} min` : 'Sem fila')
-                : dados.situacao.estado !== 'aberto' ? 'Fechado'
-                : fila ? (({curta: 'Curta', longa: 'Grande', dividida: 'Média'} as Record<string, string>)[fila.nivel] || '–') : '–'}</strong>
+      {/* (11/12) fila logo abaixo do prato: título e horário em cima, a espera em destaque com a
+          rota ao lado, o gráfico da refeição inteira (horários com mais gente, com "agora" e "você
+          chega") e o aviso "tô chegando" como um interruptor no pé do cartão */}
+      {dados && !erro && (() => {
+        const e = espera?.refeicao === dados.refeicao.id ? espera : null;
+        const aberto = dados.situacao.estado === 'aberto';
+        const valor = e?.aberto && e.espera != null ? (e.espera ? `~${e.espera} min` : 'Sem fila')
+          : !aberto ? 'Fechado'
+          : fila ? (({curta: 'Fila curta', longa: 'Fila grande', dividida: 'Fila média'} as Record<string, string>)[fila.nivel] || '–') : '–';
+        const serie = e?.serie || [];
+        const max = Math.max(1, ...serie.map((f) => f.espera));
+        const minAgora = e?.aberto && e.previsao[0] ? hm(e.previsao[0].hora) : null;
+        const faixa = (m: number | null) => (m == null || !serie.length ? -1 : Math.floor((m - hm(serie[0].hora)) / 15));
+        const fAgora = faixa(minAgora), fVoce = aPe != null && minAgora != null ? faixa(minAgora + aPe) : -1;
+        return (
+          <section className="ru-espera" aria-label="Fila do RU">
+            <div className="ru-espera-cab">
+              <div className="ru-espera-tit">
+                <h2>Fila do RU</h2>
+                <small>{aberto ? 'Aberto' : 'Abre'} · {dados.refeicao.inicio}–{dados.refeicao.fim}</small>
+              </div>
+              <span className="ru-espera-selo">estimativa</span>
             </div>
-            <div className="ru-espera-info">
-              <span>{dados.situacao.estado === 'aberto' ? 'Aberto' : 'Abre'} {dados.refeicao.inicio}–{dados.refeicao.fim}</span>
-              <button type="button" onClick={() => abrirNoMapa(dados.links?.rota || '#rota=|ru')}>{aPe != null ? `${aPe} min a pé` : 'Ver rota'}</button>
+            <div className="ru-espera-meio">
+              <div className="ru-espera-num">
+                <strong>{valor}</strong>
+                <small>{e?.aberto ? (e.se_sair_agora?.espera != null ? `Saindo agora: chega ${e.se_sair_agora.chega}, espera ${e.se_sair_agora.espera ? `~${e.se_sair_agora.espera} min` : 'quase nada'}` : 'de espera agora')
+                  : e?.pico?.espera ? `Mais cheio por volta das ${e.pico.hora}` : 'Sem previsão de fila'}</small>
+              </div>
+              <button type="button" className="ru-espera-rota" onClick={() => abrirNoMapa(dados.links?.rota || '#rota=|ru')}>
+                <Icone nome="acoes/chegada" tamanho={18} />{aPe != null ? `${aPe} min` : 'Rota'}
+              </button>
             </div>
-          </div>
-          {espera?.refeicao === dados.refeicao.id && espera.aberto && (
-            <>
-              {espera.se_sair_agora?.espera != null && (
-                <p className="ru-espera-frase">Saindo agora, você chega às <b>{espera.se_sair_agora.chega}</b> e espera <b>{espera.se_sair_agora.espera ? `~${espera.se_sair_agora.espera} min` : 'quase nada'}</b>.</p>
-              )}
-              {espera.previsao.length > 1 && espera.previsao.some((p) => (p.espera || 0) > 0) && (() => {
-                const max = Math.max(1, ...espera.previsao.map((p) => p.espera || 0));
-                const chega = aPe != null ? espera.previsao.reduce((a, p) => (Math.abs(p.daqui - aPe) < Math.abs(a.daqui - aPe) ? p : a)).daqui : 0;
-                return (
-                  <div className="ru-espera-barras" role="img" aria-label={espera.previsao.map((p) => `${p.hora}: ${p.espera ?? 0} min`).join(', ')}>
-                    {espera.previsao.map((p) => (
-                      <span key={p.daqui} className={p.daqui === chega ? 'ru-espera-barra ru-espera-barra--voce' : 'ru-espera-barra'}>
-                        <i style={{height: `${Math.max(8, ((p.espera || 0) / max) * 100)}%`}} />
-                        <small>{p.daqui === 0 ? 'agora' : p.hora}</small>
-                      </span>
-                    ))}
-                  </div>
-                );
-              })()}
-            </>
-          )}
-          {espera?.refeicao === dados.refeicao.id && !espera.aberto && (espera.pico?.espera ?? 0) > 0 && (
-            <p className="ru-espera-frase">O mais cheio deve ser por volta das <b>{espera.pico!.hora}</b>, com <b>~{espera.pico!.espera} min</b> de fila.</p>
-          )}
-          <label className="ru-espera-avisar" title={'Conta com as aulas que acabam (SIGAA), quem avisou pelo app e os votos de fila. Do seu celular só vai "chegando" ou "no RU", nunca a posição; some em 20 min.'}>
-            <input type="checkbox" role="switch" checked={avisando} disabled={!temLocal}
-                   onChange={(e) => { if (e.target.checked) setAvisando(true); else { setAvisando(false); void pararDeAvisar(); } }} />
-            <span>{temLocal ? 'Contar que eu tô chegando' : 'Ligue a localização no Perfil para contar que tá chegando'}</span>
-            {espera?.refeicao === dados.refeicao.id && espera.chegando + espera.no_ru > 0 && <small>{espera.chegando + espera.no_ru} pelo app</small>}
-          </label>
-        </section>
-      )}
+            {serie.length > 1 && (
+              <div className="ru-grafico">
+                <p className="ru-grafico-tit">Horários com mais gente</p>
+                <div className="ru-espera-barras" role="img" aria-label={serie.map((f) => `${f.hora}: ~${f.espera} min`).join(', ')}>
+                  {serie.map((f, k) => (
+                    <span key={f.hora} className={`ru-espera-barra${k === fVoce ? ' ru-espera-barra--voce' : k === fAgora ? ' ru-espera-barra--agora' : ''}`}>
+                      <i style={{height: `${Math.max(6, (f.espera / max) * 100)}%`}} />
+                    </span>
+                  ))}
+                </div>
+                <div className="ru-espera-horas" aria-hidden="true">
+                  {serie.map((f) => <small key={f.hora}>{f.hora.endsWith(':00') ? `${Number(f.hora.slice(0, 2))}h` : ''}</small>)}
+                </div>
+                {(fAgora >= 0 || fVoce >= 0) && (
+                  <p className="ru-grafico-legenda">
+                    {fAgora >= 0 && fAgora !== fVoce && <span><i className="ru-leg ru-leg--agora" />agora</span>}
+                    {fVoce >= 0 && <span><i className="ru-leg ru-leg--voce" />você chega</span>}
+                  </p>
+                )}
+              </div>
+            )}
+            <div className="ru-espera-avisar">
+              <span>
+                <strong>Contar que eu tô chegando</strong>
+                <small>{temLocal ? 'Só vai “chegando” ou “no RU”, nunca a sua posição.' : 'Usa a localização só aqui no celular.'}</small>
+              </span>
+              {temLocal
+                ? <input type="checkbox" role="switch" className="chave" aria-label="Contar que eu tô chegando" checked={avisando}
+                         onChange={(ev) => { if (ev.target.checked) setAvisando(true); else { setAvisando(false); void pararDeAvisar(); } }} />
+                : <button type="button" className="ru-espera-ligar" onClick={() => navigator.geolocation?.getCurrentPosition(
+                    () => { gravar(CHAVES.localizacao, true); setAvisando(true); }, () => {}, {timeout: 8000})}>Ligar</button>}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* (11/12) a avaliação sempre à vista: nota, frase da IA e "Avaliar com foto" no mesmo cartão */}
       {dados && !erro && (
         <section className="nota-card ru-nota" aria-label="O que a galera diz">
           <div className="ru-nota-topo">
-            <span className="ru-nota-faisca" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5zM19 15c.25 2 1.25 3 3.25 3.25-2 .25-3 1.25-3.25 3.25-.25-2-1.25-3-3.25-3.25 2-.25 3-1.25 3.25-3.25z" /></svg></span>
+            <Icone nome="abas/milton-ativo" tamanho={28} className="ru-nota-faisca" />
             <span className="ru-nota-texto">
               <h2 className="ru-nota-titulo">O que a galera diz</h2>
               <small>{notaHoje ? `${notaHoje.total} ${notaHoje.total === 1 ? 'avaliação' : 'avaliações'} do ${(ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'RU').toLowerCase()} de hoje` : falam ? `${falam.base.comentarios} ${falam.base.comentarios === 1 ? 'comentário' : 'comentários'} do ${(ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'RU').toLowerCase()} de hoje` : `Ninguém avaliou o ${(ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'RU').toLowerCase()} de hoje ainda`}</small>
             </span>
-            {notaHoje && <strong className="ru-nota-num">{notaTxt}</strong>}
           </div>
           {notaHoje && (
+            <div className="ru-nota-linha">
+            <strong className="ru-nota-num">{notaTxt}</strong>
             <span className="lugar-estrelas" role="img" aria-label={`${notaTxt} de 5 estrelas`}>
               {Array.from({length: 5}, (_, i) => <i key={i} className="lugar-estrela" style={{'--cheio': `${Math.round(Math.max(0, Math.min(1, (notaHoje.nota || 0) - i)) * 100)}%`} as React.CSSProperties} />)}
             </span>
+            </div>
           )}
           {falam?.frase && <p className="ru-nota-frase">{falam.frase}</p>}
           {falam && falam.pontos.length > 0 && (

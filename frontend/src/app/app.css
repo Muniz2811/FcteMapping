@@ -235,44 +235,56 @@ p.aviso-privacidade { display:block; }
 button.ru-rapido-item { cursor:pointer; }
 button.ru-rapido-item strong { color:var(--aba-ru); }
 button.ru-rapido-item:focus-visible { outline:none; box-shadow:var(--foco); }
-.ru-espera { display:grid; gap:10px; padding:12px 14px; border-radius:20px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
-.ru-espera > * { margin:0; }
-.ru-espera-cab { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+/* (11/12) cartões do RU no mesmo ritmo: padding 16, vão 12, título de cartão 16/22 DynaPuff,
+   número em destaque 24/30, apoio 13/18, legenda 12/16 */
+.ru-espera, .ru-nota { display:grid; gap:12px; padding:16px; border-radius:20px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
+.ru-espera > *, .ru-nota > * { margin:0; }
+.ru-espera-cab { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.ru-espera-tit { display:grid; }
+.ru-espera-tit h2 { margin:0; font:600 16px/22px var(--fonte-titulo); color:var(--cor-texto-primario); }
+.ru-espera-tit small { font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-espera-selo { flex:none; padding:2px 8px; border-radius:999px; background:var(--cor-fundo-sutil); font:600 11px/16px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-espera-meio { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .ru-espera-num { display:grid; min-width:0; }
-.ru-espera-num small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
-.ru-espera-num em { font-style:normal; margin-left:4px; padding:0 6px; border-radius:999px; background:var(--cor-fundo-sutil); font-size:11px; }
 .ru-espera-num strong { font:600 24px/30px var(--fonte-titulo); color:var(--aba-ru); }
-.ru-espera-info { display:grid; justify-items:end; gap:4px; text-align:right; font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
-.ru-espera-info button { min-height:32px; padding:0 12px; border:1px solid color-mix(in srgb, var(--aba-ru) 45%, transparent); border-radius:999px;
-  background:color-mix(in srgb, var(--aba-ru) 6%, var(--cor-fundo-superficie)); color:var(--aba-ru); font:700 13px/1 var(--fonte); cursor:pointer; }
-.ru-espera-info button:focus-visible { outline:none; box-shadow:var(--foco); }
-.ru-espera-frase { font:400 14px/20px var(--fonte); color:var(--cor-texto-primario); }
-.ru-espera-frase b { font-weight:700; color:var(--aba-ru); }
-.ru-espera-barras { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; height:52px; align-items:end; }
-.ru-espera-barra { display:grid; grid-template-rows:1fr auto; gap:3px; height:100%; justify-items:center; }
-.ru-espera-barra i { align-self:end; width:100%; border-radius:5px 5px 2px 2px; background:color-mix(in srgb, var(--aba-ru) 30%, transparent); }
-.ru-espera-barra small { font:400 11px/14px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-espera-num small { font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-espera-rota { flex:none; display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 14px 0 10px; border-radius:999px; border:0;
+  background:var(--cor-acao-fundo); color:var(--cor-acao-texto); font:700 14px/1 var(--fonte); cursor:pointer; }
+.ru-espera-rota:focus-visible { outline:none; box-shadow:var(--foco); }
+.ru-grafico { display:grid; gap:6px; padding-top:12px; border-top:1px solid var(--cor-borda-suave); }
+.ru-grafico-tit { margin:0; font:700 12px/16px var(--fonte); letter-spacing:.04em; text-transform:uppercase; color:var(--cor-texto-secundario); }
+.ru-espera-barras, .ru-espera-horas { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:3px; }
+.ru-espera-barras { height:56px; align-items:end; }
+.ru-espera-barra { display:flex; align-items:flex-end; height:100%; }
+.ru-espera-barra i { width:100%; border-radius:4px 4px 2px 2px; background:color-mix(in srgb, var(--aba-ru) 28%, transparent); }
+.ru-espera-barra--agora i { background:color-mix(in srgb, var(--aba-ru) 60%, transparent); }
 .ru-espera-barra--voce i { background:var(--aba-ru); }
-.ru-espera-barra--voce small { font-weight:700; color:var(--aba-ru); }
-.ru-espera-avisar { display:flex; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--cor-borda-suave); cursor:pointer;
-  font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
-.ru-espera-avisar input { flex:none; width:18px; height:18px; margin:0; accent-color:var(--aba-ru); }
-.ru-espera-avisar span { flex:1; min-width:0; }
-.ru-espera-avisar small { flex:none; font:600 12px/16px var(--fonte); color:var(--aba-ru); }
+.ru-espera-horas small { font:400 11px/14px var(--fonte); color:var(--cor-texto-secundario); white-space:nowrap; overflow:visible; }
+.ru-grafico-legenda { display:flex; gap:14px; margin:0; font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-grafico-legenda span { display:inline-flex; align-items:center; gap:5px; }
+.ru-leg { width:10px; height:10px; border-radius:3px; }
+.ru-leg--agora { background:color-mix(in srgb, var(--aba-ru) 60%, transparent); }
+.ru-leg--voce { background:var(--aba-ru); }
+.ru-espera-avisar { display:flex; align-items:center; gap:12px; padding-top:12px; border-top:1px solid var(--cor-borda-suave); }
+.ru-espera-avisar > span { display:grid; flex:1; min-width:0; }
+.ru-espera-avisar strong { font:600 14px/20px var(--fonte); color:var(--cor-texto-primario); }
+.ru-espera-avisar small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-espera-ligar { flex:none; min-height:36px; padding:0 14px; border-radius:999px; border:1px solid color-mix(in srgb, var(--aba-ru) 45%, transparent);
+  background:color-mix(in srgb, var(--aba-ru) 6%, var(--cor-fundo-superficie)); color:var(--aba-ru); font:700 13px/1 var(--fonte); cursor:pointer; }
+.ru-espera-ligar:focus-visible { outline:none; box-shadow:var(--foco); }
 .prato-montar { justify-self:start; margin-top:2px; padding:0; border:0; background:none; font:700 13px/18px var(--fonte); color:var(--aba-ru); cursor:pointer; }
 .prato-montar::after { content:' ›'; }
 .prato-montar:focus-visible { outline:none; box-shadow:var(--foco); border-radius:6px; }
-.ru-nota-num { margin-left:auto; font:600 24px/30px var(--fonte-titulo); color:var(--cor-texto-primario); }
+.nota-card.ru-nota { background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); border-radius:20px; padding:16px; gap:12px; }
 .ru-nota > .botao { display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; }
-.ru-nota { background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); border-radius:20px; gap:10px; }
 .ru-nota-topo { display:flex; align-items:center; gap:10px; }
-.ru-nota-faisca { color:#f2b430; display:grid; }
+.ru-nota-faisca { flex:none; }
 .ru-nota-texto { display:grid; min-width:0; }
 .ru-nota-titulo { margin:0; font:600 16px/22px var(--fonte-titulo); color:var(--cor-texto-primario); }
-.ru-nota-texto small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
-.ru-nota-estrelas { display:flex; align-items:center; gap:8px; }
-.ru-nota-estrelas strong { font:600 16px/22px var(--fonte-titulo); }
-.ru-nota .lugar-estrela { width:22px; height:22px; }
+.ru-nota-texto small { font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-nota-linha { display:flex; align-items:center; gap:10px; }
+.ru-nota-num { font:600 24px/30px var(--fonte-titulo); color:var(--cor-texto-primario); }
+.ru-nota .lugar-estrela { width:20px; height:20px; }
 .ru-nota-frase { margin:0; font:400 14px/20px var(--fonte); color:var(--cor-texto-primario); }
 .ru-nota .nota-card-mais summary { color:var(--aba-ru); }
 .ru-nota-base { margin:8px 0 0; font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }

@@ -15,6 +15,7 @@ const NO_RU_M = 60, LONGE_M = 2000;
 export interface Espera {
   refeicao: string; aberto: boolean; espera: number | null; pessoas?: number;
   previsao: {daqui: number; hora: string; espera: number | null}[];
+  serie?: {hora: string; inicio: number; espera: number}[];
   pico: {hora: string; espera: number | null} | null;
   chegando: number; no_ru: number; votos: number;
   se_sair_agora?: {chega: string; espera: number | null};

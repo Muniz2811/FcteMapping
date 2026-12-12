@@ -44,3 +44,9 @@ def test_presenca_sem_coordenada_e_espera_na_demo(tmp_path):
     r = c.get('/api/ru/espera?chego_em=6&refeicao=almoco', headers={'X-Kampi-Demo': '1'}).json()
     assert r['aberto'] and r['estimativa'] and r['chegando'] >= 8 and r['espera'] is not None
     assert r['se_sair_agora']['chega'] == '12:11' and len(r['previsao']) == 7
+
+
+def test_serie_cobre_a_refeicao_inteira_em_faixas():
+    r = simular(*ALMOCO, 700, {m: 20 for m in range(700, 710)}, [], None)
+    assert len(r['serie']) == 14 and r['serie'][0]['hora'] == '11:00' and r['serie'][-1]['hora'] == '14:15'
+    assert max(r['serie'], key=lambda f: f['espera'])['hora'] == '11:45'

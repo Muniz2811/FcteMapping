@@ -27,6 +27,7 @@ from . import demo, movimento
 from .ru import FUSO, carregar_unidade, refeicao_da_vez
 from .ru_ia import JANELA_FILA_MIN
 
+PASSO_SERIE = 15                                      # minutos de cada barra do gráfico da refeição
 SERVICO_POR_MIN = 8                                   # pessoas servidas por minuto (a calibrar com os votos)
 FRACAO_RU = {'desjejum': 0.08, 'almoco': 0.35, 'jantar': 0.2}
 FILA_DO_VOTO = {'curta': 12, 'dividida': 40, 'longa': 90}
@@ -72,7 +73,7 @@ def simular(inicio: int, fim: int, agora: int, chegadas: dict[int, float], app: 
     fila = 0.0
     por_min: dict[int, float] = {}
     voto_min = agora - voto[1] if voto else None
-    for m in range(inicio, max(agora, inicio) + max(31, (consultar or 0) + 1)):
+    for m in range(inicio, max(fim, max(agora, inicio) + max(31, (consultar or 0) + 1))):
         if m < fim:
             fila += chegadas.get(m, 0) + extra.get(m, 0)
         if voto_min is not None and m == voto_min:
@@ -86,7 +87,11 @@ def simular(inicio: int, fim: int, agora: int, chegadas: dict[int, float], app: 
                 for d in range(0, 31, 5) if agora + d < fim]
     abertos = [m for m in por_min if inicio <= m < fim]
     pico = max(abertos, key=lambda m: por_min[m], default=None)
-    return {'espera': espera(agora) if inicio <= agora < fim else None, 'pessoas': int(round(por_min.get(agora, 0))),
+    # a refeição inteira em faixas de 15 min (o maior tempo de cada faixa): os horários de mais gente
+    serie = [{'hora': f'{m // 60:02d}:{m % 60:02d}', 'inicio': m - inicio,
+              'espera': int(math.ceil(max(por_min.get(x, 0) for x in range(m, min(fim, m + PASSO_SERIE))) / servico))}
+             for m in range(inicio, fim, PASSO_SERIE)]
+    return {'serie': serie, 'espera': espera(agora) if inicio <= agora < fim else None, 'pessoas': int(round(por_min.get(agora, 0))),
             'previsao': previsao,
             'pico': {'hora': f'{pico // 60:02d}:{pico % 60:02d}', 'espera': espera(pico)} if pico is not None else None,
             **({'espera_em': espera(agora + consultar)} if consultar is not None else {})}
@@ -135,7 +140,7 @@ def registrar(app: FastAPI, settings, throttle, banco):
             # fechado: mostra como deve ficar na abertura (só com o SIGAA)
             res = simular(inicio, fim, inicio, chegadas_sigaa(movimento.turmas(), dia, inicio, fim, r.id), [], None,
                           consultar=fim - inicio - 1)
-            return base | {'espera': None, 'pico': res['pico'], 'previsao': [], 'chegando': 0, 'no_ru': 0, 'votos': 0}
+            return base | {'espera': None, 'pico': res['pico'], 'serie': res['serie'], 'previsao': [], 'chegando': 0, 'no_ru': 0, 'votos': 0}
         m = agora.hour * 60 + agora.minute
         app_lista = vivas(time.time())
         if exemplo:

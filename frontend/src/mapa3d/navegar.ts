@@ -13,7 +13,7 @@ import {registrarNavegacaoChat} from '../campus/navegacao_chat.ts';
 import {infoDe} from '../shared/ambientes.ts';
 import {iconeHtml} from '../shared/icone-ambiente.ts';
 import {tipoDoPredio} from '../campus/predios_icones.ts';
-import {imgFigma} from '../ui/figma-urls.ts';
+import {imgFigma, urlFigma} from '../ui/figma-urls.ts';
 import {miltonSvg} from '../ui/milton.ts';
 import type {Colecao, Feicao, LngLat, Planta} from '../shared/tipos.ts';
 import {alturaDoConteudo, alturaFolhaInicio} from '../shared/folha-inicio.ts';
@@ -707,7 +707,8 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     ape: svg('<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2.2-6.5L15 17v4M9 11.5l3-3.5 3 3 2.5 1M12.2 14.5 11 9"/>'),
     seta: svg('<path d="M9 5l7 7-7 7"/>'),
   };
-  const ICONE_IA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5zM19 15c.25 2 1.25 3 3.25 3.25-2 .25-3 1.25-3.25 3.25-.25-2-1.25-3-3.25-3.25 2-.25 3-1.25 3.25-3.25z"/></svg>';
+  // (11/12) a faísca do Kampi (a mesma da aba do guia) é o símbolo da IA em todo o app
+  const ICONE_IA = `<img src="${urlFigma('abas/milton-ativo')}" alt="" width="16" height="16" aria-hidden="true">`;
   function estrelas(nota: number): string {
     return Array.from({length: 5}, (_, i) => {
       const cheio = Math.max(0, Math.min(1, nota - i));

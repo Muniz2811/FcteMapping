@@ -333,7 +333,8 @@ async function fotosDaSala(sala: SalaAberta): Promise<FotoSala[]> {
 /* (11/12, pedido) Nota em destaque na ficha da sala (e do prédio, navegar.ts, mesmas classes):
    a nota grande com as estrelas, o total, "Avaliar" e "Foto", e embaixo o resumo da IA das
    avaliações (backend/moderacao.py) com os pontos bons e ruins. As fotos vêm logo depois. */
-const ICONE_IA = <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5zM19 15c.25 2 1.25 3 3.25 3.25-2 .25-3 1.25-3.25 3.25-.25-2-1.25-3-3.25-3.25 2-.25 3-1.25 3.25-3.25z"/></svg>;
+// (11/12) a faísca do Kampi (a mesma da aba do guia) é o símbolo da IA em todo o app
+const ICONE_IA = <Icone nome="abas/milton-ativo" tamanho={16} />;
 
 function DetalheExtra({sala}: {sala: SalaAberta}) {
   const id = idDaSala(sala);

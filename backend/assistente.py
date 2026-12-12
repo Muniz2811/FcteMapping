@@ -33,7 +33,7 @@ from .navegacao import pedido_navegacao, navegacao_pelo_mapa
 from .transporte import eh_transporte, iniciar_consulta
 from .conversa import conversa_prioritaria, FONTES_ACOLHIMENTO
 from .guia import GuiaId, com_guia, nome_do_guia
-from . import demo, persona
+from . import demo, movimento, persona
 
 log = logging.getLogger('coleta.assistente')
 FUSO = ZoneInfo('America/Sao_Paulo')
@@ -366,12 +366,9 @@ def fala_do_milton(partes: list[dict]) -> dict:
 def resposta_mapa_regras(pergunta: str, achado: dict) -> str:
     ambientes = achado['ambientes']
     if achado['predio']:
+        # (11/12) o que tem no prédio e como está o movimento pelas turmas do SIGAA (movimento.py)
         p = achado['predio']['properties']
-        qtd = sum(1 for f in achado['predio']['features'] if f['properties'].get('tipo') == 'ambiente')
-        andares = ', '.join(a['nome'] for a in p['andares'])
-        titulo = f" ({p['titulo']})" if p.get('titulo') else ''
-        return (f"**{p['nome']}**{titulo}: andares {andares}; {qtd} ambientes desenhados no mapa interno. [1]"
-                if qtd else f"**{p['nome']}**{titulo} já está no mapa, mas ainda sem salas desenhadas. [1]")
+        return movimento.texto_predio(p['nome'], p.get('titulo') or '', movimento.resumo_predio(achado['predio'])) + ' [1]'
     if not ambientes:
         return persona.SEM_LUGAR
     if len(ambientes) == 1:
@@ -596,9 +593,18 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
             acoes.insert(0, {'rotulo': 'Me leva lá', 'url': link_rota(predio['properties']['id']), 'rota': True})
         resumo = {'lugares': len(ambientes), 'primeiro': ambientes[0]['nome'] if ambientes else None,
                   'predio': predio['properties']['nome'] if predio and not ambientes else None}
+        # (11/12) puxa assunto: perguntas que dá pra fazer em seguida sobre o mesmo lugar
+        seguir: list[str] = []
+        if predio and not ambientes:
+            n = predio['properties']['nome']
+            seguir = [f'Onde tem banheiro na {n}?', f'Tem lugar pra estudar na {n}?', f'Onde fica a cantina perto da {n}?']
+        elif len(ambientes) == 1:
+            a = ambientes[0]
+            seguir = [f"Tem banheiro perto da {a['nome']}?", f"O que mais tem na {a['predio']}?"]
         return {'grupo': 'grupo09', 'resposta': texto, 'encontrou_base': bool(ambientes or predio),
                 'status': 'answered' if ambientes or predio else 'insufficient',
-                'dominio': 'mapa', 'rotulo': 'Mapa da FCTE', 'fontes': fontes_mapa(achado), 'acoes': acoes, 'resumo': resumo}
+                'dominio': 'mapa', 'rotulo': 'Mapa da FCTE', 'fontes': fontes_mapa(achado), 'acoes': acoes, 'resumo': resumo,
+                'seguir': seguir}
 
     async def parte_grupo09(pergunta, contexto, origem, max_trechos=5):
         # "Onde tem tomada?": objetos vistos nas fotos revisadas da coleta (backend/objetos.py).

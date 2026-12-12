@@ -283,3 +283,5 @@ html:root .as-painel .as-estado:empty { display:none; }
 @media (prefers-reduced-motion: reduce) { .as-inicio-milton { animation:none !important; } }
 html:root .as-painel .as-form textarea { scrollbar-width:none; }
 html:root .as-painel .as-form textarea::-webkit-scrollbar { display:none; }
+.as-seguir { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.as-seguir .as-experimente-chip { font-size:13px; padding:6px 12px; }

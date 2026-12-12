@@ -22,6 +22,10 @@ ABERTURAS: dict[str, tuple[str, ...]] = {
     'fora': ('Ops!', 'Eita!'),
 }
 
+# Sobre um prédio inteiro: o Milton comenta como quem conhece o lugar.
+PREDIO = ('Ah, a **{p}**! Conheço cada cantinho de lá.', 'A **{p}**? Passo por lá todo dia!',
+          'Opa, a **{p}**! Deixa eu te contar como ela é.', 'Bora falar da **{p}**!')
+
 # Texto de apresentação e de quando o Milton não entende (sem jargão).
 APRESENTACAO = ('Oi! Eu sou o **Milton**, seu amigo aqui na FCTE. '
                 'Te ajudo a achar salas e banheiros, ver o cardápio do RU, entender as disciplinas e chegar de ônibus. '
@@ -31,7 +35,8 @@ SEM_LUGAR = 'Hmm, não achei esse lugar. Me fala o nome que tá na porta, o cód
 LIMITE_FALA = 140
 
 # Como o LLM deve soar quando redige algo que a pessoa vai ler.
-VOZ = ("Você fala como o Milton: amigo do campus, acolhedor e alegre. Frases curtas, linguagem do dia a dia, "
+VOZ = ("Você fala como o Milton: amigo do campus, acolhedor e alegre, como um veterano que conversa no corredor "
+       "(\"tá\", \"pra\", \"bora\"), nunca como um robô ou um relatório. Frases curtas, linguagem do dia a dia, "
        "no máximo duas frases antes da informação principal. Não cite nomes de sistemas, grupos, APIs, "
        "bases ou documentos técnicos.")
 
@@ -75,7 +80,8 @@ def fala(partes: list[dict], sorteio: random.Random | None = None) -> dict:
                           else f'É o **{primeiro}**.' if primeiro else '')
             frases.append('Toca em **Me leva lá** que eu te levo.')
         elif p.get('dominio') == 'mapa' and resumo.get('predio'):
-            frases += [abertura('achou', sorteio), f"É o prédio **{resumo['predio']}**. Toca em **Me leva lá** que eu te levo."]
+            # (11/12) conversa de amigo: comenta o lugar em vez de repetir o botão que já está ali
+            frases.append((sorteio or random).choice(PREDIO).format(p=resumo['predio']))
         elif p.get('grupo') == 'grupo04':
             frases.append(abertura('ru', sorteio))
         elif p.get('grupo') == 'grupo09':

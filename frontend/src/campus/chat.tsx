@@ -38,6 +38,8 @@ interface Fonte {
 interface Parte {
   grupo?: string; dominio?: string; rotulo?: string; resposta?: string; encontrou_base?: boolean; indisponivel?: boolean;
   fontes?: Fonte[]; alertas?: string[]; acoes?: {url: string; rotulo: string}[];
+  /** (11/12) perguntas para puxar assunto sobre o mesmo lugar */
+  seguir?: string[];
   request_id?: string; base_version?: string; modelo?: string; backend?: string;
   prato?: PratoRU;
   pergunta?: string;   // a subpergunta que o backend mandou para este grupo
@@ -400,6 +402,11 @@ function CartaoParte({p: inicial, fala}: {p: Parte; fala?: string}) {
       {acoes.length ? (
         <div className="as-acoes">
           {acoes.map((a, i) => <Link key={i} url={a.url} className={i === 0 ? 'u-btn u-btn--principal' : 'u-btn'}>{modoAvancado() ? a.rotulo : a.rotulo.replace(/^Ver .+ no mapa$/, 'Ver no mapa')}</Link>)}
+        </div>
+      ) : null}
+      {Array.isArray(p.seguir) && p.seguir.length ? (
+        <div className="as-seguir" role="list" aria-label="Perguntar em seguida">
+          {p.seguir.slice(0, 3).map((q) => <button key={q} type="button" role="listitem" className="as-experimente-chip" onClick={() => ponte.perguntar(q)}>{q}</button>)}
         </div>
       ) : null}
       {p.navegacao && ['rota', 'proximidade'].includes(p.navegacao.operacao) && !p.navegacao_pendente ? (

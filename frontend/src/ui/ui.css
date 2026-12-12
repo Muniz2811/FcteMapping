@@ -88,15 +88,6 @@ a.cartao, button.cartao { display:block; width:100%; text-align:left; text-decor
 .opcao-texto strong { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
 .opcao-texto small { font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
 
-/* interruptor */
-.interruptor { display:flex; align-items:center; gap:12px; padding:12px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); cursor:pointer; }
-.interruptor-texto { flex:1; display:grid; gap:2px; }
-.interruptor-texto strong { font:600 var(--t-md)/var(--a-md) var(--fonte); }
-.interruptor-texto small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.interruptor input { appearance:none; flex:none; width:44px; height:26px; margin:0; border-radius:var(--r-md); background:var(--cor-borda-suave); position:relative; cursor:pointer; transition:background var(--rapido); }
-.interruptor input::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:var(--cor-fundo-superficie); box-shadow:0 1px 3px color-mix(in srgb, var(--pal-grafite-950) 20%, transparent); transition:translate var(--medio) var(--curva); }
-.interruptor input:checked { background:var(--cor-acao-fundo); }
-.interruptor input:checked::after { translate:18px 0; }
 
 /* folha (bottom sheet) */
 .folha-fundo { position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center; background:color-mix(in srgb, var(--pal-marrom-750) 38%, transparent); animation:folha-fundo .2s ease-out; }

@@ -14,8 +14,8 @@ import {contaDisponivel} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
 import {CapaTema, ConfereReal, DetalheReal, FotoCartazReal, InteressesReal, ListaReal, PublicadoReal} from './EventosReais.tsx';
 import {useGuia} from '../../pets/usarGuia.ts';
-import {Botao, BotaoIcone, Icone, Milton, type Nota3, Rostos} from '../../ui/index.ts';
-import {CaixaMilton, Chip, DicaMilton, Folha} from '../../ui/componentes.tsx';
+import {Botao, BotaoIcone, Chip, Icone, Milton, Rostos, type Nota3} from '../../ui/index.ts';
+import {CaixaMilton, DicaMilton, Folha} from '../../ui/componentes.tsx';
 
 /* cartaz desenhado (o do Figma): formas, sem texto */
 export function Cartaz({className = ''}: {className?: string}) {
@@ -38,7 +38,7 @@ function Interesses() {
         <p className="t-pequeno">Assim eu só te mostro o que importa. Marque quantos quiser.</p>
       </div>
       <div className="chips chips-grandes fluxo-corpo">
-        {INTERESSES.map((i) => <Chip key={i} className="chip-contorno" ativo={escolhidos.includes(i)} onClick={() => alternar(i)}>{i}</Chip>)}
+        {INTERESSES.map((i) => <Chip tamanho="g" key={i} contorno ativo={escolhidos.includes(i)} onClick={() => alternar(i)}>{i}</Chip>)}
       </div>
       <div className="fluxo-rodape">
         <Botao bloco onClick={() => irPara('eventos', {substituir: true})}>Ver eventos</Botao>
@@ -66,7 +66,7 @@ function Lista() {
           Para você, {interesses.map((i) => i.toLowerCase()).join(', ') || 'tudo'}</button>
       </header>
       <div className="chips chips--rolar">
-        {['Para você', 'Hoje', 'Semana', 'Editais'].map((f) => <Chip key={f} className="chip-contorno chip-filtro" ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}
+        {['Para você', 'Hoje', 'Semana', 'Editais'].map((f) => <Chip key={f} contorno tamanho="p" ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}
       </div>
       <button type="button" className="evento-destaque" onClick={() => irPara(`eventos/${destaque.id}`)}>
         <Milton tamanho={44} seguir={false} humor="feliz" ia />

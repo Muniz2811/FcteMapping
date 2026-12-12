@@ -6,7 +6,7 @@
       continua pintado como antes.
    2. Imagens que ainda estão baixando aparecem com um fade quando chegam, em vez de pipocar. */
 
-const SELETORES = '.segmentado, .prato-modo';
+const SELETORES = '.segmentado, .k-segmentado, .prato-modo';
 const ATIVO = ':scope > button.ativo, :scope > button[aria-checked="true"], :scope > button[aria-selected="true"]';
 
 function posicionar(el: HTMLElement): void {

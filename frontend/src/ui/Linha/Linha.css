@@ -1,0 +1,11 @@
+.k-linha {
+  display:flex; align-items:center; gap:var(--linha-gap); width:100%; min-height:var(--linha-altura); padding:10px var(--linha-padding);
+  text-align:left; text-decoration:none; font:inherit; color:var(--cor-texto-primario);
+  border-radius:var(--raio-cartao); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave);
+}
+:is(button, a, label).k-linha { cursor:pointer; }
+:is(button, a).k-linha:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
+.k-linha-texto { flex:1; min-width:0; display:grid; gap:2px; }
+.k-linha-texto strong { font:var(--peso-forte) var(--t-md)/var(--a-md) var(--fonte); }
+.k-linha-texto small { font:var(--texto-legenda); color:var(--cor-texto-secundario); }
+.k-linha-seta { flex:none; color:var(--cor-texto-suave); }

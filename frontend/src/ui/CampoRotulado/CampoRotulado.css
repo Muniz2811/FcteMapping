@@ -1,0 +1,5 @@
+.k-campo-rotulado { display:grid; gap:6px; min-width:0; }
+.k-campo-rotulado > label { font:var(--peso-forte) var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
+.k-campo-rotulado > small { font:var(--texto-legenda); color:var(--cor-texto-secundario); }
+.k-campo-rotulado > small.k-campo-rotulado-erro { color:var(--cor-status-erro); font-weight:var(--peso-forte); }
+.k-campos-lado { display:grid; grid-template-columns:1fr 1fr; gap:var(--e-3); }

@@ -1,0 +1,3 @@
+.k-avaliar { display:grid; gap:var(--e-3); }
+.k-avaliar--estrelas { justify-items:center; }
+.k-avaliar-pergunta { margin:0; font:var(--texto-titulo-3); color:var(--cor-texto-primario); }

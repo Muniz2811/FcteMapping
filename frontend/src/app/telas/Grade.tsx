@@ -13,8 +13,8 @@ import {CHAVE_FALTAS, juntarFrequenciaSigaa, situacao, textoSituacao, type Regis
 import {carregarOferta} from '../salas_livres.ts';
 import {AgendaDia} from './AgendaDia.tsx';
 import {deduzirCurso} from '../curso_do_documento.ts';
-import {Botao, BotaoIcone, Contador, Icone, Pontos} from '../../ui/index.ts';
-import {Chip, Folha, Interruptor, Opcao} from '../../ui/componentes.tsx';
+import {Botao, BotaoIcone, Chip, Contador, Icone, Interruptor, Linha, Opcao, Pontos} from '../../ui/index.ts';
+import {Folha} from '../../ui/componentes.tsx';
 
 /* Alertas da semana pelo RUmo (Grupo 04, #64, POST /minha-semana): feriado e recesso do calendário
    oficial, intervalo apertado entre aulas e janela para o RU. Vai só código e turma de cada
@@ -288,7 +288,7 @@ function EntrarSigaa() {
           <label className="campo-rotulo">Senha do SIGAA
             <input ref={senha} className="campo" name="password" type="password" autoComplete="current-password" minLength={6} maxLength={64} />
           </label>
-          <Interruptor titulo="Manter conectado" texto="Até fechar o navegador, para atualizar as faltas depois." ligado={lembrar} aoMudar={setLembrar} />
+          <Linha rotulo titulo="Manter conectado" texto="Até fechar o navegador, para atualizar as faltas depois." direita={<Interruptor ligado={lembrar} aoMudar={setLembrar} />} />
         </fieldset>
         {/* LGPD: aceite próprio, desmarcado, com o detalhe a um toque (plano, seção 4). */}
         <label className="aceite"><input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} /> Concordo em usar minha senha do SIGAA para esta importação.</label>
@@ -331,7 +331,7 @@ function EditarAula({aula, aoSalvar, aoApagar, aoFechar}: {aula: AulaGrade; aoSa
       </label>
       <div className="campo-rotulo" role="group" aria-label="Dias">Dias
         <div className="chips">{[1, 2, 3, 4, 5, 6].map((d) => (
-          <Chip key={d} className="chip-contorno" ativo={a.dias.includes(d)} onClick={() => setA({...a, dias: a.dias.includes(d) ? a.dias.filter((x) => x !== d) : [...a.dias, d].sort()})}>{DIAS[d]}</Chip>
+          <Chip key={d} contorno ativo={a.dias.includes(d)} onClick={() => setA({...a, dias: a.dias.includes(d) ? a.dias.filter((x) => x !== d) : [...a.dias, d].sort()})}>{DIAS[d]}</Chip>
         ))}</div>
       </div>
       <div className="campos-dupla">

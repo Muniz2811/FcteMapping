@@ -14,8 +14,8 @@ import {MODO_DEMO, publicarEventoDemo, situacaoDemo} from '../demo.ts';
 import type {EventoComSigaa} from '../eventos-sigaa.ts';
 import {EntrarGoogle} from '../avaliar.tsx';
 import {Cartaz} from './Eventos.tsx';
-import {Botao, BotaoIcone, Icone, Milton} from '../../ui/index.ts';
-import {CaixaMilton, Chip, Folha} from '../../ui/componentes.tsx';
+import {Botao, BotaoIcone, Chip, Icone, Milton} from '../../ui/index.ts';
+import {CaixaMilton, Folha} from '../../ui/componentes.tsx';
 
 const ZONA = 'America/Sao_Paulo';
 const dataLocal = (iso: string) => new Date(iso).toLocaleDateString('sv-SE', {timeZone: ZONA});
@@ -74,7 +74,7 @@ export function InteressesReal() {
         <p className="t-pequeno">Assim eu te mostro primeiro o que importa. Marque quantos quiser; dá pra mudar no Perfil.</p>
       </div>
       <div className="chips chips-grandes fluxo-corpo">
-        {INTERESSES.map((i) => <Chip key={i} className="chip-contorno" ativo={escolhidos.includes(i)} onClick={() => alternar(i)}>{i}</Chip>)}
+        {INTERESSES.map((i) => <Chip tamanho="g" key={i} contorno ativo={escolhidos.includes(i)} onClick={() => alternar(i)}>{i}</Chip>)}
       </div>
       <div className="fluxo-rodape">
         <Botao bloco onClick={() => irPara('eventos', {substituir: true})}>Ver eventos</Botao>
@@ -122,7 +122,7 @@ export function ListaReal() {
           {interesses.length ? `Para você, ${interesses.map((i) => i.toLowerCase()).join(', ')}` : 'Do campus, toque pra escolher seus interesses'}</button>
       </header>
       <div className="chips chips--rolar">
-        {FILTROS.map((f) => <Chip key={f} className="chip-contorno chip-filtro" ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}
+        {FILTROS.map((f) => <Chip key={f} contorno tamanho="p" ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}
       </div>
 
       {erro && <div className="dica"><Milton tamanho={32} humor="erro" seguir={false} /><p>Não consegui carregar os eventos agora. Tenta de novo daqui a pouco.</p></div>}
@@ -251,7 +251,7 @@ export function DetalheReal({id}: {id: string}) {
         ) : (
           <>
             <h2 className="t-h1">O que tem de errado?</h2>
-            <div className="chips">{['Ofensivo', 'Data ou local errado', 'Não é do campus', 'Spam'].map((m) => <Chip key={m} className="chip-contorno" ativo={motivo === m} onClick={() => setMotivo(m)}>{m}</Chip>)}</div>
+            <div className="chips">{['Ofensivo', 'Data ou local errado', 'Não é do campus', 'Spam'].map((m) => <Chip key={m} contorno ativo={motivo === m} onClick={() => setMotivo(m)}>{m}</Chip>)}</div>
             <Botao bloco disabled={!motivo} onClick={() => void enviarDenuncia()}>Denunciar</Botao>
           </>
         )}
@@ -405,7 +405,7 @@ export function ConfereReal() {
         <label><span>Local</span><input className="campo" value={r.local} maxLength={120} placeholder="UED, auditório" onChange={(e) => mudar({local: e.target.value})} /></label>
         <label><span>Link de inscrição (opcional)</span><input className="campo" type="url" inputMode="url" value={r.link} maxLength={300} placeholder="https://…" onChange={(e) => mudar({link: e.target.value})} /></label>
         <span className="form-rotulo">Temas</span>
-        <div className="chips">{INTERESSES.map((t) => <Chip key={t} className="chip-contorno" ativo={r.temas.includes(t)} onClick={() => mudar({temas: r.temas.includes(t) ? r.temas.filter((x) => x !== t) : [...r.temas, t].slice(0, 6)})}>{t}</Chip>)}</div>
+        <div className="chips">{INTERESSES.map((t) => <Chip key={t} contorno ativo={r.temas.includes(t)} onClick={() => mudar({temas: r.temas.includes(t) ? r.temas.filter((x) => x !== t) : [...r.temas, t].slice(0, 6)})}>{t}</Chip>)}</div>
       </div>
       {problemas.length ? <p className="nota-sutil">{problemas[0]}</p>
         : <p className="nota-sucesso">✓ Data no futuro e local preenchido. Quem vir algo errado pode denunciar.</p>}

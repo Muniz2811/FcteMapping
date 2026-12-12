@@ -1,0 +1,10 @@
+.k-aviso { display:flex; align-items:center; gap:10px; padding:var(--e-2) var(--e-3); border-radius:var(--raio-cartao); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
+.k-aviso:has(> .milton) { padding-left:var(--e-2); }
+.k-aviso > p { margin:0; flex:1; min-width:0; font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); }
+.k-aviso--compacto > p { font:var(--texto-apoio); }
+.k-aviso-icone { flex:none; }
+.k-aviso--info { background:var(--cor-acao-suave); }
+.k-aviso--sucesso { background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
+.k-aviso--alerta { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); }
+.k-aviso--perigo { background:var(--cor-status-erro-fundo); color:var(--cor-status-erro); }
+.k-aviso--ia { background:var(--cor-fundo-sutil); }

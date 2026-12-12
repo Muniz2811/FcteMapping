@@ -13,13 +13,13 @@ import {ler} from '../armazem.ts';
 import {idDaSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {Ru} from './Ru.tsx';
 import {AvaliarLugar} from './AvaliarLugar.tsx';
-import {Botao, BotaoIcone, Estrelas, Etiqueta, Icone, Milton, type Nota3, Rostos} from '../../ui/index.ts';
-import {Chip, Folha} from '../../ui/componentes.tsx';
+import {Botao, BotaoIcone, Chip, Estrelas, Etiqueta, Icone, Milton, Rostos, type Nota3} from '../../ui/index.ts';
+import {Folha} from '../../ui/componentes.tsx';
 
 function Marcas({opcoes, sel, setSel}: {opcoes: string[]; sel: string[]; setSel: (v: string[]) => void}) {
   return (
     <div className="chips">
-      {opcoes.map((o) => <Chip key={o} className="chip-contorno" ativo={sel.includes(o)} onClick={() => setSel(sel.includes(o) ? sel.filter((x) => x !== o) : [...sel, o])}>{o}</Chip>)}
+      {opcoes.map((o) => <Chip key={o} contorno ativo={sel.includes(o)} onClick={() => setSel(sel.includes(o) ? sel.filter((x) => x !== o) : [...sel, o])}>{o}</Chip>)}
     </div>
   );
 }

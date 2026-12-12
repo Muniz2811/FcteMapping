@@ -111,7 +111,7 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .fluxo-rodape { margin-top:auto; display:grid; gap:4px; padding-top:16px; }
 .fluxo-rodape .botao--texto { padding-top:10px; }
 .lista-opcoes { display:grid; gap:8px; }
-.lista-opcoes:has(.opcao-icone) { gap:10px; }
+.lista-opcoes:has(.opcao-icone, .k-opcao-figura) { gap:10px; }
 .lista-aulas { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
 .lista-aulas { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
 .aula-linha { display:flex; align-items:center; gap:12px; padding:12px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }

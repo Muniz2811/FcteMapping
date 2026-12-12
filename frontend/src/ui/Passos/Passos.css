@@ -1,0 +1,2 @@
+.k-passos { display:flex; align-items:center; gap:var(--e-2); }
+.k-passos > small { font:var(--texto-legenda); color:var(--cor-texto-secundario); font-variant-numeric:tabular-nums; }

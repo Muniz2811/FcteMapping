@@ -14,8 +14,8 @@ import {useGuia} from '../../pets/usarGuia.ts';
 import type {Prato3D} from '../../ru/prato3d.ts';
 import {resumoDe, resumoIA, type Resumo, type ResumoIA} from '../conta.ts';
 import {CHAVE_PRESENCA, avisarPresenca, lerEspera, pararDeAvisar, type Espera} from '../ruEspera.ts';
-import {Botao, BotaoIcone, Contador, Etiqueta, Icone, Milton, Pontos, urlIcone} from '../../ui/index.ts';
-import {CaixaMilton, Chip, Folha} from '../../ui/componentes.tsx';
+import {Botao, BotaoIcone, Chip, Contador, Etiqueta, Icone, Milton, Pontos, urlIcone} from '../../ui/index.ts';
+import {CaixaMilton, Folha} from '../../ui/componentes.tsx';
 
 /* Prato em 3D (o mesmo do /ru): gira com o dedo; tocar numa porção abre o "Montar do meu jeito".
    Sem WebGL, avisa e a tela volta para o desenho 2D. */
@@ -559,7 +559,7 @@ function Entrevista() {
         <div className="fluxo-fim-miolo">
           <Milton tamanho={96} humor="feliz" />
           <h1 className="fluxo-fim-titulo">Tudo certo!</h1>
-          <div className="chips centro-flex">{resumo.map((r) => <Chip key={r} className="chip-resumo">{r}</Chip>)}</div>
+          <div className="chips centro-flex">{resumo.map((r) => <Chip key={r} contorno>{r}</Chip>)}</div>
         </div>
         <div className="fluxo-rodape"><Botao bloco onClick={() => irPara('ru', {substituir: true})}>Ver meu RU</Botao></div>
       </div>
@@ -606,10 +606,10 @@ function Entrevista() {
           <Contador rotulo="Porção" valor={p.porcao} min={0} max={2} formatar={(v) => PORCOES[v]} aoMudar={(v) => mudar({porcao: v})} />
         </>}
         {passo === 2 && <div className="chips chips-grandes">
-          {[...new Set([...Object.keys(ALERGENO), ...p.alergias])].map((a) => <Chip key={a} className="chip-contorno" ativo={p.alergias.includes(a)}
+          {[...new Set([...Object.keys(ALERGENO), ...p.alergias])].map((a) => <Chip tamanho="g" key={a} contorno ativo={p.alergias.includes(a)}
             onClick={() => mudar({alergias: p.alergias.includes(a) ? p.alergias.filter((x) => x !== a) : [...p.alergias, a]})}>{a}</Chip>)}
           {outra === null
-            ? <Chip className="chip-contorno" onClick={() => setOutra('')}>+ Outra</Chip>
+            ? <Chip tamanho="g" contorno onClick={() => setOutra('')}>+ Outra</Chip>
             : <form className="chip-campo" onSubmit={(e) => { e.preventDefault(); const t = outra.trim(); if (t && !p.alergias.includes(t)) mudar({alergias: [...p.alergias, t]}); setOutra(null); }}>
                 <input autoFocus value={outra} maxLength={30} placeholder="Qual?" aria-label="Outra alergia" onChange={(e) => setOutra(e.target.value)} onBlur={(e) => e.currentTarget.form?.requestSubmit()} />
               </form>}
@@ -626,7 +626,7 @@ function Entrevista() {
         </div>}
         {passo === 4 && <div className="chips chips-grandes" role="group" aria-label="Pratos de que você gosta">
           {GOSTOS.filter((g) => p.dieta === 'tudo' || !['frango', 'carne', 'peixe'].includes(g.id)).map((g) => (
-            <Chip key={g.id} className="chip-contorno" ativo={Boolean(p.gostos?.includes(g.id))}
+            <Chip tamanho="g" key={g.id} contorno ativo={Boolean(p.gostos?.includes(g.id))}
                   onClick={() => mudar({gostos: p.gostos?.includes(g.id) ? p.gostos.filter((x) => x !== g.id) : [...(p.gostos || []), g.id]})}>{g.rotulo}</Chip>
           ))}
         </div>}

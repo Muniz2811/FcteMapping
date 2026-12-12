@@ -11,11 +11,11 @@
 /* ---------------------------------------------------------------- toque
    Tudo que é tocável afunda um pouco ao apertar e volta com mola. Usa a propriedade `scale`,
    que soma com o transform que o elemento já tenha (etiquetas do mapa, por exemplo). */
-:where(button, a[href], [role=button], [role=menuitem], [role=option], summary, .chip, .aba):not(:disabled) {
+:where(button, a[href], [role=button], [role=menuitem], [role=option], summary, .chip, .k-chip, .aba):not(:disabled) {
   transition-property:scale, background-color, color, border-color, box-shadow, opacity;
   transition-duration:.28s; transition-timing-function:var(--mola);
 }
-:where(button, a[href], [role=button], [role=menuitem], [role=option], summary, .chip):not(:disabled):active { scale:.96; transition-duration:.08s; }
+:where(button, a[href], [role=button], [role=menuitem], [role=option], summary, .chip, .k-chip):not(:disabled):active { scale:.96; transition-duration:.08s; }
 /* cartões grandes afundam menos (96% num cartão largo parece um tranco) */
 :where(.ru-cartao, .convite-grade, .proxima-aula, .busca-embaixo, .cp-list > li > button, .linha, .cartao-foto, .botao--bloco, .u-btn--bloco):not(:disabled):active { scale:.985; }
 
@@ -126,7 +126,7 @@ html[data-vt=voltar]::view-transition-new(tela) { animation-name:vt-vem-esq; ani
 
 /* ---------------------------------------------------------------- escolher
    O que acabou de ser escolhido dá um pulinho (opções, rostos, chips, "Vou", cartas, estrelas). */
-:where(.opcao--ativa, .k-rostos button.ativo, .chip--ativo, .grade-tiles [aria-checked="true"], .lista-opcoes [aria-checked="true"],
+:where(.opcao--ativa, .k-opcao--ativa, .k-chip--ativo, .k-rostos button.ativo, .chip--ativo, .grade-tiles [aria-checked="true"], .lista-opcoes [aria-checked="true"],
   .grupo-lista [aria-checked="true"], button[aria-pressed="true"]:not(.aba)) { animation:escolhe-pop .38s var(--mola); }
 .k-rostos button.ativo .k-rosto { animation:rosto-pula .5s var(--mola); }
 .k-estrelas--editar .icone:not(.apagada) { animation:estrela-acende .36s var(--mola) both; }

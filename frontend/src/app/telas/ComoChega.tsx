@@ -8,8 +8,7 @@ import {voltar} from '../navegacao.ts';
 import {useGuardado} from '../armazem.ts';
 import {BAIRROS, CHAVE_CASA, fimDasAulas, linkMaps, minutosIda, minutosVolta, MODOS, type Casa, type LugarCasa} from '../casa.ts';
 import {DIAS_LONGOS, lerGrade, type AulaGrade} from '../grade.ts';
-import {Botao, BotaoIcone} from '../../ui/index.ts';
-import {Chip} from '../../ui/componentes.tsx';
+import {Botao, BotaoIcone, Chip} from '../../ui/index.ts';
 
 const horaMin = (h: string) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
 const minParaHora = (m: number) => `${Math.floor(((m % 1440) + 1440) % 1440 / 60)}:${String(((m % 60) + 60) % 60).padStart(2, '0')}`;
@@ -157,7 +156,7 @@ export function ComoChega() {
         <span className="chega-rotulo" id="chega-modo">Como você vem</span>
         <div className="chips" role="radiogroup" aria-labelledby="chega-modo">
           {MODOS.map((m) => (
-            <Chip key={m.id} className="chip-contorno" ativo={c.modo === m.id}
+            <Chip key={m.id} contorno ativo={c.modo === m.id}
                   onClick={() => mudar({modo: m.id, ...(c.fonte === 'manual' && c.lugar ? {fonte: undefined} : {})})}>
               {m.rotulo}
             </Chip>

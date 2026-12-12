@@ -2,7 +2,7 @@
    import {Botao, Texto, Titulo} from '../../ui/index.ts';
    Cada peça mora em ui/<Nome>/<Nome>.tsx + .css e lê só tokens (styles/tokens/). Vitrine: /?tela=dev/componentes */
 
-// átomos
+// átomos e moléculas
 export {Texto, type TextoProps, type TipoTexto, type TomTexto} from './Texto/Texto.tsx';
 export {Titulo, type TituloProps} from './Titulo/Titulo.tsx';
 export {Icone, urlIcone, type IconeProps, type TamanhoIcone} from './Icone/Icone.tsx';
@@ -22,7 +22,22 @@ export {Indicador, type TomIndicador} from './Indicador/Indicador.tsx';
 export {Estrelas} from './Estrelas/Estrelas.tsx';
 export {Rosto, Rostos, notaParaRosto, type Nota3} from './Rosto/Rosto.tsx';
 export {Contador, type ContadorProps} from './Contador/Contador.tsx';
+export {Chip, Chips, classesDoChip, type ChipProps, type TamanhoChip} from './Chip/Chip.tsx';
+export {Opcao, type OpcaoProps} from './Opcao/Opcao.tsx';
+export {Linha, type LinhaProps} from './Linha/Linha.tsx';
 export {Citacao} from './Citacao/Citacao.tsx';
 
 // organismos
 export {Expansivel, Gaveta, type ExpansivelProps} from './Expansivel/Expansivel.tsx';
+
+// moléculas (fase 2.3)
+export {Segmentado, type SegmentadoProps, type OpcaoSegmentado} from './Segmentado/Segmentado.tsx';
+export {CampoRotulado, CamposLadoALado, type CampoRotuladoProps} from './CampoRotulado/CampoRotulado.tsx';
+export {Busca, type BuscaProps, type Sugestao} from './Busca/Busca.tsx';
+export {DataHora, type DataHoraProps} from './DataHora/DataHora.tsx';
+export {Metrica, Metricas} from './Metrica/Metrica.tsx';
+export {Aviso, type AvisoProps, type TomAviso} from './Aviso/Aviso.tsx';
+export {Acoes} from './Acoes/Acoes.tsx';
+export {CabecalhoDeCartao, type CabecalhoDeCartaoProps} from './CabecalhoDeCartao/CabecalhoDeCartao.tsx';
+export {Passos} from './Passos/Passos.tsx';
+export {Avaliar, type AvaliarProps} from './Avaliar/Avaliar.tsx';

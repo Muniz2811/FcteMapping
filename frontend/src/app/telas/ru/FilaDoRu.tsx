@@ -76,7 +76,7 @@ export function FilaDoRu({dados}: {dados: Cardapio}) {
   return (
     <Cartao como="section" rotulo="Fila do RU">
       <CabecalhoDeCartao destaque como="h2" titulo={valor} legenda={legenda}
-        direita={<Botao tamanho="sm" icone="acoes/chegada" onClick={() => abrirNoMapa(dados.links?.rota || '#rota=|ru')}>{aPe != null ? `${aPe} min` : 'Rota'}</Botao>} />
+        direita={<Botao tamanho="sm" icone="acoes/a-pe" onClick={() => abrirNoMapa(dados.links?.rota || '#rota=|ru')}>{aPe != null ? `${aPe} min` : 'Rota'}</Botao>} />
       <Expansivel variante="link" aberto={detalhes} aoAlternar={setDetalhes}
         chave={detalhes ? 'Menos detalhes' : 'Ver horários e aviso de chegada'}>
         <Lista variante="embutida">

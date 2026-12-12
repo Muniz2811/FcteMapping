@@ -234,7 +234,7 @@ export function Vitrine() {
         <Acoes bloco><Botao>Continuar</Botao><Botao tipo="discreto">Pular</Botao></Acoes>
       </Peca>
       <Peca nome="CabecalhoDeCartao" nivel="molécula" origem={"o topo dos cartões (ru-cartao-cab, avaliacao-cab…)"}>
-        <CabecalhoDeCartao destaque como="p" titulo="~12 min" legenda="de espera agora" direita={<Botao tamanho="sm" icone="acoes/chegada">Rota</Botao>} />
+        <CabecalhoDeCartao destaque como="p" titulo="~12 min" legenda="de espera agora" direita={<Botao tamanho="sm" icone="acoes/a-pe">Rota</Botao>} />
         <CabecalhoDeCartao inicio="acoes/estrela" titulo="Nota da galera" legenda="32 avaliações hoje" direita={<Etiqueta tom="sucesso">Bom</Etiqueta>} />
         <CabecalhoDeCartao inicio={<DataHora dia={15} mes="dez" />} titulo="Hackathon FCTE" legenda="09h · UAC, Auditório" direita={<BotaoIcone icone="acoes/compartilhar" rotulo="Compartilhar" tipo="limpo" />} />
       </Peca>
@@ -297,7 +297,7 @@ export function Vitrine() {
       </Peca>
       <Peca nome="Folha" nivel="organismo" origem={"a Folha de hoje"} novas={"o título da própria folha"}>
         <Acoes><Botao tipo="secundario" onClick={() => setFolha(true)}>Abrir a folha</Botao></Acoes>
-        <Folha aberta={folha} aoFechar={() => setFolha(false)} rotulo="Tema" titulo="Tema">
+        <Folha aberta={folha} aoFechar={() => setFolha(false)} rotulo="Tema" titulo="Tema" texto="Vale para o app todo, neste aparelho.">
           <Segmentado rotulo="Tema" valor={seg} aoMudar={setSeg} opcoes={[{id: 'dia', rotulo: 'Claro'}, {id: 'semana', rotulo: 'Escuro'}, {id: 'mes', rotulo: 'Automático'}]} />
           <Acoes bloco><Botao onClick={() => setFolha(false)}>Pronto</Botao></Acoes>
         </Folha>

@@ -32,15 +32,6 @@ export const centroDe = (anel: LngLat[]): LngLat => {
   return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
 };
 
-/* Atalhos (os mesmos do mapa MapLibre). */
-export const ATALHOS: {nome: string; cats: string[]; filtro?: RegExp; icone: string}[] = [
-  {nome: 'Banheiros', cats: ['banheiro'], icone: 'wc'},
-  {nome: 'Lanche e copa', cats: ['convivencia'], icone: 'cafe'},
-  {nome: 'Salas de aula', cats: ['sala'], filtro: /aula/i, icone: 'sala'},
-  {nome: 'Laboratórios', cats: ['laboratorio'], icone: 'laboratorio'},
-  {nome: 'Escadas', cats: ['escada'], icone: 'escada'},
-  {nome: 'Acessível', cats: ['elevador', 'rampa'], icone: 'elevador'},
-];
 
 
 export const VISTAS: Vista[] = ['v-inicio', 'v-lista', 'v-detalhe', 'v-rota', 'v-mira'];

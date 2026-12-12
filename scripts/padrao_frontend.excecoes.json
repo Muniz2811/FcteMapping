@@ -1,7 +1,7 @@
 {
   "espaco-solto": {
-    "src/app/app.css": 55,
-    "src/app/mapa.css": 107,
+    "src/app/app.css": 52,
+    "src/app/mapa.css": 101,
     "src/app/movimento.css": 3,
     "src/mapa3d/interiores.css": 16,
     "src/mapa3d/maquete.css": 6,
@@ -9,18 +9,16 @@
     "src/styles/apresentacao.css": 78,
     "src/styles/base.css": 3,
     "src/styles/campus.css": 30,
-    "src/styles/clima.css": 25,
     "src/ui/milton.css": 1,
     "src/ui/ui.css": 9
   },
   "borda-solta": {
     "src/app/app.css": 1,
-    "src/app/mapa.css": 12,
+    "src/app/mapa.css": 11,
     "src/mapa3d/interiores.css": 4,
     "src/styles/apresentacao.css": 9,
     "src/styles/base.css": 6,
     "src/styles/campus.css": 2,
-    "src/styles/clima.css": 2,
     "src/ui/ui.css": 1
   },
   "peso-solto": {
@@ -40,8 +38,7 @@
     "src/mapa3d/maquete.css": 3,
     "src/styles/apresentacao.css": 7,
     "src/styles/base.css": 1,
-    "src/styles/campus.css": 4,
-    "src/styles/clima.css": 4
+    "src/styles/campus.css": 4
   },
   "camada-solta": {
     "src/app/app.css": 5,
@@ -53,7 +50,7 @@
     "src/styles/apresentacao.css": 11,
     "src/styles/base.css": 1,
     "src/styles/campus.css": 8,
-    "src/styles/clima.css": 5,
+    "src/styles/clima.css": 1,
     "src/ui/milton.css": 1,
     "src/ui/ui.css": 1
   },
@@ -67,11 +64,11 @@
     "src/styles/apresentacao.css": 1,
     "src/styles/base.css": 2,
     "src/styles/campus.css": 1,
-    "src/styles/clima.css": 5,
+    "src/styles/clima.css": 3,
     "src/ui/ui.css": 1
   },
   "tamanho-solto": {
-    "src/app/app.css": 44,
+    "src/app/app.css": 41,
     "src/app/mapa.css": 100,
     "src/app/movimento.css": 2,
     "src/mapa3d/interiores.css": 25,
@@ -80,7 +77,6 @@
     "src/styles/apresentacao.css": 52,
     "src/styles/base.css": 4,
     "src/styles/campus.css": 34,
-    "src/styles/clima.css": 36,
     "src/ui/milton.css": 2,
     "src/ui/ui.css": 4
   },
@@ -93,25 +89,23 @@
     "src/styles/abertura.css": 13,
     "src/styles/apresentacao.css": 34,
     "src/styles/campus.css": 14,
-    "src/styles/clima.css": 4,
+    "src/styles/clima.css": 2,
     "src/ui/ui.css": 1
   },
   "classe-do-kit": {
-    "src/app/app.css": 20,
+    "src/app/app.css": 16,
     "src/app/ilha/ilha.css": 12,
-    "src/app/mapa.css": 94,
+    "src/app/mapa.css": 83,
     "src/app/movimento.css": 9,
     "src/app/origem.css": 4,
     "src/app/telas/vitrine.css": 2,
     "src/styles/apresentacao.css": 25,
-    "src/styles/base.css": 6,
-    "src/styles/campus.css": 21,
-    "src/styles/clima.css": 10,
+    "src/styles/base.css": 5,
+    "src/styles/campus.css": 20,
     "src/ui/ui.css": 21
   },
   "arquivo-grande": {
     "src/apresentacao/cenas.ts": 1,
-    "src/campus/clima.ts": 1,
     "src/campus/rotas.ts": 1,
     "src/mapa3d/cena.ts": 1,
     "src/ru/prato.ts": 1,

@@ -1,12 +1,11 @@
-/* Busca: campo, lista de resultados, voz, atalhos e a escolha de partida/destino. */
+/* Busca: campo, lista de resultados, voz e a escolha de partida/destino. */
 import {entenderFrase} from '../../campus/rota_link.ts';
-import {FIGMA_DE} from '../../ui/figma-urls.ts';
 import {miltonSvg} from '../../ui/milton.ts';
-import {atalhosDoMapa, listaDoMapa, type ItemDaLista} from '../../shared/lista-mapa.ts';
+import {listaDoMapa, type ItemDaLista} from '../../shared/lista-mapa.ts';
 import {lerGrade} from '../../app/grade.ts';
 import {guia} from '../../pets/guia.ts';
 import {perguntarNaConversa} from '../../shared/milton.ts';
-import {$, LARGO, ATALHOS, distanciaM, type Ponta, type Item, type SpeechRecognitionLike} from './comum.ts';
+import {$, LARGO, distanciaM, type Ponta, type Item, type SpeechRecognitionLike} from './comum.ts';
 import type {Nav} from './estado.ts';
 
 export function instalarBusca(nav: Nav): void {
@@ -116,22 +115,6 @@ export function instalarBusca(nav: Nav): void {
     });
   }
 
-
-  /* ---------------------------------------------------------------- atalhos */
-  const publicarAtalhos = (ativo = '') => atalhosDoMapa.publicar(ATALHOS.map((a) => ({
-    nome: a.nome, icone: FIGMA_DE[a.icone] || 'destaques/local', ativo: a.nome === ativo,
-    ir: () => {
-      publicarAtalhos(a.nome);
-      const itens = nav.indice.filter((it) => {
-        if (!it.sala) return false;
-        const f = nav.plantas.get(it.predio)?.doc.features.find((x) => String(x.properties.id) === it.sala);
-        return f && a.cats.includes(String(f.properties.categoria)) && (!a.filtro || a.filtro.test(it.rotulo));
-      });
-      mostrarLista(a.nome, itens);
-    },
-  })));
-  publicarAtalhos();
-  nav.limparAtalhos = () => publicarAtalhos();
 
   /* (08/12) A busca do mapa é a caixa do Milton, como no RU e nos Eventos: o campo aceita
      lugar e pergunta (entenderFrase), e o ícone é o rosto dele no lugar da lupa. */

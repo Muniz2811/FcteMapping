@@ -1,4 +1,4 @@
-/* Lista de resultados e atalhos da busca do mapa. O motor (mapa3d/navegar/busca.ts) monta os itens;
+/* Lista de resultados da busca do mapa. O motor (mapa3d/navegar/busca.ts) monta os itens;
    o React (app/telas/mapa/ListaDoMapa.tsx) desenha com Linha e Chip. */
 import {criarLoja} from './loja.ts';
 
@@ -19,7 +19,4 @@ export interface ListaDoMapa {
   vazio?: string;
 }
 
-export interface AtalhoDoMapa {nome: string; icone: string; ativo: boolean; ir: () => void}
-
 export const listaDoMapa = criarLoja<ListaDoMapa>({itens: []});
-export const atalhosDoMapa = criarLoja<AtalhoDoMapa[]>([]);

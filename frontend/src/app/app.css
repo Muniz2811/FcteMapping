@@ -162,10 +162,10 @@ h1.grande { font-size:var(--t-3xl); line-height:28px; }
 
 /* 10 · Sem internet (Figma 52:2918): mapa desbotado, aviso no lugar da busca, "Salvo no celular" */
 body.sem-internet #mapa { filter:grayscale(.75) brightness(1.04); }
-body.sem-internet .cp-top .cp-search, body.sem-internet .cp-quick { visibility:hidden; }
+body.sem-internet .cp-top .cp-search { visibility:hidden; }
 
 body.sem-internet:not(.app-tela-aberta) #painel { visibility:hidden; }
-body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important; }
+body.sem-internet .cp-fabs { display:none !important; }
 
 /* ---------------------------------------------------------------- primeira abertura sobre o mapa 3D (28/11)
    Em cima, o mapa de verdade passeando; embaixo, o papel com o Milton e as perguntas. */
@@ -214,12 +214,6 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 
 @media (prefers-reduced-motion: reduce) { .aba.ativa .icone { animation:none; } }
 
-/* barra de cima mais limpa: atalhos só com a busca em uso; tempo pequeno, à direita */
-@media (max-width:899px) {
-  .cp-top:not(:focus-within) .cp-quick { display:none !important; }
-  .cp-top .cl-chip { position:fixed; right:max(12px, env(safe-area-inset-right, 0px)); top:calc(74px + env(safe-area-inset-top, 0px)); height:36px; padding:0 10px 0 4px; margin:0; }
-  .cp-top .cl-chip .cl-chip-ico svg { width:22px; height:22px; }
-}
 .cp-search-lupa { display:grid; place-items:center; color:var(--cor-texto-secundario); }
 
 /* (29/11) Tela que termina na caixa do Milton (RU, Milton): 16 px da caixa até a barra de abas,

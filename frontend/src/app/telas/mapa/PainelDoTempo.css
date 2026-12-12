@@ -1,0 +1,28 @@
+/* Painel do tempo: o herói com o degradê do céu e as listas de horas e dias. O resto é do kit. */
+.pt-heroi {
+  --ceu:linear-gradient(155deg, var(--pal-azul-450) 0%, var(--pal-azul-250) 55%, var(--pal-ipe-150) 130%);
+  display:flex; align-items:center; justify-content:space-between; gap:var(--e-3); padding:var(--e-4);
+  border-radius:var(--r-xl); background:var(--ceu); color:var(--pal-branco);
+}
+.pt-heroi > div { display:grid; gap:var(--e-1); min-width:0; }
+.pt-heroi .pt-graus { font-size:var(--t-6xl); line-height:1; }
+.pt-heroi[data-ceu=tarde] { --ceu:linear-gradient(155deg, var(--pal-azul-600) 0%, var(--pal-pessego-275) 80%, var(--pal-ipe-150) 130%); }
+.pt-heroi:is([data-ceu=nublado], [data-ceu=neblina]) { --ceu:linear-gradient(155deg, var(--pal-grafite-550) 0%, var(--pal-nevoa-250) 100%); }
+.pt-heroi[data-ceu=chuva] { --ceu:linear-gradient(155deg, var(--pal-grafite-750) 0%, var(--pal-azul-550) 100%); }
+.pt-heroi[data-ceu=tempestade] { --ceu:linear-gradient(155deg, var(--pal-grafite-850) 0%, var(--pal-lilas-750) 70%, var(--pal-lilas-600) 100%); }
+.pt-heroi[data-ceu=noite] { --ceu:linear-gradient(155deg, var(--pal-grafite-925) 0%, var(--pal-azul-850) 100%); }
+
+.pt-horas { display:flex; gap:var(--e-1-5); margin:0; padding:0; list-style:none; overflow-x:auto; scrollbar-width:none; }
+.pt-horas::-webkit-scrollbar { display:none; }
+.pt-horas > li { flex:none; display:grid; justify-items:center; gap:var(--e-1); min-width:var(--toque-lg); padding:var(--e-2) var(--e-1); border-radius:var(--r-lg); }
+.pt-horas > .pt-hora-agora { background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
+
+.pt-dias { display:grid; margin:0; padding:0; list-style:none; }
+.pt-dias > li {
+  display:grid; grid-template-columns:minmax(0, 4.5em) auto 2.5em minmax(var(--toque), 1fr) 2.5em; align-items:center;
+  column-gap:var(--e-2); padding-block:var(--e-2); font-variant-numeric:tabular-nums;
+}
+.pt-dias > li + li { border-top:var(--divisor); }
+.pt-dias > li > :last-child { grid-column:1 / -1; }
+.pt-barra { position:relative; height:var(--e-1-5); border-radius:var(--r-pill); background:var(--cor-borda-suave); }
+.pt-barra > div { position:absolute; top:0; bottom:0; min-width:var(--e-1-5); border-radius:var(--r-pill); background:linear-gradient(90deg, var(--pal-azul-375), var(--pal-ipe-250) 60%, var(--pal-terracota-350)); }

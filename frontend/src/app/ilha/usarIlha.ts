@@ -42,9 +42,9 @@ export function usarDiaAutomatico(fixado: DiaFixado | null, agora: Date) {
   }, [fixado, agora]);
 }
 
-/** O cartão do tempo visível: #hoje-cartao (tempo de hoje no canto do mapa); o chip antigo é reserva. */
+/** O cartão do tempo visível: #hoje-cartao (tempo de hoje no canto do mapa). */
 function alvoDoTempo(): HTMLElement | null {
-  for (const id of ['hoje-cartao', 'clima-chip']) {
+  for (const id of ['hoje-cartao']) {
     const e = document.getElementById(id);
     if (e && e.getBoundingClientRect().width > 0) return e;
   }

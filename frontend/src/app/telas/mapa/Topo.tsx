@@ -1,33 +1,27 @@
 /* O topo do mapa: o tempo de agora (que abre a previsão) e o menu "Falar" ou "Tirar foto" da busca. */
 import {useEffect, useState} from 'react';
 import {createPortal} from 'react-dom';
-import {ouvir} from '../../../shared/eventos.ts';
 import {maiuscula} from '../../../shared/texto.ts';
-import {Cartao, Linha, Lista, Texto} from '../../../ui/index.ts';
+import {Cartao, Icone, Linha, Lista, Texto} from '../../../ui/index.ts';
+import {PainelDoTempo, useTempoAgora} from './PainelDoTempo.tsx';
 
 const el = (id: string) => document.getElementById(id);
 
-/** O tempo vem do painel do clima (campus/clima.ts); tocar abre a previsão dele. */
+/** O tempo de agora (shared/tempo-agora.ts); tocar abre a previsão (PainelDoTempo). */
 export function TempoDeAgora() {
-  const [tempo, setTempo] = useState({icone: '', graus: '—', ceu: 'Tempo no campus'});
+  const tempo = useTempoAgora();
+  const [aberto, setAberto] = useState(false);
   useEffect(() => {
-    const ler = () => {
-      const c = document.querySelector('.cl-chip');
-      const txt = (s: string) => c?.querySelector(s)?.textContent || '';
-      if (c) setTempo({icone: c.querySelector('.cl-chip-ico')?.innerHTML || '', graus: txt('.cl-chip-temp') || '—', ceu: maiuscula(txt('.cl-chip-txt').toLowerCase()) || 'Tempo no campus'});
-    };
-    ler();
-    const t = setInterval(ler, 20000);
-    const parar = ouvir('clima-pronto', ler);
     const botao = el('inicio-dia');
-    const abrir = () => document.querySelector<HTMLButtonElement>('.cl-chip')?.click();
+    const abrir = () => setAberto(true);
     botao?.addEventListener('click', abrir);
-    return () => { clearInterval(t); parar(); botao?.removeEventListener('click', abrir); };
+    return () => botao?.removeEventListener('click', abrir);
   }, []);
   return (
     <>
-      <i aria-hidden="true" dangerouslySetInnerHTML={{__html: tempo.icone}} />
-      <span><Texto como="span" tipo="corpo-forte">{tempo.graus}</Texto><Texto como="span" tipo="apoio" tom="secundario">{tempo.ceu}</Texto></span>
+      <Icone nome={tempo.icone} tamanho={30} />
+      <span><Texto como="span" tipo="corpo-forte">{tempo.graus}</Texto><Texto como="span" tipo="apoio" tom="secundario">{maiuscula(tempo.ceu.toLowerCase())}</Texto></span>
+      <PainelDoTempo aberto={aberto} aoFechar={() => setAberto(false)} />
     </>
   );
 }

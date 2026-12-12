@@ -1,5 +1,5 @@
 /* Página inicial: mapa do campus em tela cheia, controles flutuantes e uma folha
-   inferior (painel lateral no computador) com busca, atalhos e detalhes. Tokens em tokens.css. */
+   inferior (painel lateral no computador) com busca e detalhes. Tokens em tokens.css. */
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
 html, body { height:100%; margin:0; overflow:hidden; background:var(--pal-tinta-650); -webkit-tap-highlight-color:transparent; }
@@ -77,9 +77,6 @@ button, input, a { font:inherit; color:inherit; }
 .cp-view { animation:entrar var(--medio) var(--curva); }
 @keyframes entrar { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 
-.cp-quick { display:flex; gap:var(--e-2); overflow-x:auto; margin:0 calc(var(--e-4) * -1); padding:0 var(--e-4) var(--e-1); scrollbar-width:none; }
-.cp-quick::-webkit-scrollbar { display:none; }
-
 .cp-h { margin:var(--e-5) 0 var(--e-2); font-size:var(--t-xs); font-weight:var(--peso-forte); color:var(--cor-texto-suave); text-transform:uppercase; letter-spacing:.06em; }
 .cp-view-head { display:flex; align-items:center; gap:var(--e-2); margin-bottom:var(--e-2); }
 .cp-view-head .cp-h { margin:0; }
@@ -112,14 +109,14 @@ button, input, a { font:inherit; color:inherit; }
 @media (min-width:900px) {
   .cp-top { left:0; z-index:7; padding:0; }
   .cp-inside { position:fixed; top:var(--e-4); left:calc(376px + var(--e-3) * 2 + var(--e-2)); max-width:calc(100vw - 376px - 260px); }
-  .cl-chip { position:fixed; top:var(--e-4); right:var(--e-4); margin:0; }
+
   .cp-sheet {
     top:calc(var(--e-3) + env(safe-area-inset-top, 0px)); left:var(--e-3); bottom:var(--e-3); right:auto; width:376px;
     height:auto !important; border-radius:var(--r-2xl); box-shadow:var(--sombra-3); padding-top:var(--e-4); touch-action:auto;
   }
   .cp-grip { display:none; }
   .cp-sheet-body { padding-bottom:84px; }
-  .cp-quick { flex-wrap:wrap; overflow:visible; margin:0 0 var(--e-1); padding:0; }
+
   .cp-fabs { top:calc(var(--e-4) + var(--toque) + var(--e-3)); bottom:auto; right:var(--e-4); }
   .cp-fabs .cp-zoom { display:flex; }
   .cp-collect {

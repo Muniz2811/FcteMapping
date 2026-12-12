@@ -5,15 +5,14 @@
    - Tempo atual e previsão do Open-Meteo (sem chave), renovados a cada 10 min e guardados
      no aparelho; sem rede, fica só a luz do sol. Chuva, garoa, neblina e trovoada viram
      efeito no mapa (partículas num canvas por cima, chão molhado, véu de neblina, relâmpago).
-   - Chip com o tempo no topo do mapa abre o painel com agora, próximas horas e 7 dias.
+   - Publica o tempo em shared/tempo-agora.ts; o React desenha o cartão e o painel (telas/mapa/PainelDoTempo.tsx).
    - Prévia: ?clima=chuva|garoa|neblina|nublado|tempestade|limpo|noite e &hora=HH:MM
      (&vel=60 faz o relógio andar 60x mais rápido).
    Contas puras em sol.js. Chamado por campus.js depois de montar as camadas. */
 
-import {FIGMA_DE, imgFigma} from '../ui/figma-urls.ts';
 import {JANELA, VIDROS, pontosDeLuz} from './luzes.ts';
-import {posicaoSol, posicaoLua, ambiente, climaDoCodigo, SIMULACOES, horaHoje, rumoDoVento, misturar} from './sol.ts';
-import type {Ambiente, Astro, Tempo} from './sol.ts';
+import {posicaoSol, posicaoLua, ambiente, climaDoCodigo, SIMULACOES, horaHoje, misturar} from './sol.ts';
+import type {Ambiente, Tempo} from './sol.ts';
 // Só os tipos: o mapa 3D (mapa3d/main.ts) entrega um adaptador com a mesma forma.
 import type * as MapLibre from 'maplibre-gl';
 import type {FeatureCollection} from 'geojson';
@@ -23,20 +22,12 @@ import {CHAVES, gravar, gravarLigado, ler, ligado} from '../shared/armazem.ts';
 import {previsaoDoTempo} from '../shared/api.ts';
 import {ouvirTema} from '../shared/tema.ts';
 import {ZONA} from '../shared/tempo.ts';
+import {tempoDoCampus, type PrevisaoGuardada} from '../shared/tempo-agora.ts';
 
 // Resposta do Open-Meteo e expressões do MapLibre: formatos abertos.
 type Json = any;
-interface Guardado {quando: number; json: Json}
+type Guardado = PrevisaoGuardada;
 type TempoSim = Tempo & {simulado?: boolean};
-interface EstadoPainel {
-  dados: Guardado | null; amb: Ambiente; tempo: TempoSim | null; sol: Astro; quando: Date; simulado: boolean; reativo: boolean;
-  sim: {clima: string | null; hora: Date | null; estacao: string | null}; seca: number;
-}
-interface AcoesPainel {
-  simular?: (nome: string | null, hora: string | null) => void;
-  estacao?: (e: string | null | undefined) => void;
-  reativo?: (ligado: boolean) => void;
-}
 export type ControleClima = NonNullable<ReturnType<typeof instalarClima>>;
 
 const LAT = -15.989, LON = -48.044;
@@ -137,8 +128,8 @@ export function modoEscuro(a: Ambiente, escuro = false): Ambiente {
     luzes: Math.max(a.luzes, 0.3), janelas: Math.max(a.janelas, 0.45)};
 }
 
-export function instalarClima(mapa: MapLibre.Map, {chao = null, exteriores = null, topo = document.querySelector('.cp-top')}:
-  {chao?: Colecao | null; exteriores?: Colecao | null; topo?: Element | null} = {}) {
+export function instalarClima(mapa: MapLibre.Map, {chao = null, exteriores = null}:
+  {chao?: Colecao | null; exteriores?: Colecao | null} = {}) {
   const busca = new URLSearchParams(location.search);
   const sim: {clima: string | null; hora: string | null; vel: number; estacao?: string | null} = {clima: busca.get('clima'), hora: busca.get('hora'), vel: Math.max(1, Number(busca.get('vel')) || 1)};
   if (sim.clima === 'desligado') return null;
@@ -287,12 +278,7 @@ export function instalarClima(mapa: MapLibre.Map, {chao = null, exteriores = nul
     um();
   }
 
-  /* ---------- chip e painel ---------- */
-  const ui = criarPainel(topo ?? null, {
-    simular: (nome, hora) => controle.simular(nome, hora),
-    estacao: (e) => { sim.estacao = e || null; atualizar(); },
-    reativo: (sim) => { reativo = sim; gravarLigado('clima-reativo', sim); atualizar(); },
-  });
+  let erro: string | null = null;
 
   /* ---------- ciclo ---------- */
   function atualizar() {
@@ -312,8 +298,7 @@ export function instalarClima(mapa: MapLibre.Map, {chao = null, exteriores = nul
     efeitos(amb);
     const seca = sim.estacao === 'seca' ? 1 : sim.estacao === 'chuva' ? 0 : (reativo || simulado || horaBase ? secaDoMes(quando) : 0);
     pintarEstacao(seca);
-    ui.mostrar({dados, amb, tempo, sol, quando, simulado: Boolean(simulado || horaBase || sim.vel > 1 || sim.estacao), reativo,
-      sim: {clima: sim.clima, hora: horaBase, estacao: sim.estacao || null}, seca});
+    tempoDoCampus.publicar({dados, amb, tempo, simulado: Boolean(simulado || horaBase || sim.vel > 1 || sim.estacao), reativo, erro});
     document.documentElement.dataset.clima = `${amb.fase} ${amb.clima.tipo}`;
   }
 
@@ -326,9 +311,9 @@ export function instalarClima(mapa: MapLibre.Map, {chao = null, exteriores = nul
       if (!json?.current) throw new Error('resposta sem tempo atual');
       dados = {quando: Date.now(), json};
       gravarCache(dados);
-      ui.erro(null);
+      erro = null;
     } catch (e) {
-      ui.erro(dados ? 'Sem conexão: mostrando a última previsão salva.' : 'Previsão indisponível agora.');
+      erro = dados ? 'Sem conexão: mostrando a última previsão salva.' : 'Previsão indisponível agora.';
       console.info('clima: previsão indisponível', (e as Error)?.message || e);
     }
     atualizar();
@@ -474,201 +459,5 @@ function criarChuva(tela: HTMLCanvasElement, mapa: MapLibre.Map) {
       if (mudou || (novo.intensidade > 0 && !quadro && !reduzMovimento)) reiniciar();
     },
     parar,
-  };
-}
-
-/* ================================================================ chip e painel */
-
-const ICONES: Record<string, string> = {
-  sol: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="#f5b82e" stroke="#e39b12"/><path stroke="#e39b12" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
-  lua: '<svg viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z" fill="#c9d4ec" stroke="#8c9cc2" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  'sol-nuvem': '<svg viewBox="0 0 24 24" stroke-linecap="round"><circle cx="9" cy="9" r="3.6" fill="#f5b82e" stroke="#e39b12" stroke-width="1.6"/><path stroke="#e39b12" stroke-width="1.8" d="M9 2.2v1.6M2.2 9h1.6M4.2 4.2l1.1 1.1M13.8 4.2l-1.1 1.1"/><path d="M8 20h9.5a3.5 3.5 0 00.4-7 5 5 0 00-9.6 1.2A3 3 0 008 20z" fill="#f4f6f9" stroke="#8b98a8" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  'lua-nuvem': '<svg viewBox="0 0 24 24"><path d="M14 9.5A6 6 0 016.5 2.6 6 6 0 1014 9.5z" fill="#c9d4ec" stroke="#8c9cc2" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 20h9.5a3.5 3.5 0 00.4-7 5 5 0 00-9.6 1.2A3 3 0 008 20z" fill="#e8ecf2" stroke="#7d8a9c" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  nuvem: '<svg viewBox="0 0 24 24"><path d="M6.5 19h11a4 4 0 00.5-8 6 6 0 00-11.4 1.6A3.3 3.3 0 006.5 19z" fill="#e4e8ee" stroke="#7d8a9c" stroke-width="1.7" stroke-linejoin="round"/></svg>',
-  neblina: '<svg viewBox="0 0 24 24" fill="none" stroke="#8592a3" stroke-width="2" stroke-linecap="round"><path d="M6.5 12.5h11a3.5 3.5 0 00-1.2-6.8A5.5 5.5 0 006 7.5" stroke-width="1.7"/><path d="M3.5 15.5h17M5.5 18.5h13M7.5 21.5h9"/></svg>',
-  chuva: '<svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M6.5 14.5h11a4 4 0 00.5-8 6 6 0 00-11.4 1.6 3.3 3.3 0 00-.1 6.4z" fill="#dfe4eb" stroke="#6f7d90" stroke-width="1.7" stroke-linejoin="round"/><path stroke="#2f7fd1" stroke-width="2" d="M8 17.5l-1 2.5M12.5 17.5l-1 2.5M17 17.5l-1 2.5"/></svg>',
-  raio: '<svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M6.5 14h11a4 4 0 00.5-8 6 6 0 00-11.4 1.6A3.3 3.3 0 006.5 14z" fill="#b9c2ce" stroke="#5d6b7d" stroke-width="1.7"/><path d="M12.5 12.5l-3 5h3l-1.5 4.5 4.5-6h-3l1.5-3.5z" fill="#f5b82e" stroke="#c98a0b" stroke-width="1"/></svg>',
-  neve: '<svg viewBox="0 0 24 24" fill="none" stroke="#6f8fb3" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>',
-};
-// Ícones do Figma (Clima); o desenho antigo só se faltar algum.
-const ICONE = (nome: string) => imgFigma(FIGMA_DE[nome] || 'clima/nuvem', 30) || ICONES[nome] || ICONES.nuvem;
-
-const graus = (t: number | null | undefined) => (t == null || Number.isNaN(t) ? '–' : `${Math.round(t)}°`);
-const horaDe = (iso: string | null | undefined) => (iso || '').slice(11, 16);
-const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-function diaSemana(iso: string, i: number): string {
-  if (i === 0) return 'Hoje';
-  if (i === 1) return 'Amanhã';
-  const [a, m, d] = iso.split('-').map(Number);
-  return DIAS[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
-}
-function el(tag: string, cls?: string | null, html?: string | null): HTMLElement {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (html != null) e.innerHTML = html;
-  return e;
-}
-const ESCAPES: Record<string, string> = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'};
-const escapar = (t: unknown) => String(t).replace(/[&<>"]/g, (c) => ESCAPES[c]);
-
-const hhmmDe = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
-
-function criarPainel(topo: Element | null, acoes: AcoesPainel = {}) {
-  const chip = el('button', 'cl-chip') as HTMLButtonElement;
-  chip.type = 'button';
-  chip.id = 'clima-chip';
-  chip.setAttribute('aria-expanded', 'false');
-  chip.setAttribute('aria-controls', 'clima-painel');
-  chip.setAttribute('aria-haspopup', 'dialog');
-  chip.innerHTML = '<span class="cl-chip-ico" aria-hidden="true"></span><strong class="cl-chip-temp"></strong><span class="cl-chip-txt"></span>';
-  const painel = el('section', 'cl-painel');
-  painel.id = 'clima-painel';
-  painel.hidden = true;
-  painel.setAttribute('role', 'dialog');
-  painel.setAttribute('aria-labelledby', 'clima-titulo');
-  (topo || document.body).append(chip);
-  document.body.append(painel);
-  let erro: string | null = null, ultimo: EstadoPainel | null = null, maisAberto = false;
-  const fundo = el('div', 'cl-fundo');
-  fundo.hidden = true;
-  document.body.append(fundo);
-
-  const abrir = (sim: boolean) => {
-    painel.hidden = !sim;
-    fundo.hidden = !sim;
-    document.body.classList.toggle('clima-aberto', sim);
-    chip.setAttribute('aria-expanded', String(sim));
-    if (sim) { render(); painel.querySelector<HTMLElement>('.cl-fechar')?.focus(); }
-  };
-  chip.addEventListener('click', () => abrir(Boolean(painel.hidden)));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !painel.hidden) { abrir(false); chip.focus(); } });
-  document.addEventListener('pointerdown', (e) => {
-    if (!painel.hidden && !painel.contains(e.target as Node) && !chip.contains(e.target as Node)) abrir(false);
-  });
-
-  function render() {
-    if (!ultimo) return;
-    const {dados, amb, tempo, simulado} = ultimo;
-    const d = dados?.json;
-    const c = d?.current;
-    const real = c && !tempo?.simulado;
-    const clima = amb.clima;
-    const partes: string[] = [];
-    let rodape = '';
-    const temp = real ? graus(c.temperature_2m) : '';
-    const dd = d?.daily;
-    const ceu = amb.fase === 'noite' ? 'noite'
-      : ['limpo', 'poucas_nuvens', 'parcial'].includes(clima.tipo) ? (amb.fase === 'dia' ? 'sol' : 'tarde')
-      : clima.tipo === 'nublado' ? 'nublado' : clima.tipo === 'neblina' ? 'neblina'
-      : clima.tipo === 'tempestade' ? 'tempestade' : clima.chove ? 'chuva' : 'nublado';
-    const maxMin = dd ? `<span>Máx ${graus(dd.temperature_2m_max[0])}</span><span>Mín ${graus(dd.temperature_2m_min[0])}</span>` : '';
-    partes.push(`<span class="cl-alca" aria-hidden="true"></span>
-    <div class="cl-hero" data-ceu="${ceu}">
-      <header class="cl-head">
-        <h2 id="clima-titulo" class="cl-titulo">Tempo no campus</h2>
-        <button class="cl-fechar" type="button" aria-label="Fechar o tempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      </header>
-      <div class="cl-agora">
-        <div class="cl-agora-txts">
-          <strong class="cl-agora-temp">${temp || escapar(clima.rotulo)}</strong>
-          ${temp ? `<span class="cl-agora-txt">${escapar(clima.rotulo)}</span>` : ''}
-          <small class="cl-agora-extra">${maxMin}${real ? `<span>Sensação ${graus(c.apparent_temperature)}</span>` : ''}</small>
-        </div>
-        <span class="cl-agora-ico" aria-hidden="true">${ICONE(clima.icone)}</span>
-      </div>
-    </div>`);
-    if (simulado) partes.push('<p class="cl-aviso">Simulação ligada: o mapa mostra outra hora ou outro tempo, não o agora.</p>');
-    if (erro) partes.push(`<p class="cl-aviso">${escapar(erro)}</p>`);
-    if (c) {
-      const ic = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-      const seta = `<svg class="cl-seta" style="transform:rotate(${Math.round(c.wind_direction_10m + 180)}deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`;
-      partes.push(`<dl class="cl-fatos">
-        <div><dt>${ic('<path d="M12 3.5s6 6.4 6 10.5a6 6 0 01-12 0c0-4.1 6-10.5 6-10.5z"/>')}Umidade</dt><dd>${Math.round(c.relative_humidity_2m)}%</dd></div>
-        <div><dt>${ic('<path d="M3 8h11a3 3 0 10-3-3M3 12h16a3 3 0 11-3 3M3 16h7"/>')}Vento</dt><dd>${Math.round(c.wind_speed_10m)}<small> km/h</small> ${seta}<small>${rumoDoVento(c.wind_direction_10m)}</small></dd></div>
-        <div><dt>${ic('<path d="M7 15a4 4 0 01-.6-8A6 6 0 0118 8a3.5 3.5 0 01-.5 7"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>')}Chuva agora</dt><dd>${String(Math.round((c.precipitation || 0) * 10) / 10).replace('.', ',')}<small> mm</small></dd></div>
-        <div><dt>${ic('<path d="M6.5 19h11a4 4 0 00.5-8 6 6 0 00-11.4 1.6A3.3 3.3 0 006.5 19z"/>')}Nuvens</dt><dd>${Math.round(c.cloud_cover)}%</dd></div>
-      </dl>`);
-      // Próximas 24 horas a partir da hora atual.
-      const h = d.hourly;
-      const inicio = Math.max(0, h.time.findIndex((t: string) => t >= c.time.slice(0, 13)));
-      const horas = h.time.slice(inicio, inicio + 24).map((t: string, i: number) => {
-        const k = inicio + i;
-        const hora = Number(t.slice(11, 13));
-        const ic = climaDoCodigo(h.weather_code[k], hora >= 6 && hora < 18);
-        const prob = h.precipitation_probability?.[k];
-        return `<li${i === 0 ? ' class="cl-agora-h"' : ''}><span class="cl-h">${i === 0 ? 'Agora' : `${hora}h`}</span><span class="cl-ico" role="img" aria-label="${escapar(ic.rotulo)}">${ICONE(ic.icone)}</span>
-          <strong>${graus(h.temperature_2m[k])}</strong><small class="cl-prob">${prob ? `${prob}%` : ''}</small></li>`;
-      }).join('');
-      partes.push(`<section class="cl-bloco"><h3 class="cl-sub">Próximas horas</h3><ol class="cl-horas" aria-label="Previsão por hora">${horas}</ol></section>`);
-      // 7 dias com a faixa de temperatura da semana (mín.–máx. de cada dia sobre a escala da semana).
-      const baixa = Math.min(...dd.temperature_2m_min), alta = Math.max(...dd.temperature_2m_max), faixa = Math.max(1, alta - baixa);
-      const dias = dd.time.map((t: string, i: number) => {
-        const ic = climaDoCodigo(dd.weather_code[i]);
-        const ini = ((dd.temperature_2m_min[i] - baixa) / faixa) * 100, fim = ((dd.temperature_2m_max[i] - baixa) / faixa) * 100;
-        const prob = dd.precipitation_probability_max?.[i];
-        return `<li><span class="cl-dia">${diaSemana(t, i)}</span>
-          <span class="cl-ico" role="img" aria-label="${escapar(ic.rotulo)}">${ICONE(ic.icone)}<small class="cl-prob">${prob ? `${prob}%` : ''}</small></span>
-          <span class="cl-min">${graus(dd.temperature_2m_min[i])}</span>
-          <span class="cl-barra" aria-hidden="true"><i style="left:${ini.toFixed(1)}%;right:${(100 - fim).toFixed(1)}%"></i></span>
-          <strong class="cl-max">${graus(dd.temperature_2m_max[i])}</strong>
-          <small class="cl-solar" aria-label="Nascer do sol ${horaDe(dd.sunrise[i])}, pôr do sol ${horaDe(dd.sunset[i])}">☀ ${horaDe(dd.sunrise[i])}<span class="sep"> </span>${horaDe(dd.sunset[i])}</small></li>`;
-      }).join('');
-      partes.push(`<section class="cl-bloco"><h3 class="cl-sub">Próximos 7 dias</h3><ol class="cl-dias" aria-label="Previsão para 7 dias">${dias}</ol></section>`);
-      rodape = `<p class="cl-fonte">Atualizado às ${new Date(dados!.quando).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', timeZone: ZONA})}, Dados <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>`;
-    } else if (!erro) {
-      partes.push('<p class="cl-aviso">Buscando a previsão…</p>');
-    }
-    // Simulação (para mostrar como o campus reage) e a chave de reação ao tempo, recolhidas.
-    const simHora = ultimo.sim?.hora;
-    const atual = ultimo;
-    const horaAtual = simHora ? simHora.getHours() + simHora.getMinutes() / 60
-      : Number(new Date().toLocaleString('en-US', {hour: 'numeric', hour12: false, timeZone: ZONA})) % 24;
-    const opcoes = [['', 'Real'], ['limpo', 'Limpo'], ['nublado', 'Nublado'], ['chuva', 'Chuva'], ['tempestade', 'Tempestade'], ['neblina', 'Neblina'], ['garoa', 'Garoa']];
-    partes.push(`<details class="cl-bloco cl-mais"${maisAberto || simulado ? ' open' : ''}><summary class="cl-sub">Ver o campus em outra hora e tempo</summary>
-      <div class="cl-sim">
-        <label class="cl-sim-hora"><span>Hora: <strong id="cl-sim-hora-txt">${hhmmDe(horaAtual)}</strong></span>
-          <input id="cl-sim-hora" type="range" min="0" max="23.75" step="0.25" value="${horaAtual.toFixed(2)}" aria-label="Hora simulada"></label>
-        <div class="cl-sim-clima" role="group" aria-label="Tempo simulado">${opcoes.map(([v, r]) =>
-          `<button type="button" data-clima="${v}" aria-pressed="${String((atual.sim?.clima || '') === v)}">${r}</button>`).join('')}</div>
-        <div class="cl-sim-clima cl-sim-estacao" role="group" aria-label="Estação">${[['', 'Estação real'], ['chuva', 'Chuvas (verde)'], ['seca', 'Seca (capim amarelo)']].map(([v, r]) =>
-          `<button type="button" data-estacao="${v}" aria-pressed="${String((atual.sim?.estacao || '') === v)}">${r}</button>`).join('')}</div>
-        <button type="button" class="cl-sim-voltar" ${simulado ? '' : 'hidden'}>Voltar ao agora</button>
-      </div>
-      <label class="cl-chave"><input id="cl-reativo" type="checkbox" ${atual.reativo ? 'checked' : ''}>
-        <span><strong>O mapa reage ao tempo e à hora</strong><small>Luz do sol, noite com postes acesos, chuva e neblina reais</small></span></label>
-    </details>`);
-    if (rodape) partes.push(rodape);
-    const rolagem = painel.scrollTop;
-    painel.innerHTML = partes.join('');
-    painel.scrollTop = rolagem;
-    painel.querySelector('.cl-mais')?.addEventListener('toggle', (e) => { maisAberto = (e.target as HTMLDetailsElement).open; });
-    painel.querySelector('.cl-fechar')!.addEventListener('click', () => { abrir(false); chip.focus(); });
-    const faixa = painel.querySelector<HTMLInputElement>('#cl-sim-hora')!;
-    const climaSim = () => painel.querySelector<HTMLElement>('.cl-sim-clima:not(.cl-sim-estacao) [aria-pressed=true]')?.dataset.clima || null;
-    faixa?.addEventListener('input', () => { painel.querySelector('#cl-sim-hora-txt')!.textContent = hhmmDe(Number(faixa.value)); });
-    faixa?.addEventListener('change', () => acoes.simular?.(climaSim(), hhmmDe(Number(faixa.value))));
-    painel.querySelectorAll<HTMLElement>('.cl-sim-estacao button').forEach((b) => b.addEventListener('click', () => acoes.estacao?.(b.dataset.estacao)));
-    painel.querySelectorAll<HTMLElement>('.cl-sim-clima:not(.cl-sim-estacao) button').forEach((b) => b.addEventListener('click', () => {
-      acoes.simular?.(b.dataset.clima || null, atual.sim?.hora ? hhmmDe(Number(faixa.value)) : null);
-    }));
-    painel.querySelector('.cl-sim-voltar')?.addEventListener('click', () => { acoes.estacao?.(null); acoes.simular?.(null, null); });
-    painel.querySelector('#cl-reativo')?.addEventListener('change', (e) => acoes.reativo?.((e.target as HTMLInputElement).checked));
-  }
-
-  return {
-    mostrar(estado: EstadoPainel) {
-      ultimo = estado;
-      const {dados, amb, tempo, simulado} = estado;
-      const c = dados?.json?.current;
-      const real = c && !tempo?.simulado;
-      chip.querySelector('.cl-chip-ico')!.innerHTML = ICONE(amb.clima.icone);
-      chip.querySelector('.cl-chip-temp')!.textContent = real ? graus(c.temperature_2m) : '';
-      const texto = tempo ? amb.clima.rotulo : ({noite: 'Noite', aurora: 'Amanhecer', crepusculo: 'Anoitecer', dourada: 'Sol baixo', dia: 'Dia'} as Record<string, string>)[amb.fase];
-      chip.querySelector('.cl-chip-txt')!.textContent = texto;
-      chip.classList.toggle('cl-chip--sim', simulado);
-      chip.setAttribute('aria-label', `Tempo no campus: ${real ? `${Math.round(c.temperature_2m)} graus, ` : ''}${texto}${simulado ? ' (simulação)' : ''}. Abrir previsão`);
-      if (!painel.hidden) render();
-    },
-    erro(texto: string | null) { erro = texto; if (!painel.hidden) render(); },
   };
 }

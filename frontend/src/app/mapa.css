@@ -1,5 +1,5 @@
 /* Mapa no visual do Figma (03 · Mapa dia a dia, 12 · Sala). Sobrescreve campus.css sem mexer
-   nas ids que o mapa3d/navegar.ts usa. Celular: busca flutuando no topo, atalhos em chips, folha
+   nas ids que o mapa3d/navegar.ts usa. Celular: busca flutuando no topo, folha
    de papel que passa por trás da barra de abas. Computador: tudo numa coluna à esquerda. */
 
 /* o botão flutuante antigo do Milton e o "Coletar" saem: o Milton está na barra de abas e a
@@ -7,7 +7,7 @@
 .cp-collect { display:none !important; }
 html, body { background:var(--cor-fundo-pagina); }
 
-/* ---------------------------------------------------------------- topo: busca e atalhos */
+/* ---------------------------------------------------------------- topo: busca */
 .cp-top {
   /* (11/12) busca e cartão do tempo separados pela mesma medida da margem lateral */
   flex-direction:column; align-items:stretch; gap:12px;
@@ -27,10 +27,7 @@ html, body { background:var(--cor-fundo-pagina); }
 .cp-search input::placeholder { color:var(--cor-texto-secundario); }
 .cp-search input:focus, .cp-search input:focus-visible { background:none; border:0; outline:none; box-shadow:none; }
 .cp-search-mic, .cp-search-clear { position:static !important; }
-.cp-quick { margin:0 -12px; padding:0 12px 4px; gap:8px; }
 
-body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-events:none; }
-.cp-quick { transition:opacity var(--rapido); }
 .cp-inside { background:var(--aba-mapa); color:var(--cor-acao-texto); align-self:flex-start; }
 
 /* ---------------------------------------------------------------- controles do mapa */
@@ -94,7 +91,7 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
   body.buscando .cp-search-milton { display:none; }
   body.buscando .cp-search { padding-left:14px; }
   body.buscando #painel { border-radius:0; box-shadow:none; background:var(--cor-fundo-pagina); }
-  body.buscando .cp-grip, body.buscando #lista-voltar, body.buscando .barra-abas, body.buscando .cp-fabs, body.buscando .cl-chip { display:none !important; }
+  body.buscando .cp-grip, body.buscando #lista-voltar, body.buscando .barra-abas, body.buscando .cp-fabs { display:none !important; }
   body.buscando .cp-sheet-body { padding:0 16px 16px; }
   body.buscando #v-lista .cp-view-head { margin:0 0 8px; }
 }
@@ -152,11 +149,10 @@ body.navegando .cp-toast { top:calc(104px + env(safe-area-inset-top, 0px)) !impo
 /* ---------------------------------------------------------------- computador: coluna à esquerda */
 @media (min-width:900px) {
   .cp-top { position:fixed; top:12px; left:12px; right:auto; width:400px; padding:0; }
-  .cp-quick { flex-wrap:nowrap; overflow-x:auto; margin:0; padding:0 0 4px; }
+
   .cp-inside { position:fixed; top:12px; left:428px; max-width:calc(100vw - 440px - 260px); }
   /* Começa logo abaixo do topo (colunaPc.ts mede onde ele termina) e cresce com o conteúdo,
-     até o espaço que sobra acima da barra de abas; antes era um bloco fixo, vazio e por baixo
-     dos atalhos. */
+     até o espaço que sobra acima da barra de abas; antes era um bloco fixo, vazio. */
   .cp-sheet { top:calc(var(--cp-top-fim, 178px) + 10px); left:12px; width:400px; bottom:auto; height:auto !important;
     max-height:calc(100dvh - var(--cp-top-fim, 178px) - 10px - 12px - 76px - 12px); border-radius:var(--r-xl); border-bottom:var(--divisor); padding-top:12px; }
   .cp-sheet-body { padding-bottom:16px; }
@@ -179,16 +175,7 @@ body.navegando .cp-toast { top:calc(104px + env(safe-area-inset-top, 0px)) !impo
    boas-vindas, que ficam por cima do mapa: ali ela fica até o mapa assentar (antes sumia em meio
    segundo e sobrava a tela escura). Só a logo da abertura (#abertura), não o carregando das telas. */
 body.app-tela-aberta:not(:has(.app-tela[data-tela^="boas-vindas"])) #abertura { display:none; }
-/* tempo: no celular, à esquerda embaixo dos atalhos (a direita é dos controles) */
-.cl-chip { background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-2); color:var(--cor-texto-primario); }
-@media (max-width:899px) {
-  .cp-top .cl-chip { align-self:flex-start; margin:0; }
-  body.folha-aberta .cl-chip { opacity:0; pointer-events:none; }
-}
-body.app-tela-aberta .cl-chip, body.navegando .cl-chip { visibility:hidden; }
-@media (min-width:900px) {
-  .cp-top .cl-chip { position:fixed; top:12px; right:72px; left:auto; margin:0; }
-}
+/* tempo: no celular, à esquerda embaixo da busca (a direita é dos controles) */
 
 /* dica no topo da escolha de partida/destino */
 
@@ -231,12 +218,8 @@ body.app-tela-aberta .cl-chip, body.navegando .cl-chip { visibility:hidden; }
    Tema fica no Perfil; interior abre pelo "Ver por dentro"; ajustes e Coleta só no modo dev (?dev=1). */
 .cp-collect { display:none !important; }
 
-/* Interior aberto ("Ver por dentro"): os atalhos e o chip do tempo saem para os nomes das salas
-   e o seletor de andar ficarem livres. */
-body.interior-aberto .cp-quick, body.interior-aberto .cl-chip { display:none !important; }
 /* (08/12) seletor do prédio na tela (também com a ficha aberta, antes de entrar): nada entre a
    busca e ele, para não pular de lugar ao trocar de andar */
-body:has(#dentro:not([hidden])) :is(.cp-quick, .cl-chip, .hoje-cartao) { display:none !important; }
 
 /* ---------------------------------------------------------------- prédio aberto (28/11)
    Cabeçalho discreto (voltar, nome e andar) e o seletor de andar como uma pilha de lajes em
@@ -340,7 +323,6 @@ body:has(#dentro:not([hidden])) :is(.cp-quick, .cl-chip, .hoje-cartao) { display
 body.buscando .hoje-cartao, body.folha-aberta .hoje-cartao, body.interior-aberto .hoje-cartao, body.navegando .hoje-cartao,
 body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cartao, body:has(#v-inicio[hidden]) .hoje-cartao { display:none; }
 /* o tempo está no cartão: o chip flutuante sai */
-.cp-top .cl-chip { display:none !important; }
 
 /* o cartão do Milton na folha inicial: ele grande à esquerda, falando num balão de gibi */
 #v-inicio:not([hidden]) { gap:0; }
@@ -578,15 +560,9 @@ html:root :is(.cp-search-milton, .k-caixa-milton .milton) :is(img, svg) { width:
 .hoje-cartao { height:54px; min-height:54px; border-radius:var(--r-2xl); }
 .hoje-cartao .inicio-dia { padding:0 16px 0 10px; gap:8px; border-radius:var(--r-2xl); }
 
-/* (11/12) Busca em uso: os atalhos em chip saem do topo (a lista da busca já tem tudo). */
-body.buscando .cp-quick, body:has(.cp-search:focus-within) .cp-quick, body:has(#v-lista:not([hidden])) .cp-quick { display:none !important; }
-
 #v-detalhe[data-tipo=sala] > #detalhe-extra { margin-top:0 !important; display:grid; gap:10px; }
 
-/* Elementos da tela escondidos nos Ajustes do mapa (shared/elementos-do-mapa.ts). */
-body.sem-clima #clima-chip { display:none !important; }
-
-/* (12/12) Resultados da busca e atalhos: Linha e Chip do kit (telas/mapa/ListaDoMapa.tsx); aqui só o lugar
+/* (12/12) Resultados da busca: Linha do kit (telas/mapa/ListaDoMapa.tsx); aqui só o lugar
    de cada um e a entrada em cascata. */
 #resultados { display:grid; gap:var(--e-2); margin:0; padding:0; list-style:none; }
 .cp-achado-dica { padding:var(--e-1) var(--e-1) var(--e-2); }

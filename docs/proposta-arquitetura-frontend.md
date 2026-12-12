@@ -2,7 +2,8 @@
 
 Análise feita em 12/12/2026 sobre `main` (`faf51d5`). Escopo: `frontend/` (42 mil linhas, 6 páginas HTML,
 22 arquivos CSS, 24 telas React) e o que nele aponta para fora (testes, scripts).
-Nenhum código foi alterado ainda: este documento é a proposta.
+Este documento é o **histórico** (diagnóstico e motivos). O plano vivo, com o que já foi feito e tudo o que falta,
+é o [plano do frontend](plano-frontend.md).
 
 ---
 

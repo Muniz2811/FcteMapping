@@ -20,7 +20,8 @@ const localCurto = (l: string) => l.replace(/,\s*/g, ', ');
 const sala = (predio: string, id: string): Alvo => ({tipo: 'sala', predio, id});
 
 export interface Heroi {
-  rotulo: string; titulo: string; sub: string; selo: string; seloSub: string; noite: boolean;
+  /** Linha de cima ("Sua próxima aula"); a aula de outro dia não tem: o dia já está no selo. */
+  rotulo?: string; titulo: string; sub: string; selo: string; seloSub: string; noite: boolean;
   botao: {rotulo: string; fazer: () => void};
   /** Hora de sair de casa (Perfil > Como você chega), na primeira aula do dia. */
   sair?: {texto: string; icone: string};
@@ -83,7 +84,7 @@ export async function montarHeroi(grade: AulaGrade[], agora: Date, rapido = fals
   const amanha = (agora.getDay() + 1) % 7 === prox.dia;
   return {
     heroi: {
-      rotulo: `${amanha ? 'Amanhã' : maiuscula(DIAS_LONGOS[prox.dia])} começa com`, titulo: a.nome,
+      titulo: a.nome,
       sub: localCurto(a.local), selo: a.inicio.replace(/^0/, ''), seloSub: amanha ? 'amanhã' : DIAS[prox.dia].toLowerCase(), noite: true,
       botao: {rotulo: 'Ver minha semana', fazer: () => irPara('grade/semana')}, sair,
     },

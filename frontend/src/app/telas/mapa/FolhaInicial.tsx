@@ -58,7 +58,7 @@ export function FolhaInicial({aoMudar, aoTer}: {aoMudar?: () => void; aoTer?: (t
   const {heroi, dica} = dia;
   return (
     <section className="folha-do-dia" aria-label="Seu dia">
-      <Texto tipo="rotulo" tom="secundario">{heroi.rotulo}</Texto>
+      {heroi.rotulo && <Texto tipo="rotulo" tom="secundario">{heroi.rotulo}</Texto>}
       <CabecalhoDeCartao destaque como="h2" inicio={<DataHora hora={heroi.selo} fim={heroi.seloSub} tom={heroi.noite ? 'sutil' : 'destaque'} />} titulo={heroi.titulo}
         legenda={[heroi.sub, heroi.sair?.texto].filter(Boolean).join('. ')} />
       {dica && <Recado dica={dica} />}

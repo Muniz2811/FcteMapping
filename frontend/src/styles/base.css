@@ -5,20 +5,6 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
 
 /* ---------- componentes base (usados em todas as páginas) ---------- */
 
-/* Botões de ação: principal (azul cheio), secundário (contorno), fantasma. */
-.u-btn {
-  display:inline-flex; align-items:center; justify-content:center; gap:var(--e-2);
-  min-height:var(--toque); padding:0 var(--e-6); border-radius:var(--r-pill); border:1px solid var(--cor-borda-suave);
-  background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:600 var(--t-md)/var(--a-md) var(--fonte);
-  text-decoration:none; cursor:pointer; transition:background var(--rapido), transform var(--rapido) var(--curva);
-}
-.u-btn:active { transform:scale(.98); }
-.u-btn svg { width:20px; height:20px; flex:none; }
-.u-btn--principal { background:var(--cor-acao-fundo); border-color:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
-.u-btn--principal:hover { filter:brightness(1.06); }
-
-.u-btn--fantasma { border-color:transparent; background:transparent; }
-.u-btn--bloco { display:flex; width:100%; min-height:var(--toque-lg); }
 
 /* Etiqueta de filtro (pílula). */
 .u-chip {
@@ -30,11 +16,6 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
 .u-chip .bola svg { width:13px; height:13px; }
 .u-chip[aria-pressed=true] { background:var(--cor-acao-fundo); border-color:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
 
-/* Etiqueta de tipo (pequena, dentro de cartão). */
-.u-tag {
-  display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:var(--r-pill);
-  font:var(--peso-forte) var(--t-xs)/1.4 var(--fonte); background:var(--cor-acao-suave); color:var(--cor-acao-fundo);
-}
 
 :focus-visible { outline:none; box-shadow:var(--foco); }
 
@@ -55,8 +36,7 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
    width/height (imgFigma, <Icone>), vale o tamanho pedido. */
 .icone-figma:not([width]) { width:100%; height:100%; }
 :is(.bola, .ico, .cl-chip-ico):has(> .icone-figma) { background:none !important; box-shadow:none !important; padding:0 !important; }
-.u-btn > .icone-figma { width:22px; height:22px; }
-.cp-back > .icone-figma, .cp-inside-back > .icone-figma { width:20px; height:20px; }
+.cp-inside-back > .icone-figma { width:20px; height:20px; }
 .cp-search-mic > .icone-figma, .cp-search-clear > .icone-figma { width:24px; height:24px; }
 
 /* ---------- (08/12) Alto contraste (Perfil > Acessibilidade, shared/modo.ts) ----------

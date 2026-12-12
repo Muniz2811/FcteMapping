@@ -8,6 +8,9 @@
 .k-botao:disabled { opacity:var(--opacidade-desligado); cursor:default; }
 .k-botao:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
 .k-botao-texto { overflow:hidden; text-overflow:ellipsis; }
+/* ícone desenhado direto no HTML do mapa (index.html): o mesmo tamanho do Icone do Botao */
+.k-botao > svg { flex:none; width:var(--icone-m); height:var(--icone-m); }
+.k-botao--sm > svg { width:var(--icone-p); height:var(--icone-p); }
 
 .k-botao--sm { min-height:var(--botao-altura-sm); padding:var(--botao-padding-sm); }
 .k-botao--lg { min-height:var(--botao-altura-lg); }

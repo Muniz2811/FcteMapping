@@ -36,7 +36,7 @@
   --botao-padding:var(--e-3) var(--e-6);
   --botao-padding-sm:0 var(--e-4);
   --botao-fonte:var(--texto-botao);
-  --botao-icone-fundo:var(--cor-fundo-sutil);
+  --botao-icone-fundo:var(--cor-fundo-sutil); --botao-icone-tamanho:40px;
   /* ---------- chip ---------- */
   --chip-altura:var(--toque-sm);
   --chip-raio:var(--raio-pilula);

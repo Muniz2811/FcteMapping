@@ -91,11 +91,6 @@ button, input, a { font:inherit; color:inherit; }
 .cp-h { margin:var(--e-5) 0 var(--e-2); font-size:var(--t-xs); font-weight:var(--peso-forte); color:var(--cor-texto-suave); text-transform:uppercase; letter-spacing:.06em; }
 .cp-view-head { display:flex; align-items:center; gap:var(--e-2); margin-bottom:var(--e-2); }
 .cp-view-head .cp-h { margin:0; }
-.cp-back {
-  display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%; border:0;
-  background:var(--cor-fundo-sutil); color:var(--cor-texto-secundario); cursor:pointer;
-}
-.cp-back svg { width:20px; height:20px; }
 .cp-close { margin-left:auto; }
 
 .cp-list { list-style:none; margin:0; padding:0; }
@@ -174,7 +169,7 @@ button, input, a { font:inherit; color:inherit; }
 
 /* ---------------------------------------------------------------- detalhe: ações */
 .cp-actions-row { display:flex; gap:var(--e-2); flex-wrap:wrap; }
-.cp-actions-row .u-btn { flex:1 1 0; min-width:0; padding:0 var(--e-3); }
+.cp-actions-row .k-botao { flex:1 1 0; min-width:0; }
 #d-compartilhar { flex:0 0 auto; }
 #d-ficha { color:var(--cor-marca); min-height:var(--toque); }
 
@@ -219,8 +214,7 @@ button, input, a { font:inherit; color:inherit; }
 .cp-step.atual { background:var(--cor-fundo-sutil); }
 .cp-step.atual .txt { color:var(--cor-acao-fundo); font-weight:var(--peso-forte); }
 /* Ações da rota: quebram em duas linhas no celular em vez de espremer o texto. */
-#r-acoes .u-btn { min-width:7.5em; white-space:nowrap; }
-#r-acoes .u-btn svg { width:18px; height:18px; flex:none; }
+#r-acoes .k-botao { min-width:7.5em; }
 .cp-step small { color:var(--cor-texto-suave); font-size:var(--t-md); font-weight:400; margin-top:2px; }
 
 /* Folha aberta no celular: some o que flutua sobre o mapa, menos o "onde estou". */
@@ -263,7 +257,7 @@ button, .u-btn, .u-chip, [role=button] { transition:scale .18s var(--mola), back
 .aperta { scale:.93; transition-duration:.08s; }
 .solta { animation:cp-solta .38s var(--mola); }
 @keyframes cp-solta { 0% { scale:.93; } 55% { scale:1.04; } 100% { scale:1; } }
-.u-btn, .u-chip, .cp-item, .cp-route-field, .cp-back, .cp-step[role=button] { position:relative; overflow:hidden; isolation:isolate; }
+.u-chip, .cp-item, .cp-route-field, .cp-step[role=button] { position:relative; overflow:hidden; isolation:isolate; }
 
 /* Itens de lista e passos da rota entram em cascata. */
 .cp-view:not([hidden]) .cp-item, #r-passos .cp-step { animation:cp-sobe .34s var(--curva) both; }
@@ -378,7 +372,6 @@ h3 { letter-spacing:var(--entreletra-titulo); }
 .cp-step { font-size:var(--t-lg); }
 .cp-step small { font-size:var(--t-md); color:var(--cor-texto-suave); }
 .cp-facts li { font-size:var(--t-lg); color:var(--cor-texto-secundario); }
-.u-btn { font-weight:var(--peso-forte); }
 
 /* Card "RU agora" na folha inicial (src/campus/ru_cartao.ts). */
 .ru-cartao {

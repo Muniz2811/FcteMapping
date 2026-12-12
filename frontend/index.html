@@ -128,7 +128,7 @@
       <!-- Resultados da busca ou de um atalho -->
       <div id="v-lista" class="cp-view" hidden>
         <div class="cp-view-head">
-          <button id="lista-voltar" class="cp-back" type="button" aria-label="Voltar">
+          <button id="lista-voltar" class="k-botao-icone k-botao-icone--neutro" type="button" aria-label="Voltar">
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
           </button>
           <h3 id="lista-titulo" class="cp-h"></h3>
@@ -140,11 +140,11 @@
       <article id="v-detalhe" class="cp-view" hidden aria-labelledby="d-nome">
         <!-- (08/12) capa do prédio: ele visto do próprio mapa 3D (navegar.ts, fichaDeLugar) -->
         <div class="cp-view-head">
-          <button id="detalhe-voltar" class="cp-back" type="button" aria-label="Voltar">
+          <button id="detalhe-voltar" class="k-botao-icone k-botao-icone--neutro" type="button" aria-label="Voltar">
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
           </button>
-          <span id="d-tipo" class="u-tag"></span>
-          <button id="detalhe-fechar" class="cp-back cp-close" type="button" aria-label="Fechar">
+          <span id="d-tipo" class="k-etiqueta k-etiqueta--sutil k-etiqueta--m"></span>
+          <button id="detalhe-fechar" class="k-botao-icone k-botao-icone--neutro cp-close" type="button" aria-label="Fechar">
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
@@ -169,35 +169,35 @@
         <p id="d-dica" class="cp-dica" hidden><span id="d-dica-milton" class="cp-dica-milton" aria-hidden="true"></span><span id="d-dica-texto"></span></p>
         <div id="d-mov"></div>
         <div class="cp-destino-acoes">
-          <button id="d-rota" class="u-btn u-btn--principal u-btn--bloco" type="button" hidden>
+          <button id="d-rota" class="k-botao k-botao--principal k-botao--md k-botao--bloco" type="button" hidden>
             <svg class="ic-linha ic-rota" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 10.6 20 3.5l-7.1 16.5-2.1-7.2z"/></svg>
-            <span class="rotulo">Me leva lá</span>
+            <span class="k-botao-texto rotulo">Me leva lá</span>
           </button>
-          <button id="d-entrar" class="u-btn" type="button" hidden>
+          <button id="d-entrar" class="k-botao k-botao--secundario k-botao--md" type="button" hidden>
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h3a1.5 1.5 0 0 1 1.5 1.5V20"/><path d="M3 20h18"/><path d="M14 4.2v15.8L6 18.6V5.8a1.5 1.5 0 0 1 1.2-1.5l5-1A1.5 1.5 0 0 1 14 4.2z"/><path d="M10.5 12h.01"/></svg>
-            <span class="rotulo">Ver por dentro</span>
+            <span class="k-botao-texto rotulo">Ver por dentro</span>
           </button>
         </div>
         <div id="d-mais" class="cp-acoes-sec">
-          <button id="d-ficha" class="u-btn" type="button" hidden>
+          <button id="d-ficha" class="k-botao k-botao--secundario k-botao--sm" type="button" hidden>
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="m20 4-6.5 6.5"/><path d="M4 20l6.5-6.5"/></svg>
-            <span class="rotulo">Abrir ficha</span>
+            <span class="k-botao-texto rotulo">Abrir ficha</span>
           </button>
-          <button id="d-milton" class="u-btn" type="button" hidden>
+          <button id="d-milton" class="k-botao k-botao--secundario k-botao--sm" type="button" hidden>
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>
-            <span class="rotulo">Perguntar</span>
+            <span class="k-botao-texto rotulo">Perguntar</span>
           </button>
-          <a id="d-cardapio" class="u-btn" href="/?tela=ru" hidden>
+          <a id="d-cardapio" class="k-botao k-botao--secundario k-botao--sm" href="/?tela=ru" hidden>
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v6a2.5 2.5 0 0 0 5 0V3"/><path d="M6.5 3v18"/><path d="M19 15V3a4 4 0 0 0-4 4v6a2 2 0 0 0 2 2h2zm0 0v6"/></svg>
-            <span class="rotulo">Cardápio</span>
+            <span class="k-botao-texto rotulo">Cardápio</span>
           </a>
-          <button id="d-daqui" class="u-btn" type="button" hidden aria-label="Traçar uma rota saindo daqui">
+          <button id="d-daqui" class="k-botao k-botao--secundario k-botao--sm" type="button" hidden aria-label="Traçar uma rota saindo daqui">
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="18" r="2.5"/><path d="M8.5 18H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h7"/><path d="m15 1.5 2.5 2.5L15 6.5"/></svg>
-            <span class="rotulo">Sair daqui</span>
+            <span class="k-botao-texto rotulo">Sair daqui</span>
           </button>
-          <button id="d-compartilhar" class="u-btn" type="button" hidden aria-label="Enviar o link deste lugar">
+          <button id="d-compartilhar" class="k-botao k-botao--secundario k-botao--sm" type="button" hidden aria-label="Enviar o link deste lugar">
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 13.3 6.6 3.9M15.3 6.8l-6.6 3.9"/></svg>
-            <span class="rotulo">Enviar</span>
+            <span class="k-botao-texto rotulo">Enviar</span>
           </button>
         </div>
         <!-- Prédio (DetalhePredio.tsx) e sala (AulaNaSala.tsx). -->
@@ -209,17 +209,17 @@
       <div id="v-mira" class="cp-view cp-mira-card" hidden>
         <p class="cp-mira-dica" id="mira-titulo">Arraste o mapa até o ponto de partida</p>
         <div class="cp-mira-acoes">
-          <button id="mira-cancelar" class="u-btn u-btn--fantasma" type="button">Cancelar</button>
-          <button id="mira-gps" class="u-btn" type="button" aria-label="Usar minha localização">
+          <button id="mira-cancelar" class="k-botao k-botao--fantasma k-botao--md" type="button">Cancelar</button>
+          <button id="mira-gps" class="k-botao k-botao--secundario k-botao--md" type="button" aria-label="Usar minha localização">
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18.08 12.63C17.79 15.50 15.50 17.79 12.63 18.08V17.06C12.63 16.89 12.56 16.73 12.44 16.61C12.32 16.50 12.16 16.43 12 16.43C11.83 16.43 11.67 16.50 11.55 16.61C11.43 16.73 11.36 16.89 11.36 17.06V18.08C8.49 17.79 6.20 15.50 5.91 12.63H6.93C7.10 12.63 7.26 12.56 7.38 12.44C7.49 12.32 7.56 12.16 7.56 12C7.56 11.83 7.49 11.67 7.38 11.55C7.26 11.43 7.10 11.36 6.93 11.36H5.91C6.20 8.49 8.49 6.20 11.36 5.91V6.93C11.36 7.10 11.43 7.26 11.55 7.38C11.67 7.49 11.83 7.56 12 7.56C12.16 7.56 12.32 7.49 12.44 7.38C12.56 7.26 12.63 7.10 12.63 6.93V5.91C15.50 6.20 17.79 8.49 18.08 11.36H17.06C16.89 11.36 16.73 11.43 16.61 11.55C16.50 11.67 16.43 11.83 16.43 12C16.43 12.16 16.50 12.32 16.61 12.44C16.73 12.56 16.89 12.63 17.06 12.63H18.08ZM10.1 12C10.1 12.16 10.16 12.32 10.28 12.44C10.40 12.56 10.56 12.63 10.73 12.63H11.36V13.26C11.36 13.43 11.43 13.59 11.55 13.71C11.67 13.83 11.83 13.9 12 13.9C12.16 13.9 12.32 13.83 12.44 13.71C12.56 13.59 12.63 13.43 12.63 13.26V12.63H13.26C13.43 12.63 13.59 12.56 13.71 12.44C13.83 12.32 13.9 12.16 13.9 12C13.9 11.83 13.83 11.67 13.71 11.55C13.59 11.43 13.43 11.36 13.26 11.36H12.63V10.73C12.63 10.56 12.56 10.40 12.44 10.28C12.32 10.16 12.16 10.1 12 10.1C11.83 10.1 11.67 10.16 11.55 10.28C11.43 10.40 11.36 10.56 11.36 10.73V11.36H10.73C10.56 11.36 10.40 11.43 10.28 11.55C10.16 11.67 10.1 11.83 10.1 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/><path d="M12 21.5C6.75 21.5 2.5 17.24 2.5 12C2.5 6.75 6.75 2.5 12 2.5C17.24 2.5 21.5 6.75 21.5 12C21.5 17.24 17.24 21.5 12 21.5ZM4.61 12C4.61 16.08 7.91 19.38 12 19.38C16.08 19.38 19.38 16.08 19.38 12C19.38 7.91 16.08 4.61 12 4.61C7.91 4.61 4.61 7.91 4.61 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg>
           </button>
-          <button id="mira-confirmar" class="u-btn u-btn--principal" type="button">Confirmar partida</button>
+          <button id="mira-confirmar" class="k-botao k-botao--principal k-botao--md" type="button">Confirmar partida</button>
         </div>
       </div>
       <div id="v-rota" class="cp-view" hidden>
         <div class="cp-view-head">
           <h3 class="cp-h">Rota a pé</h3>
-          <button id="rota-fechar" class="cp-back cp-close" type="button" aria-label="Fechar a rota">
+          <button id="rota-fechar" class="k-botao-icone k-botao-icone--neutro cp-close" type="button" aria-label="Fechar a rota">
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
@@ -239,7 +239,7 @@
             </div>
             <button id="r-para" class="cp-route-field" type="button"><small>Para</small><span class="rotulo"></span></button>
           </div>
-          <button id="r-trocar" class="cp-back" type="button" aria-label="Inverter origem e destino">
+          <button id="r-trocar" class="k-botao-icone k-botao-icone--neutro" type="button" aria-label="Inverter origem e destino">
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 4v15M4.5 7.5L8 4l3.5 3.5M16 20V5M12.5 16.5L16 20l3.5-3.5"/></svg>
           </button>
         </div>
@@ -259,25 +259,25 @@
           <span id="r-distancia"></span>
         </div>
         <div id="r-acoes" class="cp-actions-row" hidden>
-          <button id="r-iniciar" class="u-btn u-btn--principal" type="button">
+          <button id="r-iniciar" class="k-botao k-botao--principal k-botao--md" type="button">
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
             Iniciar
           </button>
-          <button id="r-parar" class="u-btn" type="button" hidden>Parar</button>
-          <button id="r-seguir" class="u-btn" type="button" hidden aria-label="Voltar a acompanhar minha posição">
+          <button id="r-parar" class="k-botao k-botao--secundario k-botao--md" type="button" hidden>Parar</button>
+          <button id="r-seguir" class="k-botao k-botao--secundario k-botao--md" type="button" hidden aria-label="Voltar a acompanhar minha posição">
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18.08 12.63C17.79 15.50 15.50 17.79 12.63 18.08V17.06C12.63 16.89 12.56 16.73 12.44 16.61C12.32 16.50 12.16 16.43 12 16.43C11.83 16.43 11.67 16.50 11.55 16.61C11.43 16.73 11.36 16.89 11.36 17.06V18.08C8.49 17.79 6.20 15.50 5.91 12.63H6.93C7.10 12.63 7.26 12.56 7.38 12.44C7.49 12.32 7.56 12.16 7.56 12C7.56 11.83 7.49 11.67 7.38 11.55C7.26 11.43 7.10 11.36 6.93 11.36H5.91C6.20 8.49 8.49 6.20 11.36 5.91V6.93C11.36 7.10 11.43 7.26 11.55 7.38C11.67 7.49 11.83 7.56 12 7.56C12.16 7.56 12.32 7.49 12.44 7.38C12.56 7.26 12.63 7.10 12.63 6.93V5.91C15.50 6.20 17.79 8.49 18.08 11.36H17.06C16.89 11.36 16.73 11.43 16.61 11.55C16.50 11.67 16.43 11.83 16.43 12C16.43 12.16 16.50 12.32 16.61 12.44C16.73 12.56 16.89 12.63 17.06 12.63H18.08ZM10.1 12C10.1 12.16 10.16 12.32 10.28 12.44C10.40 12.56 10.56 12.63 10.73 12.63H11.36V13.26C11.36 13.43 11.43 13.59 11.55 13.71C11.67 13.83 11.83 13.9 12 13.9C12.16 13.9 12.32 13.83 12.44 13.71C12.56 13.59 12.63 13.43 12.63 13.26V12.63H13.26C13.43 12.63 13.59 12.56 13.71 12.44C13.83 12.32 13.9 12.16 13.9 12C13.9 11.83 13.83 11.67 13.71 11.55C13.59 11.43 13.43 11.36 13.26 11.36H12.63V10.73C12.63 10.56 12.56 10.40 12.44 10.28C12.32 10.16 12.16 10.1 12 10.1C11.83 10.1 11.67 10.16 11.55 10.28C11.43 10.40 11.36 10.56 11.36 10.73V11.36H10.73C10.56 11.36 10.40 11.43 10.28 11.55C10.16 11.67 10.1 11.83 10.1 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/><path d="M12 21.5C6.75 21.5 2.5 17.24 2.5 12C2.5 6.75 6.75 2.5 12 2.5C17.24 2.5 21.5 6.75 21.5 12C21.5 17.24 17.24 21.5 12 21.5ZM4.61 12C4.61 16.08 7.91 19.38 12 19.38C16.08 19.38 19.38 16.08 19.38 12C19.38 7.91 16.08 4.61 12 4.61C7.91 4.61 4.61 7.91 4.61 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg>
             Centralizar
           </button>
-          <button id="r-ver" class="u-btn" type="button" aria-label="Ver a rota inteira no mapa">
+          <button id="r-ver" class="k-botao k-botao--secundario k-botao--md" type="button" aria-label="Ver a rota inteira no mapa">
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="scale(.5)" stroke="none"><path fill="currentColor" fill-rule="evenodd" d="M19.024 5.535c1.26-1.56.36-3.627-1.637-3.8c-3.958-.345-8.41-.261-12.078-.068a3.844 3.844 0 0 0-3.641 3.641c-.194 3.693-.278 8.182.074 12.162c.174 1.976 2.2 2.866 3.743 1.62a74 74 0 0 0 4.017-3.519c2.878 2.59 4.964 4.243 6.217 5.182c.881.659 1.992.764 2.838.06c.324-.27.707-.615 1.152-1.057c.468-.466.831-.867 1.111-1.206c.697-.841.607-1.953-.035-2.838c-.92-1.27-2.56-3.38-5.17-6.271a76 76 0 0 0 3.41-3.906Zm9.95 0c-1.259-1.559-.36-3.626 1.638-3.8c3.958-.345 8.41-.26 12.078-.068a3.844 3.844 0 0 1 3.64 3.643c.194 3.693.278 8.182-.073 12.161c-.175 1.976-2.201 2.867-3.744 1.62a74 74 0 0 1-4.017-3.518c-2.878 2.59-4.963 4.243-6.217 5.181c-.881.66-1.992.764-2.838.06a17 17 0 0 1-1.152-1.057a17 17 0 0 1-1.111-1.205c-.697-.842-.606-1.954.035-2.839c.92-1.269 2.56-3.38 5.17-6.27a76 76 0 0 1-3.41-3.907Zm-11.587 40.73c1.997-.174 2.897-2.241 1.637-3.8a76 76 0 0 0-3.408-3.905c2.61-2.89 4.249-5.001 5.169-6.27c.642-.885.732-1.997.035-2.839c-.28-.338-.643-.74-1.111-1.205a18 18 0 0 0-1.152-1.057c-.846-.704-1.957-.6-2.838.06c-1.253.939-3.338 2.592-6.215 5.18a74 74 0 0 0-4.019-3.52c-1.543-1.245-3.569-.355-3.743 1.62c-.352 3.98-.268 8.469-.074 12.162a3.844 3.844 0 0 0 3.641 3.642c3.668.193 8.12.276 12.078-.068m11.59-3.8c-1.26 1.559-.36 3.626 1.636 3.8c3.958.344 8.41.26 12.078.067a3.844 3.844 0 0 0 3.641-3.641c.194-3.693.278-8.182-.073-12.162c-.175-1.975-2.201-2.866-3.744-1.62a74 74 0 0 0-4.018 3.52c-2.878-2.589-4.963-4.242-6.216-5.18c-.881-.66-1.992-.764-2.838-.06c-.324.269-.707.614-1.152 1.057c-.468.466-.831.866-1.111 1.205c-.697.842-.607 1.953.035 2.838c.92 1.27 2.56 3.38 5.17 6.27a76 76 0 0 0-3.409 3.905Z" clip-rule="evenodd"/></g></svg>
             Ver tudo
           </button>
-          <button id="r-compartilhar" class="u-btn" type="button">
+          <button id="r-compartilhar" class="k-botao k-botao--secundario k-botao--md" type="button">
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="scale(.5)" stroke="none"><path fill="currentColor" d="M37 1.5a9.5 9.5 0 0 0-9.328 11.31l-9.63 4.814a9.5 9.5 0 1 0 0 12.751l9.63 4.815A9.5 9.5 0 1 0 37 27.5c-2.454 0-4.69.93-6.376 2.458L20.46 24.876a9.6 9.6 0 0 0 0-1.752l10.164-5.082A9.47 9.47 0 0 0 37 20.5a9.5 9.5 0 0 0 0-19"/></g></svg>
             Enviar rota
           </button>
         </div>
-        <button id="r-ver-passos" class="cp-ver-passos" type="button" aria-expanded="false" aria-controls="r-passos" hidden>Ver o passo a passo</button>
+        <button id="r-ver-passos" class="k-botao k-botao--texto k-botao--md cp-ver-passos" type="button" aria-expanded="false" aria-controls="r-passos" hidden>Ver o passo a passo</button>
         <ol id="r-passos" class="cp-steps" aria-label="Passo a passo" hidden></ol>
         <button id="r-milton" class="k-linha" type="button" hidden>
           <span class="k-linha-texto"><strong>Dúvida no caminho?</strong><small>Pergunte <span data-guia="ao">ao Milton</span> sobre esta rota</small></span>

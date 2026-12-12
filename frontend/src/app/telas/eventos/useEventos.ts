@@ -31,10 +31,10 @@ export function diaEMes(iso: string): {dia: string; mes: string} {
   return {dia: d.toLocaleDateString('pt-BR', {timeZone: ZONA, day: '2-digit'}), mes: d.toLocaleDateString('pt-BR', {timeZone: ZONA, month: 'short'}).replace('.', '').toUpperCase()};
 }
 
-/** Selo dos eventos do SIGAA na lista: prazo da inscrição e vagas que sobram. */
-export function seloSigaa(e: Evento): string {
-  const s = e.sigaa!;
-  return ['SIGAA', s.inscricao_fim ? `inscrição até ${ddmm(s.inscricao_fim)}` : '', s.vagas_restantes != null ? `${s.vagas_restantes} vagas` : ''].filter(Boolean).join(', ');
+/** Na lista, os eventos do SIGAA dizem o prazo da inscrição e as vagas que sobram. */
+export function inscricaoSigaa({sigaa: s}: Evento): string {
+  if (!s) return '';
+  return [s.inscricao_fim ? `inscrição até ${ddmm(s.inscricao_fim)}` : '', s.vagas_restantes != null ? `${s.vagas_restantes} vagas` : ''].filter(Boolean).join(', ');
 }
 
 /** Ícone do tema do evento (capa sem foto e linha da lista). */

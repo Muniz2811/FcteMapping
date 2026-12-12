@@ -46,8 +46,8 @@ export function OQueSei() {
   const casa = ler<Casa | null>(CHAVE_CASA, null);
   if (casa?.bairro) aprendidos.push({titulo: `Mora em ${casa.bairro}, vem ${comoVem(casa)} (${casa.minutos} min)`, onde: 'Folha do mapa, a hora de sair de casa', apagar: apagarChave(CHAVE_CASA)});
   if (nMarcadas) aprendidos.push({titulo: `${plural(nFaltas, 'falta', 'faltas')} em ${nMarcadas} aulas marcadas`, onde: 'Faltas, conto o ritmo e aviso antes do limite', apagar: apagarChave(CHAVE_FALTAS)});
-  const vou = ler<{id: string; fim: string; titulo?: string}[]>('fcte-eventos-vou-lista', []).filter((e) => new Date(e.fim).getTime() > Date.now());
-  if (vou.length) aprendidos.push({titulo: `Vai a: ${vou.map((e) => e.titulo || 'evento').slice(0, 3).join(', ')}`, onde: 'Eventos, te lembro antes de começar', apagar: apagarChave('fcte-eventos-vou-lista')});
+  const vou = ler<{id: string; fim: string; titulo?: string}[]>(CHAVES.eventosVouLista, []).filter((e) => new Date(e.fim).getTime() > Date.now());
+  if (vou.length) aprendidos.push({titulo: `Vai a: ${vou.map((e) => e.titulo || 'evento').slice(0, 3).join(', ')}`, onde: 'Eventos, te lembro antes de começar', apagar: apagarChave(CHAVES.eventosVouLista)});
   if (ler<unknown>(CHAVES.fluxo, null)) aprendidos.push({titulo: 'Disciplinas já feitas no fluxo', onde: 'Fluxo, uso para sugerir o próximo semestre', apagar: apagarChave(CHAVES.fluxo)});
   if (ler<unknown>(CHAVES.localizacao, null)) aprendidos.push({titulo: 'Você deixou eu usar a localização', onde: 'Mapa, a posição não sai do celular', apagar: apagarChave(CHAVES.localizacao)});
   if (ler<unknown>('fcte-sala-aberta', null)) aprendidos.push({titulo: 'Última sala que você abriu', onde: 'Mapa, para avaliar depois da aula', apagar: apagarChave('fcte-sala-aberta')});

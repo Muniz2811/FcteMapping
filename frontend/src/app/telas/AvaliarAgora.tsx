@@ -11,7 +11,7 @@ import {registrarPulo} from '../gatilhos.ts';
 import {idDaSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {tipoDoLugar} from './AvaliarLugar.tsx';
 import type {AlvoTipo} from '../conta.ts';
-import {ler} from '../../shared/armazem.ts';
+import {CHAVES, ler} from '../../shared/armazem.ts';
 import {Botao, Chip, Icone, Milton, Rostos, type Nota3} from '../../ui/index.ts';
 import {dataISO} from '../../shared/tempo.ts';
 
@@ -37,7 +37,7 @@ function pedidoDe(tela: string): Pedido | null {
       marcas: ['Explica bem', 'Provas justas', 'Material bom', 'Muita lista', 'Puxada'], nota: 'Anônima e moderada; sem comentário sobre pessoas', chavePulo: `disciplina/${p[2]}`};
   }
   if (p[1] === 'evento' && p[2]) {
-    const nome = ler<Record<string, string>>('fcte-eventos-nomes', {})[p[2]] || 'o evento';
+    const nome = ler<Record<string, string>>(CHAVES.eventosNomes, {})[p[2]] || 'o evento';
     return {titulo: `Como foi ${nome}?`, sub: 'Você marcou que ia', alvo: 'evento', id: p[2],
       marcas: ['Valeu a pena', 'Bem organizado', 'Lotado', 'Atrasou', 'Indico'], nota: 'Ajuda quem decide se vai no próximo', chavePulo: `evento/${p[2]}`};
   }

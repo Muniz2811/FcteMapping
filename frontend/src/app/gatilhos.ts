@@ -52,7 +52,7 @@ async function conferir() {
       return;
     }
     // 2) evento marcado que terminou
-    const vou = ler<{id: string; fim: string; titulo?: string}[]>('fcte-eventos-vou-lista', []);
+    const vou = ler<{id: string; fim: string; titulo?: string}[]>(CHAVES.eventosVouLista, []);
     const ev = vou.find((e) => { const fim = new Date(e.fim).getTime(); return fim < agora.getTime() && agora.getTime() - fim < 20 * 3600e3 && !desistiu(`evento/${e.id}`); });
     if (ev) {
       gravar(CHAVE_DIA, agora.toDateString());

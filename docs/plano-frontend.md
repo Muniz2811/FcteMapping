@@ -10,8 +10,8 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 0 | Travas, skills e limpeza | ✅ `335d873` |
 | 1 | Tokens em camadas | ✅ `9b339d5` |
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
-| 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; falta só a `FonteDeDados`, que vai com a tela 3) |
-| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 (Perfil) e 2 (RU) ✅, próxima 3 (Eventos) |
+| 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; a `FonteDeDados` veio com a tela 3) |
+| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 (Perfil), 2 (RU) e 3 (Eventos) ✅, próxima 4 (Avaliações) |
 | 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
 
@@ -84,7 +84,7 @@ Regras:
   - conversa por `shared/milton.ts`, tema por `shared/tema.ts`, clima por `shared/clima-controle.ts`;
   - tela nova é uma linha em `app/telas.ts`;
   - datas, texto, distância, andar e pontos fixos em `shared/tempo|texto|geo|andares|lugares.ts`;
-  - falta a `FonteDeDados`, que vai junto com Eventos (fase 3, tela 3).
+  - `FonteDeDados` (`app/FonteDeDados.ts`): Perfil e Eventos já usam; cada tela seguinte entra na sua passada.
 - **2.7 (`d2b08ad` e o commit das travas da seção 7):** valores soltos (espaço, borda, peso, sombra, camada, opacidade,
   tamanho e duração) e as regras `elemento-cru` (122), `texto-solto` (349), `classe-do-kit` (770), `svg-inline` (18),
   `html-de-componente` (4), `funcao-copiada` (3) e `prototipo-espalhado` (19), com as exceções de hoje. A trava conta
@@ -383,7 +383,7 @@ Em cada tela, numa visita só:
 |---|---|---|---|
 | 1 ✅ | **Perfil** + Faltas + Equipe + `config.ts` | 12 / 4 / 5 / 0 | **Feita (12/12).** Perfil virou pasta (`telas/perfil/`, 10 arquivos, todos em zero na trava); Faltas e Equipe no kit; `config.ts` virou `AjustesDoMapa.tsx` (Folha React) + `SimularTempo.tsx`. Peças melhoradas: `Linha` (`valor`, `marcado`, `novaAba`, `desligado`), `Lista escolha`, `Avatar tom="acao"`, `BarraDeProgresso tom="herdado"`; peça nova `Faixa`. `FonteDeDados` começou (parte do Perfil). ~115 linhas de CSS morto saíram. Exceções: 4.534 → 4.268. **Depois (12/12), a pedido:** o início do Perfil virou só entradas que abrem subtelas, como nos ajustes do celular (`perfil/sobre`, `perfil/ajustes`, `perfil/acessibilidade`, `perfil/dados`, `perfil/missoes`), cada uma com o resumo do que vale; Missões num cartão só (placar, 2 próximas com barra, "Ver todas"); cartão do pet no tom da aba (antes pegava a carta do pet: o Milton deixava o Perfil laranja). Peças: `Linha progresso`, `Lista variante="embutida"`; `plural` foi para `shared/texto.ts` (a trava barra cópia) |
 | 2 ✅ | **RU** + `NotaGalera` + `ruEspera.ts` | 9 / 5 / 2 / 0 | **Feita (12/12).** Pasta `telas/ru/`; `ru_cartao.ts` (painel do mapa) ficou para a fase 4. Skill `kampi-nova-tela` escrita |
-| 3 | **Eventos** + EventosReais + `eventos-sigaa.ts` | 15 / 3 / 0 / 1 | Decisão 2: juntar protótipo e real por `FonteDeDados` |
+| 3 ✅ | **Eventos** + EventosReais + `eventos-sigaa.ts` | 15 / 3 / 0 / 1 | **Feita (12/12).** Pasta `telas/eventos/` (index, ListaDeEventos, Detalhe, Interesses, FotoDoCartaz, Confere, Publicado, useEventos, cartaz): uma tela só, real ou de exemplo pela `FonteDeDados` (decisão 2). `Eventos.tsx`, `EventosReais.tsx` e o CSS deles saíram. Peça nova `Camera`. Kit corrigido: `Acoes fixa` no `rodape` da `Tela` agora prende acima da barra de abas. "Tentar de novo" não apaga mais o que a pessoa preencheu |
 | 4 | **Avaliações** + AvaliarAgora + AvaliarLugar + `avaliar.tsx` | 8 / 1 / 0 / 2 | Molécula `Avaliar` |
 | 5 | **AgendaDia** + `dia.ts`/`agenda.ts` | 12 / 1 / 0 / 0 | |
 | 6 | **Grade** + `grade.ts` | 2 / 4 / 0 / 0 | Vira pasta; `TelaDePassos` |
@@ -454,6 +454,7 @@ Tamanho: 2 dias. **Total restante: 15 a 19 dias.**
 ## 11. Pendências soltas
 
 - `tests/test_ru.py::test_chat_de_cardapio_leva_ao_prato` falha desde antes da fase 0 (`KeyError: 'prato'`: o chat não traz o prato quando o RUmo de teste responde). Corrigir junto com a tela 14 (chat) ou antes, no backend.
+- **Tela 3, Eventos (12/12):** o evento do SIGAA traz os links de inscrição como linhas da ficha e mantém "Quero ir" e "Ver no mapa" no pé, iguais aos de aluno; o lembrete fictício e o "Conta como foi" do protótipo saíram.
 - **Estilo (12/12), aprovado:** sem bordas no app todo (`--cartao-borda` transparente; controles mantêm borda; volta no alto contraste), divisória mais suave (`--divisor`), +1 px na escala de leitura (`--t-xs` a `--t-2xl`), título da `Linha` em 700 e `--texto-titulo-3` em 17/700, seta da `Linha` no tom da aba (`--linha-seta`), sombra da barra de abas para cima (`--sombra-barra`), engrenagem colorida `sistema/configuracoes`. As molduras antigas que ainda têm borda própria (controles fora) vão sumindo conforme cada tela é migrada.
 - **Tela 2, RU (12/12):** `app/telas/Ru.tsx` virou `app/telas/ru/` (index, RuHoje, CartaoDoPrato, FilaDoRu, MontarPrato, CardapioCompleto, Entrevista, Refeicoes, useCardapio) e o domínio foi para `src/ru/perfil.ts`. Kit estendido: `Colunas` (marca, marcas, legenda, alta), `Cartao` (aoTocar, ocupado), `CabecalhoDeCartao` (destaque, no peso do Titulo 2), `Lista` (colunas=2), `Opcao` (vertical), `Expansivel` (variante link, igual ao Botão texto). `itensValidos` em `ru/prato.ts` tirou 3 cópias do filtro. Só o desenho do prato ficou em `ru/ru.css`, todo em tokens. A fila do RU agora é compacta (um título só, gráfico e aviso numa gaveta que lembra o estado) e o "Pergunte ao Milton" saiu da tela. `campus/ru_cartao.ts` (painel do mapa) fica para a fase 4.
 - **Estilo, rodada 2 (12/12):** `--contorno` transparente também nos controles (caixa do Milton, chips de contorno, botões redondos, seletor), voltando só no alto contraste; `--tela-gap` 20 e `--cartao-padding` 16 (blocos separados); `--tinta-sutil` 22% no claro (limite do AAA em roxo); um `Segmentado` só no app: trilha clara (`--segmentado-fundo`), escolhida na cor cheia da aba (`--segmentado-ativo`), cantos de pílula, a variante pilula é só compacta; estrela cheia amarela (`acoes/estrela-cheia`) na nota.

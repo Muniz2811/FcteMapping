@@ -2,7 +2,7 @@
    confere como ficou. Na demonstração/exemplo, mostra o resultado da triagem e avisa que nada foi ao ar. */
 import {useEffect, useState} from 'react';
 import {irPara} from '../../navegacao.ts';
-import {CHAVES, gravar, ler} from '../../../shared/armazem.ts';
+import {ler} from '../../../shared/armazem.ts';
 import {CHAVE_ULTIMO_EVENTO, situacaoDoEvento, type NovoEvento} from '../../conta.ts';
 import {situacaoDemo} from '../../demo.ts';
 import {Botao, Milton, TelaDeConclusao} from '../../../ui/index.ts';
@@ -41,7 +41,7 @@ export function Publicado() {
     return (
       <TelaDeConclusao figura={<Milton tamanho={120} humor="erro" />} titulo="Não deu pra publicar"
         texto="Você entrou, mas o envio falhou. Os dados ficaram salvos: tenta de novo."
-        acoes={<Botao bloco onClick={() => { gravar(CHAVES.rascunhoEvento, null); irPara('eventos/confere', {substituir: true}); }}>Tentar de novo</Botao>} />
+        acoes={<Botao bloco onClick={() => irPara('eventos/confere', {substituir: true})}>Tentar de novo</Botao>} />
     );
   }
   const pendente = situacao?.moderacao === 'pendente';

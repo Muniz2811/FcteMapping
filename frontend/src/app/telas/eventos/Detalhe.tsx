@@ -1,5 +1,5 @@
 /* Detalhe do evento (Figma 40:1514): capa (o cartaz ou o tema), quando e onde, o que a galera disse
-   depois e as ações no pé. Evento do SIGAA leva para a inscrição lá; evento de aluno pode ser denunciado. */
+   depois e as ações no pé. Evento do SIGAA tem os links da inscrição; evento de aluno pode ser denunciado. */
 import {useState} from 'react';
 import {abrirNoMapa, irPara, voltar} from '../../navegacao.ts';
 import {CHAVES} from '../../../shared/armazem.ts';
@@ -26,6 +26,8 @@ function Informacoes({e}: {e: Evento}) {
   return (
     <Lista variante="agrupada">
       {linhas.map(([rotulo, valor]) => <Linha key={rotulo} titulo={valor} texto={rotulo} />)}
+      {s && <Linha titulo="Inscrever-se no SIGAA" texto="Abre o site da UnB" href={s.url_inscricao} novaAba seta />}
+      {s && <Linha titulo="Ver no SIGAA" texto="Página do evento" href={s.url} novaAba seta />}
       {!s && e.inscricao_url && <Linha titulo="Abrir o link de inscrição" texto="Inscrição" href={e.inscricao_url} novaAba seta />}
     </Lista>
   );
@@ -76,16 +78,12 @@ export function Detalhe({id}: {id: string}) {
   }
   const indo = vou.includes(e.id);
   const temas = e.sigaa?.area ? [e.sigaa.area] : e.temas;
-  const acoes = e.sigaa
-    ? <>
-        <Botao bloco href={e.sigaa.url_inscricao} target="_blank" rel="noopener noreferrer nofollow">Inscrever-se no SIGAA</Botao>
-        <Botao bloco tipo="secundario" href={e.sigaa.url} target="_blank" rel="noopener noreferrer nofollow">Ver no SIGAA</Botao>
-      </>
-    : <>
-        <Botao bloco aria-pressed={indo} iconeDepois={indo ? 'acoes/check' : undefined}
-          onClick={() => { setVou(indo ? vou.filter((x) => x !== e.id) : [...vou, e.id]); lembrarIda(e, !indo); }}>{indo ? 'Vou' : 'Quero ir'}</Botao>
-        <Botao bloco tipo="secundario" icone="acoes/a-pe" onClick={() => abrirNoMapa(`#rota=|q:${encodeURIComponent(e.local)}`)}>Ver no mapa</Botao>
-      </>;
+  // "Quero ir" vale também para os do SIGAA: é o que faz o guia perguntar depois como foi (app/gatilhos.ts)
+  const acoes = <>
+    <Botao bloco aria-pressed={indo} iconeDepois={indo ? 'acoes/check' : undefined}
+      onClick={() => { setVou(indo ? vou.filter((x) => x !== e.id) : [...vou, e.id]); lembrarIda(e, !indo); }}>{indo ? 'Vou' : 'Quero ir'}</Botao>
+    <Botao bloco tipo="secundario" icone="acoes/a-pe" onClick={() => abrirNoMapa(`#rota=|q:${encodeURIComponent(e.local)}`)}>Ver no mapa</Botao>
+  </>;
 
   return (
     <TelaDeDetalhe titulo={e.titulo} aoVoltar={sairDaqui} acoes={acoes}

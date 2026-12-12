@@ -49,14 +49,14 @@ export interface FonteDeEventos {
   listar: () => Promise<EventoComSigaa[]>;
   /** Dá para publicar cartaz (conta configurada, demonstração ou exemplo). */
   podePublicar: boolean;
-  /** Sem conta, publicar passa só pela triagem de exemplo (nada vai ao ar). */
+  /** Para quem não entrou com a conta, ler e publicar passam pelo exemplo, sem pedir login (nada vai ao ar). */
   publicarDeExemplo: boolean;
   /** Interesses já marcados na primeira vez, com a frase do guia que explica. */
   sugestao: {interesses: string[]; frase: string} | null;
 }
 
 const eventosReais: FonteDeEventos = {
-  exemplo: false, listar: listarEventos, podePublicar: contaDisponivel || MODO_DEMO, publicarDeExemplo: !contaDisponivel && MODO_DEMO, sugestao: null,
+  exemplo: false, listar: listarEventos, podePublicar: contaDisponivel || MODO_DEMO, publicarDeExemplo: MODO_DEMO, sugestao: null,
 };
 
 /** Os eventos de exemplo (dados.ts) em datas a partir de hoje: o primeiro hoje às 18h, os outros nos dias seguintes. */

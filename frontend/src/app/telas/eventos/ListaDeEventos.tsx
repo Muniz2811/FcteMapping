@@ -6,8 +6,8 @@ import {CHAVES, gravar, ler} from '../../../shared/armazem.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {perguntarNaConversa} from '../../../shared/milton.ts';
 import {fonte} from '../../FonteDeDados.ts';
-import {Botao, CaixaMilton, Chip, Chips, DataHora, Estado, Etiqueta, Linha, Lista, Milton, Secao, Tela, Topo} from '../../../ui/index.ts';
-import {dataLocal, diaEMes, hojeLocal, hora, quando, seloSigaa, useEventos, type Evento} from './useEventos.ts';
+import {Acoes, Botao, CaixaMilton, Chip, Chips, DataHora, Estado, Etiqueta, Linha, Lista, Milton, Secao, Tela, Topo} from '../../../ui/index.ts';
+import {dataLocal, diaEMes, hojeLocal, hora, inscricaoSigaa, quando, useEventos, type Evento} from './useEventos.ts';
 
 const FILTROS = ['Para você', 'Hoje', 'Semana', 'Editais'] as const;
 type Filtro = (typeof FILTROS)[number];
@@ -26,8 +26,8 @@ function LinhaDeEvento({e}: {e: Evento}) {
   const {dia, mes} = diaEMes(e.inicio);
   const quandoCurto = e.sigaa?.periodo || (e.sigaa?.semHora ? e.sigaa.turno || 'Dia todo' : hora(e.inicio));
   return (
-    <Linha inicio={<DataHora dia={dia} mes={mes} tom="sutil" />} titulo={e.titulo} texto={`${quandoCurto} · ${e.local}`} seta
-      direita={e.sigaa ? <Etiqueta tamanho="p">{seloSigaa(e)}</Etiqueta> : undefined} onClick={() => irPara(`eventos/${e.id}`)} />
+    <Linha inicio={<DataHora dia={dia} mes={mes} tom="sutil" />} titulo={e.titulo} texto={[quandoCurto, e.local, inscricaoSigaa(e)].filter(Boolean).join(' · ')} seta
+      direita={e.sigaa && <Etiqueta tamanho="p">SIGAA</Etiqueta>} onClick={() => irPara(`eventos/${e.id}`)} />
   );
 }
 
@@ -53,7 +53,7 @@ export function ListaDeEventos() {
       <Topo titulo="Eventos" subtitulo={subtitulo}
         direita={<Botao tipo="texto" tamanho="sm" onClick={() => irPara('eventos/interesses')}>Interesses</Botao>} />
     </>}
-      rodape={fonte.eventos.podePublicar ? <Botao bloco icone="acoes/camera" onClick={() => irPara('eventos/cartaz')}>Publicar cartaz</Botao> : undefined}>
+      rodape={fonte.eventos.podePublicar ? <Acoes bloco fixa><Botao bloco icone="acoes/camera" onClick={() => irPara('eventos/cartaz')}>Publicar cartaz</Botao></Acoes> : undefined}>
       <Chips rolar>{FILTROS.map((f) => <Chip key={f} contorno ativo={filtro === f} onClick={() => setFiltro(f)}>{f}</Chip>)}</Chips>
 
       {erro && <Estado tipo="erro" titulo="Não consegui carregar os eventos" texto="Tenta de novo daqui a pouco." />}

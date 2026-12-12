@@ -10,7 +10,7 @@ import {EVENTOS, ONIBUS} from '../dados.ts';
 import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
 import {DIAS_LONGOS, proximaAula, textoFalta} from '../grade.ts';
-import {ler} from '../../shared/armazem.ts';
+import {CHAVES, ler} from '../../shared/armazem.ts';
 import {cardapioAgora} from '../../shared/cardapio.ts';
 import {cartaoProativo, dispensarCartao, fonteCurta, semCitacoes, telaDaAcao} from '../proativo.ts';
 import type {CartaoProativo} from '../../shared/rumo.ts';
@@ -122,7 +122,7 @@ function Inicio() {
   const aula = proximaAula();
   const m = new Date().getHours() * 60 + new Date().getMinutes();
   const almocoAgora = m >= 760 && m <= 900 && ler<string>('fcte-ultimo-pedido', '') !== new Date().toDateString();
-  const vou = ler<{id: string; fim: string; titulo: string}[]>('fcte-eventos-vou-lista', []).filter((e) => new Date(e.fim).getTime() > Date.now()).slice(0, 2);
+  const vou = ler<{id: string; fim: string; titulo: string}[]>(CHAVES.eventosVouLista, []).filter((e) => new Date(e.fim).getTime() > Date.now()).slice(0, 2);
   return (
     <div className="pagina">
       <header className="topo">

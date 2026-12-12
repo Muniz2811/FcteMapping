@@ -6,6 +6,8 @@
 .app-tela:not(.sem-barra) .k-tela { min-height:calc(100dvh - var(--abas-h)); }
 .app-tela.sem-barra .k-tela { min-height:100dvh; }
 .k-tela-rodape { margin-top:auto; padding-top:var(--e-3); }
+/* ações fixas: quem prende é o rodapé (dentro dele, do tamanho dos botões, o sticky da Acoes não tem onde andar) */
+.k-tela-rodape:has(> .k-acoes--fixa) { position:sticky; bottom:0; z-index:var(--z-acima); }
 .k-tela-cabeca { display:grid; gap:var(--e-1); }
 .k-tela-titulo { margin:0; font:var(--texto-titulo-1); color:var(--cor-texto-primario); }
 .k-tela-subtitulo { margin:0; font:var(--texto-corpo); color:var(--cor-texto-secundario); }

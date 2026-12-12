@@ -15,7 +15,7 @@ button, input, a { font:inherit; color:inherit; }
 .cp-top > * { pointer-events:auto; }
 /* Prédio aberto: pílula azul com voltar, nome e andares. */
 .cp-inside {
-  display:flex; align-items:center; gap:2px; height:var(--toque); padding:4px; border-radius:var(--r-pill); min-width:0;
+  display:flex; align-items:center; gap:var(--e-meio); height:var(--toque); padding:var(--e-1); border-radius:var(--r-pill); min-width:0;
   background:var(--cor-acao-fundo); color:var(--pal-branco); box-shadow:var(--sombra-2);
 }
 .cp-inside-back svg { width:var(--icone-m); height:var(--icone-m); }
@@ -34,7 +34,7 @@ button, input, a { font:inherit; color:inherit; }
 
 .cp-toast {
   position:fixed; z-index:7; left:50%; top:calc(68px + env(safe-area-inset-top, 0px)); transform:translateX(-50%);
-  margin:0; padding:10px 16px; border-radius:var(--r-pill); background:var(--cor-texto-primario); color:var(--pal-branco);
+  margin:0; padding:var(--e-2-5) var(--e-4); border-radius:var(--r-pill); background:var(--cor-texto-primario); color:var(--pal-branco);
   font-size:var(--t-md); box-shadow:var(--sombra-2); max-width:calc(100% - 24px); text-align:center;
 }
 .cp-toast a { color:var(--pal-azul-200); }
@@ -56,7 +56,7 @@ button, input, a { font:inherit; color:inherit; }
   background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font-size:var(--t-xl); font-weight:var(--peso-medio);
   -webkit-appearance:none; appearance:none;
 }
-.cp-search input::placeholder { color:var(--cor-texto-suave); font-weight:400; }
+.cp-search input::placeholder { color:var(--cor-texto-suave); font-weight:var(--peso-normal); }
 .cp-search input:focus { outline:none; border-color:var(--cor-marca); background:var(--cor-fundo-superficie); }
 .cp-search input::-webkit-search-cancel-button { display:none; }
 
@@ -78,8 +78,8 @@ button, input, a { font:inherit; color:inherit; }
 /* Até 2 linhas: nomes de prédio parecidos ("Laboratório anexo · ...") só se distinguem pelo fim. */
 
 .cp-title { margin:var(--e-1) 0 var(--e-2); font-size:var(--t-3xl); line-height:1.2; font-weight:var(--peso-titulo); letter-spacing:var(--entreletra-titulo); }
-.cp-facts { display:flex; flex-wrap:wrap; gap:6px var(--e-4); list-style:none; margin:0 0 var(--e-4); padding:0; color:var(--cor-texto-secundario); font-size:var(--t-md); }
-.cp-facts li { display:flex; align-items:center; gap:6px; }
+.cp-facts { display:flex; flex-wrap:wrap; gap:var(--e-1-5) var(--e-4); list-style:none; margin:0 0 var(--e-4); padding:0; color:var(--cor-texto-secundario); font-size:var(--t-md); }
+.cp-facts li { display:flex; align-items:center; gap:var(--e-1-5); }
 .cp-facts svg { width:16px; height:16px; color:var(--cor-marca); }
 
 /* ---------------------------------------------------------------- tema escuro: ajustes do mapa */
@@ -135,9 +135,9 @@ button, input, a { font:inherit; color:inherit; }
 .cp-route-line .a { width:12px; height:12px; border-radius:50%; background:var(--cor-status-sucesso); box-shadow:0 0 0 3px var(--cor-status-sucesso-fundo); }
 .cp-route-line i { width:2px; height:26px; background:repeating-linear-gradient(var(--cor-borda-forte) 0 3px, transparent 3px 6px); }
 .cp-route-line .b { width:12px; height:12px; border-radius:var(--r-xs); background:var(--cor-marca); box-shadow:0 0 0 3px var(--cor-acao-suave); }
-.cp-route-fields { display:flex; flex-direction:column; gap:6px; flex:1; min-width:0; }
+.cp-route-fields { display:flex; flex-direction:column; gap:var(--e-1-5); flex:1; min-width:0; }
 .cp-route-field {
-  display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-height:var(--toque); padding:6px var(--e-3);
+  display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-height:var(--toque); padding:var(--e-1-5) var(--e-3);
   border:0; border-radius:var(--r-md); background:var(--cor-fundo-sutil); text-align:left; cursor:pointer; min-width:0;
 }
 .cp-route-field small { font-size:var(--t-xs); color:var(--cor-texto-suave); font-weight:var(--peso-forte); text-transform:uppercase; letter-spacing:.06em; }
@@ -174,7 +174,7 @@ button, input, a { font:inherit; color:inherit; }
   margin:var(--e-2) 0; padding:var(--e-3) var(--e-4); border-radius:var(--r-lg); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario);
   animation:entrar var(--medio) var(--curva);
 }
-.cp-calculando .txt { display:flex; flex-direction:column; gap:2px; }
+.cp-calculando .txt { display:flex; flex-direction:column; gap:var(--e-meio); }
 .cp-calculando strong { font-size:var(--t-lg); color:var(--cor-acao-fundo); }
 .cp-calculando small { font-size:var(--t-md); color:var(--cor-texto-suave); }
 .cp-gira { width:26px; height:26px; border-radius:50%; border:3px solid var(--cor-acao-suave); border-top-color:var(--cor-marca); animation:cp-gira .8s linear infinite; }
@@ -251,7 +251,7 @@ h3 { letter-spacing:var(--entreletra-titulo); }
 
 /* Card "RU agora" na folha inicial (src/campus/ru_cartao.ts). */
 .ru-cartao {
-  display:flex; align-items:center; gap:12px; margin:0 0 12px; padding:10px 12px 10px 10px; border-radius:var(--r-lg);
+  display:flex; align-items:center; gap:var(--e-3); margin:0 0 var(--e-3); padding:var(--e-2-5) var(--e-3) var(--e-2-5) var(--e-2-5); border-radius:var(--r-lg);
   background:var(--cor-fundo-superficie); border:var(--cartao-borda); box-shadow:var(--sombra-1); color:var(--cor-texto-primario); text-decoration:none;
   transition:transform var(--rapido) var(--curva), box-shadow var(--rapido);
 }
@@ -265,7 +265,7 @@ h3 { letter-spacing:var(--entreletra-titulo); }
           mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 3v7a2 2 0 002 2 2 2 0 002-2V3M8 3v18M17 21V3c-2.2 1.4-3 3.8-3 7v4h3'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 .ru-cartao-txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
-.ru-cartao-cab { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.ru-cartao-cab { display:flex; align-items:baseline; gap:var(--e-2); flex-wrap:wrap; }
 .ru-cartao-cab strong { font-size:var(--t-lg); font-weight:var(--peso-titulo); }
 .ru-cartao-cab small { color:var(--pal-terracota-575); font-size:var(--t-xs); font-weight:var(--peso-forte); }
 :root[data-theme=dark] .ru-cartao-cab small { color:var(--pal-pessego-275); }

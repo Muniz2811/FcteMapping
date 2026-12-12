@@ -24,8 +24,8 @@
 .ab-k-faisca { animation:ab-faisca .5s .45s cubic-bezier(.3,1.6,.5,1) both, ab-pisca 1.8s 1.4s ease-in-out infinite; }
 /* 3. os risquinhos pulam */
 .ab-k-risco path { transform-box:fill-box; transform-origin:50% 100%;
-  animation:ab-risco .35s cubic-bezier(.3,1.6,.5,1) both, ab-risco-pisca 1.8s 1.6s ease-in-out infinite; }
-.ab-k-risco path:nth-child(1) { animation-delay:.7s, 1.6s; }
+  animation:ab-risco .35s cubic-bezier(.3,1.6,.5,1) both, ab-risco-pisca 1.8s var(--pulso) ease-in-out infinite; }
+.ab-k-risco path:nth-child(1) { animation-delay:.7s, var(--pulso); }
 .ab-k-risco path:nth-child(2) { animation-delay:.78s, 1.75s; }
 /* 4. as letras sobem uma a uma */
 .ab-k-letra { animation:ab-letra .45s calc(.55s + var(--l) * .06s) cubic-bezier(.2,.9,.3,1.2) both; }

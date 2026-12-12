@@ -1,7 +1,7 @@
 /* Base de todas as páginas: elementos HTML, foco, rolagem, ícones do Figma, alto contraste e as
    classes utilitárias u-* das páginas sem React (/coleta, /planta, /ru, /entrar).
    Só tokens aqui (styles/tokens/); no React, prefira os componentes de src/ui. */
-h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-spacing:0; }
+h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:var(--peso-forte); letter-spacing:0; }
 
 /* ---------- componentes base (usados em todas as páginas) ---------- */
 

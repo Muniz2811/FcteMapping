@@ -6,8 +6,8 @@
   background:radial-gradient(120% 70% at 50% 42%, color-mix(in srgb, #f6c33b 22%, var(--cor-fundo-pagina)) 0%, var(--cor-fundo-pagina) 62%);
 }
 .pacotinho-cab { text-align:center; padding:0 var(--margem, 20px); max-width:460px; position:relative; z-index:2; }
-.pacotinho-cab h1 { margin:0 0 6px; font:600 24px/34px var(--fonte-titulo); }
-.pacotinho-cab p { margin:0; color:var(--cor-texto-secundario); font:400 15px/22px var(--fonte); }
+.pacotinho-cab h1 { margin:0 0 6px; font:600 24px/30px var(--fonte-titulo); }
+.pacotinho-cab p { margin:0; color:var(--cor-texto-secundario); font:400 15px/20px var(--fonte); }
 .pacotinho--cartas .pacotinho-cab { animation:pac-sobe .45s var(--mola) both; }
 
 /* (11/12) coluna limitada à tela (minmax 0): sem isso a fileira de cartas crescia até a largura
@@ -32,7 +32,7 @@
 .pacote:active { scale:1; cursor:grabbing; }
 .pacote-arte { display:block; width:100%; height:100%; overflow:visible; }
 .pacote-camada { transform:translate(calc(var(--px) * var(--d) * 3.5px), calc(var(--py) * var(--d) * 3px)); transition:transform .5s var(--mola); }
-.pacote-titulo { font:700 23px var(--fonte-titulo); fill:#3b3a36; }
+.pacote-titulo { font:600 22px/28px var(--fonte-titulo); fill:#3b3a36; }
 .pacote-sub { font:500 12px var(--fonte-titulo); fill:#6b655c; }
 .pacote-misterio { font:800 12px var(--fonte-titulo); fill:#3b2a1c; }
 .pacote-puxe text { font:700 10.5px var(--fonte-titulo); fill:#3b2a1c; }
@@ -116,7 +116,7 @@
   position:relative; display:grid; gap:1px; padding:8px 10px 9px; border:2.5px solid var(--contorno); border-radius:20px;
   background:#fbf6ec; color:#3b3a36; box-shadow:3px 4px 0 rgb(59 42 28 / .2);
 }
-.carta-nome { font:700 21px/24px var(--fonte-titulo); }
+.carta-nome { font:600 18px/24px var(--fonte-titulo); }
 .carta-especie {
   justify-self:start; margin:2px 0 5px; padding:1px 8px; border:2px solid var(--contorno); border-radius:999px;
   background:var(--fundo2); font:700 10.5px/16px var(--fonte); color:var(--contorno);
@@ -163,8 +163,8 @@
   animation:pac-gira-raios 24s linear infinite;
 }
 .pacotinho-final-pet .pet-vivo { width:100%; height:100%; animation:pac-gira-raios 24s linear infinite reverse; }
-.pacotinho-final h1 { margin:0; font:600 24px/34px var(--fonte-titulo); }
-.pacotinho-final p { margin:0; color:var(--cor-texto-secundario); font:400 15px/22px var(--fonte); }
+.pacotinho-final h1 { margin:0; font:600 24px/30px var(--fonte-titulo); }
+.pacotinho-final p { margin:0; color:var(--cor-texto-secundario); font:400 15px/20px var(--fonte); }
 
 .pacotinho-rodape { width:100%; max-width:420px; display:grid; gap:8px; justify-items:center; padding:12px 20px 0; position:relative; z-index:2; }
 .pacotinho-aviso { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

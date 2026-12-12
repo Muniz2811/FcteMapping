@@ -90,6 +90,10 @@
      Display 26, H1 20, H2 16, Botão 14 em DynaPuff 500 (é mais larga que a Outfit, por isso menor);
      Corpo 15, Pequeno 13, Legenda 12 em Nunito 500. */
   --fonte:"Nunito Variable","Nunito",system-ui,"Segoe UI",Roboto,sans-serif;
+  /* (11/12) Escala única de texto do app inteiro (todas as telas seguem; não criar tamanho fora dela):
+     títulos DynaPuff 600: página 24/30 · seção 18/24 · card 16/22 · miúdo 13/18
+     texto Nunito: rótulo 700 12/16 maiúsculo · legenda 12/16 · apoio 13/18 · corpo 14/20 (600 quando título de item)
+     · botão 700 15 · campo 16/22 (16 evita o zoom do iOS). Pesos de texto: 400, 600, 700. */
   --t-xs:12px;
   --t-sm:14px;
   --t-md:15px;
@@ -315,7 +319,7 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
   background: color-mix(in srgb, var(--fundo, #f5ecd9) 92%, transparent); backdrop-filter: blur(6px); }
 .capa-login-caixa { max-width: 360px; width: 100%; display: grid; gap: 12px; text-align: center; padding: 28px 24px;
   border-radius: 24px; background: var(--superficie, #fff); box-shadow: 0 12px 40px rgb(0 0 0 / .16); }
-.capa-login-caixa h1 { margin: 0; font-size: 22px; }
+.capa-login-caixa h1 { margin: 0; font-size:22px; }
 .capa-login-caixa p { margin: 0; line-height: 1.45; }
 .capa-login-google { min-height: 48px; border-radius: 999px; border: 1px solid #747775; background: #fff; color: #1f1f1f;
   font: inherit; font-weight: 600; cursor: pointer; }

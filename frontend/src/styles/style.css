@@ -74,7 +74,7 @@ h1:focus {
 }
 .brand strong {
   display:block;
-  font-size:17px;
+  font-size:16px;
   letter-spacing:-.5px;
 }
 .brand div>span {
@@ -315,7 +315,7 @@ figcaption button {
   line-height:1.65;
 }
 .privacy-note>span {
-  font-size:20px;
+  font-size:18px;
   color:var(--suave);
 }
 .map {
@@ -481,7 +481,7 @@ details .field-row {
 pre {
   white-space:pre-wrap;
   overflow-wrap:anywhere;
-  font-size:10px;
+  font-size:11px;
   max-height:300px;
   overflow:auto;
   background:var(--superficie-2);
@@ -960,7 +960,7 @@ html.sun .progress li { color:#000; }
   margin-bottom:14px; padding:14px 16px; border-radius:20px;
   background:var(--lime); border:1px solid var(--line);
 }
-.room-banner strong { display:block; font-size:17px; line-height:1.25; color:var(--green); }
+.room-banner strong { display:block; font-size:16px; line-height:1.25; color:var(--green); }
 .room-banner .eyebrow { margin:0; }
 .room-banner .note { display:block; margin:0; }
 .room-banner .room-change { width:auto; min-height:40px; padding:0 14px; text-decoration:none; }
@@ -977,7 +977,7 @@ html.sun .progress li { color:#000; }
   .brand div>span { display:none; }
   .header-tools { gap:6px; }
   .icon-button { min-width:40px; min-height:40px; font-size:16px; }
-  .pilot { font-size:10px; letter-spacing:1px; padding:3px 5px; }
+  .pilot { font-size:11px; letter-spacing:1px; padding:3px 5px; }
   .step-actions, .quick-actions { padding-left:16px; padding-right:16px; }
 }
 html.sun .quick-actions, html.sun .step-actions { background:#fff; border-top:2px solid #000; }

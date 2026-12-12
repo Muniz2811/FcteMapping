@@ -31,7 +31,7 @@
   box-shadow:0 0 0 0 rgb(42 160 224 / .5); animation:mi-respira 2.8s ease-out infinite 2s; }
 @keyframes mi-respira { 0% { box-shadow:0 0 0 0 rgb(42 160 224 / .45); } 80%, 100% { box-shadow:0 0 0 14px rgb(42 160 224 / 0); } }
 .mi-fab-selo { position:absolute; right:-4px; top:-2px; padding:1px 6px; border-radius:var(--r-pill); background:linear-gradient(120deg, #3089dc, #3089dc);
-  color:#fff; font:700 10px/1.5 var(--fonte); letter-spacing:.05em; box-shadow:0 0 0 2px #fff; }
+  color:#fff; font:700 11px/14px var(--fonte); letter-spacing:.05em; box-shadow:0 0 0 2px #fff; }
 @media (prefers-reduced-motion: reduce) { .mi-fab::before { animation:none; } }
 
 .mi-balao {
@@ -66,7 +66,7 @@ body.assistente-aberto .mi-balao { display:none; }
 .mi-cartao strong { font-size:var(--t-lg); font-weight:var(--peso-titulo); letter-spacing:-0.01em; }
 .mi-cartao small { font-size:var(--t-sm); color:#f3eee4; line-height:1.35; }
 .mi-selo { align-self:flex-start; padding:1px 7px; border-radius:var(--r-pill); background:rgb(255 255 255 / .2); color:#fff;
-  font:var(--peso-forte) 11px/1.5 var(--fonte); letter-spacing:.06em; }
+  font:var(--peso-forte) 11px/14px var(--fonte); letter-spacing:.06em; }
 .mi-sugestoes { position:relative; z-index:1; display:flex; gap:var(--e-2); margin-top:var(--e-3); overflow-x:auto; scrollbar-width:none; }
 .mi-sugestoes::-webkit-scrollbar { display:none; }
 .mi-sugestoes button { flex:none; height:34px; padding:0 14px; border:0; border-radius:var(--r-pill); cursor:pointer;
@@ -196,7 +196,7 @@ body.assistente-aberto .mi-balao { display:none; }
 .as-form:focus-within { border-color:var(--azul-500); }
 .as-form textarea {
   flex:1; min-height:44px; max-height:150px; padding:11px 0; border:0; resize:none; background:transparent; color:var(--tinta);
-  font:var(--peso-medio) 16px/1.4 var(--fonte); outline:none;
+  font:var(--peso-medio) 16px/22px var(--fonte); outline:none;
 }
 .as-form textarea::placeholder { color:var(--suave); }
 .as-enviar {
@@ -495,7 +495,7 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
   .mi-diorama { width:84px; height:85px; margin:-2px 0 -4px -6px; }
   .mi-cena .mi-cartao .mi-diorama .mi-avatar { left:6px; width:72px !important; height:72px !important; }
   .mi-mesinha { top:47.6px; width:84px; height:37.5px; }
-  .mi-cena .mi-cartao strong { font-size:17px; }
+  .mi-cena .mi-cartao strong { font-size:16px; }
   .mi-cena .mi-cartao small { font-size:var(--t-xs); line-height:1.3; }
   .mi-cena .mi-cta { margin-top:4px; }
   .mi-cena .mi-cta svg { width:16px; height:16px; margin:0 7px 0 10px; }
@@ -523,7 +523,7 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
 
 /* Selo "IA" nos botões do Milton (no lugar do rostinho, que ficava pequeno demais para ler). */
 .mi-ia { display:inline-grid; place-items:center; flex:none; min-width:26px; height:20px; padding:0 6px; border-radius:var(--r-pill);
-  background:#2a1c10; color:var(--mi-gravata); font:800 11px/1 var(--fonte); letter-spacing:.06em; }
+  background:#2a1c10; color:var(--mi-gravata); font:700 11px/1 var(--fonte); letter-spacing:.06em; }
 .mi-linha .mi-ia { height:24px; min-width:32px; font-size:12px; }
 :root[data-theme=dark] .mi-linha .mi-ia { background:var(--mi-gravata); color:#2a1c10; }
 
@@ -536,12 +536,12 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
 .as-prato-svg svg { display:block; width:100%; height:auto; }
 .as-prato-svg .ru-fatia-borda { fill:none; }
 .as-prato-svg .ru-vazio path { fill:var(--cor-fundo-sutil); stroke:var(--cor-borda-suave); stroke-width:2.5; stroke-dasharray:8 8; }
-.as-prato-svg .ru-vazio text { fill:var(--cor-texto-secundario); font:600 15px var(--fonte); text-anchor:middle; }
+.as-prato-svg .ru-vazio text { fill:var(--cor-texto-secundario); font:600 15px/20px var(--fonte); text-anchor:middle; }
 .as-prato-svg .ru-pote-fundo { fill:#fff; stroke:var(--cor-borda-suave); stroke-width:2; }
 .as-prato-itens { list-style:none; margin:6px 0 8px; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px 8px; }
 .as-prato-itens li { display:flex; align-items:center; gap:6px; min-width:0; font-size:var(--t-sm); font-weight:var(--peso-medio); line-height:1.2; }
 .as-prato-itens li > span:last-child { min-width:0; display:flex; flex-direction:column; }
-.as-prato-itens small { color:var(--suave); font-size:10px; font-weight:var(--peso-forte); text-transform:uppercase; letter-spacing:.05em; }
+.as-prato-itens small { color:var(--suave); font-size:11px; font-weight:var(--peso-forte); text-transform:uppercase; letter-spacing:.05em; }
 .as-prato-ico { display:grid; width:30px; height:30px; flex:none; }
 .as-prato-ico svg { width:100%; height:100%; }
 .as-prato-btn { width:100%; }
@@ -558,7 +558,7 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
   flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; width:52px; height:58px; border-radius:20px;
   background:var(--p-ipe-luz, #f6e3a6); color:var(--tinta, #3a2a1c); line-height:1;
 }
-.as-bilhete-data strong { font:800 22px/1 var(--fonte-titulo); }
+.as-bilhete-data strong { font:600 22px/1 var(--fonte-titulo); }
 .as-bilhete-data small { font:700 10px/1.3 var(--fonte-titulo); text-transform:uppercase; letter-spacing:.04em; }
 .as-bilhete figcaption { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
 .as-bilhete figcaption strong { font:700 13px/18px var(--fonte); }
@@ -569,12 +569,12 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
 .as-bilhete-faixa--buraco { background:repeating-linear-gradient(-45deg, var(--acao-eventos) 0 2px, transparent 2px 5px); opacity:.6; }
 .as-bilhete-acao {
   flex:none; height:36px; padding:0 12px; border-radius:16px; border:0; background:var(--tinta, #2b2118); color:var(--superficie, #fff);
-  font:700 12px/36px var(--fonte); text-decoration:none; cursor:pointer;
+  font:700 12px/16px var(--fonte); text-decoration:none; cursor:pointer;
 }
 
 /* (11/12) Bilhete do dia: detalhes em pedaços que não quebram no meio, separados por um ponto,
    e com contraste de leitura (o cinza antigo ficava abaixo de 4,5:1 sobre o cartão). */
-.as-bilhete figcaption .as-bilhete-info { display:flex; flex-wrap:wrap; column-gap:6px; font:400 12px/17px var(--fonte);
+.as-bilhete figcaption .as-bilhete-info { display:flex; flex-wrap:wrap; column-gap:6px; font:400 12px/16px var(--fonte);
   color:color-mix(in srgb, var(--ch-texto, currentColor) 78%, transparent); }
 .as-bilhete-info span { white-space:nowrap; }
 .as-bilhete-info span + span::before { content:'·'; margin-right:6px; opacity:.6; }

@@ -97,7 +97,7 @@ html:root .as-painel {
 html:root .as-painel .as-topo { background:var(--ch-fundo); border-bottom:0; color:var(--ch-texto);
   padding-bottom:6px; gap:10px; }
 html:root .as-painel .as-topo-av { width:38px !important; height:38px !important; border-radius:50%; box-shadow:none; background:none; }
-html:root .as-painel .as-titulo h2 { font-size:19px; line-height:24px; color:var(--ch-texto); }
+html:root .as-painel .as-titulo h2 { font-size:18px; line-height:24px; color:var(--ch-texto); }
 html:root .as-painel .as-titulo small { color:var(--ch-suave); }
 html:root .as-painel .as-icone { width:36px; height:36px; background:transparent; border:0; color:var(--ch-suave); }
 html:root .as-painel .as-icone:hover { background:var(--ch-sutil); color:var(--ch-texto); }
@@ -160,7 +160,7 @@ html:root .as-painel .as-carregando {
 }
 .as-carregando-icone {
   position:relative; flex:none; display:grid; place-items:center; width:42px; height:42px; border-radius:50%;
-  font-size:21px; background:color-mix(in srgb, var(--ch-acao, #8a5a3b) 12%, transparent);
+  font-size:18px; background:color-mix(in srgb, var(--ch-acao, #8a5a3b) 12%, transparent);
   animation:milton-flutua 1.6s ease-in-out infinite;
 }
 .as-carregando-icone::after {
@@ -210,7 +210,7 @@ html:root .as-painel {
 /* topo como .topo das telas: título 26 px, subtítulo, Milton 48 px à direita, botões redondos */
 html:root .as-painel .as-topo { background:var(--ch-fundo); color:var(--ch-texto); border-bottom:0; box-shadow:none;
   padding:calc(20px + env(safe-area-inset-top, 0px)) var(--margem, 16px) 8px; gap:10px; align-items:center; }
-html:root .as-painel .as-titulo h2 { font:600 23px/30px var(--fonte-titulo); color:var(--ch-texto); }
+html:root .as-painel .as-titulo h2 { font:600 22px/28px var(--fonte-titulo); color:var(--ch-texto); }
 html:root .as-painel .as-titulo small { font:400 14px/20px var(--fonte); color:var(--ch-suave); }
 html:root .as-painel .as-titulo small::before { display:none; }
 html:root .as-painel .as-topo[data-humor=thinking] .as-titulo small { color:var(--ch-texto); }
@@ -225,7 +225,7 @@ html:root .as-painel .as-corpo { padding-left:var(--margem, 16px) !important; pa
 .as-inicio-milton { width:104px; height:104px; border-radius:50%; background:var(--ch-circulo);
   display:grid; place-items:center; overflow:hidden; animation:milton-entra .5s var(--mola, cubic-bezier(.3,1.35,.5,1)) both, milton-flutua 3s .6s ease-in-out infinite; }
 .as-inicio-milton svg { width:100%; height:100%; }
-.as-inicio-titulo { margin:10px 0 0; font:600 20px/28px var(--fonte-titulo); color:var(--ch-texto); }
+.as-inicio-titulo { margin:10px 0 0; font:600 18px/24px var(--fonte-titulo); color:var(--ch-texto); }
 .as-inicio-texto { margin:0 0 14px; font:400 14px/20px var(--fonte); color:var(--ch-suave); }
 .as-inicio-sugestoes { display:grid; gap:8px; width:100%; }
 /* Teclado aberto (teclado.js): sobra pouca tela, então a abertura encolhe e os atalhos ficam à vista. */
@@ -238,7 +238,7 @@ body.teclado-aberto .as-inicio-titulo { margin:0 0 6px; font-size:18px; line-hei
 }
 .as-inicio-sugestoes button:hover { border-color:var(--ch-acao); }
 .as-inicio-linha { display:grid; gap:2px; min-width:0; }
-.as-inicio-linha strong { font:600 15px/22px var(--fonte-titulo); }
+.as-inicio-linha strong { font:600 16px/22px var(--fonte-titulo); }
 .as-inicio-linha small { font:400 13px/18px var(--fonte); color:var(--ch-suave); }
 /* (11/12) Demonstração: "Experimente também", uma pílula para cada coisa que a IA faz */
 .as-experimente { width:100%; margin-top:14px; text-align:left; }
@@ -254,8 +254,8 @@ html:root .as-painel :is(.as-bolha-bot, .as-parte, .as-sem-ia, .as-carregando) {
   background:var(--ch-cartao); border:1px solid var(--ch-linha); border-radius:24px; box-shadow:var(--ch-sombra); padding:14px 16px;
 }
 html:root .as-painel .as-bolha { background:var(--ch-acao); color:var(--ch-acao-texto); border-radius:24px; }
-html:root .as-painel .as-texto, html:root .as-painel .as-texto p { font:400 15px/22px var(--fonte); color:var(--ch-texto); }
-html:root .as-painel .as-fala-dentro { font:600 15px/22px var(--fonte-titulo); color:var(--ch-texto); }
+html:root .as-painel .as-texto, html:root .as-painel .as-texto p { font:400 15px/20px var(--fonte); color:var(--ch-texto); }
+html:root .as-painel .as-fala-dentro { font:600 16px/22px var(--fonte-titulo); color:var(--ch-texto); }
 html:root .as-painel .as-ver-mais { color:var(--ch-acao); text-decoration:none; padding-left:0; }
 
 /* botões como .botao: primário na cor da aba, secundário no fundo sutil */
@@ -277,7 +277,7 @@ html:root .as-painel .as-rodape { background:var(--ch-fundo); border-top:0; padd
 html:root .as-painel .as-form { background:var(--ch-cartao); border:1px solid var(--ch-linha); border-radius:24px;
   box-shadow:0 4px 14px rgb(74 51 38 / .1); padding:6px 6px 6px 16px; }
 html:root .as-painel .as-form:focus-within { border-color:var(--ch-acao); box-shadow:0 4px 14px rgb(74 51 38 / .1); }
-html:root .as-painel .as-form textarea { font:400 16px/24px var(--fonte); color:var(--ch-texto); }
+html:root .as-painel .as-form textarea { font:400 16px/22px var(--fonte); color:var(--ch-texto); }
 html:root .as-painel .as-enviar { width:42px; height:42px; background:var(--ch-acao); color:var(--ch-acao-texto); }
 html:root .as-painel .as-estado:empty { display:none; }
 @media (prefers-reduced-motion: reduce) { .as-inicio-milton { animation:none !important; } }

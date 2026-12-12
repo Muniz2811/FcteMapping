@@ -1063,3 +1063,10 @@ body.buscando .cp-quick, body:has(.cp-search:focus-within) .cp-quick, body:has(#
 :root[data-theme=dark] .nota-ponto--ruim { --np:#f0a08c; }
 :root[data-theme=dark] .nota-ponto--meio { --np:#e8c879; }
 .nota-card-tags { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin:0; font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
+/* (11/12, pedido) pontos do resumo da IA escondidos atrás de "Ver o que falaram" */
+.nota-card-mais summary { display:inline-flex; align-items:center; gap:4px; list-style:none; cursor:pointer; font:600 13px/18px var(--fonte); color:var(--aba-mapa); }
+.nota-card-mais summary::-webkit-details-marker { display:none; }
+.nota-card-mais summary::after { content:''; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); transition:transform .2s; }
+.nota-card-mais[open] summary::after { transform:translateY(1px) rotate(-135deg); }
+.nota-card-mais summary:focus-visible { outline:none; box-shadow:var(--foco); border-radius:6px; }
+.nota-card-mais .nota-card-pontos { margin-top:8px; }

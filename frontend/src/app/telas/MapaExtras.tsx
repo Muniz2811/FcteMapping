@@ -378,9 +378,12 @@ function DetalheExtra({sala}: {sala: SalaAberta}) {
             <span className="lugar-ia-selo">{ICONE_IA}Resumo da IA</span>
             <p>{ia.frase}</p>
             {ia.pontos.length > 0 && (
-              <ul className="nota-card-pontos">
-                {ia.pontos.slice(0, 3).map((p) => <li key={p.texto} className={`nota-ponto nota-ponto--${p.sinal === '+' ? 'bom' : p.sinal === '-' ? 'ruim' : 'meio'}`}>{p.sinal === '+' ? '+' : p.sinal === '-' ? '−' : '~'} {p.texto}</li>)}
-              </ul>
+              <details className="nota-card-mais">
+                <summary>Ver o que falaram</summary>
+                <ul className="nota-card-pontos">
+                  {ia.pontos.slice(0, 3).map((p) => <li key={p.texto} className={`nota-ponto nota-ponto--${p.sinal === '+' ? 'bom' : p.sinal === '-' ? 'ruim' : 'meio'}`}>{p.sinal === '+' ? '+' : p.sinal === '-' ? '−' : '~'} {p.texto}</li>)}
+                </ul>
+              </details>
             )}
           </div>
         )}

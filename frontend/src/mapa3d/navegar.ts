@@ -743,7 +743,9 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       nota.querySelector('.nota-card-ia')?.remove();
       const bloco = document.createElement('div');
       bloco.className = 'nota-card-ia';
-      bloco.innerHTML = `<span class="lugar-ia-selo">${ICONE_IA}Resumo da IA</span><p></p><ul class="nota-card-pontos"></ul>`;
+      // (11/12, pedido) só a frase à mostra; os pontos abrem em "Ver o que falaram"
+      bloco.innerHTML = `<span class="lugar-ia-selo">${ICONE_IA}Resumo da IA</span><p></p>`
+        + '<details class="nota-card-mais"><summary>Ver o que falaram</summary><ul class="nota-card-pontos"></ul></details>';
       bloco.querySelector('p')!.textContent = r.frase;
       const ul = bloco.querySelector('ul')!;
       for (const p of r.pontos.slice(0, 3)) {
@@ -752,7 +754,8 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
         li.textContent = `${p.sinal === '+' ? '+' : p.sinal === '-' ? '−' : '~'} ${p.texto}`;
         ul.append(li);
       }
-      if (!ul.children.length) ul.remove();
+      if (!ul.children.length) bloco.querySelector('details')!.remove();
+      bloco.querySelector('details')?.addEventListener('toggle', () => dispatchEvent(new Event('folha-conteudo-mudou')));
       nota.querySelector('.nota-card-tags')!.before(bloco);
     }).catch(() => {});
     // características do prédio, só o que a planta tem de verdade

@@ -1008,3 +1008,10 @@ html:root :is(.cp-search-milton, .caixa-milton .milton) :is(img, svg) { width:10
 
 /* (11/12) Busca em uso: os atalhos em chip saem do topo (a lista da busca já tem tudo). */
 body.buscando .cp-quick, body:has(.cp-search:focus-within) .cp-quick, body:has(#v-lista:not([hidden])) .cp-quick { display:none !important; }
+
+/* (11/12) Ficha da sala no jeito da do prédio: linha do movimento, e no painel os dias, o gráfico e a grade */
+.sala-painel { gap:10px; }
+.sala-painel .sala-dias { margin-bottom:2px; }
+.sala-grafico-tit { margin:4px 0 0; font:600 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
+.sala-painel .sala-semana-tit { margin-top:6px; }
+.sala-painel .sala-aula { background:var(--cor-fundo-superficie); }

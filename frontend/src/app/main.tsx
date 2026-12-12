@@ -50,7 +50,8 @@ function App() {
   const tela = useTela();
   const {aba, componente: Componente, semBarra, folha} = telaDe(tela);
   const [conversa, setConversa] = useState(false);
-  useMapaEncoberto(aba, Boolean(Componente), folha || /^boas-vindas(\/|$)/.test(tela));
+  // com a conversa aberta, a barra (e o que mais segue o body) fica na cor da IA
+  useMapaEncoberto(conversa ? 'milton' : aba, Boolean(Componente), folha || /^boas-vindas(\/|$)/.test(tela));
   useEffect(() => ouvir('milton-chat', setConversa), []);
   return (
     <>

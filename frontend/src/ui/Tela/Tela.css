@@ -21,3 +21,7 @@
 .k-tela--conclusao { text-align:center; }
 .k-tela-centro { flex:1; display:grid; place-content:center; justify-items:center; gap:var(--e-3); }
 .k-tela--conclusao .k-tela-subtitulo { max-width:32ch; }
+/* com a barra de abas, o pé fixo para no mesmo respiro de todo módulo (--abas-h já traz): sem o fim da tela e sem o
+   respiro próprio das ações embaixo */
+.app-tela:not(.sem-barra) .k-tela-rodape:has(> .k-acoes--fixa) { margin-bottom:calc(-1 * var(--tela-fim)); }
+.app-tela:not(.sem-barra) .k-tela-rodape > .k-acoes--fixa { padding-bottom:0; }

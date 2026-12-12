@@ -40,9 +40,8 @@ html, body { background:var(--cor-fundo-pagina); }
   }
   body.teclado-aberto .cp-sheet { height:min(var(--folha, 172px), calc(var(--vv-altura, 100dvh) - 64px)) !important; padding-bottom:0; }
   .cp-fabs { bottom:calc(var(--folha, 172px) + var(--abas-folha) + var(--e-3)); }
-  /* (11/12) a barra de abas flutuante ocupa 76 px (66 + 10 da margem), não os 100 de --abas-h:
-     a folha reserva só isso + 12 de respiro, senão sobrava uma faixa vazia embaixo do conteúdo */
-  :root { --abas-folha:calc(88px + env(safe-area-inset-bottom, 0px)); }
+  /* a folha reserva o mesmo que as outras telas (--abas-h: a barra + o respiro) */
+  :root { --abas-folha:var(--abas-h); }
 }
 .cp-sheet {
   background:var(--cor-fundo-superficie); border:var(--cartao-borda); border-bottom:0;

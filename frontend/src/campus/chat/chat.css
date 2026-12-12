@@ -8,7 +8,7 @@
 .chat-resposta > * { animation:chat-entra var(--lento) var(--mola) both; }
 .chat-abertura { display:grid; grid-template-columns:minmax(0, 1fr); justify-items:center; gap:var(--e-4); padding-block:var(--e-3); }
 .chat-abertura > :not(.milton) { width:100%; }
-.chat-pe { flex:none; display:grid; gap:var(--e-2); padding:var(--e-2) var(--tela-padding) calc(var(--e-3) + env(safe-area-inset-bottom, 0px)); }
+.chat-pe { flex:none; display:grid; gap:var(--e-2); padding:var(--e-2) var(--tela-padding) var(--abas-respiro); }
 .chat-caixa { display:flex; align-items:flex-end; gap:var(--e-2); }
 .chat-pensa { animation:chat-pulsa var(--pulso) ease-in-out infinite; }
 
@@ -31,7 +31,7 @@
 
 @media (max-width:899px) {
   /* termina acima da barra de abas; com o teclado aberto, ocupa só a parte visível (teclado.js) */
-  .chat { top:var(--vv-topo, 0); bottom:auto; height:var(--vv-altura, 100dvh); padding-bottom:var(--abas-h); }
+  .chat { top:var(--vv-topo, 0); bottom:auto; height:var(--vv-altura, 100dvh); padding-bottom:var(--abas-ocupa); }
   body.teclado-aberto .chat { padding-bottom:0; }
   body.teclado-aberto .chat-abertura > .milton { display:none; }
 }

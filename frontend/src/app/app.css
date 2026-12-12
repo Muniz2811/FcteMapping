@@ -1,6 +1,9 @@
 /* Telas do app (src/app). Medidas do Figma (tela de 360 px): margem 16, cartões 14–24 de raio,
    barra de abas de 72 px flutuando a 8 px das bordas. */
-:root { --abas-h:calc(100px + env(safe-area-inset-bottom, 0px));
+:root {
+  /* a barra de abas ocupa 76 px (66 + 10 de margem); o conteúdo de todo módulo para um respiro (--e-3) acima dela */
+  --abas-ocupa:calc(76px + env(safe-area-inset-bottom, 0px)); --abas-respiro:var(--e-3);
+  --abas-h:calc(var(--abas-ocupa) + var(--abas-respiro));
   /* espaçamento (29/11): uma escala só. Borda da tela 16 (grade do Figma), entre itens 12,
      entre seções 24. */
   --margem:16px; --vao:12px; --secao:24px;

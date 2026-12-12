@@ -64,7 +64,6 @@
 .tres-predio.foco, .tres-sala.foco { padding:2px 10px 2px 2px; }
 
 /* (11/12) Nas boas-vindas o mapa é só cenário: sem nomes nem pinos por cima. */
-body:has(.bv-intro) :is(.tres-rotulos, .tres-evento) { display:none; }
 
 /* (12/12) Ajustes do mapa > "Nomes dos prédios" desligado: só o prédio em foco (ficha aberta) mantém o nome. */
 body.sem-rotulos .tres-predio:not(.foco) { display:none; }

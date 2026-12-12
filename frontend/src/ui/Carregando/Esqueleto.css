@@ -1,9 +1,10 @@
-/* Um brilho só para a tela inteira: o degradê fica preso na janela (fixed) e anda junto em todos. */
+/* A barra é o texto translúcido: escurece (ou clareia, no escuro) o fundo em que estiver, creme ou branco.
+   Um brilho só para a tela inteira: o degradê fica preso na janela (fixed) e anda junto em todos. */
 .k-esqueleto { display:flex; flex-direction:column; gap:var(--e-2); }
 .k-esqueleto i {
   display:block; border-radius:var(--r-xs);
-  --barra:color-mix(in srgb, var(--cor-texto-primario) var(--esqueleto-tinta), var(--cor-fundo-superficie));
-  --luz:color-mix(in srgb, var(--cor-texto-primario) var(--esqueleto-tinta-brilho), var(--cor-fundo-superficie));
+  --barra:color-mix(in srgb, var(--cor-texto-primario) var(--esqueleto-tinta), transparent);
+  --luz:color-mix(in srgb, var(--cor-texto-primario) var(--esqueleto-tinta-brilho), transparent);
   background:linear-gradient(100deg, var(--barra) 40%, var(--luz) 50%, var(--barra) 60%) 0 0 / 100vw 100% fixed;
   animation:k-esqueleto var(--esqueleto-volta) linear infinite;
 }

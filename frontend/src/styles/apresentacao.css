@@ -181,10 +181,7 @@ kbd { font:600 var(--t-xs) var(--fonte); background:var(--pal-branco); border:1p
 .r3d-zona-g04 { background:var(--pal-lilas-600); color:var(--pal-branco); } .r3d-zona-g04 b, .r3d-zona-g04 small { color:var(--pal-branco); }
 .r3d-ia { min-width:0; max-width:200px; white-space:normal; padding:8px 12px; }
 .r3d-ia b { font-size:var(--t-md); }
-.ap-corpo .espaco { border:2px dashed var(--pal-lilas-250); border-radius:var(--r-md); padding:12px 14px; background:color-mix(in srgb, var(--pal-nevoa-50) 45%, transparent); color:var(--pal-lilas-600); }
-.ap-corpo .espaco b { color:var(--pal-lilas-750); }
-.ap-corpo .espaco ul { margin-top:8px; }
-.ap-corpo .espaco li::before { background:var(--pal-lilas-250) !important; }
+
 .r3d-apagado { opacity:0 !important; }
 
 /* ---------- marca Kampi (docs/marca): logo e adesivos ---------- */

@@ -2,9 +2,9 @@
 .k-aviso:has(> .milton) { padding-left:var(--e-2); }
 .k-aviso > p { margin:0; flex:1; min-width:0; font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); }
 .k-aviso--compacto > p { font:var(--texto-apoio); }
-.k-aviso-icone { flex:none; }
-.k-aviso--info { background:var(--cor-acao-suave); }
-.k-aviso--sucesso { background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
-.k-aviso--alerta { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); }
-.k-aviso--perigo { background:var(--cor-status-erro-fundo); color:var(--cor-status-erro); }
-.k-aviso--ia { background:var(--cor-fundo-sutil); }
+.k-aviso-icone { flex:none; color:var(--aviso-icone, var(--cor-texto-secundario)); }  /* o ícone na cor do tom do aviso */
+.k-aviso--info { background:var(--cor-acao-suave); --aviso-icone:var(--cor-texto-link); }
+.k-aviso--sucesso { background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); --aviso-icone:currentColor; }
+.k-aviso--alerta { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); --aviso-icone:currentColor; }
+.k-aviso--perigo { background:var(--cor-status-erro-fundo); color:var(--cor-status-erro); --aviso-icone:currentColor; }
+.k-aviso--ia { background:var(--cor-ia-fundo); --aviso-icone:var(--cor-ia-icone); }

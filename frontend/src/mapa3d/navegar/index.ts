@@ -1,5 +1,5 @@
 /* Busca, detalhe, rotas a pé, GPS e botões do mapa no motor Three.js.
-   Usa os painéis do index.html (#busca, #v-lista, #v-detalhe, #v-rota, #v-mira) e o motor de rotas
+   Usa os painéis do index.html (#busca, #v-lista, #v-detalhe, #v-rota) e o motor de rotas
    (campus/rotas.ts, num Web Worker). Links: #rota=origem|destino[|a], #predio, #predio/sala e #aqui=lat,lng.
    Cada parte mora num arquivo e recebe o mesmo contexto (estado.ts). */
 import type {Mapa3D} from '../cena.ts';

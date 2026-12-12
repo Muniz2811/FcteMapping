@@ -80,7 +80,7 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
         else void navigator.clipboard?.writeText(url);
       }},
     });
-    for (const v of ['v-inicio', 'v-lista', 'v-rota', 'v-mira']) elId(v).hidden = true;
+    for (const v of ['v-inicio', 'v-lista', 'v-rota']) elId(v).hidden = true;
     elId('v-detalhe').hidden = false;
     elId('painel').dataset.altura = 'meio';
     // Folha do tamanho da ficha (o cartão do React entra logo depois: mede de novo).

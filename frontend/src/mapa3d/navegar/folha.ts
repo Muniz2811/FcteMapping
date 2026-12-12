@@ -112,7 +112,7 @@ export function instalarFolha(nav: Nav): void {
     document.documentElement.style.setProperty('--folha', `${alturaDaFolha()}px`);
   };
   const vigiaAltura = new ResizeObserver(() => requestAnimationFrame(ajustar));
-  for (const v of ['v-detalhe', 'v-rota', 'v-mira']) vigiaAltura.observe($(v));
+  for (const v of ['v-detalhe', 'v-rota']) vigiaAltura.observe($(v));
   function mostrar(v: Vista, alt?: 'baixo' | 'meio' | 'alto', empilhar = true) {
     const atual = VISTAS.find((x) => !$(x).hidden);
     if (empilhar && atual && atual !== v && atual !== 'v-lista') historico.push(atual);

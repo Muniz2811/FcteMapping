@@ -14,7 +14,7 @@
   /* esqueleto (carregando): quanto do texto entra no fundo da tela, na barra e no brilho. A mistura é feita
      no próprio esqueleto (ui/Carregando/Esqueleto.css), então segue o fundo de cada aba. O brilho é sempre
      mais claro que a barra: no claro é o próprio fundo; no escuro, mais texto. */
-  --esqueleto-tinta:10%; --esqueleto-tinta-brilho:0%;
+  --esqueleto-tinta:13%; --esqueleto-tinta-brilho:4%;
   --cor-fundo-selecionado:var(--pal-papel-75);
   --cor-fundo-vidro:color-mix(in srgb, var(--pal-papel-50) 96%, transparent);
 
@@ -33,7 +33,7 @@
   --cor-destaque-selecao:var(--cor-acao-fundo);       /* seleção na cor da tela (antes terracota em toda parte) */
 
   /* ---------- marca e ação ---------- */
-  --cor-marca:var(--pal-azul-450);
+  --cor-marca:var(--acao-mapa);   /* um azul só no mapa: o do botão */
   --cor-marca-clara:var(--pal-azul-200);
   --cor-marca-texto:var(--pal-azul-850);   /* a cor da marca quando é texto (etiqueta IA) */
   --cor-controle:var(--cor-acao-fundo);
@@ -57,6 +57,8 @@
      no escuro, mais clara que o fundo (segue a aba: declarada de novo em [data-aba]) */
   --cor-grafico-barra:color-mix(in srgb, var(--aba-mapa) var(--tinta-grafico), var(--base-grafico));
   --cor-ia-texto:var(--pal-ipe-800);   /* selo "Resumo da IA" (o dourado da faísca, no tom que se lê) */
+  /* sugestão da IA (aviso e pergunta pronta): fundo puxado do amarelo da faísca, e a faísca nele */
+  --cor-ia-fundo:color-mix(in srgb, var(--pal-ipe-225) 24%, var(--cor-fundo-superficie)); --cor-ia-icone:var(--pal-ipe-425);
 
   /* ---------- ilustração (Figma: traço marrom, halo creme; iguais nos dois temas) ---------- */
   --cor-ilustracao-traco:var(--pal-marrom-750);
@@ -77,7 +79,7 @@
   --cor-sombra:31 23 15;
 
   /* ---------- uma cor por aba (capelos do Figma) e o tom de botão de cada uma ---------- */
-  --aba-mapa:var(--pal-azul-450); --aba-ru:var(--pal-terracota-350); --aba-eventos:var(--pal-turquesa-375);
+  --aba-mapa:var(--acao-mapa); --aba-ru:var(--pal-terracota-350); --aba-eventos:var(--pal-turquesa-375);
   --aba-milton:var(--pal-marrom-475); --aba-perfil:var(--pal-lilas-450);
   /* Tom de botão e de link de cada aba, no nível AAA (7:1, scripts/contraste_kit.mjs): no claro, o capelo
      fechado com texto creme; no escuro, aberto com texto grafite. O link é mais fechado que o botão porque
@@ -112,7 +114,7 @@
   --cor-fundo-pagina:var(--pal-grafite-900);
   --cor-fundo-superficie:var(--pal-grafite-875);
   --cor-fundo-sutil:var(--pal-grafite-800);
-  --esqueleto-tinta:9%; --esqueleto-tinta-brilho:20%;
+  --esqueleto-tinta:12%; --esqueleto-tinta-brilho:24%;
   --cor-fundo-selecionado:var(--pal-grafite-775);
   --cor-fundo-vidro:color-mix(in srgb, var(--pal-grafite-875) 96%, transparent);
   --cor-borda-suave:var(--pal-grafite-775);
@@ -138,8 +140,10 @@
   --cor-borda-erro:var(--pal-pessego-300);
   --cor-status-erro-fundo:var(--pal-terracota-800);
   --cor-ia-texto:var(--pal-ipe-75);
+  --cor-ia-fundo:color-mix(in srgb, var(--pal-ipe-225) 16%, var(--cor-fundo-superficie)); --cor-ia-icone:var(--pal-ipe-225);
   --cor-sombra:0 0 0;
   --sombra-barra:0 -2px 16px rgb(var(--cor-sombra) / .30), 0 6px 20px rgb(var(--cor-sombra) / .40);   /* no escuro a sombra precisa de mais força */
+  --aba-mapa:var(--acao-mapa); --cor-marca:var(--acao-mapa);
   --aba-ru:var(--pal-terracota-300); --aba-eventos:var(--pal-turquesa-350); --aba-milton:var(--pal-ipe-350); --aba-perfil:var(--pal-lilas-350);
   --acao-mapa:var(--pal-azul-250); --acao-ru:var(--pal-terracota-290); --acao-eventos:var(--pal-turquesa-250); --acao-milton:var(--pal-ipe-275); --acao-perfil:var(--pal-lilas-250);
   --link-mapa:var(--pal-azul-160); --link-ru:var(--pal-terracota-160); --link-eventos:var(--pal-turquesa-150); --link-milton:var(--pal-ipe-75); --link-perfil:var(--pal-lilas-150);

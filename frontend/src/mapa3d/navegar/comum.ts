@@ -10,7 +10,7 @@ export interface Item {
   rotulo: string; extra: string; icone: string; chave: string; limpa: string;
   alvo: Ponta; centro: LngLat; predio: string; sala?: string; andar?: number;
 }
-export type Vista = 'v-inicio' | 'v-lista' | 'v-detalhe' | 'v-rota' | 'v-mira';
+export type Vista = 'v-inicio' | 'v-lista' | 'v-detalhe' | 'v-rota';
 export interface SpeechRecognitionLike {
   lang: string; start(): void;
   onresult: ((ev: {results: ArrayLike<ArrayLike<{transcript: string}>>}) => void) | null;
@@ -34,7 +34,7 @@ export const centroDe = (anel: LngLat[]): LngLat => {
 
 
 
-export const VISTAS: Vista[] = ['v-inicio', 'v-lista', 'v-detalhe', 'v-rota', 'v-mira'];
+export const VISTAS: Vista[] = ['v-inicio', 'v-lista', 'v-detalhe', 'v-rota'];
 export const distanciaM = (a: LngLat, b: LngLat) => { const [ax, az] = paraLocal(a), [bx, bz] = paraLocal(b); return Math.hypot(ax - bx, az - bz); };
 export const DA_PORTARIA: Ponta = {tipo: 'ponto', lngLat: PORTARIA_NORTE, nome: 'Portaria norte'};
 

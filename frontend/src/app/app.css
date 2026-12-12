@@ -54,7 +54,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 h1.grande { font-size:var(--t-3xl); line-height:28px; }
 .centro { text-align:center; justify-self:center; align-self:center; }
 .app-tela .vazio { flex:1; display:grid; place-content:center; justify-items:center; gap:10px; padding:24px 12px; text-align:center; }
-.vazio-pequeno { display:grid; gap:10px; justify-items:start; }
 
 /* segmentado (Café · Almoço · Jantar; abas internas) */
 
@@ -64,14 +63,10 @@ h1.grande { font-size:var(--t-3xl); line-height:28px; }
 
 /* ---------------------------------------------------------------- abertura */
 .abertura { display:flex; flex-direction:column; min-height:100dvh; max-width:520px; margin:0 auto; }
-.vantagens { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:10px; width:100%; }
-.vantagens li { display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); }
-.vantagens strong { display:block; font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
-.vantagens small { font:400 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-secundario); }
+
 .check { display:grid; place-items:center; flex:none; width:28px; height:28px; border-radius:50%; background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
 .check svg { width:14px; height:14px; }
-.tiles { list-style:none; margin:0; padding:18px 0 0; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; width:100%; }
-.tiles li { display:grid; justify-items:center; align-content:start; gap:8px; padding:14px 6px 12px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); text-align:center; font:700 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-primario); }
+
 .loja { flex:1; display:flex; align-items:center; gap:10px; padding:9px 14px; border-radius:var(--r-md); background:var(--pal-tinta-850); color:var(--pal-branco); text-decoration:none; white-space:nowrap; font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
 .loja svg { width:22px; height:22px; flex:none; }
 .loja small { display:block; font:400 var(--t-2xs)/var(--a-2xs) var(--fonte); opacity:.8; }
@@ -87,7 +82,6 @@ h1.grande { font-size:var(--t-3xl); line-height:28px; }
 
 /* (11/12) cartões do RU no mesmo ritmo: padding 16, vão 12, título de cartão 16/22 DynaPuff,
    número em destaque 24/30, apoio 13/18, legenda 12/16 */
-.aviso-tag { color:var(--cor-status-sucesso-texto) !important; }
 
 /* ---------------------------------------------------------------- Milton */
 
@@ -105,8 +99,6 @@ h1.grande { font-size:var(--t-3xl); line-height:28px; }
 
 /* ---------------------------------------------------------------- Perfil */
 .contribuicoes { display:grid; gap:12px; }
-
-.linha--tema { flex-wrap:wrap; }
 
 /* ---------------------------------------------------------------- Estados */
 
@@ -134,8 +126,6 @@ h1.grande { font-size:var(--t-3xl); line-height:28px; }
 /* entrevistas: chips grandes (alergias, Figma 18:1417) e tela final (18:1511) */
 .chips-grandes { gap:10px; }
 .chips-grandes .chip { height:44px; padding:0 18px; font:700 var(--t-md)/var(--a-md) var(--fonte); }
-.chips-grandes .chip.chip--ativo { background:var(--cor-acao-fundo); border-color:transparent; color:var(--cor-acao-texto); }
-.chip-resumo { background:var(--cor-fundo-superficie); border:var(--borda-fina) solid var(--contorno); font:400 var(--t-md)/var(--a-md) var(--fonte); padding:8px 14px; }
 
 /* filtro em chip (contraste das abas) */
 
@@ -175,8 +165,7 @@ body.sem-internet .cp-fabs { display:none !important; }
    volta do campus no meio dela (cena.ts: areaLivre). A folha encosta com uma alça e sombra curta. */
 .abertura-mapa--vivo { height:42dvh; min-height:200px; background:none; }
 .abertura-mapa--vivo::after { display:none; }
-.app-tela[data-tela^="boas-vindas"] .tiles { padding-top:6px; gap:8px; }
-.app-tela[data-tela^="boas-vindas"] .tiles li { padding:10px 4px 9px; gap:6px; border-radius:var(--r-lg); font-size:var(--t-xs); line-height:15px; }
+
 /* computador: a introdução fica na coluna e o mapa inteiro aparece ao lado, sem faixa */
 @media (min-width:900px) {
   .abertura-mapa--vivo { height:24dvh; }
@@ -222,7 +211,6 @@ body.sem-internet .cp-fabs { display:none !important; }
 a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
 
 /* Fluxograma do curso (telas/Fluxo.tsx, Grupo 04 #134) */
-.fluxo-cursada { opacity:.72; }
 /* Alertas do RUmo na semana (telas/Grade.tsx, #64) e aviso antes do arquivo (#132) */
 
 /* RU · Montar do meu jeito (Grupo 04, #58/#63): um item por compartimento. */
@@ -321,7 +309,6 @@ a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
 .perfil-pet-frase { display:block; margin-top:6px; font:italic 400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--texto-suave); quotes:"“" "”"; }
 
 /* contador de faltas na "Sua semana" (app/faltas.ts) */
-.faltas-linha { font-weight:600; }
 
 /* ---------------------------------------------------------------- introdução animada (08/12)
    Telas de boas-vindas (Abertura.tsx, classe .bv-intro): a folha entra em cascata, o título sobe
@@ -332,7 +319,6 @@ a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
 /* velocímetro do modo leve */
 
 @media (prefers-reduced-motion: no-preference) {
-  .bv-intro .tiles li { animation:ab-tile .7s var(--mola) both; animation-delay:calc(480ms + var(--i) * 110ms); }
 
   /* "Vamos lá": um brilho atravessa o botão de vez em quando */
 }
@@ -348,15 +334,10 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 /* (08/12) Baixar o app: selos das lojas no desenho oficial e vantagens enxutas */
 
 /* (08/12) Perfil > Contagem de faltas */
-.faltas-linha { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 
 /* (08/12) Introdução: aura atrás do bichinho (destaca do fundo, no claro e no escuro), o
    bichinho é tocável, atalhos são botões e o balão de fala troca com o toque. */
 /* no escuro o halo é o do Pedro (.milton--grande, logo abaixo): sem aura dupla */
-
-.tiles .ab-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; width:100%; height:100%; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
-
-.tiles li { transition:transform .2s var(--curva), box-shadow .2s; }
 
 /* Mascotes no tema escuro (08/12): um halo claro e suave atrás do pet (luz de palco), em vez de
    contorno. O contorno feito com sombras virava borrão branco no Safari e nos ícones pequenos; o

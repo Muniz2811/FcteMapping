@@ -26,7 +26,7 @@ function useBatida(ms: number): number {
 
 function Recado({dica, alerta}: {dica: Dica; alerta?: boolean}) {
   return (
-    <Aviso tom={alerta ? 'alerta' : 'sutil'} icone={alerta ? 'sistema/acessibilidade' : 'abas/milton-ativo'}>
+    <Aviso tom={alerta ? 'alerta' : 'ia'} icone={alerta ? 'sistema/acessibilidade' : 'abas/milton-ativo'}>
       {dica.texto}<Texto como="span" tipo="legenda" tom="herdado">{` ${dica.fonte}`}</Texto>
     </Aviso>
   );
@@ -103,7 +103,7 @@ export function FolhaMais() {
       )}
       {caminho && <Secao titulo="No seu caminho"><Recado dica={caminho} alerta /></Secao>}
       <Secao titulo={`Pergunte ${g.ao}`}>
-        <Chips>{PERGUNTAS.map((p) => <Chip key={p} icone="abas/milton-ativo" onClick={() => perguntarNaConversa(p)}>{p}</Chip>)}</Chips>
+        <Chips>{PERGUNTAS.map((p) => <Chip key={p} ia icone="abas/milton-ativo" onClick={() => perguntarNaConversa(p)}>{p}</Chip>)}</Chips>
       </Secao>
       {semestre.length > 0 && (
         <Secao titulo="Seu semestre">

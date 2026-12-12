@@ -1,4 +1,4 @@
-/* Rota a pé: pontas, cálculo, resultado, passos, mira e os links (#rota=, #aqui=, #predio). */
+/* Rota a pé: pontas, cálculo, resultado, passos e os links (#rota=, #aqui=, #predio). */
 import {type Rota} from '../../campus/rotas.ts';
 import {lerHashRota, montarHashRota} from '../../campus/rota_link.ts';
 import {imgFigma} from '../../ui/figma-urls.ts';
@@ -169,16 +169,8 @@ export function instalarRota(nav: Nav): void {
   });
   $('r-milton').addEventListener('click', () => { if (nav.rota?.destino) perguntarNaConversa(`Tenho uma dúvida no caminho até ${nav.rota.destino.nome}`); });
 
-  /* ---- marcar no mapa (mira) ---- */
   // Partida: GPS ou escolher na busca (um prédio ou uma sala).
   $('r-no-mapa').addEventListener('click', () => { $('r-rapidos').hidden = true; nav.escolherCampo('origem'); });
-  const fecharMira = () => { document.body.classList.remove('mirando'); $('mira').hidden = true; };
-  $('mira-cancelar').addEventListener('click', () => { fecharMira(); nav.mostrar('v-rota', 'meio', false); });
-  $('mira-gps').addEventListener('click', () => { fecharMira(); void nav.usarGps(); });
-  $('mira-confirmar').addEventListener('click', () => {
-    fecharMira();
-    nav.definirPonta({tipo: 'ponto', lngLat: mapa.centro(), nome: 'Ponto no mapa'}, 'origem');
-  });
 
   /* ---------------------------------------------------------------- links (#...) */
   function aplicarHash() {

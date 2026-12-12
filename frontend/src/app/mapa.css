@@ -4,7 +4,6 @@
 
 /* o botão flutuante antigo do Milton e o "Coletar" saem: o Milton está na barra de abas e a
    coleta no Perfil e no detalhe de cada lugar */
-.cp-collect { display:none !important; }
 html, body { background:var(--cor-fundo-pagina); }
 
 /* ---------------------------------------------------------------- topo: busca */
@@ -216,7 +215,6 @@ body.app-tela-aberta:not(:has(.app-tela[data-tela^="boas-vindas"])) #abertura { 
 
 /* ---------------------------------------------------------------- fora da vista do aluno (28/11)
    Tema fica no Perfil; interior abre pelo "Ver por dentro"; ajustes e Coleta só no modo dev (?dev=1). */
-.cp-collect { display:none !important; }
 
 /* (08/12) seletor do prédio na tela (também com a ficha aberta, antes de entrar): nada entre a
    busca e ele, para não pular de lugar ao trocar de andar */
@@ -453,7 +451,6 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-compartilhar .rotulo::after { content:''; }
 
 /* bolinha de estado da ficha da sala (campus/aula_na_sala.ts); no prédio é o Movimento do kit */
-.mov-ponto { flex:none; width:10px; height:10px; border-radius:50%; background:var(--mov-cor); box-shadow:0 0 0 4px color-mix(in srgb, var(--mov-cor) 22%, transparent); }
 .lugar { display:grid; gap:10px; }
 /* rótulos das ações redondas inteiros, em até duas linhas */
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) .rotulo { white-space:normal; overflow:visible; text-overflow:clip; max-width:100%; }
@@ -473,7 +470,6 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 }
 
 /* (08/12) nota da sala numa linha, como a do prédio: estrelas, total e os links Avaliar e Foto */
-.sala-nota { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
 
 /* (08/12) a busca com o rosto do Milton no lugar da lupa (navegar.ts, dicaDaBusca) */
 .cp-search-milton--rosto { display:grid; place-items:center; }

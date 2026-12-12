@@ -1,5 +1,6 @@
-/* Pacotinho do Cerrado: na primeira abertura a pessoa rasga o pacotinho puxando
-   a fita de cima, as cinco cartas saem com confete e ela escolhe o pet que a acompanha no app.
+/* Pacotinho do Cerrado: na primeira abertura a pessoa rasga o pacotinho puxando a fita de cima; os
+   adesivos da marca saem voando lá de dentro, depois as cinco cartas, e ela escolhe o pet que a
+   acompanha no app.
    A escolha é para sempre (não tem troca). Fica em CHAVES.pet (este aparelho) e, com conta, sobe para `preferencias` (conta.ts).
    Um toque ou Enter no pacote rasga sozinho; com movimento reduzido tudo acontece sem animação. */
 import {useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as EventoPonteiro} from 'react';
@@ -8,59 +9,59 @@ import {irPara} from '../navegacao.ts';
 import {CHAVES, CHAVE_PACOTINHO_DEPOIS, gravar, ler, useGuardado} from '../armazem.ts';
 import {PETS, carregarPet, carregarPlayer, petPorId, type PetId} from '../../pets/index.ts';
 import {PetVivo} from '../../pets/PetVivo.tsx';
-import {confete} from '../confete.ts';
+import {COPA, FAISCA, TABUA} from '../../pets/capelo.js';
+import {Adesivos, Motivo} from './PacotinhoAdesivos.tsx';
 import '../pacotinho.css';
 
 type Fase = 'fechado' | 'abrindo' | 'cartas' | 'escolhido';
 
-const CONFETE = ['#ffc639', '#ec7e45', '#a368b4', '#3e79b4', '#5aa8c5', '#94ac5f', '#f97e96', ...PETS.map((p) => p.carta.fundo2), '#fffaf0'];
 const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const destino = (tela: string) => (tela === 'pacotinho/perfil' ? 'perfil' : ler(CHAVES.boasVindas, false) ? '' : 'boas-vindas/quem');
 
-/* Mesma linguagem dos selos do app (ícones do Figma): cores chapadas, contorno marrom-escuro e
-   profundidade em camadas (2.5D), sem degradê. */
-const TINTA = '#3b2a1c';
-const AZUL = {base: '#4a86b8', sombra: '#356c9a', luz: '#73a9d4', selo: '#2f6690', sulco: '#24507a'};
-const Y_PICOTE = 44;
-const X0 = 16, X1 = 204;
+const AZUL = {base: '#3089dc', sombra: '#2878c8', selo: '#2371bd', luz: '#5aa4e6', escuro: '#1f63a8'};
+const Y_PICOTE = 44, X0 = 16, X1 = 204;
 const CORPO = `M ${X0} ${Y_PICOTE} C 9 110 9 210 ${X0} 274 L ${X1} 274 C 211 210 211 110 ${X1} ${Y_PICOTE} Z`;
 
-/** Borda serrilhada (o picote das pontas), de x0 até x1 (em qualquer sentido) na altura y. */
-function serrilha(x0: number, x1: number, y: number, dente: number, direcao: 1 | -1): string {
-  const passo = x1 > x0 ? dente : -dente, n = Math.round(Math.abs(x1 - x0) / dente);
-  let d = '';
-  for (let i = 0; i < n; i++) { const x = x0 + i * passo; d += ` L ${x + passo / 2} ${y + direcao * dente * 0.55} L ${x + passo} ${y}`; }
-  return d;
+/** As cores da carta. Carta é papel: no escuro ela só baixa a luz, não inverte (antenas e patas escuras continuam legíveis). */
+const corDaCarta = (id: PetId) => {
+  const {carta} = petPorId(id)!, c = document.documentElement.dataset.theme === 'dark' ? carta.noite : carta;
+  return {'--fundo': c.fundo, '--fundo2': c.fundo2, '--tinta': c.tinta} as CSSProperties;
+};
+
+/** Borda ondulada das pontas (o picote, com a forma arredondada do app). */
+function ondinha(x0: number, x1: number, y: number, n: number, altura: number): string {
+  const p = (x1 - x0) / n;
+  return Array.from({length: n}, (_, i) => ` Q ${(x0 + (i + 0.5) * p).toFixed(2)} ${y + altura} ${(x0 + (i + 1) * p).toFixed(2)} ${y}`).join('');
 }
 
-const sulcos = (y0: number, y1: number) => Array.from({length: 23}, (_, i) => X0 + 6 + i * 8).map((x) => `M ${x} ${y0} L ${x} ${y1}`).join(' ');
-
-/** A fita de cima: selo serrilhado com sulcos e a etiqueta "puxe". */
 const Fita = () => (
   <>
-    <path d={`M ${X0} 20${serrilha(X0, X1, 20, 8, -1)} L ${X1} ${Y_PICOTE} L ${X0} ${Y_PICOTE} Z`} fill={AZUL.selo} stroke={TINTA} strokeWidth="2.5" strokeLinejoin="round" />
-    <path d={sulcos(25, 40)} stroke={AZUL.sulco} strokeWidth="2" strokeLinecap="round" />
+    <path d={`M ${X0} 20${ondinha(X0, X1, 20, 16, -9)} L ${X1} ${Y_PICOTE} L ${X0} ${Y_PICOTE} Z`} fill={AZUL.selo} />
     <g className="pacote-puxe">
-      <rect x="24" y="23" width="60" height="18" rx="9" fill="#f6c33b" stroke={TINTA} strokeWidth="2" />
-      <text x="54" y="36" textAnchor="middle">puxe →</text>
+      <rect x="26" y="22" width="62" height="17" rx="8.5" fill="#fdc53a" />
+      <text x="57" y="34.6" textAnchor="middle">puxe →</text>
     </g>
   </>
 );
 
-/** O verso das cartas: a patinha do rótulo do pacote, num selo amarelo. */
-const VersoPatinha = () => (
-  <svg viewBox="0 0 80 80" aria-hidden="true">
-    <circle cx="40" cy="40" r="34" fill="#f9dc8b" stroke={TINTA} strokeWidth="3" />
-    <path d="M 40 40 C 52 40 59 49 59 56 C 59 62 53 64 40 64 C 27 64 21 62 21 56 C 21 49 28 40 40 40 Z" fill={TINTA} />
-    <ellipse cx="24.5" cy="34" rx="5" ry="6.4" fill={TINTA} transform="rotate(-20 24.5 34)" />
-    <ellipse cx="35" cy="26" rx="5.3" ry="6.8" fill={TINTA} transform="rotate(-6 35 26)" />
-    <ellipse cx="45" cy="26" rx="5.3" ry="6.8" fill={TINTA} transform="rotate(6 45 26)" />
-    <ellipse cx="55.5" cy="34" rx="5" ry="6.4" fill={TINTA} transform="rotate(20 55.5 34)" />
-  </svg>
+/** O símbolo da marca em negativo (capelo branco, faísca amarela). */
+const Simbolo = () => <><path d={TABUA} fill="#fff" /><path d={COPA} fill="#fff" /><path d={FAISCA} fill="#fdc53a" className="pacote-faisca" /></>;
+
+const Verso = () => (
+  <svg viewBox="880 260 2320 1740" aria-hidden="true"><Simbolo /></svg>
 );
 
+/** Cinco sombras espiando de dentro: dá pra adivinhar quem é, mas não dá pra ver. */
+const SOMBRAS: [x: number, y: number, extra: string][] = [
+  [48, 258, 'M 31 246 a 7 7 0 1 1 11 -8 M 54 238 a 7 7 0 1 1 11 8'],
+  [79, 251, 'M 72 236 C 70 225 66 221 60 220 M 86 236 C 88 225 92 221 98 220'],
+  [110, 257, 'M 93 250 L 93 227 L 106 240 Z M 127 250 L 127 227 L 114 240 Z'],
+  [141, 252, 'M 126 243 a 5 5 0 1 1 8 -6 M 148 237 a 5 5 0 1 1 8 6'],
+  [172, 259, 'M 157 250 L 159 238 L 167 244 Z M 187 250 L 185 238 L 177 244 Z'],
+];
+
 function ArtePacote({progresso}: {progresso: number}) {
-  // O rasgo avança da esquerda pra direita: o pedaço solto descola girando no ponto do corte.
   const corte = X0 - 4 + progresso * (X1 - X0 + 12);
   return (
     <svg className="pacote-arte" viewBox="0 0 220 304" aria-hidden="true">
@@ -69,53 +70,27 @@ function ArtePacote({progresso}: {progresso: number}) {
         <clipPath id="pac-preso"><rect x={corte} y="0" width="240" height={Y_PICOTE + 2} /></clipPath>
         <clipPath id="pac-solto"><rect x="-20" y="0" width={corte + 20} height={Y_PICOTE + 2} /></clipPath>
       </defs>
-
-      {/* selo de baixo */}
-      <path d={`M ${X0} 272 L ${X1} 272 L ${X1} 294${serrilha(X1, X0, 294, 8, 1)} Z`} fill={AZUL.selo} stroke={TINTA} strokeWidth="2.5" strokeLinejoin="round" />
-      <path d={sulcos(277, 291)} stroke={AZUL.sulco} strokeWidth="2" strokeLinecap="round" />
-
-      {/* corpo: almofadinha com luz à esquerda e sombra à direita, chapadas */}
+      <path d={`M ${X0} 271 L ${X1} 271 L ${X1} 293${ondinha(X1, X0, 293, 16, 9)} Z`} fill={AZUL.selo} />
       <g clipPath="url(#pac-corpo)">
         <rect x="0" y={Y_PICOTE} width="220" height="232" fill={AZUL.base} />
-        <path d={`M 172 ${Y_PICOTE} L 220 ${Y_PICOTE} L 220 274 L 172 274 C 180 210 180 110 172 ${Y_PICOTE} Z`} fill={AZUL.sombra} />
-        <path d={`M 24 ${Y_PICOTE + 8} C 19 110 19 210 24 266 L 33 266 C 28 210 28 110 33 ${Y_PICOTE + 8} Z`} fill={AZUL.luz} />
-        <path className="pacote-reflexo" d="M -70 300 L -30 300 L 40 30 L 0 30 Z" fill="#fff" opacity=".13" />
-      </g>
-      <path d={CORPO} fill="none" stroke={TINTA} strokeWidth="2.5" strokeLinejoin="round" />
-
-      {/* rótulo de papel creme, descolado do pacote (camada da frente) */}
-      <g className="pacote-camada" style={{'--d': 1} as CSSProperties}>
-        <rect x="45" y="80" width="138" height="146" rx="20" fill={TINTA} opacity=".22" />
-        <rect x="40" y="74" width="140" height="146" rx="20" fill="#fbf6ec" stroke={TINTA} strokeWidth="2.5" />
-        <circle cx="110" cy="122" r="31" fill="#f9dc8b" stroke={TINTA} strokeWidth="2.5" />
-        {/* patinha */}
-        <path d="M 110 122 C 121 122 128 130 128 137 C 128 143 122 145 110 145 C 98 145 92 143 92 137 C 92 130 99 122 110 122 Z" fill={TINTA} />
-        <ellipse cx="96" cy="117" rx="4.6" ry="5.8" fill={TINTA} transform="rotate(-20 96 117)" />
-        <ellipse cx="105.5" cy="110" rx="4.8" ry="6.2" fill={TINTA} transform="rotate(-6 105.5 110)" />
-        <ellipse cx="115" cy="110" rx="4.8" ry="6.2" fill={TINTA} transform="rotate(6 115 110)" />
-        <ellipse cx="124" cy="117" rx="4.6" ry="5.8" fill={TINTA} transform="rotate(20 124 117)" />
-        <text x="110" y="184" textAnchor="middle" className="pacote-titulo">Pacotinho</text>
-        <text x="110" y="205" textAnchor="middle" className="pacote-sub">5 pets<tspan dx="10">escolha 1</tspan></text>
-      </g>
-
-      {/* cinco selinhos misteriosos (camada mais à frente) */}
-      <g className="pacote-camada" style={{'--d': 2} as CSSProperties}>
-        {PETS.map((pet, i) => {
-          const x = 62 + i * 24;
-          return (
-            <g key={pet.id}>
-              <circle cx={x + 2} cy="250.5" r="10.5" fill={TINTA} opacity=".22" />
-              <circle cx={x} cy="248" r="10.5" fill={pet.carta.fundo2} stroke={TINTA} strokeWidth="2" />
-              <text x={x} y="252.5" textAnchor="middle" className="pacote-misterio">?</text>
+        <path d={`M 178 ${Y_PICOTE} L 220 ${Y_PICOTE} L 220 274 L 178 274 C 186 210 186 110 178 ${Y_PICOTE} Z`} fill={AZUL.sombra} />
+        <path d="M 25 62 C 21 120 21 180 24 222" fill="none" stroke={AZUL.luz} strokeWidth="7" strokeLinecap="round" />
+        <g className="pacote-camada" style={{'--d': 2} as CSSProperties}>
+          {SOMBRAS.map(([x, y, extra], i) => (
+            <g key={x} className="pacote-sombra" style={{'--i': i} as CSSProperties}>
+              <path d={extra} fill={i === 1 ? 'none' : AZUL.escuro} stroke={AZUL.escuro} strokeWidth={i === 1 ? 3.4 : 2} strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx={x} cy={y + 6} r="19" fill={AZUL.escuro} />
+              <g className="pacote-olhos"><circle cx={x - 6.5} cy={y + 2} r="2.7" fill="#fff" /><circle cx={x + 6.5} cy={y + 2} r="2.7" fill="#fff" /></g>
             </g>
-          );
-        })}
+          ))}
+        </g>
       </g>
-
-      {/* picote: por onde a fita sai */}
-      <line x1={X0 + 3} y1={Y_PICOTE} x2={X1 - 3} y2={Y_PICOTE} stroke="#fbf6ec" strokeWidth="2" strokeDasharray="5 4" />
-
-      {/* a fita: a parte ainda presa e a parte que já descolou */}
+      <g className="pacote-camada" style={{'--d': 1} as CSSProperties}>
+        <g transform="translate(56 68) scale(.0525) translate(-928 -309)"><Simbolo /></g>
+        <text x="110" y="178" textAnchor="middle" className="pacote-titulo">Pacotinho</text>
+        <text x="110" y="197" textAnchor="middle" className="pacote-sub">5 pets, escolha 1</text>
+      </g>
+      <line x1={X0 + 4} y1={Y_PICOTE} x2={X1 - 4} y2={Y_PICOTE} stroke="#fff" strokeOpacity=".75" strokeWidth="2" strokeLinecap="round" strokeDasharray="1 6" />
       <g clipPath="url(#pac-preso)"><Fita /></g>
       <g className="pacote-fita-voa">
         <g transform={`rotate(${(progresso * 24).toFixed(2)} ${corte} ${Y_PICOTE}) translate(0 ${(-progresso * 5).toFixed(2)})`}>
@@ -138,7 +113,7 @@ export function Pacotinho({tela}: {tela: string}) {
   const [voando, setVoando] = useState(true);
   const pacote = useRef<HTMLButtonElement>(null);
   const lista = useRef<HTMLUListElement>(null);
-  const papel = useRef<HTMLCanvasElement>(null);
+  const [solta, setSolta] = useState<{x: number; y: number} | null>(null);
   const centro = useRef({x: 0, y: 0});
   const arraste = useRef<{x0: number; largura: number; moveu: boolean} | null>(null);
   // (11/12) Fileira de cartas: com o mouse dá pra arrastar pro lado (no toque a rolagem já é
@@ -211,12 +186,12 @@ export function Pacotinho({tela}: {tela: string}) {
     if (r) centro.current = {x: r.left + r.width / 2, y: r.top + r.height * 0.45};
     setProgresso(1);
     setFase('abrindo');
+    // 1) a fita sai e os adesivos sobem devagar pela boca do pacote; 2) só então vêm as cartas
+    if (r) setSolta({x: r.left + r.width / 2, y: r.top + r.height * 0.2});
     setTimeout(() => {
       setFase('cartas');
-      // saem do pacote (0,8 s) e viram uma a uma: a fileira só volta a rolar depois da última
-      setTimeout(() => setVoando(false), reduzido() ? 0 : 2100);
-      if (papel.current) confete(papel.current, centro.current, CONFETE);
-    }, reduzido() ? 0 : 560);
+      setTimeout(() => setVoando(false), reduzido() ? 0 : 2500);
+    }, reduzido() ? 0 : 2700);
   };
 
   // Toque, clique ou Enter: a fita se rasga sozinha da esquerda pra direita.
@@ -224,7 +199,7 @@ export function Pacotinho({tela}: {tela: string}) {
     if (fase !== 'fechado' || reduzido()) { abrir(); return; }
     const t0 = performance.now();
     const passo = (agora: number) => {
-      const p = Math.min(1, (agora - t0) / 620), suave = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+      const p = Math.min(1, (agora - t0) / 950), suave = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
       setProgresso(suave);
       if (p < 1) requestAnimationFrame(passo); else abrir();
     };
@@ -295,7 +270,6 @@ export function Pacotinho({tela}: {tela: string}) {
     if (!escolha) return;
     gravar(CHAVES.pet, escolha);
     setFase('escolhido');
-    if (papel.current) confete(papel.current, {x: innerWidth / 2, y: innerHeight * 0.38}, CONFETE, 140);
   };
   const depois = () => {
     if (doPerfil) { irPara('perfil', {substituir: true}); return; }
@@ -312,6 +286,8 @@ export function Pacotinho({tela}: {tela: string}) {
           <p>{fase === 'cartas' ? 'Ele te acompanha no app. Escolha com carinho: não dá pra trocar depois.' : 'Puxe a fita de cima pra abrir.'}</p>
         </header>
       )}
+
+      <Adesivos origem={solta} />
 
       <div className="pacotinho-palco">
         {fase !== 'escolhido' && (
@@ -331,21 +307,21 @@ export function Pacotinho({tela}: {tela: string}) {
             onClickCapture={(e) => { if (puxando.current?.moveu) { e.preventDefault(); e.stopPropagation(); } }}
             onDragStart={(e) => e.preventDefault()}>
             {PETS.map((p, i) => (
-              <li key={p.id} style={{'--i': i, '--fundo': p.carta.fundo, '--fundo2': p.carta.fundo2, '--tinta': p.carta.tinta} as CSSProperties}>
+              <li key={p.id} style={{'--i': i, ...corDaCarta(p.id)} as CSSProperties}>
                 <button type="button" className="carta" aria-pressed={escolha === p.id} aria-label={`${p.nome}, ${p.especie}. ${p.frase}`}
                   onClick={() => { setEscolha(p.id); setToques((t) => t + 1); }} onPointerMove={inclinar} onPointerLeave={endireitar}>
                   <span className="carta-giro">
                     <span className="carta-face carta-frente">
-                      <span className="carta-topo"><span className="carta-num">Nº {String(i + 1).padStart(2, '0')}</span><span className="carta-de">de 05</span></span>
-                      <span className="carta-arte"><PetVivo id={p.id} gesto="emote-happy" vez={escolha === p.id ? toques : 0} /></span>
+                      <Motivo tipo={p.carta.motivo} />
+                      <span className="carta-arte"><PetVivo id={p.id} gesto="emote-happy" vez={escolha === p.id ? toques : 0} salto={escolha === p.id ? toques : 0} /></span>
                       <span className="carta-rotulo">
-                        <span className="carta-nome">{p.nome}</span>
+                        <span className="carta-linha"><span className="carta-nome">{p.nome}</span><span className="carta-num">{i + 1}/5</span></span>
                         <span className="carta-especie">{p.especie}</span>
                         <span className="carta-frase">{p.frase}</span>
                       </span>
                       <span className="carta-holo" aria-hidden="true" />
                     </span>
-                    <span className="carta-face carta-verso" aria-hidden="true"><VersoPatinha /></span>
+                    <span className="carta-face carta-verso" aria-hidden="true"><Verso /></span>
                   </span>
                   {escolha === p.id && (
                     <span className="carta-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.4 6.6 11.4 12.6 4.8" /></svg></span>
@@ -369,10 +345,10 @@ export function Pacotinho({tela}: {tela: string}) {
         )}
 
         {fase === 'escolhido' && escolhido && (
-          <div className="pacotinho-final" style={{'--fundo': escolhido.carta.fundo, '--fundo2': escolhido.carta.fundo2} as CSSProperties}>
-            <div className="pacotinho-final-pet"><PetVivo id={escolhido.id} gesto="emote-celebrate" vez={1} /></div>
+          <div className="pacotinho-final" style={corDaCarta(escolhido.id)}>
+            <div className="pacotinho-final-pet"><Motivo tipo={escolhido.carta.motivo} /><PetVivo id={escolhido.id} gesto="emote-happy" vez={1} salto={1} formatura /></div>
             <h1 className="t-h1">{escolhido.nome} vai com você!</h1>
-            <p>{escolhido.especie}<span className="sep"> </span>{escolhido.frase}</p>
+            <p>{escolhido.frase}</p>
           </div>
         )}
       </div>
@@ -383,7 +359,6 @@ export function Pacotinho({tela}: {tela: string}) {
         {fase !== 'escolhido' && <Botao tipo="texto" onClick={depois}>{doPerfil ? 'Cancelar' : 'Agora não'}</Botao>}
       </footer>
       <p className="pacotinho-aviso" aria-live="polite">{fase === 'cartas' ? 'Pacotinho aberto: cinco pets para escolher.' : fase === 'escolhido' && escolhido ? `${escolhido.nome} é seu pet.` : ''}</p>
-      <canvas ref={papel} className="pacotinho-confete" aria-hidden="true" />
     </div>
   );
 }

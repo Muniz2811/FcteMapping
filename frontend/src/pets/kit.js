@@ -18,7 +18,7 @@ const coracao = (x, y, s) => `M ${x} ${y + 20 * s} C ${x - 7 * s} ${y + 14 * s} 
 
 /** Um olho grande como os do Pip, com todas as variantes que as expressões da biblioteca usam.
     `tampa` é a cor do pelo em volta (pálpebra). */
-export function olho(lado, {x, y, rx = 22, ry = 28, tampa, pupila = '#2c1c16'}) {
+export function olho(lado, {x, y, rx = 22, ry = 28, tampa, pupila = '#2f374a'}) {
   x = lado * x;
   const l = lado < 0 ? 'l' : 'r', px = x - lado * (rx * 0.24), s = rx / 22;
   const pup = (dy = 2, r = 1) => osso(`pupil-${l}`, `data-om-pivot="${px} ${y + dy}" data-om-z="6" data-om-surface="face" data-om-normal="${lado * 25} 0"`,
@@ -51,16 +51,17 @@ export function boca(y, {cor = '#4a2014', lingua = '#f07fa0', escala = 1} = {}) 
 }
 
 export const bochechas = (x, y) => osso('cheeks', `data-om-pivot="0 ${y}" data-om-z="60" data-om-surface="face"`, slot('blush', {
-  off: '', on: elipse(-x, y, 13, 8, '#ff8fa0', 'opacity=".55"') + elipse(x, y, 13, 8, '#ff8fa0', 'opacity=".55"'),
+  off: '', on: elipse(-x, y, 13, 8, '#f97e96', 'opacity=".55"') + elipse(x, y, 13, 8, '#f97e96', 'opacity=".55"'),
 }));
 
-const e = (olhoV, bocaV, blush) => ({'eye-l': olhoV, 'eye-r': olhoV, mouth: bocaV, ...(blush ? {blush} : {})});
+// bochecha rosada sempre, como nos rostinhos da marca
+const e = (olhoV, bocaV) => ({'eye-l': olhoV, 'eye-r': olhoV, mouth: bocaV, blush: 'on'});
 export const EXPRESSOES = {
-  neutral: e('open', 'default', 'off'), happy: e('happy', 'smile', 'on'), joyful: e('happy', 'open', 'on'), excited: e('open', 'open'),
-  love: e('happy', 'smile', 'on'), inlove: e('heart', 'open', 'on'), unimpressed: e('half', 'default'),
-  playful: {'eye-l': 'open', 'eye-r': 'happy', mouth: 'tongue'}, wink: {'eye-l': 'open', 'eye-r': 'happy', mouth: 'smile'},
+  neutral: e('open', 'default'), happy: e('happy', 'smile'), joyful: e('happy', 'open'), excited: e('open', 'open'),
+  love: e('happy', 'smile'), inlove: e('heart', 'open'), unimpressed: e('half', 'default'),
+  playful: {'eye-l': 'open', 'eye-r': 'happy', mouth: 'tongue', blush: 'on'}, wink: {'eye-l': 'open', 'eye-r': 'happy', mouth: 'smile', blush: 'on'},
   determined: e('angry', 'default'), sad: e('sad', 'frown'), surprised: e('surprised', 'o'), singing: e('open', 'o'),
-  dizzy: e('dizzy', 'grin'), sleepy: e('closed', 'default'), proud: e('happy', 'grin', 'on'),
+  dizzy: e('dizzy', 'grin'), sleepy: e('closed', 'default'), proud: e('happy', 'grin'),
 };
 
 const FOLD = {rot: [[0, 30], [0.5, 0], [1, -6]], x: [[0, -3], [0.5, 0], [1, 6]], sx: [[0, 0.04], [0.5, 0], [1, -0.25]], sy: [[0, 0.08], [0.5, 0], [1, -0.04]]};

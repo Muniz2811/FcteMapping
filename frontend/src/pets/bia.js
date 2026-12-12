@@ -1,4 +1,5 @@
 import {library} from './openmascot.js';
+import {capelo} from './capelo.js';
 
 /* Bia, a baratinha, no mesmo esquema da Capi e do Pip (OpenMascot): uma bolha só, dona da silhueta;
    a cabeça não tem desenho próprio (rosto e antenas) e gira no centro da bola. Casca marrom
@@ -6,9 +7,9 @@ import {library} from './openmascot.js';
    bracinhos e perninhas do meio. Cores chapadas, sem contorno. (0,0) é o chão. */
 
 const C = {
-  casca: '#9a4f2c', cascaEsc: '#7a3a1f', cascaLuz: '#b8693f', brilho: '#e6a77a', escudo: '#c98a52',
-  barriga: '#e7b37c', gomo: '#d69a62', perna: '#5b2c17', olho: '#fffdf8', pupila: '#2c1c16', branco: '#ffffff',
-  bochecha: '#ff8fa0', boca: '#4a2014', lingua: '#f07fa0', sombra: '#3b2a1c',
+  casca: '#ad6640', cascaEsc: '#8c4d2e', cascaLuz: '#c88258', brilho: '#f2c19c',
+  barriga: '#f6cf9f', gomo: '#e8b47f', perna: '#744128', olho: '#fffdf8', pupila: '#2f374a', branco: '#ffffff',
+  bochecha: '#f97e96', boca: '#4a2014', lingua: '#f07fa0', sombra: '#3b2a1c',
 };
 
 const elipse = (x, y, rx, ry, cor, extra = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${cor}" ${extra}/>`;
@@ -63,11 +64,11 @@ const rosto = osso('nose', 'data-om-pivot="0 -100" data-om-z="80" data-om-surfac
 
 /* ---------- antenas, bracinhos, perninhas ---------- */
 function antena(lado) {
-  const x = lado * 26, l = lado < 0 ? 'l' : 'r';
+  const x = lado * 50, l = lado < 0 ? 'l' : 'r';
   // sobe do alto da cabeça, faz uma curva para fora e termina numa bolinha
-  return osso(`ear-${l}`, `data-om-pivot="${x} -214" data-om-z="-8" data-om-surface="flat" data-om-normal="${lado * 20} 0" data-om-spring="70 6" data-om-tip="${x + lado * 52} -272" data-om-spring-limit="-30 30"`,
-    traco(`M ${x} -210 C ${x + lado * 4} -240 ${x + lado * 20} -262 ${x + lado * 52} -270`, C.perna, 6) +
-    elipse(x + lado * 56, -270, 8, 7.5, C.cascaEsc));
+  return osso(`ear-${l}`, `data-om-pivot="${x} -208" data-om-z="-8" data-om-surface="flat" data-om-normal="${lado * 20} 0" data-om-spring="70 6" data-om-tip="${x + lado * 52} -266" data-om-spring-limit="-30 30"`,
+    `<g transform="translate(0 6)">${traco(`M ${x} -210 C ${x + lado * 4} -240 ${x + lado * 20} -262 ${x + lado * 52} -270`, C.perna, 6) +
+    elipse(x + lado * 56, -270, 8, 7.5, C.cascaEsc)}</g>`);
 }
 function braco(lado) {
   const x = lado * 88, l = lado < 0 ? 'l' : 'r';
@@ -79,12 +80,12 @@ function braco(lado) {
 const pernasDoMeio = `<g data-om-layer="" data-om-z="-20">${[-1, 1].map((s) =>
   traco(`M ${s * 80} -62 C ${s * 104} -58 ${s * 114} -46 ${s * 118} -30`, C.perna, 6.5) + elipse(s * 120, -27, 7, 5.5, C.perna)).join('')}</g>`;
 const pe = (lado) => osso(lado < 0 ? 'foot-l' : 'foot-r', `data-om-pivot="${lado * 36} -16" data-om-z="-6"`,
-  elipse(lado * 38, -11, 22, 11, C.perna) + elipse(lado * 33, -15, 7, 3, '#7a4128', 'opacity=".9"'));
+  elipse(lado * 38, -11, 22, 11, C.perna) + elipse(lado * 33, -15, 7, 3, '#93583b', 'opacity=".9"'));
 const bochechas = osso('cheeks', 'data-om-pivot="0 -110" data-om-z="60" data-om-surface="face"', slot('blush', {
   off: '', on: elipse(-70, -112, 13, 8, C.bochecha, 'opacity=".55"') + elipse(70, -112, 13, 8, C.bochecha, 'opacity=".55"'),
 }));
 
-const cabeca = osso('head', 'data-om-pivot="0 -125" data-om-z="0" data-om-sort-z="53"', antena(-1) + antena(1) + bochechas + olho(-1) + olho(1) + rosto);
+const cabeca = osso('head', 'data-om-pivot="0 -125" data-om-z="0" data-om-sort-z="53"', antena(-1) + antena(1) + bochechas + olho(-1) + olho(1) + rosto + capelo({x: 4, y: -197, k: 0.045, giro: -1, cor: '#3089dc', sombra: '#2371bd'}));
 const corpo = osso('body', 'data-om-pivot="0 -60"',
   // de costas: as duas asas da casca, com o vinco no meio
   osso('body-back', 'data-om-pivot="0 -120" data-om-z="-60" data-om-surface="back"',
@@ -94,8 +95,7 @@ const corpo = osso('body', 'data-om-pivot="0 -60"',
   pernasDoMeio + braco(-1) + braco(1) + pe(-1) + pe(1) +
   // a bolha da baratinha: um ovo marrom brilhante (a silhueta inteira é esta peça)
   caminho('M 0 -226 C 62 -226 106 -186 106 -124 C 106 -60 64 -18 0 -18 C -64 -18 -106 -60 -106 -124 C -106 -186 -62 -226 0 -226 Z', C.casca) +
-  // o escudo claro em cima (como o pronoto de verdade) e um brilho de verniz
-  caminho('M -64 -196 C -46 -219 46 -219 64 -196 C 40 -206 -40 -206 -64 -196 Z', C.escudo, 'opacity=".9"') +
+  // um brilho de verniz
   elipse(-86, -142, 7, 20, C.brilho, 'opacity=".5" transform="rotate(14 -86 -142)"') +
   osso('belly', 'data-om-pivot="0 -52" data-om-z="52" data-om-surface="face" data-om-normal="0 20"',
     caminho('M 0 -84 C 32 -84 54 -70 54 -52 C 54 -32 32 -19 0 -19 C -32 -19 -54 -32 -54 -52 C -54 -70 -32 -84 0 -84 Z', C.barriga) +
@@ -114,13 +114,15 @@ const dobra = () => Object.entries(FOLD).flatMap(([channel, curve]) => [
   {bone: 'wing-r', channel, curve: channel === 'rot' || channel === 'x' ? curve.map(([a, b]) => [a, -b]) : curve},
 ]);
 const e = (olho, boca, blush) => ({'eye-l': olho, 'eye-r': olho, mouth: boca, ...(blush ? {blush} : {})});
-const expressoes = {
+/* bochecha rosada sempre, como nos rostinhos da marca */
+const corada = (ex) => Object.fromEntries(Object.entries(ex).map(([k, v]) => [k, {...v, blush: 'on'}]));
+const expressoes = corada({
   neutral: e('open', 'default', 'off'), happy: e('happy', 'smile', 'on'), joyful: e('happy', 'open', 'on'), excited: e('open', 'open'),
   love: e('happy', 'smile', 'on'), inlove: e('heart', 'open', 'on'), unimpressed: e('half', 'default'),
   playful: {'eye-l': 'open', 'eye-r': 'happy', mouth: 'tongue'}, wink: {'eye-l': 'open', 'eye-r': 'happy', mouth: 'smile'},
   determined: e('angry', 'default'), sad: e('sad', 'frown'), surprised: e('surprised', 'o'), singing: e('open', 'o'),
   dizzy: e('dizzy', 'grin'), sleepy: e('closed', 'default'), proud: e('happy', 'grin', 'on'),
-};
+});
 const bia = {
   id: 'bia', name: 'Milton', svg, clips: library, expressions: expressoes,
   params: {

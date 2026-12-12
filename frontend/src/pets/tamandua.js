@@ -1,20 +1,21 @@
 import {elipse, caminho, osso, camada, slot, olho, boca, bochechas, personagem} from './kit.js';
+import {capelo} from './capelo.js';
 
 /* Tami, o tamanduá-bandeira: bolha cinza-terra, focinho comprido em tubo apontando para baixo (a
    assinatura), a faixa preta com borda branca no ombro, o rabo de bandeira peludo atrás e
    bracinhos claros com garrinhas. */
-const C = {pelo: '#8f7d68', peloEsc: '#6f5f4e', claro: '#cdbfa8', faixa: '#2b2420', borda: '#f1ebdf', rabo: '#5b4c3f', raboPonta: '#7a6a58', unha: '#3a302a'};
+const C = {pelo: '#9a8d8c', peloEsc: '#7d7075', claro: '#e3d8cd', faixa: '#3f475c', borda: '#fbf6ec', rabo: '#6a5f68', raboPonta: '#8b7f88', unha: '#3f475c'};
 
 const focinho = osso('nose', 'data-om-pivot="0 -112" data-om-z="104" data-om-surface="feature" data-om-feature-min="0.7"',
   // tubo comprido descendo do rosto, mais claro, com a pontinha escura e a boca miudinha
   caminho('M -16 -128 C -16 -112 -14 -92 -12 -70 C -11 -58 11 -58 12 -70 C 14 -92 16 -112 16 -128 C 8 -132 -8 -132 -16 -128 Z', C.claro) +
-  elipse(0, -64, 11, 7, C.faixa) + elipse(-3, -66, 3.5, 2, '#6a5a52', 'opacity=".9"') +
+  elipse(0, -64, 11, 7, C.faixa) + elipse(-3, -66, 3.5, 2, '#8089a0', 'opacity=".9"') +
   boca(-56, {cor: C.faixa, escala: 0.55}));
 
 function orelha(lado) {
-  const x = lado * 60, l = lado < 0 ? 'l' : 'r';
-  return osso(`ear-${l}`, `data-om-pivot="${x} -200" data-om-z="-24" data-om-surface="flat" data-om-normal="${lado * 30} 0" data-om-spring="120 9" data-om-tip="${x + lado * 6} -218" data-om-spring-limit="-20 20"`,
-    elipse(x + lado * 4, -208, 13, 12, C.peloEsc) + elipse(x + lado * 4, -207, 7, 6.5, C.claro));
+  const x = lado * 68, l = lado < 0 ? 'l' : 'r';
+  return osso(`ear-${l}`, `data-om-pivot="${x} -196" data-om-z="-24" data-om-surface="flat" data-om-normal="${lado * 30} 0" data-om-spring="120 9" data-om-tip="${x + lado * 6} -214" data-om-spring-limit="-20 20"`,
+    `<g transform="translate(0 4)">${elipse(x + lado * 4, -208, 13, 12, C.peloEsc) + elipse(x + lado * 4, -207, 7, 6.5, C.claro)}</g>`);
 }
 function braco(lado) {
   const x = lado * 92, l = lado < 0 ? 'l' : 'r';
@@ -32,7 +33,7 @@ const rabo = osso('tail', 'data-om-pivot="40 -60" data-om-z="-80" data-om-surfac
 
 const cabeca = osso('head', 'data-om-pivot="0 -132" data-om-z="0" data-om-sort-z="53"',
   orelha(-1) + orelha(1) + bochechas(66, -128) +
-  olho(-1, {x: 42, y: -158, rx: 20, ry: 25, tampa: C.pelo}) + olho(1, {x: 42, y: -158, rx: 20, ry: 25, tampa: C.pelo}) + focinho);
+  olho(-1, {x: 42, y: -158, rx: 20, ry: 25, tampa: C.pelo}) + olho(1, {x: 42, y: -158, rx: 20, ry: 25, tampa: C.pelo}) + focinho + capelo({x: 4, y: -197, k: 0.044, giro: -2, cor: '#a368b4', sombra: '#874d98'}));
 
 const corpo = osso('body', 'data-om-pivot="0 -60"',
   osso('body-back', 'data-om-pivot="0 -150" data-om-z="-60" data-om-surface="back"', elipse(0, -150, 70, 60, C.peloEsc)) +

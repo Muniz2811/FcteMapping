@@ -1,8 +1,9 @@
 import {elipse, caminho, osso, camada, slot, olho, boca, bochechas, personagem} from './kit.js';
+import {capelo} from './capelo.js';
 
-/* Bolinha, o tatu-bola do Cerrado: bolha cor de areia com a carapaça em faixas (a assinatura), o
-   escudinho na cabeça, orelhinhas, focinho curto e pontudo, rabinho em ponta e patinhas. */
-const C = {casca: '#c99a5e', faixa: '#b0814a', faixaLuz: '#dcb27a', escudo: '#a87843', pele: '#f0cfa1', escuro: '#5a3d26', orelha: '#d9a876', focinho: '#e7bb85'};
+/* Bolinha, o tatu-bola do Cerrado: bolha cor de areia com a carapaça em faixas (a assinatura),
+   orelhinhas, focinho curto e pontudo, rabinho em ponta e patinhas. */
+const C = {casca: '#dcb06f', faixa: '#c79553', faixaLuz: '#efcf9b', pele: '#fbe4c0', escuro: '#76553c', orelha: '#e9c08c', focinho: '#f5d3a3'};
 
 /* faixas da carapaça: arcos de lado a lado, do alto até a cintura (o corpo continua dono da silhueta) */
 const faixas = camada(2, [-176, -150, -124].map((y, i) =>
@@ -11,13 +12,13 @@ const faixas = camada(2, [-176, -150, -124].map((y, i) =>
 
 const focinho = osso('nose', 'data-om-pivot="0 -88" data-om-z="92" data-om-surface="feature" data-om-feature-min="0.7"',
   caminho('M 0 -108 C 20 -108 30 -98 28 -86 C 26 -74 14 -66 0 -66 C -14 -66 -26 -74 -28 -86 C -30 -98 -20 -108 0 -108 Z', C.focinho) +
-  elipse(0, -96, 9, 6, C.escuro) + elipse(-3, -98, 3, 1.8, '#9a7a5e', 'opacity=".9"') + boca(-80, {cor: C.escuro, escala: 0.8}));
+  elipse(0, -96, 9, 6, C.escuro) + elipse(-3, -98, 3, 1.8, '#a98a6d', 'opacity=".9"') + boca(-80, {cor: C.escuro, escala: 0.8}));
 
 function orelha(lado) {
-  const x = lado * 52, l = lado < 0 ? 'l' : 'r';
-  return osso(`ear-${l}`, `data-om-pivot="${x} -196" data-om-z="-10" data-om-surface="flat" data-om-normal="${lado * 25} 0" data-om-spring="120 9" data-om-tip="${x + lado * 10} -226" data-om-spring-limit="-22 22"`,
-    caminho(`M ${x - lado * 12} -196 C ${x - lado * 10} -214 ${x + lado * 2} -230 ${x + lado * 14} -232 C ${x + lado * 20} -220 ${x + lado * 18} -204 ${x + lado * 12} -192 Z`, C.orelha) +
-    caminho(`M ${x - lado * 4} -198 C ${x - lado * 2} -210 ${x + lado * 6} -222 ${x + lado * 12} -224 C ${x + lado * 14} -214 ${x + lado * 12} -204 ${x + lado * 8} -196 Z`, C.pele));
+  const x = lado * 62, l = lado < 0 ? 'l' : 'r';
+  return osso(`ear-${l}`, `data-om-pivot="${x} -192" data-om-z="-10" data-om-surface="flat" data-om-normal="${lado * 25} 0" data-om-spring="120 9" data-om-tip="${x + lado * 10} -222" data-om-spring-limit="-22 22"`,
+    `<g transform="translate(0 4)">${caminho(`M ${x - lado * 12} -196 C ${x - lado * 10} -214 ${x + lado * 2} -230 ${x + lado * 14} -232 C ${x + lado * 20} -220 ${x + lado * 18} -204 ${x + lado * 12} -192 Z`, C.orelha) +
+    caminho(`M ${x - lado * 4} -198 C ${x - lado * 2} -210 ${x + lado * 6} -222 ${x + lado * 12} -224 C ${x + lado * 14} -214 ${x + lado * 12} -204 ${x + lado * 8} -196 Z`, C.pele)}</g>`);
 }
 function pata(lado) {
   const x = lado * 96, l = lado < 0 ? 'l' : 'r';
@@ -31,9 +32,7 @@ const rabo = osso('tail', 'data-om-pivot="0 -40" data-om-z="-86" data-om-surface
 
 const cabeca = osso('head', 'data-om-pivot="0 -125" data-om-z="0" data-om-sort-z="53"',
   orelha(-1) + orelha(1) + bochechas(70, -104) +
-  // o escudinho da cabeça, entre as orelhas, acima dos olhos
-  camada(-4, caminho('M -36 -200 C -24 -212 24 -212 36 -200 C 30 -184 -30 -184 -36 -200 Z', C.escudo)) +
-  olho(-1, {x: 44, y: -140, rx: 21, ry: 26, tampa: C.casca}) + olho(1, {x: 44, y: -140, rx: 21, ry: 26, tampa: C.casca}) + focinho);
+  olho(-1, {x: 44, y: -140, rx: 21, ry: 26, tampa: C.casca}) + olho(1, {x: 44, y: -140, rx: 21, ry: 26, tampa: C.casca}) + focinho + capelo({x: 4, y: -193, k: 0.044, giro: -1, cor: '#f97e96', sombra: '#dd5f78'}));
 
 const corpo = osso('body', 'data-om-pivot="0 -60"',
   osso('body-back', 'data-om-pivot="0 -130" data-om-z="-60" data-om-surface="back"',

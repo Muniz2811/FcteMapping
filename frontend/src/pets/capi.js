@@ -1,15 +1,16 @@
 import {library} from './openmascot.js';
+import {capelo} from './capelo.js';
 
 /* Capi, a capivara do FCTE, no mesmo esquema do Pip (OpenMascot): o corpo é uma bolha só e dono da
-   silhueta inteira; a cabeça não tem desenho próprio (só rosto, focinho e a laranjinha) e gira no
+   silhueta inteira; a cabeça não tem desenho próprio (só rosto, focinho e o capelo) e gira no
    centro da bola, então o rosto "rola" sobre ela em vez de mostrar pedaços. Cores chapadas, sem
    contorno; traço só nos olhos fechados e na boca. Coordenadas do Pip: (0,0) é o chão. */
 
 const C = {
-  pelo: '#c3844f', costas: '#a96d40', barriga: '#ecc596', focinho: '#a8703f', focinhoLuz: '#bd8550',
-  escuro: '#5e3a26', orelhaDentro: '#7d4c30', olho: '#fffdf8', pupila: '#3a2a24', brilho: '#ffffff',
-  bochecha: '#ff8fa0', boca: '#4a2618', lingua: '#f07fa0', dente: '#fffaf0',
-  laranja: '#f5921e', laranjaLuz: '#ffb758', folha: '#5fae45', sombra: '#3b2a1c',
+  pelo: '#cf9159', costas: '#b67845', barriga: '#f8dcb4', focinho: '#b57a47', focinhoLuz: '#ca9160',
+  escuro: '#6e4a36', orelhaDentro: '#95603f', olho: '#fffdf8', pupila: '#2f374a', brilho: '#ffffff',
+  bochecha: '#f97e96', boca: '#4a2618', lingua: '#f07fa0', dente: '#fffaf0',
+  sombra: '#3b2a1c',
 };
 
 const elipse = (x, y, rx, ry, cor, extra = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${cor}" ${extra}/>`;
@@ -72,9 +73,9 @@ const focinho = osso('nose', 'data-om-pivot="0 -104" data-om-z="96" data-om-surf
 
 /* ---------- partes ---------- */
 function orelha(lado) {
-  const x = lado * 66, l = lado < 0 ? 'l' : 'r';
-  return osso(`ear-${l}`, `data-om-pivot="${x} -200" data-om-z="-30" data-om-surface="flat" data-om-normal="${lado * 30} 0" data-om-spring="110 9" data-om-tip="${x + lado * 6} -222" data-om-spring-limit="-25 25"`,
-    elipse(x + lado * 4, -212, 18, 16, C.costas) + elipse(x + lado * 4, -211, 10, 9, C.orelhaDentro));
+  const x = lado * 72, l = lado < 0 ? 'l' : 'r';
+  return osso(`ear-${l}`, `data-om-pivot="${x} -198" data-om-z="-30" data-om-surface="flat" data-om-normal="${lado * 30} 0" data-om-spring="110 9" data-om-tip="${x + lado * 6} -220" data-om-spring-limit="-25 25"`,
+    `<g transform="translate(0 2)">${elipse(x + lado * 4, -212, 18, 16, C.costas) + elipse(x + lado * 4, -211, 10, 9, C.orelhaDentro)}</g>`);
 }
 function pata(lado) {
   const x = lado * 96, l = lado < 0 ? 'l' : 'r';
@@ -83,16 +84,12 @@ function pata(lado) {
       elipse(x + lado * 5, -48, 11, 7, C.escuro)}));
 }
 const pe = (lado) => osso(lado < 0 ? 'foot-l' : 'foot-r', `data-om-pivot="${lado * 40} -16" data-om-z="-6"`,
-  elipse(lado * 42, -12, 27, 13, C.escuro) + elipse(lado * 36, -16, 8, 3.5, '#7a4d33', 'opacity=".9"'));
-const laranja = osso('tuft', 'data-om-pivot="8 -218" data-om-z="-4" data-om-spring="150 8" data-om-tip="10 -256" data-om-spring-limit="-30 30"',
-  elipse(10, -233, 19, 17, C.laranja) + elipse(4, -240, 7, 4.5, C.laranjaLuz, 'opacity=".85"') +
-  caminho('M 10 -250 C 9 -256 11 -260 13 -262 L 15 -260 C 13 -257 12 -254 13 -250 Z', '#6b4a2a') +
-  caminho('M 13 -256 C 20 -266 33 -267 38 -260 C 31 -253 20 -252 13 -256 Z', C.folha));
+  elipse(lado * 42, -12, 27, 13, C.escuro) + elipse(lado * 36, -16, 8, 3.5, '#8c6148', 'opacity=".9"'));
 const bochechas = osso('cheeks', 'data-om-pivot="0 -116" data-om-z="60" data-om-surface="face"', slot('blush', {
   off: '', on: elipse(-74, -116, 13, 8, C.bochecha, 'opacity=".55"') + elipse(74, -116, 13, 8, C.bochecha, 'opacity=".55"'),
 }));
 
-const cabeca = osso('head', 'data-om-pivot="0 -125" data-om-z="0" data-om-sort-z="53"', laranja + bochechas + olho(-1) + olho(1) + focinho);
+const cabeca = osso('head', 'data-om-pivot="0 -125" data-om-z="0" data-om-sort-z="53"', bochechas + olho(-1) + olho(1) + focinho + capelo({x: 4, y: -194, k: 0.045, giro: -1, cor: '#94ac5f', sombra: '#788f46'}));
 const corpo = osso('body', 'data-om-pivot="0 -60"',
   osso('body-back', 'data-om-pivot="0 -170" data-om-z="-60" data-om-surface="back"', elipse(0, -172, 74, 44, C.costas)) +
   orelha(-1) + orelha(1) + pata(-1) + pata(1) + pe(-1) + pe(1) +
@@ -112,7 +109,9 @@ const dobra = () => Object.entries(FOLD).flatMap(([channel, curve]) => [
   {bone: 'wing-l', channel, curve},
   {bone: 'wing-r', channel, curve: channel === 'rot' || channel === 'x' ? curve.map(([a, b]) => [a, -b]) : curve},
 ]);
-const expressoes = {
+/* bochecha rosada sempre, como nos rostinhos da marca */
+const corada = (ex) => Object.fromEntries(Object.entries(ex).map(([k, v]) => [k, {...v, blush: 'on'}]));
+const expressoes = corada({
   neutral: {'eye-l': 'open', 'eye-r': 'open', mouth: 'default', blush: 'off'},
   happy: {'eye-l': 'happy', 'eye-r': 'happy', mouth: 'smile', blush: 'on'},
   joyful: {'eye-l': 'happy', 'eye-r': 'happy', mouth: 'open', blush: 'on'},
@@ -129,7 +128,7 @@ const expressoes = {
   dizzy: {'eye-l': 'dizzy', 'eye-r': 'dizzy', mouth: 'grin'},
   sleepy: {'eye-l': 'closed', 'eye-r': 'closed', mouth: 'default'},
   proud: {'eye-l': 'happy', 'eye-r': 'happy', mouth: 'grin', blush: 'on'},
-};
+});
 const capi = {
   id: 'capi', name: 'Capitu', svg, clips: library, expressions: expressoes,
   params: {

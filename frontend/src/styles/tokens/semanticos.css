@@ -42,6 +42,7 @@
   --cor-status-alerta-fundo:var(--pal-papel-150);
   --cor-status-alerta-texto:var(--pal-ipe-800);
   --cor-status-erro:var(--pal-terracota-800);
+  --cor-borda-erro:var(--pal-terracota-625);   /* borda de campo com erro: 3:1, ainda lida como vermelho */
   --cor-status-erro-fundo:var(--pal-pessego-100);
 
   /* ---------- ilustração (Figma: traço marrom, halo creme; iguais nos dois temas) ---------- */
@@ -111,6 +112,7 @@
   --cor-status-alerta-fundo:var(--pal-marrom-775);
   --cor-status-alerta-texto:var(--pal-ipe-75);
   --cor-status-erro:var(--pal-pessego-100);
+  --cor-borda-erro:var(--pal-pessego-300);
   --cor-status-erro-fundo:var(--pal-terracota-800);
   --cor-sombra:0 0 0;
   --aba-ru:var(--pal-terracota-300); --aba-eventos:var(--pal-turquesa-350); --aba-milton:var(--pal-ipe-350); --aba-perfil:var(--pal-lilas-350);

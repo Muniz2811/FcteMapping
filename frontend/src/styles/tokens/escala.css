@@ -27,8 +27,15 @@
   --entreletra-titulo:0;
   --entreletra-rotulo:.04em;
 
-  /* ---------- espaço ---------- */
-  --e-1:4px; --e-2:8px; --e-3:12px; --e-4:16px; --e-5:20px; --e-6:24px; --e-8:32px;
+  /* ---------- espaço ----------
+     Passos de 4. Os meios-passos (--e-meio 2, --e-1-5 6, --e-2-5 10) só para acerto fino dentro de
+     peças pequenas (etiqueta, chip, selo); entre blocos, sempre os passos inteiros. */
+  --e-meio:2px; --e-1:4px; --e-1-5:6px; --e-2:8px; --e-2-5:10px; --e-3:12px; --e-4:16px; --e-5:20px; --e-6:24px; --e-8:32px;
+
+  /* ---------- borda (espessura) ---------- */
+  --borda-fina:1px;       /* cartão, campo, separador */
+  --borda-media:2px;      /* controle (caixa, rádio), foco desenhado */
+  --borda-selecao:2.5px;  /* opção escolhida (Opcao, Rostos) */
 
   /* ---------- raio ---------- */
   --r-xs:4px; --r-sm:10px; --r-md:16px; --r-lg:20px; --r-xl:24px; --r-2xl:28px; --r-pill:999px;
@@ -37,6 +44,13 @@
   --sombra-1:0 1px 2px rgb(var(--cor-sombra) / .08);
   --sombra-2:0 4px 14px rgb(var(--cor-sombra) / .10);
   --sombra-3:0 8px 24px rgb(var(--cor-sombra) / .14);
+
+  /* ---------- camadas (z-index) ---------- */
+  --z-base:0; --z-acima:1; --z-flutuante:10; --z-barra:40; --z-folha:60; --z-aviso:80; --z-topo:100;
+
+  /* ---------- estado ---------- */
+  --opacidade-desligado:.45;   /* botão e controle desligados */
+  --opacidade-apagado:.35;     /* ícone ou estrela apagados */
 
   /* ---------- toque (alvo mínimo) ---------- */
   --toque-sm:36px;   /* só dentro de algo já tocável (chip, botão de texto) */

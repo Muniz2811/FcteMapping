@@ -118,6 +118,18 @@ function medirNaPagina({tipografia}) {
       textos.push({peca: peca(el), el: nomeDe(el), r: +r.toFixed(2), min, aa: r >= minAA, ok: r >= min, fg: hex(fg), bg: hex(bg), gradiente});
       if (tipografia) tipos.push({peca: peca(el), el: nomeDe(el), px, peso, entrelinha: c.lineHeight, fonte: c.fontFamily.split(',')[0].replace(/"/g, '')});
     }
+    // ---- ícones (WCAG 1.4.11, objeto gráfico 3:1): o ícone de linha herda a cor do texto e, num
+    // botão só de ícone, é a única coisa que diz o que o botão faz. Texto não pega isso.
+    for (const el of corpo.querySelectorAll('svg.ic-linha, svg[stroke=currentColor]')) {
+      if (!visivel(el) || fora(el.parentElement)) continue;   // o svg é aria-hidden de propósito; quem conta é o botão
+      const c = getComputedStyle(el);
+      const bg = fundo(el).cor;
+      const tinta = c.stroke && c.stroke !== 'none' ? c.stroke : c.color;
+      const fg = sobre((([r, g, b, a]) => [r, g, b, a * opacidade(el)])(rgba(tinta)), bg);
+      const r = razao(fg, bg);
+      controles.push({peca: peca(el), el: 'ícone ' + nomeDe(el.closest('button, a, [role=button]') || el), r: +r.toFixed(2), min: 3,
+        aa: r >= 3, ok: r >= 3, como: 'ícone', bg: hex(bg), cor: hex(fg)});
+    }
     // ---- controles
     for (const el of corpo.querySelectorAll('.k-campo, input[type=checkbox], input[type=radio], [role=switch]')) {
       if (!visivel(el) || fora(el)) continue;

@@ -749,7 +749,7 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 .nota-linha { display:flex; align-items:center; gap:8px; }
 .nota-linha small { color:var(--cor-texto-secundario); }
 .ic-linha { flex:none; display:inline-block; vertical-align:middle; }
-:is(.redondo, .k-botao-icone) .ic-linha { color:var(--cor-texto-primario); }
+.redondo .ic-linha { color:var(--cor-texto-primario); }
 
 /* abas: o ícone da aba escolhida dá um pulinho (e o tracinho de cima entra deslizando) */
 .aba.ativa .icone { animation:aba-pula .42s cubic-bezier(.3,1.6,.5,1); }

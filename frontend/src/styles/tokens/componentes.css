@@ -10,6 +10,8 @@
   --texto-corpo-forte:var(--peso-forte) var(--t-lg)/var(--a-xl) var(--fonte);
   --texto-apoio:var(--peso-normal) var(--t-sm)/var(--a-sm) var(--fonte);
   --texto-legenda:var(--peso-normal) var(--t-xs)/var(--a-xs) var(--fonte);
+  --texto-etiqueta:var(--peso-forte) var(--t-sm)/var(--a-sm) var(--fonte);                    /* 13/600: lê-se ao lado do corpo */
+  --texto-etiqueta-p:var(--peso-forte) var(--t-xs)/var(--a-xs) var(--fonte);
   --texto-rotulo:var(--peso-negrito) var(--t-xs)/var(--a-xs) var(--fonte);                   /* + caixa alta */
   --texto-botao:var(--peso-negrito) var(--t-lg)/var(--a-md) var(--fonte);
   --texto-campo:var(--peso-normal) var(--t-xl)/var(--a-xl) var(--fonte);                     /* 16: sem zoom no iOS */
@@ -38,6 +40,10 @@
   --chip-altura:var(--toque-sm);
   --chip-raio:var(--raio-pilula);
   --chip-padding:0 var(--e-3);
+  /* ---------- etiqueta ---------- */
+  --etiqueta-padding:var(--e-1) var(--e-2-5);   /* M: 26 de altura */
+  --etiqueta-padding-p:var(--e-meio) var(--e-2); /* P: 20 */
+
   /* ---------- campo ---------- */
   --campo-altura:var(--toque-lg);
   --campo-padding:0 var(--e-3);

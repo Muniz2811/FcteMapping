@@ -5,7 +5,7 @@ import {irPara} from '../../navegacao.ts';
 import {CHAVES, ler} from '../../../shared/armazem.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {lerGrade} from '../../grade.ts';
-import {CHAVE_FALTAS, projecao, situacao, type RegistroFaltas} from '../../faltas.ts';
+import {projecao, situacao, type RegistroFaltas} from '../../faltas.ts';
 import {fase, reacaoDoPet, VAZIO, type EstadoMissoes} from '../../missoes.ts';
 import {CHAVE_CONQUISTA, CHAVE_MISSOES, type Conquista} from '../../missoes_uso.ts';
 import {carregarOferta} from '../../salas_livres.ts';
@@ -24,7 +24,7 @@ function useFaltasEmRisco(): number {
     void carregarOferta().catch(() => null).then((o) => {
       if (!vivo) return;
       const periodo: [string, string] = o?.periodo || ['2026-08-17', '2026-12-19'];
-      const reg = ler<RegistroFaltas>(CHAVE_FALTAS, {});
+      const reg = ler<RegistroFaltas>(CHAVES.faltas, {});
       const hoje = new Date().toLocaleDateString('sv-SE');
       const vistas = new Set<string>();
       let risco = 0;

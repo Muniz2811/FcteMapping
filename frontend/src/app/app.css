@@ -381,7 +381,6 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 
 /* Entrar com o SIGAA (telas/Grade.tsx): o form não muda o layout do passo. */
 .ler-ia { display:grid; gap:6px; margin:8px 0; }
-.ilha-alerta-faltas { display:block; color:var(--cor-status-alerta-texto); font-weight:600; }
 
 /* (11/12) Primeira tela enxuta (BoasVindas em Abertura.tsx): uma frase, atalhos em pílulas
    discretas numa linha só e os links secundários lado a lado, pequenos. */

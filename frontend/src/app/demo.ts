@@ -10,7 +10,7 @@ import {semanaDe} from './missoes.ts';
 import {CHAVE_MISSOES} from './missoes_uso.ts';
 import {CHAVES, gravar, ler, apagar, gravarTexto, lerTexto} from '../shared/armazem.ts';
 import {CHAVE_GRADE, type AulaGrade} from './grade.ts';
-import {CHAVE_FALTAS, type RegistroFaltas} from './faltas.ts';
+import {type RegistroFaltas} from './faltas.ts';
 import {marcarDemonstracao, moderarNaDemo, talvez} from '../shared/api.ts';
 
 const CHAVE_ANTES = 'fcte-demo-antes';
@@ -118,7 +118,7 @@ function vouDemo() {
 }
 
 /** Chaves que o modo grava (o que estava nelas antes é guardado para devolver depois). */
-const CHAVES_DEMO = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.publico, CHAVES.boasVindas, CHAVES.ruPerguntado, CHAVES.eventosPerguntado, CHAVES.eventosVou, CHAVES.pet, CHAVE_GRADE, CHAVE_FALTAS, CHAVES.fluxo,
+const CHAVES_DEMO = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.publico, CHAVES.boasVindas, CHAVES.ruPerguntado, CHAVES.eventosPerguntado, CHAVES.eventosVou, CHAVES.pet, CHAVE_GRADE, CHAVES.faltas, CHAVES.fluxo,
   CHAVES.avaliacoesLocais, CHAVES.eventosVouLista, CHAVES.prototipo, CHAVE_CASA, CHAVE_MISSOES];
 
 /** Grava o estudante fictício sem recarregar (a apresentação liga antes de abrir o app). */
@@ -141,7 +141,7 @@ export function prepararDemo({comPet = true}: {comPet?: boolean} = {}): void {
   // na primeira abertura o pet sai do pacotinho, logo depois do campus
   if (comPet && !ler(CHAVES.pet, null)) gravar(CHAVES.pet, 'bia');
   gravar(CHAVE_GRADE, GRADE_DEMO);
-  gravar(CHAVE_FALTAS, faltasDemo());
+  gravar(CHAVES.faltas, faltasDemo());
   gravar(CHAVES.fluxo, FLUXO_DEMO);
   gravar(CHAVES.eventosVou, ['demo-ev-robotica']);
   gravar(CHAVES.eventosVouLista, vouDemo());

@@ -106,7 +106,7 @@ Regras:
 - **11 · Folha inicial, avisos e barra de abas:** pasta `telas/mapa/`, sem nenhuma peça nova; o `CartaoDeAgenda` passou a ser montado com `Cartao`, `Etiqueta`, `Titulo`, `Texto` e `Acoes`.
 - **12 · Extras do mapa:** o `MapaExtras` (550 linhas) virou a pasta `telas/mapa/`, um arquivo por parte, sem peça nova.
 - **Conferido no código (12/12):** as telas feitas têm zero exceções, zero `<button>` e `header.topo` à mão e zero `PROTOTIPO`.
-- **Exceções da trava:** 2.259. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
+- **Exceções da trava:** 2.099. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
 
 ---
 

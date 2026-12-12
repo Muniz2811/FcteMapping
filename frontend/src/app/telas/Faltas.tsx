@@ -3,17 +3,14 @@
    com − e +, para quem começou a usar o app no meio do semestre), quantas ainda cabem nos 25% da
    UnB e quantos encontros o semestre tem (estimado pelos dias da aula; dá para corrigir quando
    houver feriado ou reposição). Liga/desliga a pergunta depois da aula. Tudo fica no aparelho. */
+import {CHAVES} from '../../shared/armazem.ts';
 import {useEffect, useState} from 'react';
 import {irPara, voltar} from '../navegacao.ts';
 import {useGuardado} from '../useGuardado.ts';
 import {lerGrade, type AulaGrade} from '../grade.ts';
-import {CHAVE_FALTAS, chaveDaAula, encontros, projecao, type RegistroFaltas} from '../faltas.ts';
+import {chaveDaAula, encontros, projecao, type RegistroFaltas} from '../faltas.ts';
 import {carregarOferta} from '../salas_livres.ts';
-import {Aviso, BarraDeProgresso, CabecalhoDeCartao, Cartao, Contador, Etiqueta, Interruptor, Linha, Lista, Tela, Texto, Topo,
-  type TomBarra, type TomEtiqueta} from '../../ui/index.ts';
-
-export const CHAVE_FALTAS_AJUSTE = 'fcte-faltas-ajuste';     // {[aula]: total de encontros corrigido}
-export const CHAVE_FALTAS_PERGUNTAR = 'fcte-faltas-perguntar'; // pergunta "fui/faltei" na Ilha
+import {Aviso, BarraDeProgresso, CabecalhoDeCartao, Cartao, Contador, Etiqueta, Interruptor, Linha, Lista, Tela, Texto, Topo, type TomBarra, type TomEtiqueta} from '../../ui/index.ts';
 
 /** Período 2026.2 da UnB, se a oferta não responder (estimativa). */
 const PERIODO_PADRAO: [string, string] = ['2026-08-17', '2026-12-19'];
@@ -40,9 +37,9 @@ function disciplinas(): (AulaGrade & {diasTodos: number[]})[] {
 }
 
 export function Faltas() {
-  const [registro, setRegistro] = useGuardado<RegistroFaltas>(CHAVE_FALTAS, {});
-  const [ajuste, setAjuste] = useGuardado<Record<string, number>>(CHAVE_FALTAS_AJUSTE, {});
-  const [perguntar, setPerguntar] = useGuardado(CHAVE_FALTAS_PERGUNTAR, true);
+  const [registro, setRegistro] = useGuardado<RegistroFaltas>(CHAVES.faltas, {});
+  const [ajuste, setAjuste] = useGuardado<Record<string, number>>(CHAVES.faltasAjuste, {});
+  const [perguntar, setPerguntar] = useGuardado(CHAVES.perguntarFaltas, true);
   const [periodo, setPeriodo] = useState<[string, string]>(PERIODO_PADRAO);
   useEffect(() => { void carregarOferta().then((o) => { if (o?.periodo) setPeriodo(o.periodo); }).catch(() => undefined); }, []);
   const aulas = disciplinas();

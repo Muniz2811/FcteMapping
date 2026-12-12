@@ -71,6 +71,9 @@ export const CHAVES = {
   eventosPerguntado: 'fcte-eventos-perguntado',
   agenda: 'fcte-agenda-respostas',
   rodizioDaFolha: 'fcte-recomenda-vez',
+  faltas: 'fcte-faltas',
+  faltasAjuste: 'fcte-faltas-ajuste',   // {[aula]: total de encontros corrigido}
+  perguntarFaltas: 'fcte-faltas-perguntar',
   passoDoComeco: 'kampi-comeco-passo',
   eventosVou: 'fcte-eventos-vou',
   eventosVouLista: 'fcte-eventos-vou-lista',
@@ -90,7 +93,6 @@ export const CHAVES = {
   /** (11/12) Universidade e campus escolhidos na introdução (ex.: 'unb/gama'); o mapa só carrega depois. */
   campus: 'kampi-campus',
   fluxo: 'fcte-fluxo',
-  faltasAjuste: 'fcte-faltas-ajuste',
   demo: 'fcte-demo',
   prototipo: 'fcte-prototipo',
   /** "Agora não" no pacotinho: (11/12) não abre de novo sozinho; fica no Perfil. */

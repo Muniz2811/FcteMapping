@@ -9,7 +9,6 @@ import {useSyncExternalStore} from 'react';
 import type {Session, SupabaseClient} from '@supabase/supabase-js';
 import {CHAVES, gravar, ler, lerTexto, sessao} from '../shared/armazem.ts';
 import {CHAVE_GRADE, CHAVE_ORIGEM_GRADE, CHAVE_SEMESTRE_GRADE, lerGrade, type AulaGrade} from './grade.ts';
-import {CHAVE_FALTAS} from './faltas.ts';
 import {eventosDoSigaa, type EventoComSigaa} from './eventos-sigaa.ts';
 import {MODO_DEMO, detalhesDemo, eventosDemo, resumoDemo} from './demo.ts';
 import {emitir, ouvir} from '../shared/eventos.ts';
@@ -122,7 +121,7 @@ export async function sair(): Promise<void> {
 // O pet do pacotinho (Pacotinho.tsx) vai junto: entrar em outro aparelho traz o mesmo pet.
 // Faltas (datas de falta/presença por disciplina) e o fluxo (códigos aprovados) também, no mesmo
 // jsonb: vêm da Ilha, da tela Fluxo ou da importação do SIGAA. Sem nota, nome nem matrícula.
-const CHAVES_SINCRONIZADAS = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.avisos, CHAVES.voz, CHAVES.pet, CHAVES.tema, CHAVE_FALTAS, CHAVES.fluxo] as const;
+const CHAVES_SINCRONIZADAS = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.avisos, CHAVES.voz, CHAVES.pet, CHAVES.tema, CHAVES.faltas, CHAVES.fluxo] as const;
 
 function preferenciasLocais(): Record<string, unknown> {
   const dados: Record<string, unknown> = {};

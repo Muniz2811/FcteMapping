@@ -11,7 +11,6 @@ export type RegistroFaltas = Record<string, Registro>;
 export type Nivel = 'ok' | 'atencao' | 'risco' | 'estourou';
 export interface Situacao {faltas: number; presencas: number; total: number; limite: number; restam: number; nivel: Nivel}
 
-export const CHAVE_FALTAS = 'fcte-faltas';
 export const chaveDaAula = (a: {codigo?: string; nome: string}) => (a.codigo || a.nome).trim().toLowerCase();
 
 /** Quantos dias do período [ini, fim] caem num dos dias da semana da aula (1 = segunda). */

@@ -2,7 +2,6 @@
   "espaco-solto": {
     "src/app/app.css": 55,
     "src/app/conversa.css": 21,
-    "src/app/ilha/ilha.css": 51,
     "src/app/mapa.css": 121,
     "src/app/movimento.css": 3,
     "src/mapa3d/interiores.css": 16,
@@ -20,7 +19,6 @@
   "borda-solta": {
     "src/app/app.css": 1,
     "src/app/conversa.css": 6,
-    "src/app/ilha/ilha.css": 5,
     "src/app/mapa.css": 19,
     "src/mapa3d/interiores.css": 4,
     "src/styles/apresentacao.css": 9,
@@ -32,9 +30,8 @@
     "src/ui/ui.css": 1
   },
   "peso-solto": {
-    "src/app/app.css": 21,
+    "src/app/app.css": 20,
     "src/app/conversa.css": 15,
-    "src/app/ilha/ilha.css": 14,
     "src/app/mapa.css": 39,
     "src/mapa3d/interiores.css": 5,
     "src/mapa3d/maquete.css": 3,
@@ -48,7 +45,6 @@
   "sombra-solta": {
     "src/app/app.css": 5,
     "src/app/conversa.css": 2,
-    "src/app/ilha/ilha.css": 4,
     "src/app/mapa.css": 13,
     "src/mapa3d/interiores.css": 8,
     "src/mapa3d/maquete.css": 3,
@@ -62,7 +58,6 @@
   "camada-solta": {
     "src/app/app.css": 5,
     "src/app/conversa.css": 1,
-    "src/app/ilha/ilha.css": 2,
     "src/app/mapa.css": 1,
     "src/app/movimento.css": 3,
     "src/mapa3d/interiores.css": 3,
@@ -94,7 +89,6 @@
   "tamanho-solto": {
     "src/app/app.css": 44,
     "src/app/conversa.css": 8,
-    "src/app/ilha/ilha.css": 32,
     "src/app/mapa.css": 133,
     "src/app/movimento.css": 2,
     "src/mapa3d/interiores.css": 25,
@@ -111,7 +105,6 @@
   },
   "duracao-solta": {
     "src/app/app.css": 15,
-    "src/app/ilha/ilha.css": 10,
     "src/app/mapa.css": 14,
     "src/app/movimento.css": 37,
     "src/mapa3d/interiores.css": 1,
@@ -125,22 +118,19 @@
     "src/ui/ui.css": 1
   },
   "botao-cru": {
-    "src/app/ilha/Ilha.tsx": 9,
     "src/campus/chat.tsx": 12
   },
   "elemento-cru": {
-    "src/app/ilha/Ilha.tsx": 1,
     "src/campus/chat.tsx": 4
   },
   "texto-solto": {
-    "src/app/ilha/Ilha.tsx": 11,
     "src/campus/chat.tsx": 21,
     "src/campus/Origem.tsx": 7
   },
   "classe-do-kit": {
     "src/app/app.css": 20,
     "src/app/conversa.css": 16,
-    "src/app/ilha/ilha.css": 29,
+    "src/app/ilha/ilha.css": 12,
     "src/app/mapa.css": 109,
     "src/app/movimento.css": 9,
     "src/app/origem.css": 5,
@@ -154,7 +144,6 @@
     "src/ui/ui.css": 21
   },
   "svg-inline": {
-    "src/app/ilha/Ilha.tsx": 3,
     "src/campus/chat.tsx": 4,
     "src/campus/Origem.tsx": 3
   },

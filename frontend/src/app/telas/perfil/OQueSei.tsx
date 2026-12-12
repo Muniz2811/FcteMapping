@@ -8,7 +8,7 @@ import {CHAVES, gravar, ler, apagarTudo} from '../../../shared/armazem.ts';
 import {resumoPerfil, type PerfilRu} from '../../../ru/perfil.ts';
 import {CHAVE_GRADE, lerGrade} from '../../grade.ts';
 import {CHAVE_CASA, comoVem, type Casa} from '../../casa.ts';
-import {CHAVE_FALTAS, type RegistroFaltas} from '../../faltas.ts';
+import {type RegistroFaltas} from '../../faltas.ts';
 import {apagarPreferenciasDaConta, contaDisponivel} from '../../conta.ts';
 import {sairDoSigaa} from '../../../shared/api.ts';
 import {Aviso, Botao, Folha, Linha, Lista, Secao, Tela, Texto, Titulo, Topo} from '../../../ui/index.ts';
@@ -40,12 +40,12 @@ export function OQueSei() {
   // Memória de verdade (10/12): o que o app guardou enquanto você usava. Tudo neste aparelho;
   // é isso (e só isso) que pode entrar no "seu dia" do guia.
   const aprendidos: Saber[] = exemplos.map((a) => ({...a, apagar: () => setExemplos(exemplos.filter((x) => x.titulo !== a.titulo))}));
-  const faltas = ler<RegistroFaltas>(CHAVE_FALTAS, {});
+  const faltas = ler<RegistroFaltas>(CHAVES.faltas, {});
   const nFaltas = Object.values(faltas).reduce((t, r) => t + (r?.faltas?.length || 0), 0);
   const nMarcadas = Object.values(faltas).reduce((t, r) => t + (r?.faltas?.length || 0) + (r?.presencas?.length || 0), 0);
   const casa = ler<Casa | null>(CHAVE_CASA, null);
   if (casa?.bairro) aprendidos.push({titulo: `Mora em ${casa.bairro}, vem ${comoVem(casa)} (${casa.minutos} min)`, onde: 'Folha do mapa, a hora de sair de casa', apagar: apagarChave(CHAVE_CASA)});
-  if (nMarcadas) aprendidos.push({titulo: `${plural(nFaltas, 'falta', 'faltas')} em ${nMarcadas} aulas marcadas`, onde: 'Faltas, conto o ritmo e aviso antes do limite', apagar: apagarChave(CHAVE_FALTAS)});
+  if (nMarcadas) aprendidos.push({titulo: `${plural(nFaltas, 'falta', 'faltas')} em ${nMarcadas} aulas marcadas`, onde: 'Faltas, conto o ritmo e aviso antes do limite', apagar: apagarChave(CHAVES.faltas)});
   const vou = ler<{id: string; fim: string; titulo?: string}[]>(CHAVES.eventosVouLista, []).filter((e) => new Date(e.fim).getTime() > Date.now());
   if (vou.length) aprendidos.push({titulo: `Vai a: ${vou.map((e) => e.titulo || 'evento').slice(0, 3).join(', ')}`, onde: 'Eventos, te lembro antes de começar', apagar: apagarChave(CHAVES.eventosVouLista)});
   if (ler<unknown>(CHAVES.fluxo, null)) aprendidos.push({titulo: 'Disciplinas já feitas no fluxo', onde: 'Fluxo, uso para sugerir o próximo semestre', apagar: apagarChave(CHAVES.fluxo)});

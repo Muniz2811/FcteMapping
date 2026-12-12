@@ -4,7 +4,7 @@ import {CHAVES, gravar, ler} from '../../../shared/armazem.ts';
 import {semAcento} from '../../../shared/texto.ts';
 import {deduzirCurso} from '../../curso_do_documento.ts';
 import {CURSOS} from '../../dados.ts';
-import {CHAVE_FALTAS, juntarFrequenciaSigaa, type RegistroFaltas} from '../../faltas.ts';
+import {juntarFrequenciaSigaa, type RegistroFaltas} from '../../faltas.ts';
 import {CHAVE_ORIGEM_GRADE, CHAVE_SEMESTRE_GRADE, aulasDoComprovante, gravarGrade, juntarGrade, lerComprovante, lerGrade, turmasSemHorario, type AulaGrade, type ImportacaoSigaa} from '../../grade.ts';
 
 /** O que a última leitura achou: o curso (para conferir no passo 2) e os avisos (na "Sua semana"). */
@@ -70,7 +70,7 @@ export async function aplicarImportacao(r: ImportacaoSigaa): Promise<string | nu
   gravar(CHAVE_ORIGEM_GRADE, 'sigaa');
   if (aulas.length) gravarGrade(juntarGrade(lerGrade(), aulas));
   const freq = r.grade.turmas.filter((t) => t.frequencia).map((t) => ({codigo: t.codigoComponente, faltas: t.frequencia!.faltas, presencas: t.frequencia!.presencas}));
-  if (freq.length) gravar(CHAVE_FALTAS, juntarFrequenciaSigaa(ler<RegistroFaltas>(CHAVE_FALTAS, {}), freq));
+  if (freq.length) gravar(CHAVES.faltas, juntarFrequenciaSigaa(ler<RegistroFaltas>(CHAVES.faltas, {}), freq));
   if (r.fluxo?.aprovadas.length) {
     const atual = ler<{curriculo_id?: string; aprovadas?: string[]} | null>(CHAVES.fluxo, null);
     gravar(CHAVES.fluxo, {curriculo_id: atual?.curriculo_id || '', aprovadas: [...new Set([...(atual?.aprovadas || []), ...r.fluxo.aprovadas])].sort()});

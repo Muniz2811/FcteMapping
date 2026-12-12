@@ -1,8 +1,9 @@
 /* Terceiro passo, e a "Sua semana" de sempre: o dia em cartões com o que o guia sugere (telas/agenda), as aulas
    para corrigir e as formas de atualizar. */
+import {CHAVES} from '../../../shared/armazem.ts';
 import {useEffect, useState} from 'react';
 import {irDepoisDaIntro, irPara, voltar} from '../../navegacao.ts';
-import {CHAVE_FALTAS, situacao, textoSituacao, type RegistroFaltas} from '../../faltas.ts';
+import {situacao, textoSituacao, type RegistroFaltas} from '../../faltas.ts';
 import {CHAVE_GRADE, atualizarDoSigaa, estadoImportacaoSigaa, type AulaGrade} from '../../grade.ts';
 import {carregarOferta} from '../../salas_livres.ts';
 import {useGuardado} from '../../useGuardado.ts';
@@ -34,7 +35,7 @@ function AtualizarSigaa() {
 
 /** As faltas de cada aula (marcadas na Ilha do Dia ou vindas do SIGAA): só aparece com alguma resposta. */
 function useFaltas() {
-  const [faltas] = useGuardado<RegistroFaltas>(CHAVE_FALTAS, {});
+  const [faltas] = useGuardado<RegistroFaltas>(CHAVES.faltas, {});
   const [periodo, setPeriodo] = useState<[string, string] | null>(null);
   useEffect(() => { void carregarOferta().then((o) => setPeriodo(o?.periodo || null)); }, []);
   return (a: AulaGrade) => {

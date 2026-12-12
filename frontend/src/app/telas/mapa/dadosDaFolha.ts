@@ -7,7 +7,7 @@ import {CHAVES, ler} from '../../../shared/armazem.ts';
 import {DIAS, DIAS_LONGOS, dataISO, hhmm, minutosDe} from '../../../shared/tempo.ts';
 import {maiuscula} from '../../../shared/texto.ts';
 import {chegadaNoCampus, comoVem, horaDeSair, lerCasa, minutosIda, modoDe} from '../../casa.ts';
-import {CHAVE_FALTAS, situacao, type RegistroFaltas} from '../../faltas.ts';
+import {situacao, type RegistroFaltas} from '../../faltas.ts';
 import {proximaAula, type AulaGrade} from '../../grade.ts';
 import {salasVazias} from '../../ilha/lugares.ts';
 import {progresso, VAZIO, type EstadoMissoes} from '../../missoes.ts';
@@ -137,7 +137,7 @@ export function textoCaminho(o: Obstaculo, hoje: string): {texto: string; fonte:
 export interface Semestre {faltas: Ladrilho | null; pet: Ladrilho | null}
 
 export async function montarSemestre(grade: AulaGrade[], nomePet: string, agora: Date): Promise<Semestre> {
-  const reg = ler<RegistroFaltas>(CHAVE_FALTAS, {});
+  const reg = ler<RegistroFaltas>(CHAVES.faltas, {});
   const periodo = (await carregarOferta().catch(() => null))?.periodo || ['2026-08-17', '2026-12-19'] as [string, string];
   // a disciplina com menos faltas sobrando (as que já têm registro)
   const porNome = new Map<string, AulaGrade & {todos: number[]}>();

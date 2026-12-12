@@ -13,7 +13,7 @@ import {CHAVES, ler, useGuardado} from '../armazem.ts';
 import {comoInstalar, instalado, instalarPeloNavegador, usePodeInstalar, LOJA_APPLE, LOJA_PLAY, ehIos} from '../instalar.ts';
 import {CHAVE_GRADE, DIAS_LONGOS, proximaAula, textoFalta, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
-import {comConta, contaDisponivel, entrarComGoogle, listarEventos, resumoDe, useConta, type Resumo} from '../conta.ts';
+import {comConta, contaDisponivel, entrarComGoogle, listarEventos, resumoDe, resumoIA, useConta, type Resumo, type ResumoIA} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
 import {cardapioAgora} from '../../shared/cardapio.ts';
 import {idDaSala, lembrarSala, salaDoDetalhe, type SalaAberta} from '../../shared/sala-aberta.ts';
@@ -330,43 +330,67 @@ async function fotosDaSala(sala: SalaAberta): Promise<FotoSala[]> {
   } catch { return []; }
 }
 
+/* (11/12, pedido) Nota em destaque na ficha da sala (e do prédio, navegar.ts, mesmas classes):
+   a nota grande com as estrelas, o total, "Avaliar" e "Foto", e embaixo o resumo da IA das
+   avaliações (backend/moderacao.py) com os pontos bons e ruins. As fotos vêm logo depois. */
+const ICONE_IA = <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5zM19 15c.25 2 1.25 3 3.25 3.25-2 .25-3 1.25-3.25 3.25-.25-2-1.25-3-3.25-3.25 2-.25 3-1.25 3.25-3.25z"/></svg>;
+
 function DetalheExtra({sala}: {sala: SalaAberta}) {
   const id = idDaSala(sala);
   const tipo = tipoDoLugar(sala);
   const [resumo, setResumo] = useState<Resumo | null>(null);
+  const [ia, setIa] = useState<ResumoIA | null>(null);
   const [fotos, setFotos] = useState<FotoSala[]>([]);
   const [pronto, setPronto] = useState(false);
   useEffect(() => {
     let vivo = true;
-    setResumo(null); setFotos([]); setPronto(false);
+    setResumo(null); setIa(null); setFotos([]); setPronto(false);
     void Promise.all([resumoDe(tipo.alvo, id), fotosDaSala(sala)]).then(([r, f]) => {
       if (!vivo) return;
       setResumo(r); setFotos(f); setPronto(true);
     });
+    void resumoIA(tipo.alvo, id).then((r) => { if (vivo) setIa(r); });
     return () => { vivo = false; };
   }, [tipo.alvo, id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const ir = (tela: string) => { lembrarSala(sala); irPara(tela); };
   const todas = () => ir(tipo.alvo === 'sala' ? `sala/${id}` : `local/${id}`);
   const tem = Boolean(resumo && resumo.total > 0 && resumo.nota !== null);
-  // (08/12) Uma linha, como a nota da ficha do prédio: estrelas, total, "Avaliar" e "Foto";
-  // as fotos (se houver) numa fileira logo abaixo.
   const nota = tem ? resumo!.nota! : 0;
   const n = nota.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
   return (
-    <section className="sala-nota" aria-label="Avaliações e fotos" aria-busy={!pronto}>
-      {tem && <strong className="lugar-nota-num">{n}</strong>}
-      <span className="lugar-estrelas" role="img" aria-label={tem ? `${n} de 5 estrelas` : 'Sem avaliações'}>
-        {Array.from({length: 5}, (_, i) => <i key={i} className="lugar-estrela" style={{'--cheio': `${Math.round(Math.max(0, Math.min(1, nota - i)) * 100)}%`} as React.CSSProperties} />)}
-      </span>
-      {tem ? <button type="button" className="sala-nota-acao sala-nota-acao--total" onClick={todas}>({resumo!.total})</button> : <span>{pronto ? 'Sem avaliações ainda' : 'Carregando…'}</span>}
-      <button type="button" className="sala-nota-acao" onClick={() => ir(`avaliar/lugar/${id}`)}>Avaliar</button>
-      <button type="button" className="sala-nota-acao" onClick={() => ir(`avaliar/foto-sala/${id}`)}>Foto</button>
+    <>
+      <section className="nota-card" aria-label="Avaliações" aria-busy={!pronto}>
+        <div className="nota-card-topo">
+          <strong className="nota-card-num">{tem ? n : '–'}</strong>
+          <button type="button" className="nota-card-meio" onClick={todas} disabled={!tem}>
+            <span className="lugar-estrelas" role="img" aria-label={tem ? `${n} de 5 estrelas` : 'Sem avaliações'}>
+              {Array.from({length: 5}, (_, i) => <i key={i} className="lugar-estrela" style={{'--cheio': `${Math.round(Math.max(0, Math.min(1, nota - i)) * 100)}%`} as React.CSSProperties} />)}
+            </span>
+            <small>{tem ? `${resumo!.total} ${resumo!.total === 1 ? 'avaliação' : 'avaliações'}` : pronto ? 'Sem avaliações ainda' : 'Carregando…'}</small>
+          </button>
+          <span className="nota-card-acoes">
+            <button type="button" onClick={() => ir(`avaliar/lugar/${id}`)}>Avaliar</button>
+            <button type="button" onClick={() => ir(`avaliar/foto-sala/${id}`)}>Foto</button>
+          </span>
+        </div>
+        {ia?.frase && (
+          <div className="nota-card-ia">
+            <span className="lugar-ia-selo">{ICONE_IA}Resumo da IA</span>
+            <p>{ia.frase}</p>
+            {ia.pontos.length > 0 && (
+              <ul className="nota-card-pontos">
+                {ia.pontos.slice(0, 3).map((p) => <li key={p.texto} className={`nota-ponto nota-ponto--${p.sinal === '+' ? 'bom' : p.sinal === '-' ? 'ruim' : 'meio'}`}>{p.sinal === '+' ? '+' : p.sinal === '-' ? '−' : '~'} {p.texto}</li>)}
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
       {fotos.length > 0 && (
         <div className="sala-nota-fotos">
           {fotos.map((f, i) => <button key={f.url} type="button" onClick={todas} aria-label={`Foto ${i + 1}`}><img src={f.url} alt="" loading="lazy" /></button>)}
         </div>
       )}
-    </section>
+    </>
   );
 }
 

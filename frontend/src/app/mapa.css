@@ -1037,3 +1037,27 @@ body.buscando .cp-quick, body:has(.cp-search:focus-within) .cp-quick, body:has(#
 .sala-card .sala-dia--livre { background:transparent; }
 .sala-card .sala-dia--hoje { box-shadow:inset 0 0 0 2px #2878c8; }
 .sala-card .sala-dia[aria-selected=true] { background:#2878c8; box-shadow:none; }
+
+/* (11/12, pedido) Nota em destaque na ficha do prédio e da sala: nota grande, estrelas, total e o resumo da IA */
+.nota-card { display:grid !important; gap:12px; padding:14px 16px; border-radius:18px; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > #d-lugar-nota.nota-card { margin-top:0; }
+#v-detalhe[data-tipo=sala] > #detalhe-extra { margin-top:0 !important; display:grid; gap:10px; }
+.nota-card-topo { display:flex; align-items:center; gap:12px; }
+.nota-card-num { font:600 32px/36px var(--fonte-titulo); color:var(--cor-texto-primario); min-width:52px; }
+.nota-card-meio { display:grid; gap:2px; flex:1; min-width:0; padding:0; border:0; background:none; text-align:left; font:inherit; color:inherit; cursor:pointer; }
+.nota-card-meio:disabled { cursor:default; }
+.nota-card-meio small { font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
+.nota-card .lugar-estrela { width:22px; height:22px; }
+.nota-card-acoes { display:flex; gap:6px; flex:none; }
+.nota-card-acoes button { min-height:36px; padding:0 14px; border:1px solid var(--cor-borda-suave); border-radius:999px; background:var(--cor-fundo-superficie);
+  font:600 13px/18px var(--fonte); color:var(--aba-mapa); cursor:pointer; }
+.nota-card-acoes button:focus-visible, .nota-card-meio:focus-visible { outline:none; box-shadow:var(--foco); }
+.nota-card-ia { display:grid; gap:6px; padding-top:12px; border-top:1px solid var(--cor-borda-suave); }
+.nota-card-ia p { margin:0; font:400 14px/20px var(--fonte); color:var(--cor-texto-primario); }
+.nota-card-pontos { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+.nota-ponto { padding:3px 10px; border-radius:999px; font:600 12px/16px var(--fonte); }
+.nota-ponto--bom { background:#e3f1dc; color:#3f7a2c; } .nota-ponto--ruim { background:#fbe3dd; color:#b3472d; } .nota-ponto--meio { background:#f5ecd7; color:#8a6a1f; }
+:root[data-theme=dark] .nota-ponto--bom { background:#24361f; color:#9fd48a; }
+:root[data-theme=dark] .nota-ponto--ruim { background:#3d2420; color:#f0a08c; }
+:root[data-theme=dark] .nota-ponto--meio { background:#3a321f; color:#e8c879; }
+.nota-card-tags { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin:0; font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }

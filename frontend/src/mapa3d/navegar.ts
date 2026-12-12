@@ -719,27 +719,41 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     // (08/12) Sem capa: o prédio aparece uma vez só, no próprio mapa acima da ficha.
     const acessivel = categorias.has('elevador') || categorias.has('rampa') || andares <= 1;
     // nota: avaliações de "local" com id do prédio (as mesmas views públicas das salas)
+    // (11/12, pedido) nota em destaque, como na ficha da sala (MapaExtras.tsx): nota grande, estrelas,
+    // total e, embaixo, o resumo da IA das avaliações com os pontos bons e ruins
     nota.hidden = false;
-    nota.innerHTML = `<span class="lugar-estrelas lugar-estrelas--vazio" aria-hidden="true">${estrelas(0)}</span><span class="lugar-nota-texto">Sem avaliações ainda</span>`
-      + `<span class="lugar-tipo">${rotuloTipo}</span>`
+    nota.className = 'lugar-nota nota-card';
+    nota.innerHTML = `<div class="nota-card-topo"><strong class="nota-card-num">–</strong>`
+      + `<span class="nota-card-meio"><span class="lugar-estrelas" aria-hidden="true">${estrelas(0)}</span><small>Sem avaliações ainda</small></span></div>`
+      + `<p class="nota-card-tags"><span class="lugar-tipo">${rotuloTipo}</span>`
       // (11/12) o glifo de acessibilidade do app (figma/glifos) com a palavra, no lugar do traço fino
-      + (acessivel ? `<span class="lugar-acesso">${imgFigma('sistema/acessibilidade', 18)}Acessível</span>` : '');
+      + (acessivel ? `<span class="lugar-acesso">${imgFigma('sistema/acessibilidade', 18)}Acessível</span>` : '') + '</p>';
     const predio = it.predio;
     void import('../app/conta.ts').then(async ({resumoDe}) => {
       const r = await resumoDe('local', `predio-${predio}`);
       if (!r || !r.total || r.nota === null || predioNaFicha?.predio !== predio) return;
       const n = r.nota.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
-      nota.querySelector('.lugar-estrelas')!.outerHTML = `<strong class="lugar-nota-num">${n}</strong><span class="lugar-estrelas" role="img" aria-label="${n} de 5 estrelas">${estrelas(r.nota)}</span>`;
-      nota.querySelector('.lugar-nota-texto')!.textContent = `(${r.total})`;
+      nota.querySelector('.nota-card-num')!.textContent = n;
+      nota.querySelector('.lugar-estrelas')!.outerHTML = `<span class="lugar-estrelas" role="img" aria-label="${n} de 5 estrelas">${estrelas(r.nota)}</span>`;
+      nota.querySelector('.nota-card-meio small')!.textContent = `${r.total} ${r.total === 1 ? 'avaliação' : 'avaliações'}`;
     }).catch(() => {});
-    // (11/12) resumo da IA das avaliações logo abaixo das estrelas (backend/moderacao.py)
-    const ia = $('d-lugar-ia');
-    ia.hidden = true;
+    $('d-lugar-ia').hidden = true;
     void import('../app/conta.ts').then(({resumoIA}) => resumoIA('local', `predio-${predio}`)).then((r) => {
       if (!r?.frase || predioNaFicha?.predio !== predio) return;
-      ia.innerHTML = `<span class="lugar-ia-selo">${ICONE_IA}Resumo da IA</span><span class="lugar-ia-txt"></span>`;
-      ia.querySelector('.lugar-ia-txt')!.textContent = r.frase;
-      ia.hidden = false;
+      nota.querySelector('.nota-card-ia')?.remove();
+      const bloco = document.createElement('div');
+      bloco.className = 'nota-card-ia';
+      bloco.innerHTML = `<span class="lugar-ia-selo">${ICONE_IA}Resumo da IA</span><p></p><ul class="nota-card-pontos"></ul>`;
+      bloco.querySelector('p')!.textContent = r.frase;
+      const ul = bloco.querySelector('ul')!;
+      for (const p of r.pontos.slice(0, 3)) {
+        const li = document.createElement('li');
+        li.className = `nota-ponto nota-ponto--${p.sinal === '+' ? 'bom' : p.sinal === '-' ? 'ruim' : 'meio'}`;
+        li.textContent = `${p.sinal === '+' ? '+' : p.sinal === '-' ? '−' : '~'} ${p.texto}`;
+        ul.append(li);
+      }
+      if (!ul.children.length) ul.remove();
+      nota.querySelector('.nota-card-tags')!.before(bloco);
     }).catch(() => {});
     // características do prédio, só o que a planta tem de verdade
     const linhas: [string, string][] = [[ICONE.local, 'Campus Gama, FCTE (UnB)']];

@@ -3,7 +3,7 @@
    aqui é parte da limpeza da fase 3. */
 .k-caixa-milton {
   display:flex; align-items:center; gap:var(--e-2); padding:var(--e-1-5) var(--e-1-5) var(--e-1-5) var(--e-2); border-radius:var(--caixa-milton-raio);
-  background:var(--cor-fundo-superficie); border:var(--borda-fina) solid var(--cor-borda-suave); box-shadow:var(--sombra-2);
+  background:var(--cor-fundo-superficie); border:var(--borda-fina) solid var(--contorno); box-shadow:var(--sombra-2);
 }
 .k-caixa-milton input { flex:1; min-width:0; border:0; background:none; outline:none; font:var(--texto-campo); color:var(--cor-texto-primario); }
 .k-caixa-milton input::placeholder { color:var(--cor-texto-secundario); }

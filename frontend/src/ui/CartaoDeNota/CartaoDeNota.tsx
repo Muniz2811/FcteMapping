@@ -46,7 +46,7 @@ export function CartaoDeNota({variante = 'resumo', titulo, nota, legenda, resumo
     return (
       <section className="k-nota k-nota--galera" aria-label={titulo} aria-busy={carregando || undefined}>
         <div className="k-nota-cabeca">
-          <Icone nome="abas/milton-ativo" tamanho={28} />
+          <Icone nome="acoes/estrela-cheia" tamanho={28} />
           <span><h2>{titulo}</h2><small>{legenda}</small></span>
         </div>
         {tem && <div className="k-nota-linha"><strong>{textoNota(nota)}</strong><Estrelas exata valor={nota} /></div>}

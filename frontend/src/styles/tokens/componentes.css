@@ -42,7 +42,7 @@
   --chip-raio:var(--raio-pilula);
   --chip-padding:0 var(--e-3);
   /* ---------- peças pequenas do kit (medida própria de cada uma) ---------- */
-  --barra-fina:6px; --barra-grossa:10px; --barra-trilho-herdado:18%; --colunas-altura:32px; --colunas-vao:3px; --colunas-vao-junta:1px;
+  --barra-fina:6px; --barra-grossa:10px; --barra-trilho-herdado:18%; --colunas-altura:32px; --colunas-altura-alta:56px; --colunas-vao:3px; --colunas-vao-junta:1px;
   --estrela:22px;   /* estrelas da média (preenchimento parcial) */
   --campo-limpar:28px;
   --citacao-tamanho:17px;
@@ -80,17 +80,25 @@
   /* ---------- cartão ---------- */
   --cartao-raio:var(--raio-cartao);
   --cartao-raio-grande:var(--raio-cartao-grande);
-  --cartao-padding:var(--e-3);   /* o .cartao de hoje */
+  --cartao-padding:var(--e-4);   /* (12/12) respiro: 16 dentro do cartão */
   --cartao-padding-compacto:var(--e-3);
   --cartao-gap:var(--e-3);
   --cartao-fundo:var(--cor-fundo-superficie);
   /* (12/12) Sem bordas: cartões, listas e painéis se separam pelo fundo; a moldura fica transparente
      (mesma espessura, nada se mexe). Controles (botão, campo, chip) mantêm a borda própria. */
   --cartao-borda:var(--borda-fina) solid transparent;
+  /* contorno de controle (chip, seletor, caixa do Milton): some como o do cartão */
+  --contorno:transparent;
+  /* seletor (Café/Almoço/Jantar): trilha clara como um cartão, escolhida no tom da aba */
+  --segmentado-fundo:var(--cor-fundo-superficie);
+  --segmentado-ativo:var(--cor-acao-fundo);
+  --segmentado-ativo-texto:var(--cor-acao-texto);
   /* Divisória entre itens: metade da borda suave. */
   --divisor:var(--borda-fina) solid color-mix(in srgb, var(--cor-borda-suave) 55%, transparent);
   /* seta ">" das linhas: no tom da aba (o link dela), um pouco mais suave */
   --linha-seta:color-mix(in srgb, var(--cor-texto-link) 85%, var(--cor-texto-suave));
+  /* luz atrás do prato do RU: a superfície com um toque da aba */
+  --prato-luz:color-mix(in srgb, var(--cor-acao-fundo) 7%, var(--cor-fundo-superficie));
   --cartao-sombra:var(--sombra-1);
   --cartao-sombra-grande:var(--sombra-2);
   /* ---------- faixa de fotos ---------- */
@@ -129,10 +137,13 @@
   --tela-padding:var(--e-4);
   --tela-topo:var(--e-5);
   --tela-fim:var(--e-6);
-  --tela-gap:var(--e-3);
+  --tela-gap:var(--e-5);   /* (12/12) blocos da tela separados de verdade */
   --tela-largura:520px;
   --secao-gap:var(--e-3);
   --vt-molde-altura:560px;   /* vitrine: a janela de celular dos moldes */
+  /* prato do RU (app/telas/ru): a área do desenho e o desenho 2D */
+  --prato-altura:140px; --prato-altura-vazio:120px; --prato-altura-3d:220px; --prato-desenho:136px;
+  --prato-selo:var(--toque-sm);   /* nota e seletor 2D/3D no canto do prato */
 }
 
 /* Os papéis que apontam para uma cor são declarados de novo onde a aba tinge a tela: uma variável que
@@ -144,15 +155,24 @@
   /* (12/12) Sem bordas: cartões, listas e painéis se separam pelo fundo; a moldura fica transparente
      (mesma espessura, nada se mexe). Controles (botão, campo, chip) mantêm a borda própria. */
   --cartao-borda:var(--borda-fina) solid transparent;
+  /* contorno de controle (chip, seletor, caixa do Milton): some como o do cartão */
+  --contorno:transparent;
+  /* seletor (Café/Almoço/Jantar): trilha clara como um cartão, escolhida no tom da aba */
+  --segmentado-fundo:var(--cor-fundo-superficie);
+  --segmentado-ativo:var(--cor-acao-fundo);
+  --segmentado-ativo-texto:var(--cor-acao-texto);
   /* Divisória entre itens: metade da borda suave. */
   --divisor:var(--borda-fina) solid color-mix(in srgb, var(--cor-borda-suave) 55%, transparent);
   /* seta ">" das linhas: no tom da aba (o link dela), um pouco mais suave */
   --linha-seta:color-mix(in srgb, var(--cor-texto-link) 85%, var(--cor-texto-suave));
+  /* luz atrás do prato do RU: a superfície com um toque da aba */
+  --prato-luz:color-mix(in srgb, var(--cor-acao-fundo) 7%, var(--cor-fundo-superficie));
 }
 
 /* Alto contraste: a moldura e a divisória voltam inteiras. */
 :root[data-contraste], :root[data-contraste] [data-aba] {
   --cartao-borda:var(--borda-fina) solid var(--cor-borda-suave);
+  --contorno:var(--cor-borda-suave);
   --divisor:var(--borda-fina) solid var(--cor-borda-suave);
 }
 

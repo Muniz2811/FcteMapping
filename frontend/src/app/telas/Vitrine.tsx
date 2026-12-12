@@ -147,6 +147,8 @@ export function Vitrine() {
       <Peca nome="BarraDeProgresso · Colunas" nivel="átomo" origem={"as barras de faltas e de movimento"}>
         {(['acao', 'sucesso', 'alerta', 'perigo', 'herdado'] as const).map((t, i) => <BarraDeProgresso key={t} tom={t} valor={(i + 1) / 6} rotulo={t} espessura={i % 2 ? 'grossa' : 'fina'} />)}
         <Colunas valores={[.2, .4, .7, 1, .8, .5, .3, .2]} destaque={3} rotulo="Movimento por hora" />
+        <Colunas alta valores={[.1, .3, .8, 1, .6, .3, .1, .05]} destaque={2} marca={4} rotulo="Fila por horário"
+          marcas={['11h', '', '', '', '12h', '', '', '']} legenda={{destaque: 'agora', marca: 'você chega'}} />
       </Peca>
       <Peca nome="Pontos · Indicador" nivel="átomo" origem={"o Progresso (pontinhos) e a bolinha \"aberto agora\""}>
         <Pontos total={5} atual={2} />
@@ -209,6 +211,10 @@ export function Vitrine() {
         <Opcao figura="grade/documento" titulo="PDF do SIGAA" texto="Histórico ou comprovante." ativo={opcao === 'doc'} onClick={() => setOpcao('doc')} />
         <Opcao figura="grade/foto" titulo="Foto ou print" texto="Do mesmo documento." ativo={opcao === 'foto'} onClick={() => setOpcao('foto')} />
         <Opcao icone="acoes/editar" titulo="Preencher à mão" ativo={opcao === 'mao'} onClick={() => setOpcao('mao')} />
+        <Lista escolha colunas={2} rotulo="Objetivo de exemplo">
+          <Opcao vertical radio figura="ru/mais-leve" titulo="Mais leve" ativo={opcao === 'doc'} onClick={() => setOpcao('doc')} />
+          <Opcao vertical radio figura="ru/mais-massa" titulo="Mais massa" ativo={opcao === 'foto'} onClick={() => setOpcao('foto')} />
+        </Lista>
       </Peca>
       <Peca nome="DataHora" nivel="molécula" origem={".data-badge dos Eventos"} novas={"o selo de hora e o tom sutil"}>
         <Fila><DataHora dia={15} mes="dez" /><DataHora dia={3} mes="jan" tom="sutil" /><DataHora hora="14:00" fim="16:00" /><DataHora hora="9h" tom="sutil" /></Fila>
@@ -228,6 +234,7 @@ export function Vitrine() {
         <Acoes bloco><Botao>Continuar</Botao><Botao tipo="discreto">Pular</Botao></Acoes>
       </Peca>
       <Peca nome="CabecalhoDeCartao" nivel="molécula" origem={"o topo dos cartões (ru-cartao-cab, avaliacao-cab…)"}>
+        <CabecalhoDeCartao destaque como="p" titulo="~12 min" legenda="de espera agora" direita={<Botao tamanho="sm" icone="acoes/chegada">Rota</Botao>} />
         <CabecalhoDeCartao inicio="acoes/estrela" titulo="Nota da galera" legenda="32 avaliações hoje" direita={<Etiqueta tom="sucesso">Bom</Etiqueta>} />
         <CabecalhoDeCartao inicio={<DataHora dia={15} mes="dez" />} titulo="Hackathon FCTE" legenda="09h · UAC, Auditório" direita={<BotaoIcone icone="acoes/compartilhar" rotulo="Compartilhar" tipo="limpo" />} />
       </Peca>

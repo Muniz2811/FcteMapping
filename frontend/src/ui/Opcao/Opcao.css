@@ -10,3 +10,6 @@
 .k-opcao-texto { flex:1; min-width:0; display:grid; gap:var(--e-meio); }
 .k-opcao-texto strong { font:var(--peso-forte) var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
 .k-opcao-texto small { font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
+.k-opcao--vertical { flex-direction:column; justify-content:center; gap:var(--e-2); padding-block:var(--e-5); text-align:center; }
+.k-opcao--vertical.k-opcao--ativa { padding-block:calc(var(--e-5) + var(--borda-fina) - var(--borda-selecao)); }
+.k-opcao--vertical .k-opcao-texto strong { font:var(--texto-corpo); }

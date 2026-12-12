@@ -5,7 +5,7 @@ import {voltar} from '../../navegacao.ts';
 import {plural} from '../../../shared/texto.ts';
 import {fonte} from '../../FonteDeDados.ts';
 import {CHAVES, gravar, ler, apagarTudo} from '../../../shared/armazem.ts';
-import {resumoPerfil, type PerfilRu} from '../Ru.tsx';
+import {resumoPerfil, type PerfilRu} from '../../../ru/perfil.ts';
 import {CHAVE_GRADE, lerGrade} from '../../grade.ts';
 import {CHAVE_CASA, comoVem, type Casa} from '../../casa.ts';
 import {CHAVE_FALTAS, type RegistroFaltas} from '../../faltas.ts';

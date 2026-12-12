@@ -6,7 +6,7 @@
 import {CHAVES, gravar, ler} from '../shared/armazem.ts';
 import {lerGrade} from './grade.ts';
 import {rumoPost, type CartaoProativo} from '../shared/rumo.ts';
-import type {PerfilRu} from './telas/Ru.tsx';
+import type {PerfilRu} from '../ru/perfil.ts';
 import {MODO_DEMO} from './demo.ts';
 import {ZONA} from '../shared/tempo.ts';
 

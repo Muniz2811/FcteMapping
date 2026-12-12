@@ -11,7 +11,7 @@ import {resumoDe, useConta, type AlvoTipo} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
 import {ler} from '../../shared/armazem.ts';
 import {idDaSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts';
-import {Ru} from './Ru.tsx';
+import {Ru} from './ru/index.tsx';
 import {AvaliarLugar} from './AvaliarLugar.tsx';
 import {Botao, BotaoIcone, Chip, Estrelas, Etiqueta, Icone, Milton, Rostos, type Nota3} from '../../ui/index.ts';
 import {Folha} from '../../ui/index.ts';

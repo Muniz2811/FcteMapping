@@ -8,7 +8,7 @@ import {gravarGrade, type AulaGrade} from './grade.ts';
 import {CHAVE_FLUXO} from './telas/Fluxo.tsx';
 import {carregarSalas} from '../shared/salas.ts';
 import {rumoGet, type GrafoCompleto, type TurmaOferta} from '../shared/rumo.ts';
-import type {PerfilRu} from './telas/Ru.tsx';
+import type {PerfilRu} from '../ru/perfil.ts';
 
 export const CHAVE_PERSONA = 'fcte-persona';
 

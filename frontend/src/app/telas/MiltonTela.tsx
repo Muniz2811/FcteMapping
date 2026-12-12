@@ -5,7 +5,7 @@
    amarela são de exemplo (modo protótipo). */
 import {useEffect, useRef, useState} from 'react';
 import {useGuia} from '../../pets/usarGuia.ts';
-import {GRUPOS_PRATO, grupoDe, type Item} from '../../ru/prato.ts';
+import {GRUPOS_PRATO, grupoDe, itensValidos, type Item} from '../../ru/prato.ts';
 import {EVENTOS, ONIBUS} from '../dados.ts';
 import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
 import {PROTOTIPO} from '../prototipo.ts';
@@ -60,7 +60,7 @@ function useRuAgora(): RuAgora | null {
     let vivo = true;
     cardapioAgora<{refeicao: {nome: string; inicio: string; fim: string}; situacao?: {estado: string}; data?: string; cardapio?: {itens?: Item[]}}>().then((d) => {
       if (!vivo || !d) return;
-      const itens: Item[] = (d.cardapio?.itens || []).filter((i: Item) => i && typeof i.nome === 'string');
+      const itens = itensValidos(d.cardapio?.itens);
       const nomes = ['proteina', 'feijao', 'legume'].map((g) => itens.find((i) => grupoDe(i.categoria) === g && GRUPOS_PRATO.includes(g))?.nome).filter(Boolean) as string[];
       setRu({
         quando: `RU, ${d.refeicao.inicio}`,

@@ -86,7 +86,7 @@
   /* neutros de base que o tingimento por aba mistura com a cor da aba */
   --base-pagina:var(--pal-papel-125); --base-superficie:var(--pal-papel-50); --base-sutil:var(--pal-papel-175);
   --base-selecionado:var(--pal-papel-75); --base-borda:var(--pal-papel-200); --base-borda-forte:var(--pal-papel-250);
-  --tinta-pagina:16%; --tinta-superficie:6%; --tinta-sutil:20%; --tinta-borda:30%;
+  --tinta-pagina:16%; --tinta-superficie:6%; --tinta-sutil:22%; --tinta-borda:30%;
   --tinta-grafico:28%; --base-grafico:var(--pal-papel-50);
 
   --foco:0 0 0 3px var(--cor-fundo-superficie), 0 0 0 5px var(--cor-acao-fundo);

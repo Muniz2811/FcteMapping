@@ -14,7 +14,7 @@
 .k-rostos { display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--e-2); }
 .k-rostos button {
   display:grid; justify-items:center; gap:var(--e-1); padding:var(--e-3) var(--e-1-5); border-radius:var(--raio-cartao); cursor:pointer;
-  border:var(--borda-fina) solid var(--cor-borda-suave); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario);
+  border:var(--borda-fina) solid var(--contorno); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario);
   font:var(--peso-negrito) var(--t-md)/var(--a-md) var(--fonte); transition:border-color var(--rapido), background var(--rapido);
 }
 .k-rostos button.ativo { border:var(--borda-selecao) solid var(--cor-destaque-selecao); background:var(--cor-fundo-selecionado); padding:calc(var(--e-3) + var(--borda-fina) - var(--borda-selecao)) calc(var(--e-1-5) + var(--borda-fina) - var(--borda-selecao)); }

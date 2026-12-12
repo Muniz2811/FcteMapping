@@ -703,7 +703,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
    Só a cor principal muda, a do módulo (--cor-acao-fundo segue o data-aba); no mapa é o azul da
    marca, não mais o lilás. */
 .cp-search, .k-caixa-milton { height:52px; min-height:52px; padding:6px 6px 6px 10px; gap:10px; border-radius:var(--r-lg);
-  background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-2); }
+  background:var(--cor-fundo-superficie); border:var(--borda-fina) solid var(--contorno); box-shadow:var(--sombra-2); }
 .k-caixa-milton { border-radius:var(--r-lg); }
 .cp-search:focus-within, .k-caixa-milton:focus-within { border-color:var(--cor-acao-fundo); }
 .cp-search-milton, .k-caixa-milton .milton { flex:none; width:32px !important; height:32px !important; }

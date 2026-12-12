@@ -29,13 +29,21 @@ export interface ColunasProps {
   escolhida?: number;
   /** Nome de cada coluna para o leitor de tela (só nas tocáveis). */
   rotuloDe?: (i: number) => string;
+  /** Segunda coluna em destaque, mais forte que a de agora ("você chega"). */
+  marca?: number;
+  /** Rótulo embaixo de cada coluna ("11h" ou vazio). */
+  marcas?: string[];
+  /** Legenda das colunas em destaque ("agora", "você chega"); só aparece a de quem existe. */
+  legenda?: {destaque?: string; marca?: string};
+  /** 56 px de altura, para o gráfico ser o assunto do cartão. */
+  alta?: boolean;
 }
 
 /** A altura vem de --colunas-altura; as cores, de --colunas-agora e --colunas-fundo. */
-export function Colunas({valores, destaque, rotulo, junta, aoEscolher, escolhida, rotuloDe}: ColunasProps) {
-  const classes = `k-colunas ${junta ? 'k-colunas--junta' : ''}`.trim();
+export function Colunas({valores, destaque, rotulo, junta, aoEscolher, escolhida, rotuloDe, marca, marcas, legenda, alta}: ColunasProps) {
+  const classes = `k-colunas ${junta ? 'k-colunas--junta' : ''} ${alta ? 'k-colunas--alta' : ''}`.replace(/\s+/g, ' ').trim();
   const barra = (v: number, i: number, solta = false) => (
-    <i key={solta ? i : undefined} className={[i === destaque && 'agora', !v && aoEscolher && 'vazia'].filter(Boolean).join(' ')} style={{height: `${v ? Math.max(12, Math.round(Math.min(1, v) * 100)) : 6}%`}} />
+    <i key={solta ? i : undefined} className={[i === marca ? 'marca' : i === destaque && 'agora', !v && aoEscolher && 'vazia'].filter(Boolean).join(' ')} style={{height: `${v ? Math.max(12, Math.round(Math.min(1, v) * 100)) : 6}%`}} />
   );
   if (aoEscolher) {
     return (
@@ -44,5 +52,20 @@ export function Colunas({valores, destaque, rotulo, junta, aoEscolher, escolhida
       </span>
     );
   }
-  return <span className={classes} role={rotulo ? 'img' : undefined} aria-label={rotulo || undefined}>{valores.map((v, i) => barra(v, i, true))}</span>;
+  const grafico = <span className={classes} role={rotulo ? 'img' : undefined} aria-label={rotulo || undefined}>{valores.map((v, i) => barra(v, i, true))}</span>;
+  if (!marcas && !legenda) return grafico;
+  const temDestaque = legenda?.destaque && destaque !== undefined && destaque >= 0 && destaque !== marca;
+  const temMarca = legenda?.marca && marca !== undefined && marca >= 0;
+  return (
+    <span className="k-colunas-grafico">
+      {grafico}
+      {marcas && <span className="k-colunas-marcas" aria-hidden="true">{marcas.map((m, i) => <small key={i}>{m}</small>)}</span>}
+      {(temDestaque || temMarca) && (
+        <span className="k-colunas-legenda">
+          {temDestaque && <small><i className="agora" />{legenda.destaque}</small>}
+          {temMarca && <small><i className="marca" />{legenda.marca}</small>}
+        </span>
+      )}
+    </span>
+  );
 }

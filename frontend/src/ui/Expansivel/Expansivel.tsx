@@ -19,6 +19,8 @@ export interface ExpansivelProps {
   classeChave?: string;
   /** Classe extra da gaveta (outro tempo de abrir, por exemplo). */
   classeGaveta?: string;
+  /** link: a chave tem a cara do Botao tipo="texto" (mesma cor, fonte e seta colada ao texto). */
+  variante?: 'padrao' | 'link';
 }
 
 export function Gaveta({aberta, id, className = '', children}: {aberta: boolean; id?: string; className?: string; children: ReactNode}) {
@@ -32,16 +34,16 @@ export function Gaveta({aberta, id, className = '', children}: {aberta: boolean;
   );
 }
 
-export function Expansivel({chave, children, aberto, aoAlternar, abertoInicial = false, seta = true, className = '', classeChave = '', classeGaveta = ''}: ExpansivelProps) {
+export function Expansivel({chave, children, aberto, aoAlternar, abertoInicial = false, seta = true, className = '', classeChave = '', classeGaveta = '', variante = 'padrao'}: ExpansivelProps) {
   const id = useId();
   const [sozinho, setSozinho] = useState(abertoInicial);
   const aberta = aberto ?? sozinho;
   const alternar = () => { aoAlternar?.(!aberta); if (aberto === undefined) setSozinho(!aberta); };
   return (
-    <div className={`k-expansivel ${aberta ? 'aberto' : ''} ${className}`.trim()}>
+    <div className={`k-expansivel ${variante === 'link' ? 'k-expansivel--link' : ''} ${aberta ? 'aberto' : ''} ${className}`.trim()}>
       <button type="button" className={`k-expansivel-chave ${classeChave}`.trim()} aria-expanded={aberta} aria-controls={id} onClick={alternar}>
         {chave}
-        {seta && <Icone nome="acoes/avancar" tamanho="m" className="k-expansivel-seta" />}
+        {seta && <Icone nome="acoes/avancar" tamanho={variante === 'link' ? 'p' : 'm'} className="k-expansivel-seta" />}
       </button>
       <Gaveta aberta={aberta} id={id} className={classeGaveta}>{children}</Gaveta>
     </div>

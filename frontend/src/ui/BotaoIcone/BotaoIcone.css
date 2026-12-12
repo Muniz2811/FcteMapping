@@ -8,8 +8,8 @@
 .k-botao-icone:active:not(:disabled) { transform:scale(.94); }
 .k-botao-icone:disabled { opacity:var(--opacidade-desligado); cursor:default; }
 .k-botao-icone:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
-.k-botao-icone--neutro { background:var(--botao-icone-fundo); border-color:var(--cor-borda-suave); }
-.k-botao-icone--contorno { background:var(--cor-fundo-superficie); border-color:var(--cor-borda-suave); }
+.k-botao-icone--neutro { background:var(--botao-icone-fundo); border-color:var(--contorno); }
+.k-botao-icone--contorno { background:var(--cor-fundo-superficie); border-color:var(--contorno); }
 .k-botao-icone--limpo { background:none; }
 .k-botao-icone--limpo:hover:not(:disabled) { background:var(--cor-fundo-sutil); }
 .k-botao-icone--principal { background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }

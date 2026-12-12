@@ -3,7 +3,7 @@ import {irPara, voltar} from '../../navegacao.ts';
 import {fonte} from '../../FonteDeDados.ts';
 import {CHAVES} from '../../../shared/armazem.ts';
 import {useGuardado} from '../../useGuardado.ts';
-import {resumoPerfil, type PerfilRu} from '../Ru.tsx';
+import {resumoPerfil, type PerfilRu} from '../../../ru/perfil.ts';
 import {MODO_DEMO} from '../../demo.ts';
 import {avaliacoesLocais} from '../../avaliar.tsx';
 import {lerGrade} from '../../grade.ts';

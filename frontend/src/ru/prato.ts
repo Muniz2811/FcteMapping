@@ -11,6 +11,9 @@ import {esc, semAcento} from '../shared/texto.ts';
 
 export interface Item {categoria: string; nome: string; tags?: string[]; fontes?: number[]; rotulo?: string}
 
+/** Os itens com nome (o RUmo às vezes manda item vazio). */
+export const itensValidos = (itens: Item[] | undefined | null): Item[] => (itens || []).filter((i) => i && typeof i.nome === 'string');
+
 // Sorteio com semente (mulberry32): o mesmo nome desenha sempre o mesmo prato.
 export function sorteio(texto: string): () => number {
   let h = 2166136261;
@@ -705,7 +708,7 @@ export function desenharPrato(o: OpcoesPrato): string {
     const item = o.escolha[p.grupo];
     const nomeGrupo = NOME_GRUPO[p.grupo] || p.grupo;
     if (!item) {
-      vazios += `<g class="ru-fatia ru-vazio${o.carregando ? ' ru-vazio--carregando' : ''}" data-grupo="${p.grupo}"`
+      vazios += `<g class="ru-fatia ru-livre${o.carregando ? ' ru-livre--carregando' : ''}" data-grupo="${p.grupo}"`
         + (o.carregando ? '>' : ` tabindex="0" role="button" aria-label="${esc(`${nomeGrupo}: sem item. Toque para escolher`)}">`)
         + `<path fill="#f7f9fb" stroke="#b8c4d0" stroke-width="2.5" stroke-dasharray="8 8" d="${forma({...p, r: n(p.r * .82)})}"/>`
         + (o.carregando ? '' : `<text x="${p.cx}" y="${p.cy + 5}">${esc(nomeGrupo)}</text>`) + '</g>';

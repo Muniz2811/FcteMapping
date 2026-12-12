@@ -6,7 +6,7 @@
 }
 :is(button, a).k-chip { cursor:pointer; }
 :is(button, a).k-chip:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
-.k-chip--contorno { background:var(--cor-fundo-superficie); border-color:var(--cor-borda-suave); }
+.k-chip--contorno { background:var(--cor-fundo-superficie); border-color:var(--contorno); }
 :is(button, a).k-chip--contorno { font-weight:var(--peso-negrito); }
 .k-chip--p { font-size:var(--t-sm); line-height:var(--a-sm); font-weight:var(--peso-negrito); }
 .k-chip--g { height:var(--toque); padding:var(--chip-padding-g); font-weight:var(--peso-negrito); }

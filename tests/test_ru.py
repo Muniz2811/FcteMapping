@@ -259,7 +259,7 @@ const escolha = {{arroz: {{categoria: 'arroz', nome: 'Arroz <b>branco</b>'}}, pr
 const a = desenharPrato({{grupos, escolha, nomes: true, extras: [{{categoria: 'bebida', nome: 'Suco de uva'}}]}});
 const b = desenharPrato({{grupos, escolha, nomes: true, extras: [{{categoria: 'bebida', nome: 'Suco de uva'}}]}});
 console.log(JSON.stringify({{igual: a === b, escapado: !a.includes('<b>') && a.includes('&lt;b&gt;'),
-  porcoes: (a.match(/class="ru-fatia[ "]/g) || []).length, vazios: (a.match(/ru-vazio/g) || []).length,
+  porcoes: (a.match(/class="ru-fatia[ "]/g) || []).length, vazios: (a.match(/ru-livre/g) || []).length,
   nomes: (a.match(/class="ru-tag"/g) || []).length, curto: a.includes('>Frango grelhado<'), potes: (a.match(/class="ru-pote"/g) || []).length,
   semFatiaReta: !a.includes('clip-path')}}));
 """

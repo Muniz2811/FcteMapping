@@ -11,7 +11,7 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 1 | Tokens em camadas | ✅ `9b339d5` |
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
 | 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; falta só a `FonteDeDados`, que vai com a tela 3) |
-| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: tela 1 ✅, próxima 2 (RU) |
+| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 (Perfil) e 2 (RU) ✅, próxima 3 (Eventos) |
 | 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
 
@@ -455,6 +455,8 @@ Tamanho: 2 dias. **Total restante: 15 a 19 dias.**
 
 - `tests/test_ru.py::test_chat_de_cardapio_leva_ao_prato` falha desde antes da fase 0 (`KeyError: 'prato'`: o chat não traz o prato quando o RUmo de teste responde). Corrigir junto com a tela 14 (chat) ou antes, no backend.
 - **Estilo (12/12), aprovado:** sem bordas no app todo (`--cartao-borda` transparente; controles mantêm borda; volta no alto contraste), divisória mais suave (`--divisor`), +1 px na escala de leitura (`--t-xs` a `--t-2xl`), título da `Linha` em 700 e `--texto-titulo-3` em 17/700, seta da `Linha` no tom da aba (`--linha-seta`), sombra da barra de abas para cima (`--sombra-barra`), engrenagem colorida `sistema/configuracoes`. As molduras antigas que ainda têm borda própria (controles fora) vão sumindo conforme cada tela é migrada.
+- **Tela 2, RU (12/12):** `app/telas/Ru.tsx` virou `app/telas/ru/` (index, RuHoje, CartaoDoPrato, FilaDoRu, MontarPrato, CardapioCompleto, Entrevista, Refeicoes, useCardapio) e o domínio foi para `src/ru/perfil.ts`. Kit estendido: `Colunas` (marca, marcas, legenda, alta), `Cartao` (aoTocar, ocupado), `CabecalhoDeCartao` (destaque, no peso do Titulo 2), `Lista` (colunas=2), `Opcao` (vertical), `Expansivel` (variante link, igual ao Botão texto). `itensValidos` em `ru/prato.ts` tirou 3 cópias do filtro. Só o desenho do prato ficou em `ru/ru.css`, todo em tokens. A fila do RU agora é compacta (um título só, gráfico e aviso numa gaveta que lembra o estado) e o "Pergunte ao Milton" saiu da tela. `campus/ru_cartao.ts` (painel do mapa) fica para a fase 4.
+- **Estilo, rodada 2 (12/12):** `--contorno` transparente também nos controles (caixa do Milton, chips de contorno, botões redondos, seletor), voltando só no alto contraste; `--tela-gap` 20 e `--cartao-padding` 16 (blocos separados); `--tinta-sutil` 22% no claro (limite do AAA em roxo); um `Segmentado` só no app: trilha clara (`--segmentado-fundo`), escolhida na cor cheia da aba (`--segmentado-ativo`), cantos de pílula, a variante pilula é só compacta; estrela cheia amarela (`acoes/estrela-cheia`) na nota.
 - **Da tela 1 (12/12):**
   - "Nomes dos prédios" nos Ajustes do mapa liga a classe `sem-rotulos`, mas os nomes são desenhados no canvas (`cena.ts`) e nada lê a classe: a chave não faz nada (já era assim). Ligar na fase 4.3 ou tirar a chave.
   - O painel do tempo (`campus/clima.ts`) tem uma cópia em HTML do teste de hora/tempo/estação: na 4.5 ele passa a usar o `SimularTempo` e a `Faixa`.

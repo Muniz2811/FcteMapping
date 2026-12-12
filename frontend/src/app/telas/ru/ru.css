@@ -1,0 +1,23 @@
+/* O desenho do prato no cartão do RU: a área com luz no tom da aba, o prato 2D (SVG de ru/prato.ts) ou
+   3D (ru/prato3d.ts), a nota no canto e o seletor 2D/3D. O resto da tela é kit. */
+.prato-do-dia { gap:0; padding:0; border-width:0; overflow:hidden; }   /* a moldura transparente deixava um filete claro em volta do desenho */
+.prato-imagem { position:relative; display:grid; place-items:center; height:var(--prato-altura);
+  background:radial-gradient(circle at 50% 55%, var(--cor-fundo-superficie) 0, var(--prato-luz) 80%); }
+.prato-imagem--sem-prato { height:var(--prato-altura-vazio); }
+.prato-imagem--3d { height:var(--prato-altura-3d); place-items:stretch; }
+.prato-2d { display:grid; place-items:center; }
+.prato-2d > svg { width:var(--prato-desenho); height:var(--prato-desenho); }
+.prato-3d { width:100%; height:100%; }
+.prato-3d .ru-3d-tela { display:block; width:100% !important; height:100% !important; touch-action:pan-y; cursor:grab; outline:none; }
+.prato-imagem .ru-fatia-borda { fill:none; }
+.prato-imagem .ru-livre path { fill:var(--cor-fundo-superficie); stroke:var(--cor-borda-suave); stroke-width:var(--borda-selecao); stroke-dasharray:var(--e-2) var(--e-2); }
+.prato-imagem .ru-livre text { fill:var(--cor-texto-secundario); font:var(--peso-forte) var(--t-lg)/var(--a-md) var(--fonte); text-anchor:middle; }
+.prato-nota, .prato-modo { position:absolute; top:var(--e-2-5); z-index:var(--z-acima); background:var(--cor-fundo-superficie); box-shadow:var(--sombra-2); }
+.prato-modo { align-items:stretch; }
+/* nota e 2D/3D: mesma altura e mesma letra */
+.prato-nota, .prato-modo { height:var(--prato-selo); box-sizing:border-box; }
+.prato-nota { padding-inline:var(--e-3); font:var(--texto-rotulo); }
+.prato-modo > button { min-height:0; padding-block:0; }
+.prato-nota { left:var(--e-2-5); pointer-events:none; }
+.prato-modo { right:var(--e-2-5); }
+.prato-conteudo { display:grid; justify-items:start; gap:var(--cartao-gap); padding:var(--cartao-padding); }

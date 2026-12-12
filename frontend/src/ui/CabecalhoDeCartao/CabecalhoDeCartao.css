@@ -2,3 +2,4 @@
 .k-cab-cartao-texto { flex:1; min-width:0; display:grid; gap:var(--e-meio); }
 .k-cab-cartao-texto > :first-child { margin:0; font:var(--texto-titulo-3); color:var(--cor-texto-primario); }
 .k-cab-cartao-texto > small { font:var(--texto-legenda); color:var(--cor-texto-secundario); }
+.k-cab-cartao--destaque .k-cab-cartao-texto > :first-child { font:var(--texto-titulo-2); color:var(--cor-texto-primario); }   /* o mesmo peso do nome do prato (Titulo 2) */

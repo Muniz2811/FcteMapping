@@ -2,7 +2,7 @@
    próxima) e os dois pratos principais; tocar abre a aba RU. Usa a mesma API da tela
    (/api/ru/cardapio, com cache no servidor). Sem cardápio, o cartão fica só como atalho. */
 import {$} from '../shared/dom.ts';
-import {grupoDe, type Item} from '../ru/prato.ts';
+import {grupoDe, itensValidos, type Item} from '../ru/prato.ts';
 import {irPara} from '../app/navegacao.ts';
 import {cardapioAgora} from '../shared/cardapio.ts';
 import {urlIcone} from '../ui/index.ts';
@@ -19,7 +19,7 @@ async function preencher(): Promise<void> {
   try {
     const d = await cardapioAgora<Cardapio>();
     if (!d) return;
-    const itens = (d.cardapio?.itens || []).filter((i) => i && typeof i.nome === 'string');
+    const itens = itensValidos(d.cardapio?.itens);
     const ehHoje = d.data === dataISO();
     // Cabeçalho: a refeição; à direita, um selo com a situação (aberto até / abre às).
     $('ru-cartao-quando').textContent = `RU, ${d.refeicao.nome}`;

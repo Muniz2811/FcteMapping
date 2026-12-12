@@ -9,5 +9,7 @@
 .k-cartao--imagem { padding:0; overflow:hidden; }
 .k-cartao--imagem > .k-imagem:first-child { border-radius:0; }
 .k-cartao--toque { width:100%; text-align:left; text-decoration:none; font:inherit; cursor:pointer; transition:border-color var(--rapido), transform var(--rapido) var(--curva); }
-.k-cartao--toque:hover { border-color:var(--cor-borda-forte); }
+.k-cartao--toque:hover { box-shadow:var(--sombra-3); }
+:root[data-contraste] .k-cartao--toque:hover { border-color:var(--cor-borda-forte); }
 .k-cartao--toque:active { transform:scale(.98); }
+.k-cartao[role=link]:focus-visible { outline:none; box-shadow:var(--sombra-foco); }

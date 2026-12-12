@@ -1,12 +1,12 @@
 /* Movimento que o CSS sozinho não dá conta (estilos em movimento.css).
 
-   1. Pílula dos seletores (.segmentado, .prato-modo): um fundo só desliza até a opção escolhida,
+   1. Pílula dos seletores (.segmentado, .k-segmentado): um fundo só desliza até a opção escolhida,
       como na barra de abas. Mede o botão ativo de verdade (larguras diferentes, filtros que
       rolam) e publica a posição em variáveis CSS no próprio seletor. Sem JS, o botão ativo
       continua pintado como antes.
    2. Imagens que ainda estão baixando aparecem com um fade quando chegam, em vez de pipocar. */
 
-const SELETORES = '.segmentado, .k-segmentado, .prato-modo';
+const SELETORES = '.segmentado, .k-segmentado';
 const ATIVO = ':scope > button.ativo, :scope > button[aria-checked="true"], :scope > button[aria-selected="true"]';
 
 function posicionar(el: HTMLElement): void {

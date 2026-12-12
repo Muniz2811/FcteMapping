@@ -1,6 +1,6 @@
 /* (11/12) O que a pessoa gosta de comer no RU (entrevista do RU, passo "Do que você mais gosta?").
    A folha do mapa e o RU usam para dizer "tem X hoje", sempre respeitando a dieta e as alergias. */
-import type {PerfilRu} from './telas/Ru.tsx';
+import type {PerfilRu} from '../ru/perfil.ts';
 
 export const GOSTOS: {id: string; rotulo: string; casa: RegExp}[] = [
   {id: 'frango', rotulo: 'Frango', casa: /frango|coxa|sobrecoxa/},

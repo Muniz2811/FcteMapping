@@ -12,4 +12,9 @@
 .k-gaveta { display:grid; grid-template-rows:0fr; transition:grid-template-rows var(--lento) var(--curva); }
 .k-gaveta.aberta { grid-template-rows:1fr; }
 .k-gaveta > div { min-height:0; min-width:0; overflow:hidden; }
+/* link: igual ao Botao tipo="texto" tamanho="sm" (cor de link, fonte do botão, seta colada) */
+.k-expansivel--link > .k-expansivel-chave { width:auto; gap:var(--e-2); min-height:var(--botao-altura-sm); padding:0 var(--e-1);
+  color:var(--cor-texto-link); font:var(--botao-fonte); }
+.k-expansivel--link > .k-expansivel-chave:hover { background:none; text-decoration:underline; }
+.k-expansivel--link .k-expansivel-seta { margin-left:0; color:inherit; }
 @media (prefers-reduced-motion:reduce) { .k-gaveta, .k-expansivel-seta { transition:none; } }

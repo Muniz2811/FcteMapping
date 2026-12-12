@@ -11,10 +11,12 @@ export interface FolhaProps {
   rotulo: string;
   /** Título visível (h2). Sem ele, o conteúdo traz o próprio. */
   titulo?: ReactNode;
+  /** Uma linha de apoio colada ao título (o cabeçalho é um bloco só). */
+  texto?: ReactNode;
   children: ReactNode;
 }
 
-export function Folha({aberta, aoFechar, rotulo, titulo, children}: FolhaProps) {
+export function Folha({aberta, aoFechar, rotulo, titulo, texto, children}: FolhaProps) {
   const painel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!aberta) return;
@@ -40,7 +42,7 @@ export function Folha({aberta, aoFechar, rotulo, titulo, children}: FolhaProps) 
     <div className={`k-folha-fundo ${fechando ? 'fechando' : ''}`.trim()} onClick={(e) => { if (e.target === e.currentTarget) aoFechar(); }}>
       <div ref={painel} className="k-folha" role="dialog" aria-modal="true" aria-label={rotulo} tabIndex={-1}>
         <span className="k-folha-alca" aria-hidden="true" />
-        {titulo && <h2 className="k-folha-titulo">{titulo}</h2>}
+        {titulo && <div className="k-folha-cab"><h2 className="k-folha-titulo">{titulo}</h2>{texto && <p className="k-folha-texto">{texto}</p>}</div>}
         {children}
       </div>
     </div>,

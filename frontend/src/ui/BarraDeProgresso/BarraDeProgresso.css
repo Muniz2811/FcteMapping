@@ -12,6 +12,15 @@
 .k-colunas--junta { gap:var(--colunas-vao-junta); }
 .k-colunas i { flex:1; min-width:0; border-radius:var(--r-xs); background:var(--colunas-fundo, var(--cor-borda-forte)); }
 .k-colunas i.agora { background:var(--colunas-agora, var(--cor-acao-fundo)); }
+.k-colunas i.marca { background:var(--colunas-marca, var(--cor-acao-fundo)); }
+.k-colunas--alta { height:var(--colunas-altura-alta); }
+.k-colunas-grafico { display:grid; gap:var(--e-1-5); --colunas-fundo:var(--cor-grafico-barra); --colunas-agora:color-mix(in srgb, var(--cor-acao-fundo) 55%, var(--cor-grafico-barra)); }
+.k-colunas-marcas { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:var(--colunas-vao); }
+.k-colunas-marcas small { font:var(--texto-etiqueta-p); color:var(--cor-texto-secundario); white-space:nowrap; overflow:visible; }
+.k-colunas-legenda { display:flex; gap:var(--e-4); }
+.k-colunas-legenda small { display:inline-flex; align-items:center; gap:var(--e-1-5); font:var(--texto-legenda); color:var(--cor-texto-secundario); }
+.k-colunas-legenda i { width:var(--e-2-5); height:var(--e-2-5); border-radius:var(--r-xs); background:var(--colunas-agora, var(--cor-acao-fundo)); }
+.k-colunas-legenda i.marca { background:var(--colunas-marca, var(--cor-acao-fundo)); }
 /* tocável: o botão ocupa a altura toda (o dedo não precisa acertar uma barra de 3 px) */
 .k-colunas--tocavel > button { display:flex; align-items:flex-end; flex:1; min-width:0; height:100%; padding:0; border:0; border-radius:var(--r-xs); background:none; cursor:pointer; }
 .k-colunas--tocavel i { transition:background var(--rapido); }

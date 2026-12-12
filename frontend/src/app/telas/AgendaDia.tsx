@@ -14,7 +14,7 @@ import {listarEventos, resumoDe, resumoIA, type Resumo} from '../conta.ts';
 import {salasVazias} from '../ilha/lugares.ts';
 import {urlFigma} from '../../ui/figma-urls.ts';
 import {CHAVE_AGENDA, hora, montarAgenda, type ItemAgenda, type RefeicaoDoDia, type Respostas, type SalaLivre} from '../agenda.ts';
-import type {PerfilRu} from './Ru.tsx';
+import type {PerfilRu} from '../../ru/perfil.ts';
 import {cardapio, talvez} from '../../shared/api.ts';
 import {ZONA} from '../../shared/tempo.ts';
 

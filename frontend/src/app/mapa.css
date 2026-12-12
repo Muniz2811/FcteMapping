@@ -74,7 +74,6 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
 #inicio-extra:empty, #inicio-acao:empty, #hoje-extra:empty, #detalhe-extra:empty { display:none; }
 
 /* próxima aula (protótipo) */
-.proxima-aula { display:grid; gap:12px; }
 
 /* dica do Milton (abre a conversa) */
 .mi-heroi { margin:0; display:grid; gap:12px; }
@@ -200,40 +199,7 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
 /* ---------------------------------------------------------------- rota em andamento */
 body.navegando .barra-abas, body.navegando .cp-top, body.navegando #painel, body.navegando .cp-fabs .cp-ferramentas:not(:last-child) { display:none; }
 body.navegando .cp-fabs { bottom:calc(112px + env(safe-area-inset-bottom, 0px)); }
-.nav-faixa {
-  position:fixed; z-index:20; left:12px; right:12px; top:calc(12px + env(safe-area-inset-top, 0px)); max-width:480px; margin-inline:auto;
-  display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:var(--r-lg);
-  background:var(--aba-mapa); color:var(--cor-acao-texto); box-shadow:var(--sombra-2);
-}
-.nav-faixa .icone { filter:brightness(0) invert(1); }
-:root[data-theme=dark] .nav-faixa .icone { filter:brightness(0); }
-.nav-faixa span { display:grid; }
-.nav-faixa strong { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); }
-.nav-faixa small { font:400 var(--t-sm)/var(--a-sm) var(--fonte); }
-.nav-falar {
-  position:fixed; z-index:20; left:12px; bottom:calc(104px + env(safe-area-inset-bottom, 0px));
-  display:flex; align-items:center; gap:10px; padding:8px 16px 8px 8px; border-radius:var(--r-xl); cursor:pointer; text-align:left;
-  background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-2); color:var(--cor-texto-primario); font:inherit;
-}
-.nav-falar span { display:grid; }
-.nav-falar strong { font:600 var(--t-sm)/var(--a-sm) var(--fonte); }
-.nav-falar small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.nav-rodape {
-  position:fixed; z-index:20; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:space-between; gap:12px;
-  padding:16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius:var(--r-xl) var(--r-xl) 0 0;
-  background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-2);
-}
-.nav-rodape > span { display:grid; }
-.nav-rodape small { font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
 /* Arrastou o mapa navegando: volta a seguir a posição (cena.ts: retomarSeguir). */
-.nav-centralizar {
-  position:fixed; z-index:21; left:50%; bottom:calc(172px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
-  display:flex; align-items:center; gap:8px; padding:10px 18px; border-radius:var(--r-pill); border:0; cursor:pointer;
-  background:var(--aba-mapa); color:var(--cor-acao-texto); font:700 var(--t-md)/var(--a-md) var(--fonte); box-shadow:var(--sombra-2);
-  animation:nav-centralizar-entra .28s var(--curva) both;
-}
-@keyframes nav-centralizar-entra { from { opacity:0; transform:translate(-50%, 12px) scale(.94); } }
-@media (prefers-reduced-motion: reduce) { .nav-centralizar { animation:none; } }
 /* navegando, o aviso sai de baixo da faixa da instrução */
 body.navegando .cp-toast { top:calc(104px + env(safe-area-inset-top, 0px)) !important; bottom:auto !important; }
 
@@ -256,9 +222,6 @@ body.navegando .cp-toast { top:calc(104px + env(safe-area-inset-top, 0px)) !impo
   .app-tela.app-tela--folha { border:0; box-shadow:none; background:transparent; }
   body.app-tela-aberta .cp-top, body.app-tela-aberta #painel { visibility:hidden; }
   body.app-tela-aberta .cp-fabs { visibility:visible; }
-  .nav-faixa { left:428px; right:auto; width:420px; margin:0; }
-  .nav-rodape { left:12px; right:auto; width:400px; bottom:12px; border-radius:var(--r-xl); }
-  .nav-falar { left:428px; bottom:12px; }
   .k-folha-fundo { justify-content:flex-start; padding-left:12px; }
   .k-folha { width:400px; }
 }
@@ -429,12 +392,6 @@ body:has(#dentro:not([hidden])) :is(.cp-quick, .cl-chip, .hoje-cartao) { display
   background:none; color:var(--cor-texto-primario); text-align:left; text-decoration:none; cursor:pointer;
 }
 .hoje-cartao :is(.inicio-dia, .ru-cartao):active { background:var(--cor-fundo-sutil); transform:none; }
-.inicio-dia-ico { display:grid; place-items:center; width:34px; height:34px; flex:none; }
-.inicio-dia-ico svg, .inicio-dia-ico img { width:34px; height:34px; }
-.inicio-dia-txt { display:grid; min-width:0; }
-.inicio-dia-txt strong { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); }
-.inicio-dia-txt small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); white-space:nowrap; }
-.inicio-dia-dia { display:none; }
 .hoje-cartao .ru-cartao-prato { flex:none; display:grid; place-items:center; width:34px; height:34px; border:0; background:none; }
 .hoje-cartao .ru-cartao-prato img { width:32px; height:32px; }
 .hoje-cartao .ru-cartao-txt { display:grid; flex:1; min-width:0; }
@@ -454,18 +411,6 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 #v-inicio:not([hidden]) { gap:0; }
 .inicio-trilho { display:block; padding:2px 0 8px; }
 .inicio-trilho > #hoje-extra:empty { display:none; }
-.milton-cartao { display:grid; grid-template-columns:96px minmax(0, 1fr); align-items:center; gap:10px; }
-.milton-cartao-corpo { display:block; width:96px; height:104px; padding:0; border:0; background:none; cursor:pointer; }
-.milton-cartao-corpo .milton { width:96px !important; height:104px !important; }
-.milton-cartao-balao {
-  display:grid; gap:2px; align-self:center; padding:4px 0 6px; color:var(--cor-texto-primario);
-}
-.milton-cartao-balao strong { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
-.milton-cartao-balao small { font:400 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-secundario); }
-.milton-cartao-balao .milton-cartao-rotulo { font:700 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--aba-milton); }
-.milton-cartao-acoes { display:flex; align-items:center; gap:14px; margin-top:8px; }
-.milton-cartao-acoes :is(.botao, .k-botao) { min-height:38px; padding:8px 16px; font-size:var(--t-md); }
-.milton-cartao-acoes .link-acao { color:var(--cor-texto-primario); text-decoration:underline; text-underline-offset:3px; }
 
 /* a dica do lugar: o retrato do Milton e a frase dele, sem balão */
 .cp-dica { gap:10px; margin:2px 0 4px; padding:8px 12px 8px 8px; border-radius:var(--r-lg); background:var(--cor-fundo-sutil); }
@@ -474,77 +419,21 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 
 /* falar ou tirar foto: um botão só na busca, com menu */
 #falar, #camera-busca { display:none !important; }
-.busca-menu {
-  position:absolute; right:0; top:calc(100% + 8px); z-index:30; display:grid; gap:4px; width:min(280px, calc(100vw - 32px)); padding:6px;
-  border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); box-shadow:0 10px 30px color-mix(in srgb, var(--pal-grafite-950) 20%, transparent);
-  animation:fala-entra .25s cubic-bezier(.3,1.4,.5,1);
-}
-.busca-menu button { display:flex; align-items:center; gap:12px; padding:10px 12px; border:0; border-radius:var(--r-md); background:none; color:var(--cor-texto-primario); text-align:left; cursor:pointer; }
-.busca-menu button:hover, .busca-menu button:focus-visible { background:var(--cor-fundo-sutil); outline:none; }
-.busca-menu span { display:grid; }
-.busca-menu strong { font:600 var(--t-md)/var(--a-md) var(--fonte); }
-.busca-menu small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
 
 /* recados do Milton (28/11): entram subindo com o Milton "saltando" para dentro, o texto em
    cascata; saem descendo e sumindo. Barrinha do tempo embaixo; o dedo em cima segura. */
-.milton-cartao { position:relative; padding:4px 0 12px; animation:recado-entra .55s cubic-bezier(.2,1.3,.4,1) both; }
-.milton-cartao.saindo { animation:recado-sai .42s cubic-bezier(.5,0,.8,.4) both; }
-.milton-cartao-corpo { animation:recado-milton .7s cubic-bezier(.3,1.6,.5,1) .05s both; transform-origin:50% 90%; }
-.milton-cartao-balao > * { animation:recado-linha .45s cubic-bezier(.2,1.2,.4,1) both; }
-.milton-cartao-balao > :nth-child(1) { animation-delay:.12s; }
-.milton-cartao-balao > :nth-child(2) { animation-delay:.2s; }
-.milton-cartao-balao > :nth-child(3) { animation-delay:.28s; }
-.milton-cartao-balao > :nth-child(4) { animation-delay:.36s; }
-.milton-cartao-balao { padding-right:28px; }
-@keyframes recado-entra { from { opacity:0; transform:translateY(26px) scale(.96); } }
-@keyframes recado-sai { to { opacity:0; transform:translateY(22px) scale(.95); filter:blur(2px); } }
-@keyframes recado-milton { 0% { opacity:0; transform:translateY(30px) scale(.5) rotate(-12deg); } 70% { opacity:1; } }
-@keyframes recado-linha { from { opacity:0; transform:translateX(14px); } }
-.milton-cartao-fechar {
-  position:absolute; top:2px; right:0; display:grid; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:50%;
-  background:var(--cor-fundo-sutil); color:var(--cor-texto-secundario); cursor:pointer; animation:recado-linha .4s .4s both;
-}
-.milton-cartao-fechar:active { transform:scale(.9); }
-.milton-cartao-tempo {
-  position:absolute; left:106px; right:0; bottom:2px; height:3px; border-radius:var(--r-xs); transform-origin:left;
-  background:color-mix(in srgb, var(--aba-milton) 55%, transparent); animation:recado-tempo linear both;
-}
-.milton-cartao.segurando .milton-cartao-tempo { animation-play-state:paused; }
-.milton-cartao.saindo .milton-cartao-tempo { opacity:0; }
-@keyframes recado-tempo { from { transform:scaleX(1); } to { transform:scaleX(0); } }
-.milton-cartao-pontos { position:absolute; left:34px; bottom:2px; display:flex; gap:4px; }
-.milton-cartao-pontos i { width:6px; height:6px; border-radius:var(--r-xs); background:var(--cor-borda-suave); transition:width .3s var(--curva), background .3s; }
-.milton-cartao-pontos i.agora { width:14px; background:var(--aba-milton); }
-.milton-cartao-balao :is(.botao, .k-botao) { animation:recado-botao .6s cubic-bezier(.3,1.6,.5,1) .45s both; }
-@keyframes recado-botao { from { opacity:0; transform:scale(.7); } }
 /* a folha anda junto quando o recado entra ou sai */
 .cp-sheet:not(.arrastando) { transition:height .45s cubic-bezier(.3,1.2,.5,1); }
 @media (prefers-reduced-motion: reduce) {
-  .milton-cartao, .milton-cartao *, .milton-cartao.saindo { animation-duration:.01ms !important; animation-delay:0s !important; }
 }
 
 /* A busca fica sempre no topo (07/12): a caixa dentro do cartão do Milton saiu. */
 /* Texto do recado em no máximo 3 linhas: o cartão não cobre o mapa. */
-.milton-cartao-texto { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden; }
 /* cartão da recomendação: Milton e texto numa linha, a busca na largura toda embaixo */
-.milton-cartao--recomenda { grid-template-columns:80px minmax(0, 1fr); column-gap:12px; row-gap:0; padding:0 0 6px; }
-.milton-cartao--recomenda .milton-cartao-corpo { width:80px; height:84px; }
-.milton-cartao--recomenda .milton-cartao-corpo .milton { width:80px !important; height:84px !important; }
-.milton-cartao--recomenda .milton-cartao-balao { padding:0 40px 0 0; }
-
-.milton-cartao--recomenda .milton-cartao-fechar { top:0; }
 
 /* cartão da recomendação mais vivo (29/11): um brilho suave atrás do Milton, ele chega
    pulando, e a busca "digita" sugestões reais até a pessoa tocar */
-.milton-cartao--recomenda .milton-cartao-corpo { position:relative; }
-.milton-cartao--recomenda .milton-cartao-corpo::before {
-  content:""; position:absolute; inset:8px 6px 4px; z-index:-1; border-radius:50%;
-  background:radial-gradient(closest-side, color-mix(in srgb, var(--aba-mapa) 30%, transparent), transparent);
-  animation:brilho-milton 3.2s ease-in-out infinite;
-}
-@keyframes brilho-milton { 50% { transform:scale(1.12); opacity:.65; } }
 /* a caixa do Milton (a mesma do RU) na largura toda do cartão da recomendação */
-.milton-cartao--recomenda .k-caixa-milton { grid-column:1 / -1; margin-top:10px; animation:recado-linha .45s .3s cubic-bezier(.2,1.2,.4,1) both; }
 
 /* "Ver por dentro" ao lado do "Me leva lá" (29/11): mesmo tamanho, na cor do mapa, com ícone */
 .cp-destino-acoes #d-entrar {
@@ -593,7 +482,6 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 }
 /* o respiro embaixo do cartão vem da folha (folha-inicio.ts), igual ao da tela do RU */
 .inicio-trilho { padding-bottom:0; }
-.milton-cartao--recomenda { padding-bottom:0; }
 
 /* RU e eventos revezando no cartão do topo (shared/hoje-rodizio.ts) */
 .hoje-cartao .ru-cartao.hoje-troca { animation:hoje-troca .35s ease-out; }
@@ -677,8 +565,6 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 .cp-search-milton--rosto svg { width:26px; height:26px; }
 
 /* (08/12) recado do Milton baixo: título em uma linha, texto em até duas */
-.milton-cartao-balao > strong { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
-.milton-cartao-texto { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 
 /* (08/12) Cartão abaixo da busca: só o tempo, pequeno (RU e eventos já aparecem na folha de baixo,
    repetir em cima confundia). */
@@ -711,22 +597,13 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
    título de 18 px na fonte de display: pesava mais que a busca e que a ilha do lado. */
 .hoje-cartao { height:48px; min-height:48px; border-radius:var(--r-xl); align-items:center; }
 .hoje-cartao .inicio-dia { height:100%; padding:0 14px 0 8px; gap:6px; border-radius:var(--r-xl); }
-.inicio-dia-ico, .inicio-dia-ico svg, .inicio-dia-ico img { width:26px; height:26px; }
-.inicio-dia-txt strong { font:600 var(--t-lg)/var(--a-md) var(--fonte); letter-spacing:-.01em; }
-.inicio-dia-txt small { font-size:var(--t-2xs); line-height:14px; }
 
 /* (11/12) Recado de baixo: o título cortado em uma linha perdia o sentido ("Passando neste
    semestre,…"). Até duas linhas, um ponto menor; texto e botão com respiro regular entre si. */
-.milton-cartao-balao { display:grid; gap:2px; align-content:center; }
-.milton-cartao-balao > strong { -webkit-line-clamp:2; font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
-.milton-cartao-balao .milton-cartao-texto { font-size:var(--t-sm); line-height:18px; }
-.milton-cartao-acoes { margin-top:10px; }
 
 /* (11/12) "Seu dia agora" (HojeAgora.tsx), enxuto: uma linha com o que mais importa agora
    (sair para a aula, RU com fila curta, onde estudar) e o resto em chips pequenos numa fileira.
    Sem caixa, sem rótulo: fica acima do recado do guia, separado dele por uma linha fina. */
-.hoje-agora { display:grid; gap:10px; margin:0 0 4px; }
-.hoje-agora:not(:last-child) { margin-bottom:10px; padding-bottom:10px; border-bottom:var(--divisor); }
 
 /* (11/12) Capelo da busca: sem o contorno branco, o desenho ficou menor dentro do quadrado.
    Um pouco maior (36 px e o desenho ocupando o quadro), no mesmo peso do microfone ao lado. */
@@ -769,9 +646,6 @@ html:root :is(.cp-search-milton, .k-caixa-milton .milton) :is(img, svg) { width:
 .cp-search .cp-search-mic svg, .k-caixa-milton .k-botao-icone :is(svg, img) { width:22px; height:22px; }
 .hoje-cartao { height:54px; min-height:54px; border-radius:var(--r-2xl); }
 .hoje-cartao .inicio-dia { padding:0 16px 0 10px; gap:8px; border-radius:var(--r-2xl); }
-.inicio-dia-ico, .inicio-dia-ico svg, .inicio-dia-ico img { width:30px; height:30px; }
-.inicio-dia-txt strong { font:700 var(--t-xl)/var(--a-xl) var(--fonte); }
-.inicio-dia-txt small { font-size:var(--t-sm); line-height:16px; }
 /* botões do mapa à direita no mesmo passo da busca (48 px, ícone 24) */
 #mapa-app .cp-ferr, .cp-ferramentas .cp-ferr, #bussola, #perspectiva, #localizar { width:48px; height:48px; }
 :is(#bussola, #perspectiva, #localizar, #interiores) svg { width:24px; height:24px; }

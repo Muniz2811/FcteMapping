@@ -1,6 +1,6 @@
 /* Ficha da sala na folha do mapa: a nota da galera com "Avaliar" e "Foto", o resumo da IA e as fotos da
    coleta (/api/records/gallery), logo abaixo do nome e sem precisar tocar em nada. Tocar nas estrelas ou
-   numa foto abre todas. Entra em #detalhe-extra (MapaExtras.tsx). */
+   numa foto abre todas. Entra em #detalhe-extra (telas/mapa). */
 import {useEffect, useState} from 'react';
 import {fotosDaSala} from '../../../shared/api.ts';
 import {idDaSala, lembrarSala, type SalaAberta} from '../../../shared/sala-aberta.ts';

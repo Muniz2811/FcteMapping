@@ -6,7 +6,7 @@ let lerAoAbrir = false;
 
 export const fotoDoCartaz = () => foto;
 
-/** Troca a foto (libera a anterior). Também usada pela câmera da busca do mapa (MapaExtras). */
+/** Troca a foto (libera a anterior). Também usada pela câmera da busca do mapa (telas/mapa). */
 export function definirFotoDoCartaz(url: string, ler = false) {
   if (foto && foto !== url) URL.revokeObjectURL(foto);
   foto = url;

@@ -1,0 +1,37 @@
+/* ---------- recado do guia: entra subindo, o texto em cascata, e sai descendo ---------- */
+.recado-do-guia { position:relative; display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:start; gap:var(--e-3); padding-bottom:var(--e-2); animation:recado-entra var(--ilus-entra) var(--mola) both; }
+.recado-do-guia.saindo { animation:recado-sai var(--lento) var(--curva) both; }
+.recado-fala { display:grid; gap:var(--e-1); align-self:center; }
+.recado-do-guia > .k-botao-icone { position:absolute; top:0; right:0; }
+.recado-fala > .k-titulo { padding-right:var(--e-8); }
+.recado-fala > .k-acoes { margin-top:var(--e-1-5); }
+.recado-tempo { position:absolute; inset-inline:0; bottom:0; height:var(--recado-tempo); border-radius:var(--r-xs); transform-origin:left; background:var(--cor-grafico-barra); animation:recado-tempo var(--dura) linear both; }
+@keyframes recado-entra { from { opacity:0; translate:0 var(--e-6); scale:.96; } }
+@keyframes recado-sai { to { opacity:0; translate:0 var(--e-5); scale:.95; } }
+@keyframes recado-tempo { from { transform:scaleX(1); } to { transform:scaleX(0); } }
+
+/* ---------- rota em andamento ---------- */
+.nav-faixa {
+  position:fixed; z-index:var(--z-barra); inset-inline:var(--e-3); top:calc(var(--e-3) + env(safe-area-inset-top, 0px)); max-width:var(--folha-largura); margin-inline:auto;
+  display:flex; align-items:center; gap:var(--e-3); padding:var(--e-3) var(--e-4); border-radius:var(--cartao-raio); background:var(--cor-acao-fundo); color:var(--cor-acao-texto); box-shadow:var(--sombra-2);
+}
+.nav-falar { position:fixed; z-index:var(--z-flutuante); left:var(--e-3); bottom:calc(var(--rota-pe) + env(safe-area-inset-bottom, 0px)); width:auto; border-radius:var(--raio-cartao-grande); box-shadow:var(--sombra-2); }
+.nav-centralizar { position:fixed; z-index:calc(var(--z-flutuante) + 1); left:50%; bottom:calc(var(--rota-pe) + var(--linha-altura) + var(--e-3) + env(safe-area-inset-bottom, 0px)); translate:-50% 0; box-shadow:var(--sombra-2); animation:recado-entra var(--medio) var(--curva) both; }
+.nav-rodape {
+  position:fixed; z-index:var(--z-flutuante); inset-inline:0; bottom:0; padding:var(--e-4) var(--e-4) calc(var(--e-4) + env(safe-area-inset-bottom, 0px));
+  border-radius:var(--raio-folha) var(--raio-folha) 0 0; background:var(--cor-fundo-superficie); box-shadow:var(--sombra-2);
+}
+
+/* ---------- o topo: tempo de agora e o menu da busca ---------- */
+#inicio-dia > i { flex:none; width:var(--tempo-icone); height:var(--tempo-icone); }
+#inicio-dia > i > :is(svg, img) { width:100%; height:100%; }
+#inicio-dia > span { display:grid; min-width:0; }
+.busca-menu { position:absolute; right:var(--e-3); top:calc(100% + var(--e-2)); z-index:var(--z-barra); width:min(var(--busca-menu), calc(100vw - 2 * var(--e-4))); padding-block:var(--e-1); box-shadow:var(--sombra-3); transform-origin:top right; animation:recado-entra var(--medio) var(--mola) both; }
+
+@media (min-width:900px) {
+  .nav-faixa, .nav-falar { left:calc(var(--coluna-pc) + var(--e-8)); }
+  .nav-faixa { right:auto; width:var(--coluna-pc); margin:0; }
+  .nav-falar { bottom:var(--e-3); }
+  .nav-rodape { inset-inline:var(--e-3) auto; bottom:var(--e-3); width:var(--coluna-pc); border-radius:var(--raio-folha); }
+}
+@media (prefers-reduced-motion:reduce) { .recado-do-guia, .nav-centralizar, .busca-menu { animation:none; } }

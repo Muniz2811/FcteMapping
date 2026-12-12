@@ -148,6 +148,7 @@
   --prato-altura:140px; --prato-altura-vazio:120px; --prato-altura-3d:220px; --prato-desenho:136px;
   --prato-selo:var(--toque-sm);   /* nota e seletor 2D/3D no canto do prato */
   --ondas-altura:40px; --ondas-largura:5px; --ondas-tempo:.9s;   /* ondas da voz (telas/milton) */
+  --recado-tempo:3px; --rota-pe:104px; --tempo-icone:30px; --busca-menu:280px;   /* telas/mapa */
   --grade-robo:65px;   /* o quadro do Turnstile (telas/grade) */
   /* câmera de tela cheia (ui/Camera): escura nos dois temas */
   --camera-fundo:var(--pal-grafite-950); --camera-texto:var(--pal-papel-50); --camera-canto-cor:var(--p-ipe-luz);

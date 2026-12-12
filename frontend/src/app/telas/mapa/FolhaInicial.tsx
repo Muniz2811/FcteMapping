@@ -1,6 +1,6 @@
 /* Folha inicial do mapa, em duas partes: a meia folha (#inicio-extra) com a aula que vem, a dica do guia e o botão
    principal; e a folha puxada (#inicio-mais) com a semana, o caminho, perguntas e o semestre. Bloco sem dado não
-   aparece. Sem grade, quem fala é o recado do guia (MapaExtras). */
+   aparece. Sem grade, quem fala é o recado do guia (telas/mapa). */
 import {useEffect, useState} from 'react';
 import {carregarObstaculos, type Obstaculo} from '../../../campus/obstaculos.ts';
 import {useGuia} from '../../../pets/usarGuia.ts';

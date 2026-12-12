@@ -55,20 +55,14 @@ body.teclado-aberto .barra-abas { display:none; }
 body.app-tela-aberta .cp-top, body.app-tela-aberta .cp-fabs, body.app-tela-aberta #painel, body.app-tela-aberta .cp-toast { visibility:hidden; }
 body[data-mapa-encoberto] #mapa,
 body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:hidden; }
-.t-h1.grande, h1.grande { font-size:var(--t-3xl); line-height:28px; }
+h1.grande { font-size:var(--t-3xl); line-height:28px; }
 .centro { text-align:center; justify-self:center; align-self:center; }
 .app-tela .vazio { flex:1; display:grid; place-content:center; justify-items:center; gap:10px; padding:24px 12px; text-align:center; }
 .vazio-pequeno { display:grid; gap:10px; justify-items:start; }
-.link-acao { padding:0; border:0; background:none; cursor:pointer; color:var(--cor-acao-fundo); font:700 var(--t-sm)/var(--a-sm) var(--fonte); text-decoration:none; }
-.link-acao:hover { text-decoration:underline; }
-
-.nota-sutil { margin:0; padding:10px 12px; border-radius:var(--r-lg); background:var(--cor-fundo-sutil); font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-primario); }
 
 /* segmentado (Café · Almoço · Jantar; abas internas) */
 
 /* ---------------------------------------------------------------- fluxos (entrevistas) */
-.lista-opcoes { display:grid; gap:8px; }
-.lista-opcoes:has(.opcao-icone, .k-opcao-figura) { gap:10px; }
 
 /* RU: tiles de objetivo/dieta e refeições */
 
@@ -150,7 +144,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 /* filtro em chip (contraste das abas) */
 
 /* 07 · Avaliações (Figma 41:1608) */
-.k-folha > h2.t-h1 { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); }
 
 /* ---------------------------------------------------------------- 09 · Perfil (Figma 60:7429, 44:2458) */
 /* o pet escolhido no pacotinho (Perfil.tsx: SeuPet) */
@@ -218,7 +211,6 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 .aula-linha--botao { width:100%; border:0; background:var(--cor-fundo-superficie); color:inherit; text-align:left; cursor:pointer; }
 
 /* avaliar agora: meia-folha sobre o mapa */
-.foto-previa { width:100%; max-height:200px; object-fit:cover; border-radius:var(--r-lg); }
 .ic-linha { flex:none; display:inline-block; vertical-align:middle; }
 
 /* abas: o ícone da aba escolhida dá um pulinho (e o tracinho de cima entra deslizando) */
@@ -400,9 +392,7 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
    sobra, sem vão no meio da folha) e os espaços seguem uma escala só: grupos separados por
    16-24 px, itens do mesmo grupo por 6-8 px. */
 .app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-mapa--vivo { flex:1 1 auto; }
-.bv-intro .t-legenda.centro { margin-top:8px; }
 /* títulos das opções na fonte do texto, como os botões */
-.bv-intro .opcao-texto strong { font:700 var(--t-xl)/var(--a-xl) var(--fonte); }
 
 /* (11/12) Grade, passo 0: aviso de privacidade numa linha só, sem caixa, logo acima do botão. */
 /* (11/12) Separador sem caractere: entre partes de um rótulo fica só um respiro (.sep) */

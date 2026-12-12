@@ -17,7 +17,7 @@
 }
 :where(button, a[href], [role=button], [role=menuitem], [role=option], summary, .chip, .k-chip):not(:disabled):active { scale:.96; transition-duration:.08s; }
 /* cartões grandes afundam menos (96% num cartão largo parece um tranco) */
-:where(.ru-cartao, .convite-grade, .proxima-aula, .busca-embaixo, .cp-list > li > button, .linha, :is(.botao--bloco, .k-botao--bloco), .u-btn--bloco):not(:disabled):active { scale:.985; }
+:where(.ru-cartao, .convite-grade, .busca-embaixo, .cp-list > li > button, .linha, :is(.botao--bloco, .k-botao--bloco), .u-btn--bloco):not(:disabled):active { scale:.985; }
 
 /* ---------------------------------------------------------------- telas (View Transitions)
    navegacao.ts põe o tipo em html[data-vt]. O mapa (raiz) não anima; a tela tem nome próprio. */
@@ -87,9 +87,6 @@ html[data-vt=voltar]::view-transition-new(tela) { animation-name:vt-vem-esq; ani
 @keyframes folha-sobe-mola { from { transform:translateY(60%); opacity:.3; } }
 @keyframes folha-desce { to { transform:translateY(70%); opacity:0; } }
 @keyframes folha-fundo-sai { to { opacity:0; } }
-.busca-menu { transform-origin:top right; animation:menu-abre .3s var(--mola) both; }
-.busca-menu button { animation:item-entra .3s var(--curva) both; }
-.busca-menu button:nth-child(2) { animation-delay:.04s; }
 @keyframes menu-abre { from { opacity:0; transform:scale(.85) translateY(-6px); } }
 /* cartão do tempo/RU e busca: voltam deslizando quando a folha fecha */
 .hoje-cartao, .cp-top > .cp-search { animation:topo-entra .4s var(--mola) both; }
@@ -116,7 +113,7 @@ html[data-vt=voltar]::view-transition-new(tela) { animation-name:vt-vem-esq; ani
 
 /* ---------------------------------------------------------------- escolher
    O que acabou de ser escolhido dá um pulinho (opções, rostos, chips, "Vou", cartas, estrelas). */
-:where(.opcao--ativa, .k-opcao--ativa, .k-chip--ativo, .k-rostos button.ativo, .chip--ativo, .grade-tiles [aria-checked="true"], .lista-opcoes [aria-checked="true"],
+:where( .k-opcao--ativa, .k-chip--ativo, .k-rostos button.ativo, .chip--ativo, .grade-tiles [aria-checked="true"],
   .grupo-lista [aria-checked="true"], button[aria-pressed="true"]:not(.aba)) { animation:escolhe-pop .38s var(--mola); }
 .k-rostos button.ativo .k-rosto { animation:rosto-pula .5s var(--mola); }
 .k-estrelas--editar .icone:not(.apagada) { animation:estrela-acende .36s var(--mola) both; }

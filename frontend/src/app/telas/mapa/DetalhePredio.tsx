@@ -3,11 +3,11 @@
    (#d-lugar-nota, #d-mov, #d-lugar-predio), porque os botões da ficha ficam entre eles. */
 import {useSyncExternalStore, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
-import {HORA_INI, NOME_NIVEL, nomeCurto, nomeDaDisciplina, type Movimento as Dados, type MovimentoAulas} from '../../campus/movimento.ts';
-import {lerFicha, ouvirFicha} from '../../shared/ficha-predio.ts';
-import {CartaoDeLugar, CartaoDeNota, Icone, Movimento, type HoraDoMovimento, type MovimentoProps} from '../../ui/index.ts';
-import {textoAvaliacoes, useNota} from '../useNota.ts';
-import {hhmm} from '../../shared/tempo.ts';
+import {HORA_INI, NOME_NIVEL, nomeCurto, nomeDaDisciplina, type Movimento as Dados, type MovimentoAulas} from '../../../campus/movimento.ts';
+import {lerFicha, ouvirFicha} from '../../../shared/ficha-predio.ts';
+import {CartaoDeLugar, CartaoDeNota, Icone, Movimento, type HoraDoMovimento, type MovimentoProps} from '../../../ui/index.ts';
+import {textoAvaliacoes, useNota} from '../../useNota.ts';
+import {hhmm} from '../../../shared/tempo.ts';
 
 function Em({id, children}: {id: string; children: ReactNode}) {
   const alvo = document.getElementById(id);

@@ -5,7 +5,7 @@ import {fotoLocal, lerBandeja, textoDoErro} from '../../../shared/api.ts';
 import {useConta} from '../../conta.ts';
 import {MODO_DEMO} from '../../demo.ts';
 
-/* Foto tirada antes de a folha abrir (câmera da busca do mapa, MapaExtras). */
+/* Foto tirada antes de a folha abrir (câmera da busca do mapa, telas/mapa). */
 let esperando = '';
 export function definirFotoDaBandeja(url: string): void { esperando = url; }
 

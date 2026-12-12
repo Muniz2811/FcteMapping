@@ -123,7 +123,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   const ajustarInicio = () => {
     if ($('v-inicio').hidden || document.body.classList.contains('app-tela-aberta') || $('painel').classList.contains('arrastando')) return;
     const alt = $('painel').dataset.altura;
-    const vazio = !document.querySelector('#v-inicio .folha-do-dia, #v-inicio .milton-cartao, #v-inicio .ru-cartao, #v-inicio .proxima-aula, #v-inicio .hoje-agora');
+    const vazio = !document.querySelector('#v-inicio .folha-do-dia, #v-inicio .recado-do-guia, #v-inicio .ru-cartao');
     document.body.classList.toggle('folha-vazia', vazio);
     if (alt === 'baixo' || (vazio && alt === 'meio')) altura('baixo');
   };

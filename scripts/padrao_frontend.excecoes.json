@@ -1,9 +1,9 @@
 {
   "espaco-solto": {
-    "src/app/app.css": 59,
+    "src/app/app.css": 55,
     "src/app/conversa.css": 21,
     "src/app/ilha/ilha.css": 51,
-    "src/app/mapa.css": 171,
+    "src/app/mapa.css": 121,
     "src/app/movimento.css": 3,
     "src/mapa3d/interiores.css": 16,
     "src/mapa3d/maquete.css": 6,
@@ -15,13 +15,13 @@
     "src/styles/clima.css": 25,
     "src/styles/milton-amigavel.css": 50,
     "src/ui/milton.css": 1,
-    "src/ui/ui.css": 13
+    "src/ui/ui.css": 9
   },
   "borda-solta": {
     "src/app/app.css": 1,
     "src/app/conversa.css": 6,
     "src/app/ilha/ilha.css": 5,
-    "src/app/mapa.css": 21,
+    "src/app/mapa.css": 19,
     "src/mapa3d/interiores.css": 4,
     "src/styles/apresentacao.css": 9,
     "src/styles/base.css": 8,
@@ -29,13 +29,13 @@
     "src/styles/chat.css": 14,
     "src/styles/clima.css": 2,
     "src/styles/milton-amigavel.css": 7,
-    "src/ui/ui.css": 3
+    "src/ui/ui.css": 1
   },
   "peso-solto": {
-    "src/app/app.css": 25,
+    "src/app/app.css": 21,
     "src/app/conversa.css": 15,
     "src/app/ilha/ilha.css": 14,
-    "src/app/mapa.css": 55,
+    "src/app/mapa.css": 39,
     "src/mapa3d/interiores.css": 5,
     "src/mapa3d/maquete.css": 3,
     "src/styles/apresentacao.css": 26,
@@ -43,13 +43,13 @@
     "src/styles/campus.css": 3,
     "src/styles/chat.css": 11,
     "src/styles/milton-amigavel.css": 17,
-    "src/ui/ui.css": 11
+    "src/ui/ui.css": 7
   },
   "sombra-solta": {
     "src/app/app.css": 5,
     "src/app/conversa.css": 2,
     "src/app/ilha/ilha.css": 4,
-    "src/app/mapa.css": 14,
+    "src/app/mapa.css": 13,
     "src/mapa3d/interiores.css": 8,
     "src/mapa3d/maquete.css": 3,
     "src/styles/apresentacao.css": 7,
@@ -63,7 +63,7 @@
     "src/app/app.css": 5,
     "src/app/conversa.css": 1,
     "src/app/ilha/ilha.css": 2,
-    "src/app/mapa.css": 7,
+    "src/app/mapa.css": 1,
     "src/app/movimento.css": 3,
     "src/mapa3d/interiores.css": 3,
     "src/mapa3d/maquete.css": 1,
@@ -78,7 +78,7 @@
   },
   "opacidade-solta": {
     "src/app/app.css": 10,
-    "src/app/mapa.css": 3,
+    "src/app/mapa.css": 2,
     "src/app/movimento.css": 1,
     "src/mapa3d/interiores.css": 2,
     "src/mapa3d/maquete.css": 4,
@@ -92,10 +92,10 @@
     "src/ui/ui.css": 1
   },
   "tamanho-solto": {
-    "src/app/app.css": 45,
+    "src/app/app.css": 44,
     "src/app/conversa.css": 8,
     "src/app/ilha/ilha.css": 32,
-    "src/app/mapa.css": 160,
+    "src/app/mapa.css": 133,
     "src/app/movimento.css": 2,
     "src/mapa3d/interiores.css": 25,
     "src/mapa3d/maquete.css": 8,
@@ -112,8 +112,8 @@
   "duracao-solta": {
     "src/app/app.css": 15,
     "src/app/ilha/ilha.css": 10,
-    "src/app/mapa.css": 31,
-    "src/app/movimento.css": 40,
+    "src/app/mapa.css": 14,
+    "src/app/movimento.css": 37,
     "src/mapa3d/interiores.css": 1,
     "src/mapa3d/maquete.css": 8,
     "src/styles/abertura.css": 14,
@@ -126,26 +126,23 @@
   },
   "botao-cru": {
     "src/app/ilha/Ilha.tsx": 9,
-    "src/app/telas/MapaExtras.tsx": 7,
     "src/campus/chat.tsx": 12
   },
   "elemento-cru": {
     "src/app/ilha/Ilha.tsx": 1,
-    "src/app/telas/MapaExtras.tsx": 1,
     "src/campus/chat.tsx": 4
   },
   "texto-solto": {
     "src/app/ilha/Ilha.tsx": 11,
-    "src/app/telas/MapaExtras.tsx": 9,
     "src/campus/chat.tsx": 21,
     "src/campus/Origem.tsx": 7
   },
   "classe-do-kit": {
-    "src/app/app.css": 22,
+    "src/app/app.css": 20,
     "src/app/conversa.css": 16,
     "src/app/ilha/ilha.css": 29,
-    "src/app/mapa.css": 168,
-    "src/app/movimento.css": 10,
+    "src/app/mapa.css": 109,
+    "src/app/movimento.css": 9,
     "src/app/origem.css": 5,
     "src/app/telas/vitrine.css": 2,
     "src/styles/apresentacao.css": 25,
@@ -158,7 +155,6 @@
   },
   "svg-inline": {
     "src/app/ilha/Ilha.tsx": 3,
-    "src/app/telas/MapaExtras.tsx": 1,
     "src/campus/chat.tsx": 4,
     "src/campus/Origem.tsx": 3
   },

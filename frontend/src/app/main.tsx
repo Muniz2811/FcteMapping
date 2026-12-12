@@ -14,7 +14,7 @@ import './colunaPc.ts';
 import './conversa.css';
 import {BarraAbas} from './BarraAbas.tsx';
 import {irPara, pacotinhoPendente, useTela} from './navegacao.ts';
-import {MapaExtras} from './telas/MapaExtras.tsx';
+import {MapaExtras} from './telas/mapa/index.tsx';
 import {AjustesDoMapa} from './telas/AjustesDoMapa.tsx';
 import {SemInternet} from './telas/mapa/SemInternet.tsx';
 import {CHAVES, ler, lerTexto} from '../shared/armazem.ts';

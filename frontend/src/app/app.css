@@ -222,6 +222,31 @@ p.aviso-privacidade { display:block; }
 :root[data-theme=dark] .ru-ia-ponto--bom { color:#9fd07f; } :root[data-theme=dark] .ru-ia-ponto--ruim { color:#f0a080; }
 .ru-ia-base { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
 .ru-perguntas { display:grid; gap:8px; }
+/* (11/12, Figma "Seu RU hoje · proposta"): nota no canto do prato, três quadrados, cartão da galera */
+.prato-nota { position:absolute; top:10px; left:10px; z-index:1; display:inline-flex; align-items:center; gap:4px; height:28px; padding:0 10px;
+  border-radius:999px; background:var(--cor-fundo-superficie); box-shadow:0 2px 8px rgb(31 23 15 / .12); font:700 13px/1 var(--fonte); color:var(--cor-texto-primario); pointer-events:none; }
+.prato-nota i { font-style:normal; color:#f2b430; }
+.prato-nota small { font-weight:400; color:var(--cor-texto-secundario); }
+.ru-rapido { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.ru-rapido-item { display:grid; gap:2px; align-content:center; min-width:0; min-height:56px; padding:9px 11px; border-radius:16px; text-align:left;
+  background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); color:var(--cor-texto-primario); font:inherit; }
+.ru-rapido-item small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ru-rapido-item strong { font:600 14px/20px var(--fonte-titulo); white-space:nowrap; }
+button.ru-rapido-item { cursor:pointer; }
+button.ru-rapido-item strong { color:var(--aba-ru); }
+button.ru-rapido-item:focus-visible { outline:none; box-shadow:var(--foco); }
+.ru-nota { background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); border-radius:20px; gap:10px; }
+.ru-nota-topo { display:flex; align-items:center; gap:10px; }
+.ru-nota-faisca { color:#f2b430; display:grid; }
+.ru-nota-texto { display:grid; min-width:0; }
+.ru-nota-titulo { margin:0; font:600 16px/22px var(--fonte-titulo); color:var(--cor-texto-primario); }
+.ru-nota-texto small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-nota-estrelas { display:flex; align-items:center; gap:8px; }
+.ru-nota-estrelas strong { font:600 16px/22px var(--fonte-titulo); }
+.ru-nota .lugar-estrela { width:22px; height:22px; }
+.ru-nota-frase { margin:0; font:400 14px/20px var(--fonte); color:var(--cor-texto-primario); }
+.ru-nota .nota-card-mais summary { color:var(--aba-ru); }
+.ru-nota-base { margin:8px 0 0; font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
 .ru-perguntas-titulo { margin:0; font:700 12px/16px var(--fonte); letter-spacing:.06em; text-transform:uppercase; color:var(--cor-texto-secundario); }
 .tile-info { display:grid; gap:0; padding:9px 11px; border-radius:20px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); color:var(--cor-texto-primario); text-align:left; font:inherit; cursor:default; }
 button.tile-info { cursor:pointer; }

@@ -14,7 +14,7 @@ import {perguntarAoMilton} from './MiltonTela.tsx';
 import {GOSTOS} from '../gostos.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import type {Prato3D} from '../../ru/prato3d.ts';
-import {resumoIA, type ResumoIA} from '../conta.ts';
+import {resumoDe, resumoIA, type Resumo, type ResumoIA} from '../conta.ts';
 
 /* Prato em 3D (o mesmo do /ru): gira com o dedo; tocar numa porção abre o "Montar do meu jeito".
    Sem WebGL, avisa e a tela volta para o desenho 2D. */
@@ -257,14 +257,18 @@ function RuHoje() {
   }, [dados?.situacao.estado]);
   // "O que a galera diz": resumo da IA das avaliações desta refeição (backend/moderacao.py)
   const [falam, setFalam] = useState<ResumoIA | null>(null);
+  // (11/12, Figma "Seu RU hoje · proposta") a nota de hoje vai no canto do prato e no cartão
+  const [notaHoje, setNotaHoje] = useState<Resumo | null>(null);
   const alvoAval = dados ? `${dados.refeicao.id}-${dados.data}` : '';
   useEffect(() => {
-    setFalam(null);
+    setFalam(null); setNotaHoje(null);
     if (!alvoAval) return;
     let vivo = true;
     void resumoIA('ru', alvoAval).then((r) => { if (vivo && r && (r.frase || r.pontos.length)) setFalam(r); });
+    void resumoDe('ru', alvoAval).then((r) => { if (vivo && r && r.total > 0 && r.nota !== null) setNotaHoje(r); });
     return () => { vivo = false; };
   }, [alvoAval]);
+  const notaTxt = notaHoje?.nota != null ? notaHoje.nota.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) : '';
   const descricao = descreverPrato(prato.grupos, prato.escolha, prato.extras);
   const nomes = ['proteina', 'feijao', 'legume', 'salada', 'arroz', 'pao', 'complemento', 'fruta']
     .map((g) => prato.escolha[g]?.nome).filter(Boolean).slice(0, 3) as string[];
@@ -276,10 +280,6 @@ function RuHoje() {
     : prato.manual ? 'Prato montado por você.'
     : perfil.feito ? 'Montei o prato com o que você me contou.' : 'Me conta como você come que eu monto o prato pra você.';
 
-  const status = !dados ? '' : dados.situacao.estado === 'aberto'
-    ? (fila ? `Aberto até ${dados.refeicao.fim} · ${({curta: 'fila curta', longa: 'fila grande', dividida: 'fila média'} as Record<string, string>)[fila.nivel] || 'fila'}` : `Aberto até ${dados.refeicao.fim}`)
-    : dados.situacao.estado === 'fechado' ? 'Fechado agora'
-    : dados.situacao.texto.split(/[.(]/)[0].trim();
   // perguntas montadas do cardápio de hoje (e do perfil), não as mesmas três de sempre
   const perguntas = useMemo(() => {
     const ref = (ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'refeição').toLowerCase();
@@ -306,21 +306,6 @@ function RuHoje() {
       </header>
       <Abas refeicoes={dados?.refeicoes || []} atual={dados?.refeicao.id || refeicao || 'almoco'} aoEscolher={setRefeicao} />
 
-      {/* (11/12) uma linha só no lugar dos três quadrados: aberto/fechado, a fila que a galera
-          contou (estimativa, não medição) e a rota a pé */}
-      {dados && (
-        <div className="ru-status">
-          <span className={`ru-status-ponto ru-status-ponto--${dados.situacao.estado === 'aberto' ? 'aberto' : 'fechado'}`} aria-hidden="true" />
-          <span className="ru-status-txt">
-            <strong>{status}</strong>
-            <small>{fila ? fila.texto : `${ROTULO_REFEICAO[dados.refeicao.id] || dados.refeicao.nome}: ${dados.refeicao.inicio} às ${dados.refeicao.fim}`}</small>
-          </span>
-          <button type="button" className="ru-status-rota" onClick={() => abrirNoMapa(dados.links?.rota || '#rota=|ru')}>
-            <Icone nome="acoes/chegada" tamanho={18} />Rota
-          </button>
-        </div>
-      )}
-
       {erro ? (
         <div className="cartao cartao--grande vazio-pequeno"><p className="t-pequeno">{erro}</p><Botao tipo="secundario" onClick={() => setRefeicao(refeicao === null ? '' : null)}>Tentar de novo</Botao></div>
       ) : (
@@ -330,6 +315,7 @@ function RuHoje() {
                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); irPara(`ru/cardapio${refeicao ? `/${refeicao}` : ''}`); } }}>
           {itens.length > 0
             ? <div className={`prato-imagem prato-imagem--${modoPrato}`}>
+                {notaHoje && <span className="prato-nota" aria-label={`Nota de hoje ${notaTxt}, ${notaHoje.total} ${notaHoje.total === 1 ? 'avaliação' : 'avaliações'}`}><i aria-hidden="true">★</i>{notaTxt} <small>({notaHoje.total})</small></span>}
                 {modoPrato === '3d'
                   ? <PratoEm3D grupos={prato.grupos} escolha={prato.escolha} extras={prato.extras} aoTocar={() => setMontando(true)} semWebGL={() => setModoPrato('2d')} />
                   : <div className="prato-2d" aria-hidden="true" dangerouslySetInnerHTML={{__html: desenharPrato({grupos: prato.grupos, escolha: prato.escolha, extras: prato.extras})}} />}
@@ -360,12 +346,31 @@ function RuHoje() {
         </article>
       )}
 
+      {/* (11/12, Figma "Seu RU hoje · proposta") os três quadrados: horário, a fila que a galera
+          contou (estimativa, com há quanto tempo) e a rota a pé */}
+      {dados && !erro && (
+        <div className="ru-rapido">
+          <div className="ru-rapido-item">
+            <small>{dados.situacao.estado === 'aberto' ? 'Aberto agora' : 'Abre'}</small>
+            <strong>{dados.refeicao.inicio}–{dados.refeicao.fim}</strong>
+          </div>
+          <div className="ru-rapido-item" title={fila?.texto}>
+            <small>{fila?.minutos != null ? `Fila · há ${fila.minutos} min` : 'Fila'}</small>
+            <strong>{fila ? (({curta: 'Curta', longa: 'Grande', dividida: 'Média'} as Record<string, string>)[fila.nivel] || 'Sem notícia') : dados.situacao.estado === 'aberto' ? 'Sem notícia' : '–'}</strong>
+          </div>
+          <button type="button" className="ru-rapido-item" onClick={() => abrirNoMapa(dados.links?.rota || '#rota=|ru')}>
+            <small>A pé</small>
+            <strong>Ver rota</strong>
+          </button>
+        </div>
+      )}
+
       {itens.length > 0 && !erro && (
         <>
           <div className="ru-acoes">
-            <Botao tipo="secundario" onClick={() => setMontando(true)}>Montar do meu jeito</Botao>
             {/* a IA confere a foto com o cardápio de hoje e já marca o que você comeu (Avaliacoes.tsx) */}
-            <Botao tipo="secundario" onClick={() => irPara('avaliar/almoco')}><Icone nome="acoes/camera" tamanho={18} />Avaliar com foto</Botao>
+            <Botao tipo="primario" onClick={() => irPara('avaliar/almoco')}><Icone nome="acoes/camera" tamanho={18} />Avaliar com foto</Botao>
+            <Botao tipo="secundario" onClick={() => setMontando(true)}>Montar do meu jeito</Botao>
           </div>
           <MontarPrato aberta={montando} aoFechar={() => setMontando(false)} grupos={prato.grupos} itens={itens}
             escolha={prato.escolha} extras={prato.extras} perfil={perfil}
@@ -381,17 +386,33 @@ function RuHoje() {
         </button>
       )}
 
-      {falam && (
-        <section className="ru-ia" aria-label="O que a galera diz">
-          <p className="ru-ia-selo"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5zM19 15c.25 2 1.25 3 3.25 3.25-2 .25-3 1.25-3.25 3.25-.25-2-1.25-3-3.25-3.25 2-.25 3-1.25 3.25-3.25z" /></svg>{falam.ia ? 'Resumo da IA' : 'O que mais marcaram'}</p>
-          <h2 className="ru-ia-titulo">O que a galera diz</h2>
-          {falam.frase && <p className="ru-ia-frase">{falam.frase}</p>}
-          {falam.pontos.length > 0 && (
-            <ul className="ru-ia-pontos">
-              {falam.pontos.slice(0, 4).map((pt) => <li key={pt.texto} className={`ru-ia-ponto ru-ia-ponto--${pt.sinal === '+' ? 'bom' : pt.sinal === '-' ? 'ruim' : 'meio'}`}>{pt.texto}</li>)}
-            </ul>
+      {(falam?.frase || notaHoje) && (
+        <section className="nota-card ru-nota" aria-label="O que a galera diz">
+          <div className="ru-nota-topo">
+            <span className="ru-nota-faisca" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5zM19 15c.25 2 1.25 3 3.25 3.25-2 .25-3 1.25-3.25 3.25-.25-2-1.25-3-3.25-3.25 2-.25 3-1.25 3.25-3.25z" /></svg></span>
+            <span className="ru-nota-texto">
+              <h2 className="ru-nota-titulo">O que a galera diz</h2>
+              <small>{notaHoje ? `${notaHoje.total} ${notaHoje.total === 1 ? 'avaliação' : 'avaliações'}` : `${falam!.base.comentarios} ${falam!.base.comentarios === 1 ? 'comentário' : 'comentários'}`} do {(ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'RU').toLowerCase()} de hoje</small>
+            </span>
+          </div>
+          {notaHoje && (
+            <div className="ru-nota-estrelas">
+              <span className="lugar-estrelas" role="img" aria-label={`${notaTxt} de 5 estrelas`}>
+                {Array.from({length: 5}, (_, i) => <i key={i} className="lugar-estrela" style={{'--cheio': `${Math.round(Math.max(0, Math.min(1, (notaHoje.nota || 0) - i)) * 100)}%`} as React.CSSProperties} />)}
+              </span>
+              <strong>{notaTxt}</strong>
+            </div>
           )}
-          <p className="ru-ia-base">De {falam.base.comentarios} {falam.base.comentarios === 1 ? 'comentário' : 'comentários'} de hoje. Quem avaliou não aparece.</p>
+          {falam?.frase && <p className="ru-nota-frase">{falam.frase}</p>}
+          {falam && falam.pontos.length > 0 && (
+            <details className="nota-card-mais">
+              <summary>Ver o que falaram</summary>
+              <ul className="nota-card-pontos">
+                {falam.pontos.slice(0, 4).map((pt) => <li key={pt.texto} className={`nota-ponto nota-ponto--${pt.sinal === '+' ? 'bom' : pt.sinal === '-' ? 'ruim' : 'meio'}`}>{pt.sinal === '+' ? '+' : pt.sinal === '-' ? '−' : '~'} {pt.texto}</li>)}
+              </ul>
+              <p className="ru-nota-base">Quem avaliou não aparece.</p>
+            </details>
+          )}
         </section>
       )}
 

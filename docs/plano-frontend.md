@@ -437,8 +437,8 @@ e de conectividade (`tests/test_chao.py`, testes de rotas) a cada passo. Tamanho
 
 | Passo | O que |
 |---|---|
-| 5.1 | CSS sem uso: `app.css` (1.402), `mapa.css` (995), `campus.css`, `chat.css` devem cair para menos da metade; `u-btn`, `cp-back` e afins saem |
-| 5.2 | Exceções zeradas em todas as regras; arquivo de exceções vazio |
+| 5.1 ✅ | CSS sem uso: `app.css` (1.402), `mapa.css` (995), `campus.css`, `chat.css` devem cair para menos da metade; `u-btn`, `cp-back` e afins saem | **Feita (12/12):** `app.css` 1.402 → 403, `campus.css` 429 → 274, `chat.css` 43; `mapa.css` 995 → 570 (57%, um pouco acima da meta: o resto é usado, são os remendos datados do mapa). Achador de classe sem uso (ignora comentários) zerado; `u-btn`, `cp-back`, `cp-actions`, `capa-login` e a mira de partida saíram. |
+| 5.2 | Exceções zeradas em todas as regras; arquivo de exceções vazio | **Em andamento (12/12):** 1.449 → 803. Troca automática de todo valor que já batia com um token (espaço, peso, duração, ícone, toque). O que sobra não tem token igual: zerar pede token de componente novo ou arredondar (muda o visual). Maior parte: `apresentacao.css` 240 (sai depois da entrega, decisão 6), `mapa.css` 200, `app.css` 89, `campus.css` 69, `movimento.css` 48; `arquivo-grande` só `rotas.ts` e `cena.ts` (closures do motor e da cena). |
 | 5.3 | Skills revistas: as 7 `kampi-*` descrevendo o código como está, com exemplos certo/errado tirados das telas novas |
 | 5.4 | Figma: página Componentes espelhando o kit (mesmos nomes e variantes); página Fundamentos com os 8 estilos de texto |
 | 5.5 | `docs/proposta-arquitetura-frontend.md` arquivada como histórico; este plano marcado como concluído |

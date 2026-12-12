@@ -68,15 +68,10 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .centro { text-align:center; justify-self:center; align-self:center; }
 .espaco-flex { flex:1; min-height:8px; }
 .forte { color:var(--cor-texto-primario); }
-.lista-simples { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-.lista-simples .cartao p { margin:2px 0 0; }
 .app-tela .vazio { flex:1; display:grid; place-content:center; justify-items:center; gap:10px; padding:24px 12px; text-align:center; }
 .vazio-pequeno { display:grid; gap:10px; justify-items:start; }
 .link-acao { padding:0; border:0; background:none; cursor:pointer; color:var(--cor-acao-fundo); font:700 var(--t-sm)/var(--a-sm) var(--fonte); text-decoration:none; }
 .link-acao:hover { text-decoration:underline; }
-
-.botoes-dupla { display:grid; grid-template-columns:1fr auto; gap:8px; }
-.botoes-dupla > :is(.botao, .k-botao):first-child { width:100%; }
 .botoes-linha { display:flex; gap:8px; }
 
 .nota-sutil { margin:0; padding:10px 12px; border-radius:var(--r-lg); background:var(--cor-fundo-sutil); font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-primario); }
@@ -90,15 +85,11 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
   color:var(--cor-texto-secundario); font:600 var(--t-md)/var(--a-md) var(--fonte); white-space:nowrap;
 }
 .segmentado button.ativo { background:var(--segmentado-ativo); border-color:var(--contorno); color:var(--segmentado-ativo-texto); box-shadow:none; }
-.pagina--folha .segmentado button.ativo { background:var(--cor-acao-fundo); color:var(--cor-acao-texto); border-color:transparent; }
 
 /* ---------------------------------------------------------------- fluxos (entrevistas) */
 .lista-opcoes { display:grid; gap:8px; }
 .lista-opcoes:has(.opcao-icone, .k-opcao-figura) { gap:10px; }
-.lista-aulas { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-.lista-aulas { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
 .aula-linha { display:flex; align-items:center; gap:12px; padding:12px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); }
-.hora-badge { flex:none; padding:8px 10px; border-radius:var(--r-md); background:var(--p-ipe-luz); color:var(--pal-marrom-750); font:600 var(--t-md)/var(--a-md) var(--fonte); }
 .aula-linha .link-acao { color:var(--cor-texto-link); font:400 var(--t-md)/var(--a-md) var(--fonte); }
 .aula-linha .linha-texto strong { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
 .aula-linha .linha-texto small { font:400 var(--t-md)/var(--a-md) var(--fonte); }
@@ -223,9 +214,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .notificacao span span { font:400 var(--t-2xs)/var(--a-2xs) var(--fonte); color:var(--pal-grafite-550); }
 
 /* ---------------------------------------------------------------- Sala e disciplina */
-.pagina--folha { background:var(--cor-fundo-superficie); }
-.sala-cab { display:flex; align-items:center; gap:10px; }
-.sala-cab .linha-texto strong { font-size:var(--t-3xl); }
 .nota-chip { display:inline-flex; align-items:center; gap:4px; flex:none; padding:3px 9px; border-radius:var(--r-pill); background:var(--cor-fundo-sutil); font:600 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-primario); }
 .nota-chip small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
 .barras { display:grid; gap:6px; margin:4px 0 0; }
@@ -235,8 +223,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .barras b { width:24px; text-align:right; font:400 var(--t-xs)/var(--a-xs) var(--fonte); }
 .barra { display:block; flex:1; height:5px; border-radius:var(--r-xs); background:var(--cor-fundo-sutil); overflow:hidden; }
 .barra i { display:block; height:100%; border-radius:var(--r-xs); background:var(--aba-mapa); }
-.fotos-sala { display:grid; grid-template-columns:repeat(3, 1fr) 52px; gap:8px; height:64px; }
-.fotos-sala--grade { grid-template-columns:repeat(3, 1fr); height:auto; grid-auto-rows:78px; }
 .foto { display:block; border-radius:var(--r-md); overflow:hidden; background:var(--pal-papel-250); position:relative; }
 .foto.f1 { background:url(../ui/figma/fotos/sala-1.svg) center/cover; }
 .foto.f2 { background:url(../ui/figma/fotos/sala-2.svg) center/cover; }
@@ -262,40 +248,7 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 }
 
 /* ---------------------------------------------------------------- 12 · Sala, folha aberta (Figma 73:7863) */
-.sala-folha {
-  margin-top:calc(64px + env(safe-area-inset-top, 0px)); min-height:calc(100dvh - 64px - var(--abas-h)) !important;
-  padding:10px var(--margem) 16px; gap:var(--vao); border-radius:var(--r-xl) var(--r-xl) 0 0; box-shadow:0 -4px 18px color-mix(in srgb, var(--pal-grafite-950) 16%, transparent);
-}
-.folha-alca-botao { align-self:stretch; display:grid; place-items:center; height:44px; margin:-10px -18px -18px; padding:0; border:0; background:none; cursor:grab; touch-action:none; }
-.folha-alca-botao:focus-visible { outline:none; }
-.folha-alca-botao:focus-visible span { box-shadow:var(--foco); }
-.folha-alca-botao span { width:40px; height:5px; border-radius:var(--r-xs); background:var(--cor-borda-suave); }
-.sala-cab { gap:12px; }
-.sala-rotulo { font:700 var(--t-xs)/var(--a-xs) var(--fonte) !important; letter-spacing:.06em; text-transform:uppercase; color:var(--cor-texto-secundario); }
-.sala-nome { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo) !important; }
-.sala-cab .linha-texto > small:last-child { font:400 var(--t-sm)/normal var(--fonte); }
-.sala-cab .nota-chip { padding:5px 10px 5px 8px; }
-.segmentado--pilula { gap:2px; padding:3px; border-radius:var(--r-pill); }
-.segmentado--pilula button { flex:1; padding:10px 0; border-radius:var(--r-pill); border:0; font:700 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.segmentado--pilula button.ativo { background:var(--cor-acao-fundo); color:var(--cor-acao-texto); box-shadow:none; }
-.resumo-milton { display:grid; gap:8px; padding:12px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); }
-.resumo-milton header { display:flex; align-items:center; gap:10px; }
-.resumo-milton header span { display:grid; gap:1px; }
-.resumo-milton strong { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
-.resumo-milton small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.resumo-milton > p { margin:0; font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
-.resumo-milton .barras > div { grid-template-columns:108px 1fr; gap:10px; }
-.resumo-milton .barras dt, .resumo-milton .barras b { font-size:var(--t-sm); line-height:normal; }
-.resumo-milton .barras b { font-weight:700; }
-.fotos-sala--tres { grid-template-columns:repeat(3, 1fr); height:72px; }
-.avaliacao-cartao { display:grid; gap:6px; padding:12px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); list-style:none; }
-.avaliacao-cab { display:flex; align-items:center; gap:8px; }
-.avaliacao-cab b { flex:1; font:700 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.avaliacao-cartao p { margin:0; font:400 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-primario); }
-.sala-pergunte { position:sticky; bottom:0; margin:0 calc(-1 * var(--margem)) -16px; padding:14px var(--margem) 16px; background:var(--cor-fundo-superficie); box-shadow:0 -6px 12px color-mix(in srgb, var(--pal-grafite-950) 8%, transparent); }
-.sala-pergunte .k-caixa-milton { border-radius:var(--r-pill); box-shadow:0 2px 10px color-mix(in srgb, var(--pal-grafite-950) 12%, transparent); }
 .app-tela:is([data-tela="sala"], [data-tela^="sala/"]) { background:transparent; }
-.app-tela[data-tela="sala"] .sala-folha { pointer-events:auto; }
 
 /* entrevistas: chips grandes (alergias, Figma 18:1417) e tela final (18:1511) */
 .chips-grandes { gap:10px; }
@@ -305,14 +258,11 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 
 /* filtro em chip (contraste das abas) */
 .publicado { align-items:center; text-align:center; padding-top:calc(72px + env(safe-area-inset-top, 0px)); }
-.publicado .botoes-dupla { width:100%; }
 
 /* 07 · Avaliações (Figma 41:1608) */
 .k-folha > h2.t-h1 { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); }
 
 /* ---------------------------------------------------------------- 09 · Perfil (Figma 60:7429, 44:2458) */
-.pagina--perfil { gap:10px; }
-.titulo-perfil { margin:0; font:600 var(--t-3xl)/var(--a-3xl) var(--fonte-titulo) !important; color:var(--cor-texto-primario); }
 /* o pet escolhido no pacotinho (Perfil.tsx: SeuPet) */
 .perfil-pet {
   display:flex; align-items:center; gap:12px; width:100%; margin:14px 0 4px; padding:8px 14px 8px 8px; border-radius:var(--r-xl); text-align:left;
@@ -846,44 +796,13 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 /* (11/12) Perfil equilibrado: o pet não sobra mais para fora do cartão, então os 40 px em cima
    viravam um buraco entre o cabeçalho e o cartão. Missões no peso das outras listas (texto,
    não display), e o mesmo respiro entre as seções. */
-.pagina--perfil > .perfil-pet { margin:8px 0 0; }
 
 /* (11/12) Perfil: ícones das linhas no tamanho do texto delas (32 px pesavam mais que o título). */
 
 /* ---------- (11/12) Perfil > Como você chega (ComoChega.tsx) ---------- */
-.chega-secao { display:grid; gap:8px; margin-top:20px; }
-.chega-rotulo { font:700 var(--t-xs)/var(--a-xs) var(--fonte); letter-spacing:.06em; text-transform:uppercase; color:var(--cor-texto-secundario); }
-.chega-campo { height:44px; padding:0 14px; border:1px solid var(--cor-borda-suave); border-radius:var(--r-md); background:var(--cor-fundo-superficie);
-  color:var(--cor-texto-primario); font:600 var(--t-lg)/var(--a-md) var(--fonte); width:100%; box-sizing:border-box; }
-.chega-campo:focus-visible { outline:none; box-shadow:var(--foco); }
-.chega-ajuda { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.chega-tempo { display:flex; align-items:center; gap:10px; }
-.chega-tempo .chega-campo { width:96px; text-align:center; }
-.chega-tempo span { font:600 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
-.chega-voltas { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
-.chega-voltas { gap:0; border:var(--cartao-borda); border-radius:var(--r-md); background:var(--cor-fundo-superficie); overflow:hidden; }
-.chega-voltas li { display:grid; grid-template-columns:1fr auto 96px; align-items:center; gap:10px; padding:10px 14px; font:600 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
-.chega-voltas li + li { border-top:var(--divisor); }
-.chega-voltas strong { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
-.chega-voltas small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); text-align:right; }
-.chega-rodape { display:grid; gap:6px; margin-top:24px; }
 /* (11/12) busca de endereço pelo Google Maps e a semana com o tempo de cada dia */
-.chega-busca { position:relative; display:grid; gap:8px; }
-.chega-busca-girando { position:absolute; right:14px; top:13px; width:18px; height:18px; border-radius:50%;
-  border:2px solid var(--cor-borda-suave); border-top-color:var(--cor-texto-secundario); animation:chega-gira .8s linear infinite; }
 @keyframes chega-gira { to { transform:rotate(360deg); } }
 /* a lista fica no fluxo, logo embaixo do campo: empurra o resto em vez de cobrir (e não fica transparente) */
-.chega-sugestoes { list-style:none; margin:0; padding:4px; border:var(--cartao-borda); border-radius:var(--r-md);
-  background:var(--cor-fundo-pagina); box-shadow:0 6px 18px color-mix(in srgb, var(--pal-grafite-950) 10%, transparent); }
-.chega-sugestoes li + li { border-top:var(--divisor); }
-.chega-sugestoes button { display:grid; gap:2px; width:100%; padding:10px 12px; border:0; border-radius:var(--r-sm); background:var(--cor-fundo-superficie); text-align:left; cursor:pointer;
-  font:600 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
-.chega-sugestoes button:hover, .chega-sugestoes button:focus-visible { background:var(--cor-borda-suave); outline:none; }
-.chega-sugestoes small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.chega-ajuda--erro { color:var(--pal-terracota-625); }
-.chega-tempo + .link-acao, .chega-secao > button.link-acao { justify-self:start; border:0; background:none; padding:0; cursor:pointer; }
-.chega-semana li { grid-template-columns:1fr auto auto; }
-.chega-semana small b { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); color:var(--cor-texto-primario); }
 
 /* (11/12) tela da equipe (Equipe.tsx) */
 

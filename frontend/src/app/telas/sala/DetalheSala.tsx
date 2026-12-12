@@ -2,12 +2,12 @@
    coleta (/api/records/gallery), logo abaixo do nome e sem precisar tocar em nada. Tocar nas estrelas ou
    numa foto abre todas. Entra em #detalhe-extra (MapaExtras.tsx). */
 import {useEffect, useState} from 'react';
-import {fotosDaSala} from '../../shared/api.ts';
-import {idDaSala, lembrarSala, type SalaAberta} from '../../shared/sala-aberta.ts';
-import {Botao, CartaoDeNota, FaixaDeFotos} from '../../ui/index.ts';
-import {irPara} from '../navegacao.ts';
-import {textoAvaliacoes, useNota} from '../useNota.ts';
-import {tipoDoLugar} from './avaliacoes/tiposDeLugar.ts';
+import {fotosDaSala} from '../../../shared/api.ts';
+import {idDaSala, lembrarSala, type SalaAberta} from '../../../shared/sala-aberta.ts';
+import {Botao, CartaoDeNota, FaixaDeFotos} from '../../../ui/index.ts';
+import {irPara} from '../../navegacao.ts';
+import {textoAvaliacoes, useNota} from '../../useNota.ts';
+import {tipoDoLugar} from '../avaliacoes/tiposDeLugar.ts';
 
 export function DetalheSala({sala}: {sala: SalaAberta}) {
   const id = idDaSala(sala);
@@ -21,7 +21,7 @@ export function DetalheSala({sala}: {sala: SalaAberta}) {
     return () => { vivo = false; };
   }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const ir = (tela: string) => { lembrarSala(sala); irPara(tela); };
-  const todas = () => ir(alvo === 'sala' ? `sala/${id}` : `local/${id}`);
+  const todas = () => ir(`sala/${id}`);
   return (
     <>
       <CartaoDeNota titulo="Avaliações" nota={nota.resumo?.nota ?? null} resumo={nota.ia} carregando={nota.carregando} aoAbrir={todas}

@@ -5,7 +5,7 @@
    exemplo (modo protótipo) vêm da FonteDeDados. */
 import type {FunctionComponent} from 'react';
 import {Faltas} from '../Faltas.tsx';
-import {ComoChega} from '../ComoChega.tsx';
+import {ComoChega} from './casa/ComoChega.tsx';
 import {PerfilInicio} from './PerfilInicio.tsx';
 import {SobreVoce} from './SobreVoce.tsx';
 import {TelaDeAcessibilidade, TelaDeAjustes} from './Ajustes.tsx';

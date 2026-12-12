@@ -3,12 +3,12 @@
    matriculados, e eventos marcados nela. Alunos = vagas ocupadas (é a matrícula, não quem foi).
    Sala sem turma e sem evento: nada aparece. */
 import {useEffect, useState} from 'react';
-import {HORA_INI, alunosPorHora, carregarTurmas, gradeDaSala, noSemestre, nomeCurto, nomeDaDisciplina, type AulaAgora} from '../../campus/movimento.ts';
-import type {SalaAberta} from '../../shared/sala-aberta.ts';
-import {DIAS, DIAS_LONGOS, dataISO, diaDaSemana, hhmm, minutoDoDia, somarDias} from '../../shared/tempo.ts';
-import {plural, semAcento} from '../../shared/texto.ts';
-import {Cartao, CartaoDeAgenda, Colunas, Indicador, Lista, SeletorDeDia, Texto} from '../../ui/index.ts';
-import {fonte} from '../FonteDeDados.ts';
+import {HORA_INI, alunosPorHora, carregarTurmas, gradeDaSala, noSemestre, nomeCurto, nomeDaDisciplina, type AulaAgora} from '../../../campus/movimento.ts';
+import type {SalaAberta} from '../../../shared/sala-aberta.ts';
+import {DIAS, DIAS_LONGOS, dataISO, diaDaSemana, hhmm, minutoDoDia, somarDias} from '../../../shared/tempo.ts';
+import {plural, semAcento} from '../../../shared/texto.ts';
+import {Cartao, CartaoDeAgenda, Colunas, Indicador, Lista, SeletorDeDia, Texto} from '../../../ui/index.ts';
+import {fonte} from '../../FonteDeDados.ts';
 
 interface EventoNaSala {titulo: string; ini: number; fim: number | null; data: string}
 interface Dados {grade: Map<number, AulaAgora[]>; eventos: EventoNaSala[]}

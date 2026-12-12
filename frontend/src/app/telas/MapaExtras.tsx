@@ -24,8 +24,8 @@ import {cartaoProativo, dispensarCartao, semCitacoes, telaDaAcao} from '../proat
 /* (11/12) "Perguntar" e o pet do recado abrem a mesma conversa da aba (chat.tsx), não a tela antiga
    da rota 'milton' (MiltonTela.tsx): antes, o mesmo menu levava a telas diferentes. */
 import {DetalhePredio} from './DetalhePredio.tsx';
-import {AulaNaSala} from './AulaNaSala.tsx';
-import {DetalheSala} from './DetalheSala.tsx';
+import {AulaNaSala} from './sala/AulaNaSala.tsx';
+import {DetalheSala} from './sala/DetalheSala.tsx';
 import {FolhaInicial, FolhaMais} from './FolhaInicial.tsx';
 import {Botao, Icone, Milton} from '../../ui/index.ts';
 import {Folha} from '../../ui/index.ts';

@@ -210,7 +210,7 @@ export function resumoDemo(alvo: string, id: string): {total: number; nota: numb
   return {total: 6 + (h % 80), nota: Math.round((3.4 + ((h >>> 8) % 16) / 10) * 10) / 10, ultima: new Date(Date.now() - ((h >>> 4) % 9) * 864e5).toISOString()};
 }
 
-const MARCAS = ['Ar gelado', 'Tomadas', 'Quadro bom', 'Silenciosa', 'Projetor ok', 'Wi-Fi bom', 'Cadeiras ruins', 'Lotada'];
+const MARCAS = ['Ar funcionando', 'Muitas tomadas', 'Projetor ok', 'Cadeiras ruins', 'Poucas tomadas', 'Barulho'];
 const COMENTARIOS = ['Boa pra estudar depois do almoço.', 'O ar condicionado às vezes falha.', 'Tem tomada em quase todas as mesas.', 'Fica cheia na troca de aula.', 'Projetor nítido, dá pra ver do fundo.'];
 export function detalhesDemo(alvo: string, id: string) {
   const h = hash(`${alvo}/${id}`);

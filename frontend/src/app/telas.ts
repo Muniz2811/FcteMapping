@@ -30,7 +30,7 @@ const TELAS: Record<string, Tela> = {
   equipe: {aba: 'perfil', componente: sobDemanda(() => import('./telas/Equipe.tsx'), 'Equipe')},
   avisos: {aba: 'perfil', componente: Notificacoes, semBarra: true},
   grade: {aba: 'mapa', componente: sobDemanda(() => import('./telas/grade/index.tsx'), 'Grade'), semBarra: true},
-  sala: {aba: 'mapa', componente: sobDemanda(() => import('./telas/Sala.tsx'), 'Sala')},
+  sala: {aba: 'mapa', componente: sobDemanda(() => import('./telas/sala/index.tsx'), 'Sala')},
   disciplina: {aba: 'mapa', componente: sobDemanda(() => import('./telas/disciplina/index.tsx'), 'Disciplina'), semBarra: true},
   local: {aba: 'mapa', componente: Avaliacoes, semBarra: true},
   avaliar: {

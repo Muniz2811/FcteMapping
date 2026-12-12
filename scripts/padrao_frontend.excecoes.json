@@ -1,6 +1,6 @@
 {
   "espaco-solto": {
-    "src/app/app.css": 259,
+    "src/app/app.css": 216,
     "src/app/conversa.css": 21,
     "src/app/ilha/ilha.css": 51,
     "src/app/mapa.css": 197,
@@ -19,7 +19,7 @@
     "src/ui/ui.css": 20
   },
   "borda-solta": {
-    "src/app/app.css": 14,
+    "src/app/app.css": 12,
     "src/app/conversa.css": 6,
     "src/app/ilha/ilha.css": 5,
     "src/app/mapa.css": 22,
@@ -33,7 +33,7 @@
     "src/ui/ui.css": 5
   },
   "peso-solto": {
-    "src/app/app.css": 90,
+    "src/app/app.css": 68,
     "src/app/conversa.css": 15,
     "src/app/ilha/ilha.css": 14,
     "src/app/mapa.css": 70,
@@ -48,7 +48,7 @@
     "src/ui/ui.css": 17
   },
   "sombra-solta": {
-    "src/app/app.css": 14,
+    "src/app/app.css": 10,
     "src/app/conversa.css": 2,
     "src/app/ilha/ilha.css": 4,
     "src/app/mapa.css": 14,
@@ -98,7 +98,7 @@
     "src/ui/ui.css": 1
   },
   "tamanho-solto": {
-    "src/app/app.css": 131,
+    "src/app/app.css": 121,
     "src/app/conversa.css": 8,
     "src/app/ilha/ilha.css": 32,
     "src/app/mapa.css": 173,
@@ -117,7 +117,7 @@
     "src/ui/ui.css": 4
   },
   "duracao-solta": {
-    "src/app/app.css": 52,
+    "src/app/app.css": 51,
     "src/app/ilha/ilha.css": 10,
     "src/app/mapa.css": 31,
     "src/app/movimento.css": 46,
@@ -137,20 +137,17 @@
     "src/app/ilha/Ilha.tsx": 9,
     "src/app/telas/Abertura.tsx": 5,
     "src/app/telas/Comeco.tsx": 7,
-    "src/app/telas/ComoChega.tsx": 2,
     "src/app/telas/Estados.tsx": 6,
     "src/app/telas/FolhaInicial.tsx": 4,
     "src/app/telas/MapaExtras.tsx": 7,
     "src/app/telas/MiltonTela.tsx": 2,
     "src/app/telas/Pacotinho.tsx": 5,
-    "src/app/telas/Sala.tsx": 2,
     "src/campus/chat.tsx": 12
   },
   "elemento-cru": {
     "src/app/ilha/Ilha.tsx": 1,
     "src/app/telas/Abertura.tsx": 1,
     "src/app/telas/Comeco.tsx": 7,
-    "src/app/telas/ComoChega.tsx": 4,
     "src/app/telas/MapaExtras.tsx": 1,
     "src/app/telas/MiltonTela.tsx": 1,
     "src/app/telas/Pacotinho.tsx": 2,
@@ -161,19 +158,17 @@
     "src/app/ilha/Ilha.tsx": 11,
     "src/app/telas/Abertura.tsx": 8,
     "src/app/telas/Comeco.tsx": 14,
-    "src/app/telas/ComoChega.tsx": 9,
     "src/app/telas/Estados.tsx": 4,
     "src/app/telas/FolhaInicial.tsx": 9,
     "src/app/telas/MapaExtras.tsx": 9,
     "src/app/telas/MiltonTela.tsx": 9,
     "src/app/telas/Pacotinho.tsx": 14,
     "src/app/telas/PacotinhoAdesivos.tsx": 2,
-    "src/app/telas/Sala.tsx": 22,
     "src/campus/chat.tsx": 21,
     "src/campus/Origem.tsx": 7
   },
   "classe-do-kit": {
-    "src/app/app.css": 94,
+    "src/app/app.css": 73,
     "src/app/conversa.css": 16,
     "src/app/ilha/ilha.css": 29,
     "src/app/mapa.css": 185,
@@ -208,7 +203,6 @@
     "src/app/telas.ts": 1,
     "src/app/telas/Estados.tsx": 1,
     "src/app/telas/MiltonTela.tsx": 4,
-    "src/app/telas/Sala.tsx": 1,
     "src/mapa3d/navegar.ts": 2
   },
   "arquivo-grande": {

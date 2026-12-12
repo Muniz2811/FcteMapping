@@ -307,7 +307,6 @@ body.app-tela-aberta .cl-chip, body.navegando .cl-chip { visibility:hidden; }
 .cp-route-field.vazio small { display:none; }
 @media (min-width:900px) {
   .app-tela:is([data-tela="sala"], [data-tela^="sala/"]) { background:var(--cor-fundo-superficie); }
-  .sala-folha { margin-top:0; border-radius:var(--r-xl); box-shadow:none; min-height:100% !important; }
 }
 /* Celular (Figma 11:454): no mapa ficam bússola, 3D e localização. Tema, interiores e ajustes
    estão no Perfil (Configurações e "Mais ajustes do mapa"); os botões seguem no DOM. */

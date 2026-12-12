@@ -9,9 +9,6 @@
 .prato-2d > svg { width:var(--prato-desenho); height:var(--prato-desenho); }
 .prato-3d { width:100%; height:100%; }
 .prato-3d .ru-3d-tela { display:block; width:100% !important; height:100% !important; touch-action:pan-y; cursor:grab; outline:none; }
-.prato-imagem .ru-fatia-borda { fill:none; }
-.prato-imagem .ru-livre path { fill:var(--cor-fundo-superficie); stroke:var(--cor-borda-suave); stroke-width:var(--borda-selecao); stroke-dasharray:var(--e-2) var(--e-2); }
-.prato-imagem .ru-livre text { fill:var(--cor-texto-secundario); font:var(--peso-forte) var(--t-lg)/var(--a-md) var(--fonte); text-anchor:middle; }
 .prato-nota, .prato-modo { position:absolute; top:var(--e-2-5); z-index:var(--z-acima); background:var(--cor-fundo-superficie); box-shadow:var(--sombra-2); }
 .prato-modo { align-items:stretch; }
 /* nota e 2D/3D: mesma altura e mesma letra */

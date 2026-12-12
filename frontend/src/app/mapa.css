@@ -4,7 +4,7 @@
 
 /* o botão flutuante antigo do Milton e o "Coletar" saem: o Milton está na barra de abas e a
    coleta no Perfil e no detalhe de cada lugar */
-.mi-fab-area, .cp-collect { display:none !important; }
+.cp-collect { display:none !important; }
 html, body { background:var(--cor-fundo-pagina); }
 
 /* ---------------------------------------------------------------- topo: busca e atalhos */
@@ -71,20 +71,11 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
 #v-inicio { display:flex; flex-direction:column; gap:12px; }
 #v-inicio:not([hidden]) { display:flex; }
 #v-inicio[hidden] { display:none; }
-#inicio-extra:empty, #inicio-acao:empty, #hoje-extra:empty, #detalhe-extra:empty { display:none; }
+#inicio-extra:empty, #hoje-extra:empty, #detalhe-extra:empty { display:none; }
 
 /* próxima aula (protótipo) */
 
 /* dica do Milton (abre a conversa) */
-.mi-heroi { margin:0; display:grid; gap:12px; }
-.mi-heroi::after { display:none !important; }
-.mi-cartao {
-  display:flex !important; align-items:center; gap:10px; width:100%; padding:8px 10px !important; border:0 !important; border-radius:var(--r-lg) !important;
-  background:var(--cor-fundo-sutil) !important; box-shadow:none !important; text-align:left; cursor:pointer; color:var(--cor-texto-primario);
-}
-.mi-cartao .mi-avatar { width:32px !important; height:32px !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; animation:none !important; }
-.mi-cartao .mi-avatar::after { display:none; }
-.mi-cartao .txt { display:block; flex:1; font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
 
 /* hoje no campus: RU e evento */
 
@@ -186,7 +177,6 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
 .u-tag { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:700 var(--t-xs)/var(--a-xs) var(--fonte); text-transform:uppercase; letter-spacing:.04em; }
 .detalhe-extra { display:grid; gap:10px; }
 .detalhe-extra .nota-chip { justify-self:start; }
-.mi-ia { background:var(--aba-milton) !important; color:var(--cor-acao-texto) !important; }
 
 /* rota */
 .cp-route-sum strong { color:var(--aba-mapa); font:600 var(--t-4xl)/var(--a-4xl) var(--fonte-titulo); }
@@ -194,7 +184,6 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
 .cp-step.atual { background:var(--cor-fundo-sutil); }
 .cp-step.atual .txt { color:var(--cor-texto-primario); }
 .cp-step.chegada .ico { background:var(--aba-mapa); color:var(--cor-acao-texto); }
-.mi-linha { border-radius:var(--r-lg); background:var(--cor-fundo-sutil); }
 
 /* ---------------------------------------------------------------- rota em andamento */
 body.navegando .barra-abas, body.navegando .cp-top, body.navegando #painel, body.navegando .cp-fabs .cp-ferramentas:not(:last-child) { display:none; }
@@ -227,7 +216,6 @@ body.navegando .cp-toast { top:calc(104px + env(safe-area-inset-top, 0px)) !impo
 }
 
 /* o cartão antigo do Milton (moldura de madeira) vira a "dica" do Figma */
-.mi-heroi { padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; }
 .cp-sheet-body { overflow-x:hidden; }
 
 /* a logo de abertura só cobre o mapa; nas telas do app ela não aparece. (11/12) Menos nas
@@ -664,5 +652,4 @@ body.buscando .cp-quick, body:has(.cp-search:focus-within) .cp-quick, body:has(#
 #v-detalhe[data-tipo=sala] > #detalhe-extra { margin-top:0 !important; display:grid; gap:10px; }
 
 /* Elementos da tela escondidos nos Ajustes do mapa (shared/elementos-do-mapa.ts). */
-body.sem-milton .mi-fab-area { display:none !important; }
 body.sem-clima #clima-chip { display:none !important; }

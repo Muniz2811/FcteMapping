@@ -65,6 +65,7 @@ export function AreaDeTexto({valor, aoMudar, cresce = true, maxLinhas = 6, erro 
     const t = el.current;
     if (!t || !cresce) return;
     t.style.height = 'auto';
+    if (!t.scrollHeight) return;   // ainda escondido (painel fechado): sem medida, fica no tamanho de uma linha
     const linha = parseFloat(getComputedStyle(t).lineHeight) || 22;
     t.style.height = `${Math.min(t.scrollHeight, linha * maxLinhas + 24)}px`;
   }, [valor, cresce, maxLinhas]);

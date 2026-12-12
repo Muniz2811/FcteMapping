@@ -11,7 +11,6 @@ import './mapa.css';
 import './movimento.css';
 import './movimento.ts';
 import './colunaPc.ts';
-import './conversa.css';
 import {BarraAbas} from './BarraAbas.tsx';
 import {irPara, pacotinhoPendente, useTela} from './navegacao.ts';
 import {MapaExtras} from './telas/mapa/index.tsx';

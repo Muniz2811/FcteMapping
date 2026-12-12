@@ -6,6 +6,7 @@ import type {Prato3D} from '../../../ru/prato3d.ts';
 import {lerTexto, gravarTexto} from '../../../shared/armazem.ts';
 import {AvisoFlutuante, Botao, Cartao, Chips, Etiqueta, Milton, Segmentado, Texto, Titulo} from '../../../ui/index.ts';
 import './ru.css';
+import '../../../ru/prato.css';
 
 const CHAVE_PRATO_MODO = 'fcte-prato-modo';
 type Modo = '2d' | '3d';

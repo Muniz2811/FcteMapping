@@ -3,14 +3,12 @@ import '../styles/base.css';
 // abertura.css vai embutido no index.html (vite.config.ts, aberturaNaHora): a logo aparece antes de tudo.
 import '../styles/campus.css';
 import '../styles/clima.css';
-import '../styles/chat.css';
 // Barra de abas e telas do app (Figma "Milton · Design System").
 import '../app/main.tsx';
 import {preencherGuia} from '../pets/guia.ts';
 import {registrarServiceWorker} from '../shared/sw-registro.ts';
 import {emitir, ouvir} from '../shared/eventos.ts';
 import {aplicarElementos} from '../shared/elementos-do-mapa.ts';
-import {abrirConversa} from '../shared/milton.ts';
 
 preencherGuia();
 // Service worker (src/sw.ts): só depois do load, para não disputar rede com o mapa.
@@ -50,15 +48,13 @@ function iniciarMapaVisivel() {
   const agendar = window.requestIdleCallback || ((f: () => void) => setTimeout(f, 1000));
   agendar(() => {
     void import('./ru_cartao.ts');
-    void import('./chat.tsx');
+    void import('./chat/index.tsx');
   }, {timeout: 2500});
 }
 ouvir('mapa-visibilidade', iniciarMapaVisivel);
 
-if (perguntaDireta) void import('./chat.tsx');
+if (perguntaDireta) void import('./chat/index.tsx');
 
-document.getElementById('abrir-assistente')?.addEventListener('click', abrirConversa, {once: true});
-document.getElementById('abrir-assistente-2')?.addEventListener('click', abrirConversa, {once: true});
 // A engrenagem do mapa abre os Ajustes do mapa (app/telas/AjustesDoMapa.tsx); os elementos escondidos valem já.
 aplicarElementos();
 document.getElementById('config')?.addEventListener('click', () => emitir('mapa-ajustes'));

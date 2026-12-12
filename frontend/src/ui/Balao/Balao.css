@@ -1,4 +1,4 @@
-/* a bolha do chat de hoje (app/conversa.css .as-bolha / .as-bolha-bot) */
+/* a bolha da conversa (campus/chat) */
 .k-balao { display:flex; align-items:flex-end; gap:var(--e-2); }
 .k-balao--voce { justify-content:flex-end; }
 .k-balao-bolha {

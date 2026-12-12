@@ -150,6 +150,7 @@
   --ondas-altura:40px; --ondas-largura:5px; --ondas-tempo:.9s;   /* ondas da voz (telas/milton) */
   --recado-tempo:3px; --rota-pe:104px; --tempo-icone:30px; --busca-menu:280px;   /* telas/mapa */
   --ilha-fechada:380px; --ilha-painel:620px; --ilha-anel:34px; --ilha-trilho:32px; --ilha-folha:172px;   /* Ilha do Dia (app/ilha) */
+  --chat-camada:35; --chat-largura:500px; --chat-curto:72px; --chat-prato:220px;   /* conversa (campus/chat): abaixo da barra de abas */
   --grade-robo:65px;   /* o quadro do Turnstile (telas/grade) */
   /* câmera de tela cheia (ui/Camera): escura nos dois temas */
   --camera-fundo:var(--pal-grafite-950); --camera-texto:var(--pal-papel-50); --camera-canto-cor:var(--p-ipe-luz);

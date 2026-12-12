@@ -1,6 +1,7 @@
 /* Cartão "RU" na folha inicial do mapa (Figma: "hoje no campus"): a refeição da vez (ou a
    próxima) e os dois pratos principais; tocar abre a aba RU. Usa a mesma API da tela
    (/api/ru/cardapio, com cache no servidor). Sem cardápio, o cartão fica só como atalho. */
+import '../ru/prato.css';
 import {$} from '../shared/dom.ts';
 import {grupoDe, itensValidos, type Item} from '../ru/prato.ts';
 import {irPara} from '../app/navegacao.ts';

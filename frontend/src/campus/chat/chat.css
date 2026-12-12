@@ -1,0 +1,43 @@
+/* A conversa: onde o painel mora e o que é só dela (texto do guia, prato, régua do dia). Cartões, balões, botões,
+   chips e campos são do kit, na cor da aba do Milton. */
+.chat { position:fixed; z-index:var(--chat-camada); inset:0; display:flex; flex-direction:column; background:var(--cor-fundo-pagina); color:var(--cor-texto-primario); animation:chat-entra var(--lento) var(--curva) both; }
+.chat[hidden] { display:none; }
+.chat > .k-topo { flex:none; padding:calc(var(--e-5) + env(safe-area-inset-top, 0px)) var(--tela-padding) var(--e-2); }
+.chat-corpo { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:var(--e-2) var(--tela-padding) var(--e-4); }
+.chat-mensagens, .chat-resposta { display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--e-3); }
+.chat-resposta > * { animation:chat-entra var(--lento) var(--mola) both; }
+.chat-abertura { display:grid; grid-template-columns:minmax(0, 1fr); justify-items:center; gap:var(--e-4); padding-block:var(--e-3); }
+.chat-abertura > :not(.milton) { width:100%; }
+.chat-pe { flex:none; display:grid; gap:var(--e-2); padding:var(--e-2) var(--tela-padding) calc(var(--e-3) + env(safe-area-inset-bottom, 0px)); }
+.chat-caixa { display:flex; align-items:flex-end; gap:var(--e-2); }
+.chat-pensa { animation:chat-pulsa var(--pulso) ease-in-out infinite; }
+
+.chat-texto { display:grid; gap:var(--e-2); font:var(--texto-corpo); }
+.chat-texto > * { margin:0; }
+.chat-texto > ul { display:grid; gap:var(--e-1); padding-left:var(--e-5); }
+.chat-texto li::marker { color:var(--cor-controle); }
+/* altura fixa com fim esmaecido: o line-clamp embaralhava as linhas com listas e números de citação */
+.chat-texto--curto { max-height:var(--chat-curto); overflow:clip; mask-image:linear-gradient(var(--pal-preto) 60%, transparent); }
+
+.chat-prato > svg { display:block; width:100%; max-width:var(--chat-prato); height:auto; margin-inline:auto; }
+.chat-prato-item { flex:none; width:var(--agenda-icone); height:var(--agenda-icone); }
+.chat-prato-item > svg { width:100%; height:100%; }
+.chat-regua { position:relative; height:var(--barra-grossa); border-radius:var(--r-xs); background:var(--cor-fundo-superficie); }
+.chat-regua > i { position:absolute; inset-block:0; border-radius:var(--r-xs); background:var(--acao-mapa); }
+.chat-regua > .chat-faixa--buraco { background:color-mix(in srgb, var(--acao-eventos) 30%, transparent); }
+
+@keyframes chat-entra { from { opacity:0; translate:0 var(--e-3); } }
+@keyframes chat-pulsa { 50% { scale:.88; } }
+
+@media (max-width:899px) {
+  /* termina acima da barra de abas; com o teclado aberto, ocupa só a parte visível (teclado.js) */
+  .chat { top:var(--vv-topo, 0); bottom:auto; height:var(--vv-altura, 100dvh); padding-bottom:var(--abas-h); }
+  body.teclado-aberto .chat { padding-bottom:0; }
+  body.teclado-aberto .chat-abertura > .milton { display:none; }
+}
+@media (min-width:900px) {
+  /* na coluna da esquerda, no lugar das telas */
+  .chat { inset:var(--e-3) auto calc(var(--abas-h) + var(--e-3)) var(--e-3); width:var(--chat-largura); border-radius:var(--raio-folha); overflow:hidden; box-shadow:var(--sombra-3); }
+  body.assistente-aberto :is(.cp-top, #painel) { visibility:hidden; }
+}
+@media (prefers-reduced-motion:reduce) { .chat, .chat-resposta > *, .chat-pensa { animation:none; } }

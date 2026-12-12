@@ -381,7 +381,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       (destino) => emitir('fcte-ir', destino));
   }
 
-  /* O Milton (chat.tsx) pergunta ao mapa e pede para mostrar a rota: ponte em navegacao_chat.ts. */
+  /* O Milton (campus/chat) pergunta ao mapa e pede para mostrar a rota: ponte em navegacao_chat.ts. */
   const dentro = ([x, y]: LngLat, anel: LngLat[]) => {
     let d = false;
     for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {

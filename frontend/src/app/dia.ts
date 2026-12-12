@@ -2,7 +2,7 @@ import {semAcento} from '../shared/texto.ts';
 /* "Como vai ser meu dia amanhã?": a linha do tempo do dia a partir da grade (que fica no aparelho).
    Aulas, trajetos entre as salas, buracos na grade com o que dá para fazer neles (RU, biblioteca,
    cantina, jardim, eventos), chegada do ônibus e saída. Este módulo é lógica pura (testada no Node
-   em tests/test_dia.py); o chat (campus/chat.tsx) busca os dados, calcula os tempos a pé e desenha. */
+   em tests/test_dia.py); o chat (campus/chat) busca os dados, calcula os tempos a pé e desenha. */
 
 export interface AulaDia {nome: string; dias: number[]; inicio: string; fim: string; predio: string; sala: string; local: string}
 export interface RefeicaoDia {id: string; nome: string; inicio: string; fim: string; servida: boolean}

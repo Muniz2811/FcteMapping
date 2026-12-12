@@ -1,8 +1,7 @@
 {
   "espaco-solto": {
     "src/app/app.css": 55,
-    "src/app/conversa.css": 21,
-    "src/app/mapa.css": 121,
+    "src/app/mapa.css": 118,
     "src/app/movimento.css": 3,
     "src/mapa3d/interiores.css": 16,
     "src/mapa3d/maquete.css": 6,
@@ -10,54 +9,42 @@
     "src/styles/apresentacao.css": 78,
     "src/styles/base.css": 7,
     "src/styles/campus.css": 49,
-    "src/styles/chat.css": 83,
     "src/styles/clima.css": 25,
-    "src/styles/milton-amigavel.css": 50,
     "src/ui/milton.css": 1,
     "src/ui/ui.css": 9
   },
   "borda-solta": {
     "src/app/app.css": 1,
-    "src/app/conversa.css": 6,
     "src/app/mapa.css": 19,
     "src/mapa3d/interiores.css": 4,
     "src/styles/apresentacao.css": 9,
     "src/styles/base.css": 8,
     "src/styles/campus.css": 6,
-    "src/styles/chat.css": 14,
     "src/styles/clima.css": 2,
-    "src/styles/milton-amigavel.css": 7,
     "src/ui/ui.css": 1
   },
   "peso-solto": {
     "src/app/app.css": 20,
-    "src/app/conversa.css": 15,
-    "src/app/mapa.css": 39,
+    "src/app/mapa.css": 38,
     "src/mapa3d/interiores.css": 5,
     "src/mapa3d/maquete.css": 3,
     "src/styles/apresentacao.css": 26,
     "src/styles/base.css": 3,
-    "src/styles/campus.css": 3,
-    "src/styles/chat.css": 11,
-    "src/styles/milton-amigavel.css": 17,
+    "src/styles/campus.css": 2,
     "src/ui/ui.css": 7
   },
   "sombra-solta": {
     "src/app/app.css": 5,
-    "src/app/conversa.css": 2,
     "src/app/mapa.css": 13,
     "src/mapa3d/interiores.css": 8,
     "src/mapa3d/maquete.css": 3,
     "src/styles/apresentacao.css": 7,
     "src/styles/base.css": 1,
     "src/styles/campus.css": 7,
-    "src/styles/chat.css": 28,
-    "src/styles/clima.css": 4,
-    "src/styles/milton-amigavel.css": 3
+    "src/styles/clima.css": 4
   },
   "camada-solta": {
     "src/app/app.css": 5,
-    "src/app/conversa.css": 1,
     "src/app/mapa.css": 1,
     "src/app/movimento.css": 3,
     "src/mapa3d/interiores.css": 3,
@@ -66,7 +53,6 @@
     "src/styles/apresentacao.css": 11,
     "src/styles/base.css": 1,
     "src/styles/campus.css": 9,
-    "src/styles/chat.css": 4,
     "src/styles/clima.css": 5,
     "src/ui/milton.css": 1,
     "src/ui/ui.css": 1
@@ -81,15 +67,12 @@
     "src/styles/apresentacao.css": 1,
     "src/styles/base.css": 3,
     "src/styles/campus.css": 2,
-    "src/styles/chat.css": 7,
     "src/styles/clima.css": 5,
-    "src/styles/milton-amigavel.css": 1,
     "src/ui/ui.css": 1
   },
   "tamanho-solto": {
     "src/app/app.css": 44,
-    "src/app/conversa.css": 8,
-    "src/app/mapa.css": 133,
+    "src/app/mapa.css": 131,
     "src/app/movimento.css": 2,
     "src/mapa3d/interiores.css": 25,
     "src/mapa3d/maquete.css": 8,
@@ -97,9 +80,7 @@
     "src/styles/apresentacao.css": 52,
     "src/styles/base.css": 19,
     "src/styles/campus.css": 82,
-    "src/styles/chat.css": 83,
     "src/styles/clima.css": 36,
-    "src/styles/milton-amigavel.css": 22,
     "src/ui/milton.css": 2,
     "src/ui/ui.css": 4
   },
@@ -112,46 +93,29 @@
     "src/styles/abertura.css": 14,
     "src/styles/apresentacao.css": 34,
     "src/styles/campus.css": 27,
-    "src/styles/chat.css": 17,
     "src/styles/clima.css": 4,
-    "src/styles/milton-amigavel.css": 16,
     "src/ui/ui.css": 1
   },
-  "botao-cru": {
-    "src/campus/chat.tsx": 12
-  },
-  "elemento-cru": {
-    "src/campus/chat.tsx": 4
-  },
   "texto-solto": {
-    "src/campus/chat.tsx": 21,
     "src/campus/Origem.tsx": 7
   },
   "classe-do-kit": {
     "src/app/app.css": 20,
-    "src/app/conversa.css": 16,
     "src/app/ilha/ilha.css": 12,
-    "src/app/mapa.css": 109,
+    "src/app/mapa.css": 104,
     "src/app/movimento.css": 9,
     "src/app/origem.css": 5,
     "src/app/telas/vitrine.css": 2,
     "src/styles/apresentacao.css": 25,
     "src/styles/base.css": 18,
-    "src/styles/campus.css": 32,
-    "src/styles/chat.css": 91,
+    "src/styles/campus.css": 29,
     "src/styles/clima.css": 10,
-    "src/styles/milton-amigavel.css": 28,
     "src/ui/ui.css": 21
   },
   "svg-inline": {
-    "src/campus/chat.tsx": 4,
     "src/campus/Origem.tsx": 3
   },
-  "html-de-componente": {
-    "src/campus/chat.tsx": 4
-  },
   "funcao-copiada": {
-    "src/campus/chat.tsx": 1,
     "src/campus/clima.ts": 1,
     "src/campus/rotas.ts": 1
   },
@@ -161,7 +125,6 @@
   },
   "arquivo-grande": {
     "src/apresentacao/cenas.ts": 1,
-    "src/campus/chat.tsx": 1,
     "src/campus/clima.ts": 1,
     "src/campus/rotas.ts": 1,
     "src/mapa3d/cena.ts": 1,

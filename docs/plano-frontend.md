@@ -11,7 +11,7 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 1 | Tokens em camadas | ✅ `9b339d5` |
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
 | 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; a `FonteDeDados` veio com a tela 3) |
-| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 a 12 ✅, próxima 13 (Ilha) |
+| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 a 14 ✅, próxima 15 (Casca do app) |
 | 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
 
@@ -92,7 +92,7 @@ Regras:
 - **2.8:** skills `kampi-componentes` e `kampi-servicos`.
 - **Exceções da trava:** 4.534 ao ligar as 17 regras.
 
-**Fase 3, em andamento** (12 de 15 telas; detalhe de cada uma na tabela da fase 3; próxima: 13, Ilha).
+**Fase 3, em andamento** (14 de 15 telas; detalhe de cada uma na tabela da fase 3; próxima: 15, Casca do app).
 - **1 · Perfil, Faltas, Equipe e Ajustes do mapa (`07ce432`, `0db9cb6`):** pasta `telas/perfil/`, peças `Faixa` e `Linha` com valor.
 - **2 · RU (`acd92b4`):** pasta `telas/ru/`. O cartão do RU no mapa (`ru_cartao.ts`) fica para a fase 4.
 - **3 · Eventos (`f951e64`):** pasta `telas/eventos/`, uma tela só para dado real e de exemplo, peça `Camera`.
@@ -105,8 +105,10 @@ Regras:
 - **10 · Abertura, Começo e Pacotinho:** pastas `telas/comeco/` (um arquivo por passo) e `telas/pacotinho/`; medidas de ilustração em `styles/tokens/ilustracoes.css`.
 - **11 · Folha inicial, avisos e barra de abas:** pasta `telas/mapa/`, sem nenhuma peça nova; o `CartaoDeAgenda` passou a ser montado com `Cartao`, `Etiqueta`, `Titulo`, `Texto` e `Acoes`.
 - **12 · Extras do mapa:** o `MapaExtras` (550 linhas) virou a pasta `telas/mapa/`, um arquivo por parte, sem peça nova.
+- **13 · Ilha:** pasta `app/ilha/` dividida; os blocos do dia usam o `CartaoDeAgenda`, sem peça nova.
+- **14 · Chat:** pasta `campus/chat/` (um arquivo por papel) toda no kit; `chat.css`, `conversa.css` e `milton-amigavel.css` saíram.
 - **Conferido no código (12/12):** as telas feitas têm zero exceções, zero `<button>` e `header.topo` à mão e zero `PROTOTIPO`.
-- **Exceções da trava:** 2.099. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
+- **Exceções da trava:** 1.486. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
 
 ---
 
@@ -408,8 +410,8 @@ Em cada tela, numa visita só:
 | 10 ✅ | **Abertura** + **Começo** + **Pacotinho** | 18 / 0 / 4 / 3 | **Feita (12/12).** Pastas `telas/comeco/` (Comeco, um arquivo por passo, BoasVindas sobre o mapa) e `telas/pacotinho/` (Pacote, Fileira, Carta, ArtePacote, Adesivos). Todos os passos no molde `TelaDePassos`. Peças novas: `BotaoDeLoja` e `Toque` (o desenho é o botão); `Opcao desligado`. Tokens novos em `ilustracoes.css`. O tema do app virou `app/useTema.ts`, o mesmo no começo e no Perfil. O título que subia palavra por palavra e os brilhos em volta do pet saíram |
 | 11 ✅ | **FolhaInicial** + **Estados** + **BarraAbas** | 11 / 1 / 0 / 0 | **Feita (12/12).** Pasta `telas/mapa/` (FolhaInicial, `dadosDaFolha.ts`, SemInternet). Nenhuma peça nova: `Aviso`, `DataHora`, `CabecalhoDeCartao`, `SeletorDeDia`, `Secao`, `Lista`. A tela `avisos` saiu: nada levava a ela e só mostrava notificações inventadas. `CartaoDeAgenda` refeito com as peças que o kit já tinha |
 | 12 ✅ | **MapaExtras** | 11 / 3 / 8 / 2 | **Feita (12/12).** Tudo em `telas/mapa/`: `RecadosDoGuia`, `recomendacoes.ts`, `RotaAndando`, `FotoDaBusca`, `Topo` (tempo e menu da busca) e `DetalhePredio`. Nenhuma peça nova. O CSS próprio (`mapa.css` da pasta) só posiciona |
-| 13 | **Ilha** | 9 / 0 / 0 / 3 | |
-| 14 | **Chat** + `dia_chat.ts` | 12 / 6 / 5 / 4 | Vira pasta (887 linhas); decisão 4 |
+| 13 ✅ | **Ilha** | 9 / 0 / 0 / 3 | **Feita (12/12).** `app/ilha/` em arquivos pequenos: `Ilha`, `Regua`, `Blocos`, `usarIlha.ts`. Aulas e tempos livres são os mesmos `CartaoDeAgenda` da Sua semana; "Fui/Faltei" e lugares são `Chip`; o anel virou CSS (sem SVG). Nenhuma peça nova. As chaves de faltas foram para `CHAVES` |
+| 14 ✅ | **Chat** + `dia_chat.ts` | 12 / 6 / 5 / 4 | **Feita (12/12).** Pasta `campus/chat/`: `Painel`, `Mensagens`, `ParteDaResposta`, `Texto`, `Prato`, `Dia`, `Abertura`, `consultar.ts`, `conversa.ts`. Nenhuma peça nova: `Balao`, `Cartao`, `Botao`, `Chip`, `Lista`, `AreaDeTexto`. Saíram três CSS (quase 900 linhas) e o botão flutuante, o balão e o cartão antigo do Milton, que estavam escondidos. O desenho do prato tem um CSS só (`ru/prato.css`) |
 | 15 | **Casca do app**: `main.tsx`, `demo.ts`, `conta.ts`, `prototipo.ts`, `missoes_uso.ts` | 0 / 3 / 23 / 3 | `demo.ts` deixa de sobrescrever `window.fetch` |
 
 Tamanho: cerca de meio dia por tela grande, 7 a 9 dias no total.

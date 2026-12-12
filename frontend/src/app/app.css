@@ -243,7 +243,6 @@ a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
 .barra-abas--cinco .aba-indicador { width:calc((100% - 16px - 16px) / 5); }
 .aba-milton { --cor-aba:var(--aba-milton); }
 /* O botão flutuante antigo do Milton sai: a aba faz o mesmo. */
-body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
 
 /* Caixa do Milton no topo (07/12): no RU e no Eventos ela fica onde a busca fica no mapa,
    com o mesmo desenho (52px, cantos 18px, sombra flutuante), e acompanha a rolagem. */

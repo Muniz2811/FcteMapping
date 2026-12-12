@@ -240,7 +240,7 @@ def test_chat_valida_entrada_e_limita(chat):
 
 
 def test_paginas(client):
-    # O assistente é um componente React da página do mapa (frontend/src/campus/chat.tsx).
+    # O assistente é um componente React da página do mapa (frontend/src/campus/chat).
     inicio = client.get('/').text
     assert pagina_de(inicio) == 'campus' and 'id="assistente-raiz"' in inicio
     # /?pergunta= fica no mapa e abre o assistente

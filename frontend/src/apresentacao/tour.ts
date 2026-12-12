@@ -78,7 +78,7 @@ const PASSOS: PassoTour[] = [
     async fazer(f) {
       await f.focar(await f.achar('#conversa', 6000), {margem: 0});
       await f.esperarResposta(30000);
-      const ultima = [...f.d.querySelectorAll('#conversa .as-msg.bot')].at(-1);
+      const ultima = [...f.d.querySelectorAll('#conversa .chat-resposta')].at(-1);
       if (ultima) { ultima.scrollIntoView({block: 'nearest'}); await f.focar(ultima, {margem: 6}); }
       await f.esperar(5500);
     }},
@@ -156,7 +156,7 @@ async function perguntarNoChat(f: Ferramentas, texto: string) {
   if (enviar) { await f.focar(enviar); await f.clicar(enviar); } else f.avisar('milton-perguntar', texto);
   await f.esperar(600); await f.focar(await f.achar('#conversa', 3000), {margem: 0});
   await f.esperarResposta(70000);
-  const ultima = [...f.d.querySelectorAll('#conversa .as-msg.bot')].at(-1);
+  const ultima = [...f.d.querySelectorAll('#conversa .chat-resposta')].at(-1);
   if (ultima) { ultima.scrollIntoView({block: 'nearest'}); await f.focar(ultima, {margem: 6}); }
   await f.esperar(6500);
 }
@@ -232,7 +232,7 @@ export function criarTour(raiz: HTMLElement, aoLegenda: (texto: string, i: numbe
       const fim = performance.now() + ms;
       while (performance.now() < fim) {
         vivo();
-        const pensando = d().getElementById('pensando') || d().querySelector('.as-carregando');
+        const pensando = d().getElementById('pensando');
         if (!pensando) return;
         let pulou = false;
         await Promise.race([new Promise((r) => setTimeout(r, 400)), new Promise<void>((r) => { pularPasso = () => { pulou = true; r(); }; })]);

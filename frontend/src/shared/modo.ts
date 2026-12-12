@@ -5,9 +5,8 @@
      Coleta no Perfil. Liga com ?dev=1 (fica guardado neste aparelho) e desliga com ?dev=0.
    - Modo avançado: mostra o lado técnico das respostas do Milton (fontes, sistema que respondeu,
      registro da consulta). Desligado, o Milton fica leve e amigável (docs/MILTON_PERSONA.md).
-     Liga no Perfil ou junto com o modo dev. Muda na hora: o CSS esconde tudo que tem a classe
-     `.tecnico` enquanto <html> não tiver o atributo data-avancado. */
-import '../styles/milton-amigavel.css';
+     Liga no Perfil ou junto com o modo dev. Muda na hora (data-avancado no <html>); a
+     conversa pergunta a modoAvancado(). */
 import {gravarTexto as gravar, lerTexto as ler} from './armazem.ts';
 
 export const CHAVE_LEVE = 'mapa-leve';

@@ -1,0 +1,5 @@
+/* Partes do desenho 2D do prato (ru/prato.ts) que seguem o tema: a tela do RU e a conversa usam o mesmo. */
+.ru-svg .ru-fatia-borda { fill:none; }
+.ru-svg .ru-livre path { fill:var(--cor-fundo-sutil); stroke:var(--cor-borda-suave); stroke-width:2.5; stroke-dasharray:8 8; }
+.ru-svg .ru-livre text { fill:var(--cor-texto-secundario); font:var(--texto-corpo-forte); text-anchor:middle; }
+.ru-svg .ru-pote-fundo { fill:var(--pal-branco); stroke:var(--cor-borda-suave); stroke-width:2; }

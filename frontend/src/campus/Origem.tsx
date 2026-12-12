@@ -1,7 +1,7 @@
 /* "De onde veio": a setinha embaixo de cada resposta do chat. Abre em camadas, para quem quer conferir
    sem pesar para quem só quer a resposta:
      1. quem respondeu e as fontes, cada uma com a linha exata marcada e o link que abre a página nela;
-     2. o trecho inteiro, o caminho da pergunta até a resposta, e o que foi lido e não usado. */
+     2. o trecho inteiro e o caminho da pergunta até a resposta (e, quando não achou, o que foi lido). */
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Botao, Expansivel} from '../ui/index.ts';
 import {acharProva, afirmacaoDaFonte, dataCurta, documentosQueConcordam, juntarFontes, linkNoPonto, site, type Afirmacao, type Fonte} from './origem.ts';
@@ -22,23 +22,35 @@ export interface ParteComOrigem {
 export interface Foco {n: number; vez: number}
 
 function quemRespondeu(p: ParteComOrigem) {
-  if (p.dominio === 'mapa') return {nome: 'Mapa do campus', sub: 'Plantas mapeadas pelo Grupo 09', cor: 'mapa'};
-  if (p.grupo === 'grupo09') return {nome: 'RAG do campus', sub: 'Grupo 09, serviços e lugares', cor: 'campus'};
-  if (p.grupo === 'grupo04') return {nome: 'RUmo', sub: 'Grupo 04, RU e disciplinas', cor: 'rumo'};
+  if (p.dominio === 'mapa') return {nome: 'Mapa do campus', sub: 'Grupo 09', cor: 'mapa'};
+  if (p.grupo === 'grupo09') return {nome: 'RAG do campus', sub: 'Grupo 09', cor: 'campus'};
+  if (p.grupo === 'grupo04') return {nome: 'RUmo', sub: 'Grupo 04', cor: 'rumo'};
   return {nome: p.rotulo || 'Kampi', sub: '', cor: 'mapa'};
 }
 
+const Seta = () => <svg className="or-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" /></svg>;
 const Fora = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v10M19 5 6 18" /></svg>;
+
+/** A folhinha: ao abrir, o marca-texto passa numa linha. Sem fonte, as linhas ficam em branco. */
+const Folha = ({achou}: {achou: boolean}) => (
+  <svg className={`or-folha ${achou ? '' : 'vazia'}`} viewBox="0 0 30 34" aria-hidden="true">
+    <path className="papel" d="M7 2h11l9 9v16a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Z" />
+    <path className="dobra" d="M18 2v5a4 4 0 0 0 4 4h5Z" />
+    <path className="linha" d="M8 13h6M8 25h9" />
+    <path className="marca" pathLength="1" d="M8 19h14" />
+  </svg>
+);
 
 function Camada({titulo, resumo, children}: {titulo: string; resumo?: string; children: ReactNode}) {
   return (
-    <Expansivel className="or-camada" classeChave="or-camada-chave" chave={<span><strong>{titulo}</strong>{resumo ? <small>{resumo}</small> : null}</span>}>
+    <Expansivel className="or-camada" classeChave="or-camada-chave" classeGaveta="or-gaveta" seta={false}
+      chave={<><span><strong>{titulo}</strong>{resumo ? <small>{resumo}</small> : null}</span><Seta /></>}>
       {children}
     </Expansivel>
   );
 }
 
-function CartaoFonte({f, p, foco}: {f: Fonte & {ns: number[]}; p: ParteComOrigem; foco: Foco | null}) {
+function CartaoFonte({f, p, foco, numerar}: {f: Fonte & {ns: number[]}; p: ParteComOrigem; foco: Foco | null; numerar: boolean}) {
   const el = useRef<HTMLLIElement>(null), citacao = useRef<HTMLQuoteElement>(null), [inteiro, setInteiro] = useState(false);
   const vezEmFoco = foco && f.ns.includes(foco.n) ? foco.vez : 0;
   useEffect(() => {
@@ -54,6 +66,7 @@ function CartaoFonte({f, p, foco}: {f: Fonte & {ns: number[]}; p: ParteComOrigem
     const q = citacao.current, m = q?.querySelector('mark');
     if (inteiro && q && m) q.scrollTop = m.getBoundingClientRect().top - q.getBoundingClientRect().top - 48;
   }, [inteiro]);
+  // número só quando ajuda: com uma fonte só, ele repetia o que já está no texto
   const prova = f.trecho ? acharProva(f.trecho, afirmacaoDaFonte(f, p.resposta || '', p.afirmacoes), f.titulo) : null;
   const data = dataCurta(f.data_revisao || f.versao), interno = Boolean(f.url?.startsWith('/'));
   const url = interno ? f.url : linkNoPonto(f.url, prova, f.pagina);
@@ -63,9 +76,8 @@ function CartaoFonte({f, p, foco}: {f: Fonte & {ns: number[]}; p: ParteComOrigem
   return (
     <li ref={el} className="or-fonte">
       <div className="or-fonte-topo">
-        <span className="or-ns">{f.ns.map((n) => <span key={n} className="or-n">{n}</span>)}</span>
         <div>
-          <strong>{f.titulo || f.doc_id || 'Fonte'}</strong>
+          <strong>{f.titulo || f.doc_id || 'Fonte'}{numerar ? <span className="or-ns">{f.ns.map((n) => <i key={n}>{n}</i>)}</span> : null}</strong>
           {detalhes.length ? <small>{detalhes.map((x) => <span key={x}>{x}</span>)}</small> : null}
         </div>
       </div>
@@ -119,36 +131,34 @@ export function Origem({p, pergunta, roteamento, foco}: {p: ParteComOrigem; perg
   if (foco && foco.vez !== vez) { setVez(foco.vez); setAberta(true); }
   const fontes = p.fontes || [], lidos = p.trechos || [];
   if (p.indisponivel || (!fontes.length && !lidos.length && !p.trace)) return null;
-  const quem = quemRespondeu(p), usados = new Set(fontes.map((f) => f.chunk_id));
-  const sobra = lidos.filter((t) => !usados.has(t.chunk_id));
+  const quem = quemRespondeu(p);
   const concordam = documentosQueConcordam(fontes, p.afirmacoes), alertas = p.alertas || [];
-  const aprovado = p.trace?.validacao?.length ? p.trace.validacao.every((v) => v.aprovado)
-    : Boolean(p.afirmacoes?.length && p.afirmacoes.every((a) => a.chunk_ids?.length));
   const cartoes = juntarFontes(fontes), nomes = [...new Set(fontes.map((f) => f.titulo || 'Fonte'))];
   return (
-    <Expansivel className={`origem origem--${quem.cor} ${aberta ? 'aberta' : ''}`} classeChave="or-chave" aberto={aberta} aoAlternar={setAberta} chave={<>
-        <span className="or-folhas" aria-hidden="true">{(cartoes.length ? cartoes.slice(0, 3).map((f) => f.ns[0]) : ['?']).map((n, i) => <i key={i}>{n}</i>)}</span>
-        {fontes.length ? (
-          <span className="or-resumo"><strong>De onde veio</strong><small>{nomes[0]}{nomes.length > 1 ? ` e mais ${nomes.length - 1}` : ''}</small></span>
-        ) : (
-          <span className="or-resumo"><strong>Onde procurei</strong><small>{lidos.length ? plural(contarDocs(lidos), 'documento lido', 'documentos lidos') : quem.nome}</small></span>
-        )}
+    <Expansivel className={`origem origem--${quem.cor} ${aberta ? 'aberta' : ''}`} classeChave="or-chave" classeGaveta="or-gaveta" seta={false}
+      aberto={aberta} aoAlternar={setAberta} chave={<>
+        <Folha achou={fontes.length > 0} />
+        <span className="or-resumo">
+          <strong>{fontes.length ? 'De onde veio' : 'Onde procurei'}</strong>
+          {/* fechada, o documento; aberta, quem respondeu (o documento já está no cartão) */}
+          <span className="or-troca">
+            <small aria-hidden={aberta}>{fontes.length ? `${nomes[0]}${nomes.length > 1 ? ` e mais ${nomes.length - 1}` : ''}` : lidos.length ? plural(contarDocs(lidos), 'documento lido', 'documentos lidos') : quem.nome}</small>
+            <small aria-hidden={!aberta}><i />{quem.nome}{quem.sub ? `, ${quem.sub}` : ''}</small>
+          </span>
+        </span>
+        <Seta />
       </>}>
         <div className="or-dentro">
-          <p className="or-quem"><i aria-hidden="true" /><span><strong>{quem.nome}</strong>{quem.sub ? <small>{quem.sub}</small> : null}</span></p>
-          {fontes.length && !alertas.length && (concordam > 1 || aprovado) ? (
-            <p className="or-selo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-              {concordam > 1 ? `${concordam} documentos dizem a mesma coisa` : 'Tudo que eu disse tem fonte'}</p>
-          ) : null}
+          {concordam > 1 && !alertas.length ? <p className="or-acordo">{`${concordam} documentos dizem a mesma coisa`}</p> : null}
           {alertas.length ? <p className="or-aviso">{`Confira na fonte: ${alertas.join(', ')} não aparece nos trechos que usei.`}</p> : null}
-          {fontes.length ? <ul className="or-fontes">{cartoes.map((f) => <CartaoFonte key={f.ns[0]} f={f} p={p} foco={foco} />)}</ul>
+          {fontes.length ? <ul className="or-fontes">{cartoes.map((f) => <CartaoFonte key={f.ns[0]} f={f} p={p} foco={foco} numerar={cartoes.length > 1} />)}</ul>
             : <p className="or-nada">Não quer dizer que não existe, só que nenhum documento que eu leio fala disso.</p>}
           <div>
             <Camada titulo="Como cheguei nisso" resumo={p.tempo_ms ? seg(p.tempo_ms) : undefined}><Caminho p={p} pergunta={pergunta} roteamento={roteamento} /></Camada>
-            {sobra.length ? (
-              <Camada titulo={fontes.length ? 'Li e não usei' : 'O que eu li'} resumo={plural(sobra.length, 'trecho', 'trechos')}>
+            {!fontes.length && lidos.length ? (
+              <Camada titulo="O que eu li" resumo={plural(lidos.length, 'trecho', 'trechos')}>
                 <ul className="or-lidos">
-                  {sobra.map((t, i) => {
+                  {lidos.map((t, i) => {
                     const secao = t.secao?.split(' > ').at(-1);
                     return (
                       <li key={i}>

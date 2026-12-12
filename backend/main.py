@@ -163,6 +163,9 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
     @asynccontextmanager
     async def lifespan(app):
         await run_in_threadpool(purge_old, True)
+        # As plantas já ficam prontas antes da primeira visita, sem atrasar a subida do servidor.
+        if settings.storage_provider == 'supabase':
+            threading.Thread(target=app.state.aquecer_plantas, daemon=True).start()
         tarefa = asyncio.create_task(moderar_sempre()) if app.state.moderador.banco.disponivel else None
         yield
         if tarefa:
@@ -351,7 +354,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
 
     planta_store = get_planta_store(settings, store)
     plantas_iniciais = carregar_iniciais(settings.plantas_config_path)
-    registrar_plantas(app, planta_store, plantas_iniciais)
+    app.state.aquecer_plantas = registrar_plantas(app, planta_store, plantas_iniciais)
 
     def todas_plantas() -> list[dict]:
         """Prédios iniciais com as edições salvas por cima (o mesmo que o mapa interno mostra)."""

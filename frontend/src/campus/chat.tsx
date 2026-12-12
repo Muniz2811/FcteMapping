@@ -325,7 +325,7 @@ function CartaoParte({p: inicial, fala, pergunta, roteamento}: {p: Parte; fala?:
   const citar = (n: number) => setFoco((f) => ({n, vez: (f?.vez ?? 0) + 1}));
   // Recusa do RAG em linguagem de sistema ("não há informações nos trechos fornecidos"): a fala do guia já
   // disse isso, e "Onde procurei" mostra o resto. Sem a fala, entra a frase curta.
-  const jargao = !p.encontrou_base && !p.indisponivel && /trechos? fornecid|evid[eê]ncia|fontes da base/i.test(p.resposta || '');
+  const jargao = !p.encontrou_base && !p.indisponivel && /\btrechos?\b|evid[eê]ncia|fontes da base/i.test(p.resposta || '');
   const texto = jargao ? (fala ? '' : 'Nenhum dos documentos que eu leio fala disso.') : p.dominio === 'mapa'
     // no mapa a fonte é uma só e o botão já leva até ela: os [1] repetidos só atrapalham
     ? fontes.length === 1 ? p.resposta?.replace(/ ?\[1\]/g, '') : p.resposta

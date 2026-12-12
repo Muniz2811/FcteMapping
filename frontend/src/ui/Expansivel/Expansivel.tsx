@@ -17,20 +17,22 @@ export interface ExpansivelProps {
   className?: string;
   /** Classe extra da chave, para o layout do conteúdo dela. */
   classeChave?: string;
+  /** Classe extra da gaveta (outro tempo de abrir, por exemplo). */
+  classeGaveta?: string;
 }
 
-export function Gaveta({aberta, id, children}: {aberta: boolean; id?: string; children: ReactNode}) {
+export function Gaveta({aberta, id, className = '', children}: {aberta: boolean; id?: string; className?: string; children: ReactNode}) {
   const [montada, setMontada] = useState(aberta);
   if (aberta && !montada) setMontada(true);
   return (
-    <div id={id} className={`k-gaveta ${aberta ? 'aberta' : ''}`} inert={!aberta}
+    <div id={id} className={`k-gaveta ${aberta ? 'aberta' : ''} ${className}`.trim()} inert={!aberta}
       onTransitionEnd={(e) => { if (e.target === e.currentTarget && !aberta) setMontada(false); }}>
       <div>{montada ? children : null}</div>
     </div>
   );
 }
 
-export function Expansivel({chave, children, aberto, aoAlternar, abertoInicial = false, seta = true, className = '', classeChave = ''}: ExpansivelProps) {
+export function Expansivel({chave, children, aberto, aoAlternar, abertoInicial = false, seta = true, className = '', classeChave = '', classeGaveta = ''}: ExpansivelProps) {
   const id = useId();
   const [sozinho, setSozinho] = useState(abertoInicial);
   const aberta = aberto ?? sozinho;
@@ -41,7 +43,7 @@ export function Expansivel({chave, children, aberto, aoAlternar, abertoInicial =
         {chave}
         {seta && <Icone nome="acoes/avancar" tamanho="m" className="k-expansivel-seta" />}
       </button>
-      <Gaveta aberta={aberta} id={id}>{children}</Gaveta>
+      <Gaveta aberta={aberta} id={id} className={classeGaveta}>{children}</Gaveta>
     </div>
   );
 }

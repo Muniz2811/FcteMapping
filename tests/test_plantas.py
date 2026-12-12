@@ -8,6 +8,7 @@ from PIL import Image
 
 from backend.cloud_store import SupabaseStore
 from backend.config import Settings
+from backend import plantas
 from backend.main import create_app
 from backend.plantas import PlantaStoreSupabase
 
@@ -60,3 +61,28 @@ def test_supabase_salva_com_filtro_de_versao():
     assert json.loads(chamadas[-1].content)['versao'] == 4
 
 
+
+
+def test_plantas_vem_do_cache_com_uma_consulta_so_e_revalidam_com_304(tmp_path, monkeypatch):
+    consultas = []
+    original = plantas.PlantaStoreSQLite.listar
+    monkeypatch.setattr(plantas.PlantaStoreSQLite, 'listar', lambda self: consultas.append(1) or original(self))
+    with TestClient(create_app(make_settings(tmp_path))) as client:
+        for p in client.get('/api/plantas').json():
+            assert client.get(f"/api/plantas/{p['id']}").json()['properties']['id'] == p['id']
+        assert len(consultas) == 1
+        r = client.get('/api/plantas/ued')
+        assert r.headers['content-encoding'] == 'gzip' and r.headers['cache-control'] == 'no-cache'
+        de_novo = client.get('/api/plantas/ued', headers={'If-None-Match': r.headers['etag']})
+        assert de_novo.status_code == 304 and not de_novo.content
+        cru = client.get('/api/plantas/ued', headers={'Accept-Encoding': 'identity'})
+        assert 'content-encoding' not in cru.headers and cru.json() == r.json()
+        assert client.get('/api/plantas/nao-existe').status_code == 404
+
+
+def test_banco_fora_do_ar_mantem_os_predios_iniciais(tmp_path, monkeypatch):
+    def fora(self):
+        raise plantas.StoreError('fora do ar')
+    monkeypatch.setattr(plantas.PlantaStoreSQLite, 'listar', fora)
+    with TestClient(create_app(make_settings(tmp_path))) as client:
+        assert client.get('/api/plantas/ued').json()['features']

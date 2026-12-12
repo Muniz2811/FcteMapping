@@ -15,9 +15,11 @@ import json
 from pathlib import Path
 import re
 import copy
+import gzip
 import hashlib
 import sqlite3
 import threading
+import time
 import unicodedata
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -401,54 +403,69 @@ def get_planta_store(settings, record_store):
 
 # ---------------------------------------------------------------- rotas
 
+VALIDADE_PLANTAS = 600  # segundos: uma correção feita direto no banco aparece em até 10 min
+
+
+class Pacote:
+    """JSON pronto para enviar: corpo, versão comprimida e ETag, calculados uma vez."""
+
+    def __init__(self, dados):
+        self.corpo = json.dumps(dados, ensure_ascii=False, separators=(',', ':')).encode()
+        self.gz = gzip.compress(self.corpo, 6, mtime=0)
+        self.etag = f'W/"{hashlib.sha1(self.corpo).hexdigest()[:16]}"'
+
+    def responder(self, request: Request) -> Response:
+        cabecalhos = {'ETag': self.etag, 'Cache-Control': 'no-cache', 'Vary': 'Accept-Encoding'}
+        if self.etag in request.headers.get('if-none-match', ''):
+            return Response(status_code=304, headers=cabecalhos)
+        if 'gzip' in request.headers.get('accept-encoding', ''):
+            return Response(self.gz, media_type='application/json', headers=cabecalhos | {'Content-Encoding': 'gzip'})
+        return Response(self.corpo, media_type='application/json', headers=cabecalhos)
+
+
 def registrar(app: FastAPI, store, iniciais: dict[str, dict], autor=None):
     """Só leitura. As plantas vêm de config/plantas (e do que já estiver salvo no banco): o editor
     aberto (/planta/editar) e as rotas de escrita foram retirados, porque qualquer pessoa na
     internet podia criar, sobrescrever e apagar prédios. Mudanças agora vão pelo repositório."""
     trava = threading.Lock()
 
-    def salvo(pid: str) -> dict | None:
-        # Sem a tabela no Supabase (SQL ainda não rodado) o mapa continua abrindo
-        # com os prédios iniciais; só a edição avisa.
-        try:
-            return store.obter(pid)
-        except StoreError:
-            return None
+    # O mapa pede a lista e as 17 plantas de uma vez a cada abertura. Cada pedido ia sozinho ao Supabase e
+    # remontava o GeoJSON (~1,5 s cada no Render gratuito), e a fila travava até os arquivos do app. Como
+    # agora é só leitura, uma consulta traz todas e elas ficam prontas (já comprimidas) na memória.
+    guardado: dict = {'ate': 0.0, 'lista': None, 'docs': {}}
 
-    def exigir_armazenamento():
-        try:
-            store.listar()
-        except StoreError:
-            raise HTTPException(503, 'O armazenamento de mapas não está pronto. Rode de novo o supabase/setup.sql '
-                                     '(tabela plantas) e tente salvar outra vez.') from None
-
-    def atual(pid: str, editar: bool = False) -> dict:
-        if not id_valido(pid):
-            raise HTTPException(404, 'Prédio não encontrado.')
-        if editar:
-            exigir_armazenamento()
-        doc = salvo(pid) or iniciais.get(pid)
-        if doc is None:
-            raise HTTPException(404, 'Prédio não encontrado.')
-        return doc
-
-    def nivel_valido(doc: dict, nivel: int):
-        if nivel not in {a['nivel'] for a in doc['properties']['andares']}:
-            raise HTTPException(404, 'Andar não encontrado neste prédio.')
+    def todas() -> dict:
+        if guardado['ate'] > time.monotonic():
+            return guardado
+        with trava:
+            if guardado['ate'] > time.monotonic():
+                return guardado
+            prazo = VALIDADE_PLANTAS
+            try:
+                docs = {d['properties']['id']: d for d in store.listar()}
+            except StoreError:
+                if guardado['lista'] is not None:  # banco fora: segue com o que já tinha
+                    guardado['ate'] = time.monotonic() + 30
+                    return guardado
+                docs, prazo = {}, 30
+            juntas = {**iniciais, **docs}
+            ordem = list(iniciais) + sorted(k for k in juntas if k not in iniciais)
+            # As respostas prontas entram antes do prazo: quem lê sem a trava nunca vê o cache pela metade.
+            guardado['docs'] = {k: Pacote(d) for k, d in juntas.items()}
+            guardado['lista'] = Pacote([resumo(juntas[k]) for k in ordem])
+            guardado['ate'] = time.monotonic() + prazo
+            return guardado
 
     @app.get('/api/plantas')
-    def listar_plantas():
-        try:
-            docs = {d['properties']['id']: d for d in store.listar()}
-        except StoreError:
-            docs = {}
-        todos = {**iniciais, **docs}
-        ordem = list(iniciais) + sorted(k for k in todos if k not in iniciais)
-        return [resumo(todos[k]) for k in ordem]
+    def listar_plantas(request: Request):
+        return todas()['lista'].responder(request)
 
     @app.get('/api/plantas/{pid}')
-    def obter_planta(pid: str):
-        return atual(pid)
+    def obter_planta(pid: str, request: Request):
+        pacote = todas()['docs'].get(pid) if id_valido(pid) else None
+        if pacote is None:
+            raise HTTPException(404, 'Prédio não encontrado.')
+        return pacote.responder(request)
 
     @app.get('/api/plantas/{pid}/fundos/{nivel}')
     def obter_fundo(pid: str, nivel: int):
@@ -461,3 +478,5 @@ def registrar(app: FastAPI, store, iniciais: dict[str, dict], autor=None):
         if imagem is None:
             raise HTTPException(404, 'Este andar não tem planta de fundo.')
         return Response(imagem, media_type='image/jpeg', headers={'Cache-Control': 'private, max-age=60'})
+
+    return todas  # o main aquece o cache quando o servidor sobe

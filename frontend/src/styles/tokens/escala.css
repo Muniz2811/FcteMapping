@@ -36,6 +36,7 @@
   --borda-fina:1px;       /* cartão, campo, separador */
   --borda-media:2px;      /* controle (caixa, rádio), foco desenhado */
   --borda-selecao:2.5px;  /* opção escolhida (Opcao, Rostos) */
+  --borda-grossa:3px;     /* anel de parada (rota do "De onde veio") */
 
   /* ---------- raio ---------- */
   --r-xs:4px; --r-sm:10px; --r-md:16px; --r-lg:20px; --r-xl:24px; --r-2xl:28px; --r-pill:999px;

@@ -8,14 +8,18 @@
 Sem `npm run build`, as páginas caem no HTML-fonte (frontend/*.html), que só funciona pelo
 `npm run dev` do Vite; o servidor avisa no log. Dados e API continuam funcionando.
 """
+import gzip
 from hashlib import sha1
 import logging
+import mimetypes
 from pathlib import Path
 import re
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import Headers
 from starlette.middleware.gzip import GZipMiddleware
 
 from .config import Settings
@@ -76,6 +80,27 @@ class GZipSeletivo:
             await self.app(scope, receive, send)
 
 
+class EstaticosProntos(StaticFiles):
+    """/static com o gzip guardado na memória. Os nomes têm hash do conteúdo (nunca mudam), então basta
+    comprimir uma vez: refazer em toda visita custava caro na CPU pequena do Render."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.prontos: dict[str, tuple[bytes, str]] = {}
+
+    async def get_response(self, path: str, scope):
+        if scope['method'] != 'GET' or 'gzip' not in Headers(scope=scope).get('accept-encoding', '') or not path.endswith(('.js', '.css', '.svg')):
+            return await super().get_response(path, scope)
+        pronto = self.prontos.get(path)
+        if pronto is None:
+            caminho, info = self.lookup_path(path)
+            if info is None or not Path(caminho).is_file():
+                return await super().get_response(path, scope)
+            corpo = await run_in_threadpool(lambda: gzip.compress(Path(caminho).read_bytes(), 9, mtime=0))
+            pronto = self.prontos[path] = (corpo, mimetypes.guess_type(path)[0] or 'application/octet-stream')
+        return Response(pronto[0], media_type=pronto[1], headers={'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding'})
+
+
 def mount_frontend(app: FastAPI, settings: Settings | None = None):
     version = (settings or Settings()).app_version
     dist = FRONTEND / 'dist'
@@ -87,7 +112,7 @@ def mount_frontend(app: FastAPI, settings: Settings | None = None):
     app.add_middleware(GZipSeletivo)
     app.mount('/assets', StaticFiles(directory=FRONTEND / 'public' / 'assets'), name='assets')
     if (dist / 'static').is_dir():
-        app.mount('/static', StaticFiles(directory=dist / 'static'), name='static')
+        app.mount('/static', EstaticosProntos(directory=dist / 'static'), name='static')
 
     def pagina(rota: str) -> FileResponse:
         return FileResponse(paginas / HTML[rota], media_type='text/html')

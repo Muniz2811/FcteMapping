@@ -54,6 +54,20 @@
   --pontos:8px; --pontos-atual:28px;
   --segmentado-folga:3px;
 
+  /* ---------- "De onde veio" (app/origem.css): medidas e tempos da peça ---------- */
+  --origem-raio:18px; --origem-raio-aviso:14px; --origem-raio-ponta:7px;
+  --origem-entrelinha:17px; --origem-entrelinha-trecho:21px; --origem-numero:10.5px;
+  --origem-folga:7px; --origem-vao-fonte:9px; --origem-vao-minimo:1px; --origem-vao-numeros:3px; --origem-botao-x:13px;
+  --origem-recuo-rota:26px; --origem-passo-rota:14px; --origem-linha-rota:18px; --origem-ponto-rota:5px;
+  --origem-seta:18px; --origem-folha-largura:27px; --origem-folha-altura:31px; --origem-trecho-max:260px;
+  --origem-botao:34px; --origem-icone-link:13px; --origem-camada:40px; --origem-parada:10px; --origem-chegada:14px; --origem-pontilhado:4px;
+  --origem-sombra:0 1px 3px rgb(var(--cor-sombra) / .08);
+  --origem-opacidade-rota:.75;
+  --origem-fundo:.3s; --origem-gira:.35s; --origem-abre:.38s; --origem-troca:.4s; --origem-sobe:.45s; --origem-folha:.5s;
+  --origem-caneta:.6s; --origem-caneta-atraso:.12s; --origem-marca:.9s; --origem-foco:1.7s; --origem-seta-link:.25s;
+  --origem-atraso:.08s; --origem-passo:.07s; --origem-marca-2:.6s; --origem-marca-passo:.2s; --origem-foco-atraso:.25s;
+  --origem-curva-caneta:cubic-bezier(.45,.05,.35,1);
+
   /* ---------- etiqueta ---------- */
   --etiqueta-padding:var(--e-1) var(--e-2-5);   /* M: 26 de altura */
   --etiqueta-padding-p:var(--e-meio) var(--e-2); /* P: 20 */

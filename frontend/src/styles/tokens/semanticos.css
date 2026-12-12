@@ -18,7 +18,8 @@
   --cor-borda-suave:var(--pal-papel-200);
   --cor-borda-forte:var(--pal-papel-250);
   --cor-borda-controle:var(--pal-grafite-550);
-  --cor-veu:color-mix(in srgb, var(--pal-marrom-750) 38%, transparent);   /* fundo atrás de folha e diálogo */   /* campo, caixa, rádio, chave desligada: 3:1 (WCAG 1.4.11) */
+  --cor-veu:color-mix(in srgb, var(--pal-marrom-750) 38%, transparent);
+  --cor-realce:var(--pal-ipe-225);   /* marca-texto (amarelo da faísca); igual nos dois temas */   /* fundo atrás de folha e diálogo */   /* campo, caixa, rádio, chave desligada: 3:1 (WCAG 1.4.11) */
 
   /* ---------- texto ---------- */
   --cor-texto-primario:var(--pal-grafite-800);     /* AAA (7:1) em todos os fundos, com o tingimento das abas */

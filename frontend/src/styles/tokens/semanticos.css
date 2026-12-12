@@ -48,6 +48,9 @@
   --cor-status-erro-fundo:var(--pal-pessego-100);
   /* movimento de um lugar (bolinha e barra de agora): iguais nos dois temas */
   --cor-movimento-calmo:var(--pal-verde-400); --cor-movimento-medio:var(--pal-ipe-275); --cor-movimento-cheio:var(--pal-terracota-350);
+  /* barra de gráfico que não está em destaque (movimento do dia, colunas): a cor da aba bem diluída;
+     no escuro, mais clara que o fundo (segue a aba: declarada de novo em [data-aba]) */
+  --cor-grafico-barra:color-mix(in srgb, var(--aba-mapa) var(--tinta-grafico), var(--base-grafico));
   --cor-ia-texto:var(--pal-ipe-800);   /* selo "Resumo da IA" (o dourado da faísca, no tom que se lê) */
 
   /* ---------- ilustração (Figma: traço marrom, halo creme; iguais nos dois temas) ---------- */
@@ -84,6 +87,7 @@
   --base-pagina:var(--pal-papel-125); --base-superficie:var(--pal-papel-50); --base-sutil:var(--pal-papel-175);
   --base-selecionado:var(--pal-papel-75); --base-borda:var(--pal-papel-200); --base-borda-forte:var(--pal-papel-250);
   --tinta-pagina:16%; --tinta-superficie:6%; --tinta-sutil:20%; --tinta-borda:30%;
+  --tinta-grafico:28%; --base-grafico:var(--pal-papel-50);
 
   --foco:0 0 0 3px var(--cor-fundo-superficie), 0 0 0 5px var(--cor-acao-fundo);
 
@@ -129,13 +133,17 @@
   --base-pagina:var(--pal-grafite-900); --base-superficie:var(--pal-grafite-875); --base-sutil:var(--pal-grafite-800);
   --base-selecionado:var(--pal-grafite-775); --base-borda:var(--pal-grafite-775); --base-borda-forte:var(--pal-grafite-700);
   --tinta-pagina:10%; --tinta-superficie:9%; --tinta-sutil:16%; --tinta-borda:32%;
+  --tinta-grafico:45%; --base-grafico:var(--pal-grafite-800);
+  --cor-grafico-barra:color-mix(in srgb, var(--acao-mapa) var(--tinta-grafico), var(--base-grafico));
 }
 
 /* ---------- cor de ação e tingimento por aba ----------
    Botão primário = cor da aba. O mapa fica neutro (o mapa já é colorido): só o botão e os
    destaques seguem o azul, sempre com texto branco. Os semânticos são declarados de novo
    aqui porque uma variável que aponta para outra é resolvida onde foi declarada. */
-[data-aba] { --cor-acao-texto:var(--acao-texto); }
+[data-aba] { --cor-acao-texto:var(--acao-texto); --cor-grafico-barra:color-mix(in srgb, var(--tema) var(--tinta-grafico), var(--base-grafico)); }
+/* no escuro a barra parte do tom de botão da aba (o tom aberto, feito para o fundo grafite) */
+:root[data-theme=dark] [data-aba] { --cor-grafico-barra:color-mix(in srgb, var(--cor-acao-fundo) var(--tinta-grafico), var(--base-grafico)); }
 [data-aba=mapa] { --cor-acao-texto:var(--acao-texto-mapa); --cor-acao-fundo:var(--acao-mapa); --cor-texto-link:var(--link-mapa); --tema:var(--aba-mapa); --tema-forca:0; }
 [data-aba=ru] { --cor-acao-fundo:var(--acao-ru); --cor-texto-link:var(--link-ru); --tema:var(--aba-ru); }
 [data-aba=eventos] { --cor-acao-fundo:var(--acao-eventos); --cor-texto-link:var(--link-eventos); --tema:var(--aba-eventos); }
@@ -161,6 +169,8 @@
   --cor-texto-link:var(--pal-verde-900); --gibi-borda:var(--pal-tinta-900); --cor-borda-controle:var(--pal-tinta-900);
   --foco:0 0 0 3px var(--pal-branco), 0 0 0 6px var(--pal-azul-800);
 }
+/* alto contraste: barra neutra e bem visível nos dois temas, sem a cor da aba */
+:root[data-contraste], :root[data-contraste] [data-aba] { --cor-grafico-barra:color-mix(in srgb, var(--cor-texto-secundario) 45%, var(--cor-fundo-sutil)); }
 :root[data-contraste][data-theme=dark] {
   --cor-fundo-pagina:var(--pal-preto); --cor-fundo-superficie:var(--pal-grafite-990); --cor-fundo-sutil:var(--pal-grafite-910);
   --cor-borda-suave:var(--pal-nevoa-25); --cor-texto-primario:var(--pal-branco); --cor-texto-secundario:var(--pal-nevoa-25);

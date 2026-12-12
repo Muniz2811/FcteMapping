@@ -1,4 +1,4 @@
-.k-mov { --mov-cor:var(--cor-movimento-calmo); --colunas-agora:var(--mov-cor); --colunas-fundo:color-mix(in srgb, var(--aba-mapa) 28%, var(--cor-fundo-superficie)); }
+.k-mov { --mov-cor:var(--cor-movimento-calmo); --colunas-agora:var(--mov-cor); --colunas-fundo:var(--cor-grafico-barra); }
 .k-mov--moderado { --mov-cor:var(--cor-movimento-medio); }
 .k-mov--cheio { --mov-cor:var(--cor-movimento-cheio); }
 .k-mov-linha {

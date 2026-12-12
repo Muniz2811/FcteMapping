@@ -759,7 +759,7 @@ html:root :is(.cp-search-milton, .k-caixa-milton .milton) :is(img, svg) { width:
 }
 
 .lugar-mov-barras { display:flex; align-items:flex-end; gap:3px; height:44px; margin-top:4px; }
-.lugar-mov-barras i { flex:1; border-radius:var(--r-xs) var(--r-xs) var(--r-xs) var(--r-xs); background:color-mix(in srgb, var(--aba-mapa) 28%, var(--cor-fundo-superficie)); }
+.lugar-mov-barras i { flex:1; border-radius:var(--r-xs) var(--r-xs) var(--r-xs) var(--r-xs); background:var(--cor-grafico-barra); }
 .lugar-mov-barras i.agora { background:var(--mov-cor); }
 .lugar-mov-horas { display:flex; justify-content:space-between; font:600 var(--t-2xs)/var(--a-2xs) var(--fonte); color:var(--cor-texto-secundario); }
 

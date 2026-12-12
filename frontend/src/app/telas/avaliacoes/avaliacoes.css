@@ -1,0 +1,8 @@
+/* Avaliações: só a sala desenhada do Figma (formas), no quadro da câmera. O resto da tela é kit. */
+.sala-desenho { position:relative; width:100%; height:100%; overflow:hidden; border-radius:var(--r-xs); background:var(--pal-papel-250); }
+.sala-desenho i { position:absolute; display:block; }
+.s-projetor { top:6%; left:39%; width:22%; height:5%; border-radius:var(--r-xs); background:var(--pal-tinta-650); }
+.s-quadro { top:17%; left:13%; width:74%; height:28%; border-radius:var(--r-xs); background:var(--pal-verde-600); }
+.s-tela { top:52%; right:20%; width:6%; height:4%; border:var(--borda-media) solid var(--pal-tinta-650); border-radius:var(--r-xs); background:var(--pal-branco); }
+.s-carteiras { position:absolute; inset:auto 0 0; display:flex; justify-content:space-around; align-items:flex-start; height:30%; padding-top:4%; background:var(--pal-ipe-350); }
+.sala-desenho .s-carteiras > i { position:static; width:16%; height:36%; border-radius:var(--r-xs); background:var(--pal-marrom-525); }

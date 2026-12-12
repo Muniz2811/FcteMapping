@@ -1,0 +1,7 @@
+.k-botao-google {
+  display:flex; align-items:center; justify-content:center; gap:var(--e-2-5); width:100%; min-height:var(--botao-altura-lg); padding:var(--botao-padding);
+  border:var(--borda-fina) solid var(--pal-grafite-500); border-radius:var(--botao-raio); background:var(--pal-branco); color:var(--pal-grafite-900);
+  font:var(--texto-botao); cursor:pointer;
+}
+.k-botao-google:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
+.k-botao-google:disabled { opacity:var(--opacidade-desligado); cursor:default; }

@@ -386,6 +386,12 @@ function palpiteDaFoto(): Foto {
   return 'cartaz';
 }
 
+/** A refeição do RU que a foto do prato mostra, pela hora. */
+function refeicaoDeAgora(): string {
+  const h = new Date().getHours();
+  return `avaliar/${h < 10 ? 'cafe' : h < 16 ? 'almoco' : 'jantar'}`;
+}
+
 function CameraBusca() {
   const entrada = useRef<HTMLInputElement>(null);
   const [foto, setFoto] = useState('');
@@ -419,7 +425,7 @@ function CameraBusca() {
     const url = foto;
     setFoto('');
     if (tipo === 'cartaz') { void import('./eventos/cartaz.ts').then((m) => { m.definirFotoDoCartaz(url); irPara('eventos/confere'); }); return; }
-    if (tipo === 'prato') { irPara('avaliar/almoco'); return; }
+    if (tipo === 'prato') { void import('./avaliacoes/bandeja.ts').then((m) => { m.definirFotoDaBandeja(url); irPara(refeicaoDeAgora()); }); return; }
     emitir('fcte-acao', 'foto');
     const sala = salaDoDetalhe();
     if (sala) { lembrarSala(sala); irPara(`avaliar/lugar/${idDaSala(sala)}`); }
@@ -428,8 +434,8 @@ function CameraBusca() {
   const OPCOES: {id: Foto; titulo: string; texto: string; icone: string}[] = [
     {id: 'cartaz', titulo: 'Cartaz de evento', texto: 'Leio título, data e local e você publica', icone: 'badges/evento'},
     {id: 'placa', titulo: 'Placa de sala', texto: 'Digo onde você está no mapa, com o andar', icone: 'acoes/minha-localizacao'},
-    {id: 'sala', titulo: 'Foto de sala', texto: 'Atualiza o mapa: projetor, tomadas, cadeiras', icone: 'badges/aula'},
-    {id: 'prato', titulo: 'Prato do RU', texto: 'Mostra como veio de verdade hoje', icone: 'badges/ru'},
+    {id: 'sala', titulo: 'Foto de sala', texto: 'Você conta como ela está agora', icone: 'badges/aula'},
+    {id: 'prato', titulo: 'Prato do RU', texto: 'Confiro com o cardápio de hoje e você avalia', icone: 'badges/ru'},
   ];
   return (
     <>

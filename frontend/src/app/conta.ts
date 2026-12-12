@@ -281,7 +281,7 @@ async function refazerPendente(): Promise<void> {
     const a = p.avaliacao;
     let resultado = 'erro';
     try { resultado = await enviarAvaliacao(a); } catch { /* fica 'erro' */ }
-    gravar('fcte-ultima-avaliacao', {resultado, alvo_tipo: a.alvo_tipo, alvo_id: a.alvo_id});
+    gravar(CHAVES.ultimaAvaliacao, {resultado, alvo_tipo: a.alvo_tipo, alvo_id: a.alvo_id});
   } else if (p.tipo === 'evento') {
     try { gravar(CHAVE_ULTIMO_EVENTO, {ok: true, ...p.evento, id: await publicarEvento(p.evento)}); }
     catch { gravar(CHAVE_ULTIMO_EVENTO, {ok: false, ...p.evento}); }

@@ -5,7 +5,7 @@ import {CHAVES} from '../../../shared/armazem.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {resumoPerfil, type PerfilRu} from '../../../ru/perfil.ts';
 import {MODO_DEMO} from '../../demo.ts';
-import {avaliacoesLocais} from '../../avaliar.tsx';
+import {avaliacoesLocais} from '../../useEnviarAvaliacao.tsx';
 import {lerGrade} from '../../grade.ts';
 import {CHAVE_CASA, modoDe, type Casa} from '../../casa.ts';
 import {useConta} from '../../conta.ts';

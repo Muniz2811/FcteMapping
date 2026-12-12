@@ -73,6 +73,13 @@ export const CHAVES = {
   eventosVouLista: 'fcte-eventos-vou-lista',
   eventosNomes: 'fcte-eventos-nomes',
   rascunhoEvento: 'fcte-rascunho-evento',
+  /** Como terminou o último envio de avaliação. */
+  ultimaAvaliacao: 'fcte-ultima-avaliacao',
+  /** Guardadas no aparelho quando o site não tem contas. */
+  avaliacoesLocais: 'fcte-avaliacoes-locais',
+  /** Dia do último pedido de avaliação (no máximo um por dia). */
+  ultimoPedido: 'fcte-ultimo-pedido',
+  aulaQueAcabou: 'fcte-aula-acabou',
   localizacao: 'fcte-localizacao',
   pet: 'fcte-pet',
   /** Quem usa (08/12, introdução): 'aluno', 'professor' ou 'externo' (visitante: sem grade). */

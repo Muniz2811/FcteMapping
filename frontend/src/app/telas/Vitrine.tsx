@@ -3,7 +3,7 @@
    Toda peça nova do kit entra aqui no mesmo commit. */
 import {useState, type ReactNode} from 'react';
 import {
-  Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoIcone, Busca, CabecalhoDeCartao, Camera,
+  Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoDeFoto, BotaoGoogle, BotaoIcone, Busca, CabecalhoDeCartao, Camera,
   CaixaMilton, Campo, CampoRotulado, CamposLadoALado, Cartao, CartaoDeLugar, CartaoDeNota, Chip, Chips, Citacao, Colunas, Contador, DataHora, Esqueleto, Estado,
   Estrelas, Etiqueta, Expansivel, Faixa, FaixaDeFotos, Folha, Formulario, Icone, Imagem, Indicador, Interruptor, Linha, Lista, Marcador, Metrica, Metricas,
   Milton, Movimento, Opcao, Passos, Pontos, Rosto, Secao, Segmentado, Seletor, Separador, Tela, TelaDeConclusao, TelaDeDetalhe, TelaDeLista,
@@ -297,6 +297,7 @@ export function Vitrine() {
       </Peca>
       <Peca nome="Folha" nivel="organismo" origem={"a Folha de hoje"} novas={"o título da própria folha"}>
         <Acoes><Botao tipo="secundario" onClick={() => setFolha(true)}>Abrir a folha</Botao></Acoes>
+        <Texto tipo="apoio">Com semVeu, o que está atrás continua à vista e tocável (avaliar por cima do mapa).</Texto>
         <Folha aberta={folha} aoFechar={() => setFolha(false)} rotulo="Tema" titulo="Tema" texto="Vale para o app todo, neste aparelho.">
           <Segmentado rotulo="Tema" valor={seg} aoMudar={setSeg} opcoes={[{id: 'dia', rotulo: 'Claro'}, {id: 'semana', rotulo: 'Escuro'}, {id: 'mes', rotulo: 'Automático'}]} />
           <Acoes bloco><Botao onClick={() => setFolha(false)}>Pronto</Botao></Acoes>
@@ -341,7 +342,9 @@ export function Vitrine() {
           dia={{valores: DIA.map((n) => n / 340), agora: 3, inicial: 3, rotulo: 'Alunos em aula por hora', rotuloDe: (i) => `${7 + i}h: ${DIA[i]} alunos`, marcas: ['7h', '12h', '17h', '22h'], detalhe: horaDoDia}} />
       </Peca>
 
-      <Peca nome="Camera" nivel="organismo" origem={"a câmera do cartaz de evento (a da foto da sala entra com Avaliações)"}>
+      <Peca nome="BotaoGoogle" nivel="átomo" origem={"o login na hora de enviar e o da introdução (eram 2 desenhos)"}><BotaoGoogle /></Peca>
+      <Peca nome="BotaoDeFoto" nivel="molécula" origem={"a foto da bandeja do RU"}><BotaoDeFoto aoEscolher={() => {}}>Foto da bandeja</BotaoDeFoto></Peca>
+      <Peca nome="Camera" nivel="organismo" origem={"a câmera do cartaz de evento e a da foto da sala"}>
         <div className="vt-molde"><Camera dica="Enquadra o cartaz" rotuloObturador="Tirar foto" aoFechar={() => {}} aoEscolher={() => {}}
           rodape={<Botao tipo="texto">Preencher sem foto</Botao>} /></div>
       </Peca>

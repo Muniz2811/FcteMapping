@@ -4,7 +4,7 @@ import {useEffect, useState, type ReactNode} from 'react';
 import {voltar} from '../../navegacao.ts';
 import {plural} from '../../../shared/texto.ts';
 import {fonte} from '../../FonteDeDados.ts';
-import {avaliacoesLocais} from '../../avaliar.tsx';
+import {avaliacoesLocais} from '../../useEnviarAvaliacao.tsx';
 import {minhasAvaliacoes, useConta, type MinhaAvaliacao} from '../../conta.ts';
 import {Aviso, Linha, Lista, Metrica, Metricas, Secao, Tela, Topo} from '../../../ui/index.ts';
 

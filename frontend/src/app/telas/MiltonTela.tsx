@@ -121,7 +121,7 @@ function Inicio() {
   const evento = EVENTOS[0];
   const aula = proximaAula();
   const m = new Date().getHours() * 60 + new Date().getMinutes();
-  const almocoAgora = m >= 760 && m <= 900 && ler<string>('fcte-ultimo-pedido', '') !== new Date().toDateString();
+  const almocoAgora = m >= 760 && m <= 900 && ler<string>(CHAVES.ultimoPedido, '') !== new Date().toDateString();
   const vou = ler<{id: string; fim: string; titulo: string}[]>(CHAVES.eventosVouLista, []).filter((e) => new Date(e.fim).getTime() > Date.now()).slice(0, 2);
   return (
     <div className="pagina">

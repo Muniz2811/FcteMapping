@@ -33,7 +33,7 @@ const primeiraVisita = () => !ler(CHAVES.boasVindas, false);
 
 function App() {
   const tela = useTela();
-  const {aba, componente: Componente, semBarra} = telaDe(tela);
+  const {aba, componente: Componente, semBarra, folha} = telaDe(tela);
   const [humor, setHumor] = useState('neutro');
   const [chat, setChat] = useState(false);
 
@@ -44,7 +44,7 @@ function App() {
     const three = true;   // motor único: Three.js
     const atualizar = () => {
       // Folhas por cima do mapa (Figma 59:5900 Depois da aula, 73:7863 Sala).
-      const sobreOMapa = /^(avaliar\/(aula|lugar|almoco|evento)|sala|boas-vindas)(\/|$)/.test(tela);
+      const sobreOMapa = folha || /^(sala|boas-vindas)(\/|$)/.test(tela);
       const cobreMapa = Boolean(Componente) && !sobreOMapa && !(three && painelLateral.matches);
       document.body.toggleAttribute('data-mapa-encoberto', cobreMapa);
       emitir('mapa-visibilidade');
@@ -52,7 +52,7 @@ function App() {
     atualizar();
     painelLateral.addEventListener('change', atualizar);
     return () => painelLateral.removeEventListener('change', atualizar);
-  }, [aba, Componente, tela]);
+  }, [aba, Componente, folha, tela]);
 
   // O Milton da barra acompanha o humor do chat (pensando, feliz...); com a conversa aberta,
   // a aba ativa é a do Milton.
@@ -66,7 +66,7 @@ function App() {
       <MapaExtras />
       <AjustesDoMapa />
       {Componente && (
-        <main className={`app-tela ${semBarra ? 'sem-barra' : ''}`} data-aba={aba} data-tela={tela}>
+        <main className={`app-tela ${semBarra ? 'sem-barra' : ''} ${folha ? 'app-tela--folha' : ''}`} data-aba={aba} data-tela={tela}>
           <Suspense fallback={<Carregando />}>
             <Componente tela={tela} />
           </Suspense>

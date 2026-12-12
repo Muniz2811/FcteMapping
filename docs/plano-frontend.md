@@ -11,7 +11,7 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 1 | Tokens em camadas | ✅ `9b339d5` |
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
 | 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; a `FonteDeDados` veio com a tela 3) |
-| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 (Perfil), 2 (RU) e 3 (Eventos) ✅, próxima 4 (Avaliações) |
+| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 (Perfil), 2 (RU), 3 (Eventos) e 4 (Avaliações) ✅, próxima 5 (AgendaDia) |
 | 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
 
@@ -92,12 +92,13 @@ Regras:
 - **2.8:** skills `kampi-componentes` e `kampi-servicos`.
 - **Exceções da trava:** 4.534 ao ligar as 17 regras.
 
-**Fase 3, em andamento** (3 de 15 telas; detalhe de cada uma na tabela da fase 3; próxima: 4, Avaliações).
+**Fase 3, em andamento** (4 de 15 telas; detalhe de cada uma na tabela da fase 3; próxima: 5, AgendaDia).
 - **1 · Perfil, Faltas, Equipe e Ajustes do mapa (`07ce432`, `0db9cb6`):** pasta `telas/perfil/`, peças `Faixa` e `Linha` com valor.
 - **2 · RU (`acd92b4`):** pasta `telas/ru/`. O cartão do RU no mapa (`ru_cartao.ts`) fica para a fase 4.
 - **3 · Eventos (`f951e64`):** pasta `telas/eventos/`, uma tela só para dado real e de exemplo, peça `Camera`.
-- **Conferido no código (12/12):** as três telas têm zero exceções, zero `<button>` e `header.topo` à mão e zero `PROTOTIPO`.
-- **Exceções da trava:** 3.824. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
+- **4 · Avaliações:** pasta `telas/avaliacoes/`, um jeito só de dar nota (a folha por cima do mapa), peças `BotaoGoogle` e `BotaoDeFoto`.
+- **Conferido no código (12/12):** as quatro telas têm zero exceções, zero `<button>` e `header.topo` à mão e zero `PROTOTIPO`.
+- **Exceções da trava:** 3.657. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
 
 ---
 
@@ -390,7 +391,7 @@ Em cada tela, numa visita só:
 | 1 ✅ | **Perfil** + Faltas + Equipe + `config.ts` | 12 / 4 / 5 / 0 | **Feita (12/12).** Perfil virou pasta (`telas/perfil/`, 10 arquivos, todos em zero na trava); Faltas e Equipe no kit; `config.ts` virou `AjustesDoMapa.tsx` (Folha React) + `SimularTempo.tsx`. Peças melhoradas: `Linha` (`valor`, `marcado`, `novaAba`, `desligado`), `Lista escolha`, `Avatar tom="acao"`, `BarraDeProgresso tom="herdado"`; peça nova `Faixa`. `FonteDeDados` começou (parte do Perfil). ~115 linhas de CSS morto saíram. Exceções: 4.534 → 4.268. **Depois (12/12), a pedido:** o início do Perfil virou só entradas que abrem subtelas, como nos ajustes do celular (`perfil/sobre`, `perfil/ajustes`, `perfil/acessibilidade`, `perfil/dados`, `perfil/missoes`), cada uma com o resumo do que vale; Missões num cartão só (placar, 2 próximas com barra, "Ver todas"); cartão do pet no tom da aba (antes pegava a carta do pet: o Milton deixava o Perfil laranja). Peças: `Linha progresso`, `Lista variante="embutida"`; `plural` foi para `shared/texto.ts` (a trava barra cópia) |
 | 2 ✅ | **RU** + `NotaGalera` + `ruEspera.ts` | 9 / 5 / 2 / 0 | **Feita (12/12).** Pasta `telas/ru/`; `ru_cartao.ts` (painel do mapa) ficou para a fase 4. Skill `kampi-nova-tela` escrita |
 | 3 ✅ | **Eventos** + EventosReais + `eventos-sigaa.ts` | 15 / 3 / 0 / 1 | **Feita (12/12).** Pasta `telas/eventos/` (index, ListaDeEventos, Detalhe, Interesses, FotoDoCartaz, Confere, Publicado, useEventos, cartaz): uma tela só, real ou de exemplo pela `FonteDeDados` (decisão 2). `Eventos.tsx`, `EventosReais.tsx` e o CSS deles saíram. Peça nova `Camera`. Kit corrigido: `Acoes fixa` no `rodape` da `Tela` agora prende acima da barra de abas. "Tentar de novo" não apaga mais o que a pessoa preencheu |
-| 4 | **Avaliações** + AvaliarAgora + AvaliarLugar + `avaliar.tsx` | 8 / 1 / 0 / 2 | Molécula `Avaliar` |
+| 4 ✅ | **Avaliações** + AvaliarAgora + AvaliarLugar + `avaliar.tsx` | 8 / 1 / 0 / 2 | **Feita (12/12).** Pasta `telas/avaliacoes/`; toda nota passa pela mesma folha (`AvaliarAgora`, com a lista do que se avalia em `pedidos.ts`). O login virou `app/EntrarGoogle.tsx` e o envio, `app/useEnviarAvaliacao.tsx`. Peças novas: `BotaoGoogle`, `BotaoDeFoto`; `Folha semVeu` (o mapa atrás continua tocável); `TelaDeConclusao selo`. A foto da bandeja voltou a ser lida pela IA (`/api/ru/bandeja`), também quando vem da câmera do mapa: antes era descartada sem avisar. **Falta decidir:** a foto da sala não é enviada, e a tela agora diz isso; ligar o envio pede login e termo de consentimento (`/api/records`), ou o botão sai |
 | 5 | **AgendaDia** + `dia.ts`/`agenda.ts` | 12 / 1 / 0 / 0 | |
 | 6 | **Grade** + `grade.ts` | 2 / 4 / 0 / 0 | Vira pasta; `TelaDePassos` |
 | 7 | **Disciplina** + **Fluxo** | 3 / 0 / 0 / 0 | `TelaDeDetalhe`, `Segmentado` |

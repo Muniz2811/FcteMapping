@@ -17,7 +17,7 @@
 }
 :where(button, a[href], [role=button], [role=menuitem], [role=option], summary, .chip, .k-chip):not(:disabled):active { scale:.96; transition-duration:.08s; }
 /* cartões grandes afundam menos (96% num cartão largo parece um tranco) */
-:where(.ru-cartao, .convite-grade, .proxima-aula, .busca-embaixo, .cp-list > li > button, .linha, .cartao-foto, :is(.botao--bloco, .k-botao--bloco), .u-btn--bloco):not(:disabled):active { scale:.985; }
+:where(.ru-cartao, .convite-grade, .proxima-aula, .busca-embaixo, .cp-list > li > button, .linha, :is(.botao--bloco, .k-botao--bloco), .u-btn--bloco):not(:disabled):active { scale:.985; }
 
 /* ---------------------------------------------------------------- telas (View Transitions)
    navegacao.ts põe o tipo em html[data-vt]. O mapa (raiz) não anima; a tela tem nome próprio. */

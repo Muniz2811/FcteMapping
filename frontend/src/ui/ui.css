@@ -4,7 +4,6 @@
 
 .t-h1 { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); margin:0; color:var(--cor-texto-primario); }
 .t-h2 { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); margin:0; color:var(--cor-texto-primario); }
-.t-corpo { font:600 var(--t-lg)/var(--a-md) var(--fonte); margin:0; color:var(--cor-texto-primario); }
 .t-pequeno { font:600 var(--t-sm)/var(--a-sm) var(--fonte); margin:0; color:var(--cor-texto-secundario); }
 .t-legenda { font:600 var(--t-xs)/var(--a-xs) var(--fonte); margin:0; color:var(--cor-texto-secundario); }
 .t-rotulo { font:700 var(--t-xs)/var(--a-xs) var(--fonte); margin:0; color:var(--cor-texto-secundario); text-transform:uppercase; letter-spacing:.02em; }
@@ -45,7 +44,6 @@ span.chip { cursor:default; }
 
 .etiqueta { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:var(--r-pill); font:400 var(--t-xs)/var(--a-xs) var(--fonte); white-space:nowrap; }
 .etiqueta--sutil { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
-.etiqueta--sucesso { background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
 .etiqueta--alerta { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); }
 .etiqueta--acao { background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
 
@@ -64,7 +62,6 @@ a.cartao, button.cartao { display:block; width:100%; text-align:left; text-decor
 
 .fonte { margin:0; font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
 
-
 /* opção grande (entrevistas): 14/12, raio 20, selecionada com borda 2,5 terracota */
 .opcao {
   display:flex; align-items:center; gap:14px; width:100%; padding:12px 14px; text-align:left; cursor:pointer;
@@ -77,8 +74,6 @@ a.cartao, button.cartao { display:block; width:100%; text-align:left; text-decor
 .opcao-texto strong { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
 .opcao-texto small { font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
 
-
-
 /* linhas */
 .linha {
   display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; text-align:left; text-decoration:none;
@@ -89,12 +84,10 @@ button.linha, a.linha { cursor:pointer; }
 .linha-texto strong { font:600 var(--t-md)/var(--a-md) var(--fonte); }
 .linha-texto small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
 
-
 /* campo de texto */
 .campo { width:100%; padding:12px; border-radius:var(--r-lg); border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); font:400 var(--t-xl)/var(--a-xl) var(--fonte); resize:vertical; }
 .campo::placeholder { color:var(--cor-texto-secundario); }
 .campo:focus { outline:none; border-color:var(--cor-acao-fundo); }
-
 
 /* Confete ao avaliar e ao chegar (app/confete.ts: estourarConfete). */
 .confete { position:fixed; inset:0; z-index:1001; pointer-events:none; }
@@ -103,4 +96,3 @@ button.linha, a.linha { cursor:pointer; }
 
 /* sem o ícone, a dica e a pílula da câmera ficam com o mesmo respiro dos dois lados */
 .dica:not(:has(> .milton)) { padding-left:12px; }
-.camera-pilula:not(:has(> .milton)) { padding-left:12px; }

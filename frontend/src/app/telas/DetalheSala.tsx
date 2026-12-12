@@ -7,7 +7,7 @@ import {idDaSala, lembrarSala, type SalaAberta} from '../../shared/sala-aberta.t
 import {Botao, CartaoDeNota, FaixaDeFotos} from '../../ui/index.ts';
 import {irPara} from '../navegacao.ts';
 import {textoAvaliacoes, useNota} from '../useNota.ts';
-import {tipoDoLugar} from './AvaliarLugar.tsx';
+import {tipoDoLugar} from './avaliacoes/tiposDeLugar.ts';
 
 export function DetalheSala({sala}: {sala: SalaAberta}) {
   const id = idDaSala(sala);

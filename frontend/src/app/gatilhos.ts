@@ -14,14 +14,13 @@ import {CHAVE_PRESENCA, avisarPresenca} from './ruEspera.ts';
 import {metros} from '../shared/geo.ts';
 import {CENTRO_DO_RU} from '../shared/lugares.ts';
 
-const CHAVE_DIA = 'fcte-ultimo-pedido';
 const CHAVE_PULOS = 'fcte-pulos';
 
 export function registrarPulo(chave: string): void {
   const pulos = ler<Record<string, number>>(CHAVE_PULOS, {});
   pulos[chave] = (pulos[chave] || 0) + 1;
   gravar(CHAVE_PULOS, pulos);
-  gravar(CHAVE_DIA, new Date().toDateString());
+  gravar(CHAVES.ultimoPedido, new Date().toDateString());
 }
 const desistiu = (chave: string) => (ler<Record<string, number>>(CHAVE_PULOS, {})[chave] || 0) >= 3;
 
@@ -37,7 +36,7 @@ let rodando = false;
 async function conferir() {
   if (rodando || document.hidden || telaAtual() || document.body.classList.contains('navegando')) return;
   if (!document.getElementById('v-inicio') || document.getElementById('v-inicio')!.hidden) return;   // folha ocupada (destino, rota)
-  if (ler<string>(CHAVE_DIA, '') === new Date().toDateString()) return;
+  if (ler<string>(CHAVES.ultimoPedido, '') === new Date().toDateString()) return;
   rodando = true;
   try {
     const agora = new Date();
@@ -46,8 +45,8 @@ async function conferir() {
     if (aula && aula.predio && aula.sala && !desistiu(`${aula.predio}/${aula.sala}`)) {
       const [, nomeSala] = aula.local.split(', ');
       lembrarSala({predio: aula.predio, codigo: aula.sala, nome: nomeSala || aula.sala, predioNome: aula.local.split(', ')[0] || aula.predio.toUpperCase(), andar: '', area: null, categoria: 'Sala de aula'});
-      gravar('fcte-aula-acabou', {nome: aula.nome});
-      gravar(CHAVE_DIA, agora.toDateString());
+      gravar(CHAVES.aulaQueAcabou, {nome: aula.nome});
+      gravar(CHAVES.ultimoPedido, agora.toDateString());
       irPara(`avaliar/aula/${aula.predio}/${aula.sala}`);
       return;
     }
@@ -55,7 +54,7 @@ async function conferir() {
     const vou = ler<{id: string; fim: string; titulo?: string}[]>(CHAVES.eventosVouLista, []);
     const ev = vou.find((e) => { const fim = new Date(e.fim).getTime(); return fim < agora.getTime() && agora.getTime() - fim < 20 * 3600e3 && !desistiu(`evento/${e.id}`); });
     if (ev) {
-      gravar(CHAVE_DIA, agora.toDateString());
+      gravar(CHAVES.ultimoPedido, agora.toDateString());
       irPara(`avaliar/evento/${ev.id}`);
       return;
     }
@@ -65,7 +64,7 @@ async function conferir() {
     if (m >= 760 && m <= 870 && ru?.refeicoes?.includes('almoco') && !desistiu('ru')) {
       const p = await posicaoRecente();
       if (p && metros(p, CENTRO_DO_RU) <= 250) {
-        gravar(CHAVE_DIA, agora.toDateString());
+        gravar(CHAVES.ultimoPedido, agora.toDateString());
         irPara('avaliar/almoco');
       }
     }

@@ -13,15 +13,13 @@ interface Tela {
   componente: Componente;
   /** Ocupa a tela toda, sem a barra de abas (entrevista, câmera, abertura). */
   semBarra?: boolean | RegExp;
+  /** Sub-rotas que são só uma folha: a tela fica transparente e o mapa continua à vista e tocável. */
+  folha?: RegExp;
 }
 
 const sobDemanda = <K extends string>(f: () => Promise<Record<K, Componente>>, nome: K): Componente => lazy(() => f().then((m) => ({default: m[nome] as Componente})));
 
-const Avaliacoes = sobDemanda(() => import('./telas/Avaliacoes.tsx'), 'Avaliacoes');
-const AvaliarAgora = sobDemanda(() => import('./telas/AvaliarAgora.tsx'), 'AvaliarAgora');
-
-/** A avaliação rápida, na folha por cima do mapa; o resto de "avaliar" é tela inteira. */
-const ehAvaliarAgora = (tela: string) => /^avaliar\/(almoco|jantar|cafe|evento\/|disciplina\/|aula\/|lugar\/)/.test(tela);
+const Avaliacoes = sobDemanda(() => import('./telas/avaliacoes/index.tsx'), 'Avaliacoes');
 
 const TELAS: Record<string, Tela> = {
   ru: {aba: 'ru', componente: sobDemanda(() => import('./telas/ru/index.tsx'), 'Ru'), semBarra: /^ru\/entrevista/},
@@ -37,7 +35,7 @@ const TELAS: Record<string, Tela> = {
   local: {aba: 'mapa', componente: Avaliacoes, semBarra: true},
   avaliar: {
     aba: (t) => (/^avaliar\/(almoco|jantar|cafe)$/.test(t) ? 'ru' : /^avaliar\/evento\//.test(t) ? 'eventos' : 'mapa'),
-    componente: Avaliacoes, semBarra: true,
+    componente: Avaliacoes, semBarra: true, folha: /^avaliar\/(almoco|jantar|cafe|evento\/|disciplina\/|aula\/|lugar\/)/,
   },
   'boas-vindas': {aba: 'mapa', componente: sobDemanda(() => import('./telas/Abertura.tsx'), 'Abertura'), semBarra: true},
   pacotinho: {aba: 'mapa', componente: Pacotinho, semBarra: true},
@@ -46,12 +44,13 @@ const TELAS: Record<string, Tela> = {
 };
 
 /** O que mostrar em `?tela=`. Sem tela (ou rota desconhecida) é o mapa. */
-export function telaDe(tela: string): {aba: Aba; componente: Componente | null; semBarra: boolean} {
+export function telaDe(tela: string): {aba: Aba; componente: Componente | null; semBarra: boolean; folha: boolean} {
   const t = TELAS[tela.split('/')[0]];
-  if (!t) return {aba: 'mapa', componente: null, semBarra: false};
+  if (!t) return {aba: 'mapa', componente: null, semBarra: false, folha: false};
   return {
     aba: typeof t.aba === 'function' ? t.aba(tela) : t.aba,
-    componente: ehAvaliarAgora(tela) ? AvaliarAgora : t.componente,
+    componente: t.componente,
+    folha: Boolean(t.folha?.test(tela)),
     semBarra: t.semBarra instanceof RegExp ? t.semBarra.test(tela) : Boolean(t.semBarra),
   };
 }

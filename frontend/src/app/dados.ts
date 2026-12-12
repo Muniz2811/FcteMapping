@@ -36,16 +36,6 @@ export const EVENTOS: Evento[] = [
 
 export const INTERESSES = ['Tecnologia', 'Robótica', 'Bolsas e editais', 'Empreender', 'Cultura', 'Esporte', 'Monitoria', 'Festas'];
 
-export const LOCAL_EXEMPLO = {
-  id: 'ued/banheiro-terreo',
-  nome: 'Banheiro, UED térreo', linha: '2 min a pé, aberto', icone: 'badges/banheiro',
-  nota: 4.2, total: 24, periodo: 'últimos 30 dias',
-  resumo: 'Geralmente limpo e com papel. À tarde costuma faltar sabonete. Tem acessível no fim do corredor.',
-  pros: ['limpo', 'acessível'], contras: ['falta sabonete'],
-  recentes: [{nota: 5, quando: 'hoje', texto: 'Limpinho de manhã.'}, {nota: 3, quando: 'ontem', texto: 'Sem sabonete às 16h.'}],
-  marcas: ['Limpo', 'Tinha papel', 'Sem sabonete', 'Fila', 'Cheiro'],
-};
-
 export const SALA_EXEMPLO = {
   nome: 'Sala 12, UED', linha: 'Bloco de salas, térreo, 3 min a pé', nota: 4.1, total: 31,
   dica: 'Projetor voltou a funcionar ontem. Tomadas só no fundo, perto da janela.',

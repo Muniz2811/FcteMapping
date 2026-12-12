@@ -119,7 +119,7 @@ function vouDemo() {
 
 /** Chaves que o modo grava (o que estava nelas antes é guardado para devolver depois). */
 const CHAVES_DEMO = [CHAVES.curso, CHAVES.ru, CHAVES.interesses, CHAVES.publico, CHAVES.boasVindas, CHAVES.ruPerguntado, CHAVES.eventosPerguntado, CHAVES.eventosVou, CHAVES.pet, CHAVE_GRADE, CHAVE_FALTAS, CHAVES.fluxo,
-  'fcte-avaliacoes-locais', CHAVES.eventosVouLista, CHAVES.prototipo, CHAVE_CASA, CHAVE_MISSOES];
+  CHAVES.avaliacoesLocais, CHAVES.eventosVouLista, CHAVES.prototipo, CHAVE_CASA, CHAVE_MISSOES];
 
 /** Grava o estudante fictício sem recarregar (a apresentação liga antes de abrir o app). */
 export function prepararDemo({comPet = true}: {comPet?: boolean} = {}): void {
@@ -145,7 +145,7 @@ export function prepararDemo({comPet = true}: {comPet?: boolean} = {}): void {
   gravar(CHAVES.fluxo, FLUXO_DEMO);
   gravar(CHAVES.eventosVou, ['demo-ev-robotica']);
   gravar(CHAVES.eventosVouLista, vouDemo());
-  gravar('fcte-avaliacoes-locais', avaliacoesDemo());
+  gravar(CHAVES.avaliacoesLocais, avaliacoesDemo());
   // (11/12) A demonstração usa as telas de verdade, com os dados acima e as respostas de exemplo do
   // backend (backend/demo.py). O protótipo antigo (dados fixos de dados.ts) fica desligado: ele
   // mostrava outro "Hackathon hoje" e telas de exemplo que contradiziam a demonstração.

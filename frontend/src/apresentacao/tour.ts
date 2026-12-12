@@ -128,7 +128,7 @@ const PASSOS: PassoTour[] = [
   {legenda: 'Na avaliação do almoço, a foto da bandeja vira marcas: o Gemini diz o que veio do cardápio e o tamanho da porção.',
     async fazer(f) {
       f.ir('avaliar/almoco'); await f.esperar(1500);
-      const foto = await f.porTexto('.app-tela button', /bandeja/i, 4000); await f.focar(foto ?? await f.achar('.app-tela'), {margem: 6}); await f.esperar(4200);
+      const foto = await f.porTexto('.k-folha button', /bandeja/i, 4000); await f.focar(foto ?? await f.achar('.app-tela'), {margem: 6}); await f.esperar(4200);
     }},
   {legenda: 'Eventos do campus, filtrados pelos interesses do estudante.',
     async fazer(f) {

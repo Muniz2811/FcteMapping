@@ -2,6 +2,7 @@
    entra na folha e volta para quem a abriu. Fechar anima (movimento.css: .fechando). */
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
+import {BotaoIcone} from '../BotaoIcone/BotaoIcone.tsx';
 import './Folha.css';
 
 export interface FolhaProps {
@@ -13,10 +14,12 @@ export interface FolhaProps {
   titulo?: ReactNode;
   /** Uma linha de apoio colada ao título (o cabeçalho é um bloco só). */
   texto?: ReactNode;
+  /** Sem o véu: o que está atrás (o mapa) continua à vista e tocável. Ganha um X, porque não há véu para tocar. */
+  semVeu?: boolean;
   children: ReactNode;
 }
 
-export function Folha({aberta, aoFechar, rotulo, titulo, texto, children}: FolhaProps) {
+export function Folha({aberta, aoFechar, rotulo, titulo, texto, semVeu, children}: FolhaProps) {
   const painel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!aberta) return;
@@ -39,10 +42,15 @@ export function Folha({aberta, aoFechar, rotulo, titulo, texto, children}: Folha
   }, [aberta]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!montada) return null;
   return createPortal(
-    <div className={`k-folha-fundo ${fechando ? 'fechando' : ''}`.trim()} onClick={(e) => { if (e.target === e.currentTarget) aoFechar(); }}>
-      <div ref={painel} className="k-folha" role="dialog" aria-modal="true" aria-label={rotulo} tabIndex={-1}>
+    <div className={['k-folha-fundo', semVeu && 'k-folha-fundo--livre', fechando && 'fechando'].filter(Boolean).join(' ')} onClick={(e) => { if (e.target === e.currentTarget) aoFechar(); }}>
+      <div ref={painel} className="k-folha" role="dialog" aria-modal={!semVeu} aria-label={rotulo} tabIndex={-1}>
         <span className="k-folha-alca" aria-hidden="true" />
-        {titulo && <div className="k-folha-cab"><h2 className="k-folha-titulo">{titulo}</h2>{texto && <p className="k-folha-texto">{texto}</p>}</div>}
+        {titulo && (
+          <div className={`k-folha-cab ${semVeu ? 'k-folha-cab--x' : ''}`.trim()}>
+            <h2 className="k-folha-titulo">{titulo}</h2>{texto && <p className="k-folha-texto">{texto}</p>}
+            {semVeu && <BotaoIcone icone="acoes/fechar" rotulo="Fechar" tipo="limpo" className="k-folha-x" onClick={aoFechar} />}
+          </div>
+        )}
         {children}
       </div>
     </div>,

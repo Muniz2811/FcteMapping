@@ -9,7 +9,7 @@ import {emitir} from '../../../shared/eventos.ts';
 import {fotoLocal, lerCartaz, textoDoErro} from '../../../shared/api.ts';
 import {CHAVE_ULTIMO_EVENTO, entrarEFazer, publicarEvento, useConta, type NovoEvento} from '../../conta.ts';
 import {publicarEventoDemo} from '../../demo.ts';
-import {EntrarGoogle} from '../../avaliar.tsx';
+import {EntrarGoogle} from '../../EntrarGoogle.tsx';
 import {fonte} from '../../FonteDeDados.ts';
 import {Acoes, Aviso, Botao, Campo, CampoRotulado, CamposLadoALado, Chip, Chips, Formulario, Imagem, Secao, Tela, Texto, Topo} from '../../../ui/index.ts';
 import {fotoDoCartaz, pedirLeituraAoAbrir} from './cartaz.ts';

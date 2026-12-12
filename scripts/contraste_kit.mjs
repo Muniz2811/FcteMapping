@@ -5,9 +5,9 @@
    - Texto contra o fundo de verdade atrás dele (a cor composta de todos os fundos semitransparentes
      até o primeiro opaco). Nível AAA, WCAG 1.4.6: 7:1, ou 4,5:1 para texto grande (24 px, ou 18,66 px
      em negrito). O relatório diz também se a falha passa no AA (1.4.3: 4,5:1 e 3:1).
-   - Controles (botão, chip, campo, chave, caixa) contra o que está em volta: o fundo ou a borda do
-     controle contra o fundo do pai. WCAG 1.4.11: 3:1 (não existe nível AAA para isso). Botão só de texto (sem fundo nem borda) fica de
-     fora: quem conta é o texto.
+   - Controles que precisam da borda para serem achados (campo, caixa, rádio, chave) contra o que está
+     em volta: a borda ou o fundo contra o fundo do pai. WCAG 1.4.11: 3:1 (não há nível AAA para isso).
+     Botão, chip e linha com texto ficam de fora: o texto os identifica (Understanding 1.4.11).
    - Tipografia (só no claro + RU): tamanho, peso e entrelinha de cada texto, para conferir a hierarquia,
      e os pesos fora de 400/600/700.
    - Espaço: gap e padding que não estão na escala (--e-1..--e-8 e os meios-passos 2, 6, 10).
@@ -76,6 +76,12 @@ function medirNaPagina({tipografia}) {
     }
     let cor = [1, 1, 1, 1];
     for (let i = camadas.length - 1; i >= 0; i--) cor = sobre(camadas[i], cor);
+    // seletor com pílula deslizante (app/movimento.ts): o fundo da escolhida é o ::before do trilho
+    const escolhida = el.closest('.com-pilula > :is(.ativo, [aria-checked=true], [aria-selected=true])');
+    if (escolhida && !semProprio) {
+      const p = rgba(getComputedStyle(escolhida.parentElement, '::before').backgroundColor);
+      if (p[3] > 0) cor = sobre(p, cor);
+    }
     return {cor, gradiente};
   }
   const opacidade = (el) => { let o = 1; for (let n = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o; };
@@ -113,7 +119,7 @@ function medirNaPagina({tipografia}) {
       if (tipografia) tipos.push({peca: peca(el), el: nomeDe(el), px, peso, entrelinha: c.lineHeight, fonte: c.fontFamily.split(',')[0].replace(/"/g, '')});
     }
     // ---- controles
-    for (const el of corpo.querySelectorAll('button, input, select, textarea, [role=switch], .k-chip, .k-campo, .k-etiqueta, .k-contador')) {
+    for (const el of corpo.querySelectorAll('.k-campo, input[type=checkbox], input[type=radio], [role=switch]')) {
       if (!visivel(el) || fora(el)) continue;
       if (el.closest('.k-campo') && el.matches('input, select, textarea')) continue;   // a caixa é o .k-campo
       const c = getComputedStyle(el);

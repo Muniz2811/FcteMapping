@@ -1,4 +1,4 @@
-.k-marcador { appearance:none; flex:none; display:grid; place-items:center; width:22px; height:22px; margin:0; border:2px solid var(--cor-borda-forte); background:var(--cor-fundo-superficie); cursor:pointer; transition:background var(--rapido), border-color var(--rapido); }
+.k-marcador { appearance:none; flex:none; display:grid; place-items:center; width:22px; height:22px; margin:0; border:2px solid var(--cor-borda-controle); background:var(--cor-fundo-superficie); cursor:pointer; transition:background var(--rapido), border-color var(--rapido); }
 .k-marcador--caixa { border-radius:var(--r-xs); }
 .k-marcador--radio { border-radius:50%; }
 .k-marcador:checked { border-color:var(--cor-acao-fundo); background:var(--cor-acao-fundo); }

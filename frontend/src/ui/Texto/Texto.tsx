@@ -4,7 +4,7 @@ import type {ReactNode} from 'react';
 import './Texto.css';
 
 export type TipoTexto = 'corpo' | 'corpo-forte' | 'apoio' | 'legenda' | 'rotulo';
-export type TomTexto = 'primario' | 'secundario' | 'suave' | 'acao' | 'perigo' | 'sucesso' | 'alerta' | 'herdado';
+export type TomTexto = 'primario' | 'secundario' | 'acao' | 'perigo' | 'sucesso' | 'alerta' | 'herdado';
 
 export interface TextoProps {
   tipo?: TipoTexto;

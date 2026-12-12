@@ -9,7 +9,6 @@
 /* tons e alinhamento: valem para Texto e Titulo */
 .k-tom--primario { color:var(--cor-texto-primario); }
 .k-tom--secundario { color:var(--cor-texto-secundario); }
-.k-tom--suave { color:var(--cor-texto-suave); }
 .k-tom--acao { color:var(--cor-texto-link); }
 .k-tom--perigo { color:var(--cor-status-erro); }
 .k-tom--sucesso { color:var(--cor-status-sucesso-texto); }

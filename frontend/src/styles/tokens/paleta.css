@@ -36,7 +36,7 @@
   --pal-terracota-400:#c97c4c; --pal-terracota-450:#ff3d00; --pal-terracota-475:#f44336;
   --pal-terracota-500:#bf4e14; --pal-terracota-550:#a5522d; --pal-terracota-575:#a3540f;
   --pal-terracota-600:#c62828; --pal-terracota-625:#b3412e; --pal-terracota-650:#a3473f;
-  --pal-terracota-700:#8a2416; --pal-terracota-725:#8c0000; --pal-terracota-800:#4a2626;
+  --pal-terracota-700:#8a2416; --pal-terracota-725:#8c0000; --pal-terracota-800:#4a2626; --pal-terracota-850:#432322;
   /* vermelho */
   --pal-vermelho-350:#f97e96;
   /* verde (sálvia, sucesso) */
@@ -45,14 +45,17 @@
   --pal-verde-400:#5f9a3f; --pal-verde-500:#2f8a5b; --pal-verde-550:#4f7a3a; --pal-verde-600:#4f6b3e;
   --pal-verde-650:#3b5a2c; --pal-verde-800:#263a2e; --pal-verde-900:#123d0c;
   /* turquesa (aba Eventos) */
-  --pal-turquesa-250:#7ccdbd; --pal-turquesa-350:#65aec9; --pal-turquesa-375:#5aa8c5;
+  --pal-turquesa-150:#cee5ee; --pal-turquesa-250:#7ccdbd; --pal-turquesa-350:#65aec9; --pal-turquesa-375:#5aa8c5;
+  --pal-turquesa-700:#345864; --pal-turquesa-800:#29414a;   /* (12/12) tons AAA: botão e texto da aba Eventos */
   /* azul (marca, aba Mapa) */
   --pal-azul-200:#9ccbe3; --pal-azul-250:#8fc1f2; --pal-azul-350:#73a8c6; --pal-azul-375:#2aa0e0;
   --pal-azul-450:#3089dc; --pal-azul-500:#1a73e8; --pal-azul-525:#337992; --pal-azul-550:#3c6a99;
   --pal-azul-600:#1f5fb8; --pal-azul-650:#1b4f86; --pal-azul-800:#0b3ea8; --pal-azul-850:#002a54;
   /* lilás (aba Perfil) */
-  --pal-lilas-250:#b9aedc; --pal-lilas-350:#bf96cb; --pal-lilas-400:#9487bf; --pal-lilas-450:#a368b4;
+  --pal-lilas-150:#eadcee; --pal-lilas-250:#b9aedc; --pal-lilas-350:#bf96cb; --pal-lilas-400:#9487bf; --pal-lilas-450:#a368b4;
   --pal-lilas-500:#9957ac; --pal-lilas-550:#8a4fb8; --pal-lilas-600:#6e4a86; --pal-lilas-750:#3a2f5c;
+  /* (12/12) tons AAA gerados das cores das abas (scripts/contraste_kit.mjs): texto claro no escuro e alerta escuro no claro */
+  --pal-azul-160:#a2caef; --pal-azul-190:#bdd9f4; --pal-terracota-160:#f9d9c8; --pal-terracota-290:#ef9465; --pal-ipe-800:#553415;
   /* marca Google (botão "Entrar com o Google", cores exigidas pela marca) */
   --pal-google-borda:#747775; --pal-google-texto:#1f1f1f;
 }

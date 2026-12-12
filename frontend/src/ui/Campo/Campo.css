@@ -1,7 +1,7 @@
 /* O invólucro (.k-campo) desenha a caixa; o input dentro dele não tem borda própria. */
 .k-campo {
   position:relative; display:flex; align-items:center; gap:var(--e-2); width:100%; min-height:var(--campo-altura); padding:var(--campo-padding);
-  border:1px solid var(--cor-borda-suave); border-radius:var(--raio-campo); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario);
+  border:1px solid var(--cor-borda-controle); border-radius:var(--raio-campo); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario);
   transition:border-color var(--rapido), box-shadow var(--rapido);
 }
 .k-campo:focus-within { border-color:var(--cor-acao-fundo); box-shadow:var(--sombra-foco); }

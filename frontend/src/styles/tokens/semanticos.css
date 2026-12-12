@@ -17,29 +17,31 @@
   /* ---------- bordas ---------- */
   --cor-borda-suave:var(--pal-papel-200);
   --cor-borda-forte:var(--pal-papel-250);
+  --cor-borda-controle:var(--pal-grafite-550);   /* campo, caixa, rádio, chave desligada: 3:1 (WCAG 1.4.11) */
 
   /* ---------- texto ---------- */
-  --cor-texto-primario:var(--pal-grafite-725);
-  --cor-texto-secundario:var(--pal-grafite-550);
+  --cor-texto-primario:var(--pal-grafite-800);     /* AAA (7:1) em todos os fundos, com o tingimento das abas */
+  --cor-texto-secundario:var(--pal-grafite-750);
   --cor-texto-suave:var(--pal-grafite-500);
-  --cor-texto-link:var(--pal-verde-600);
+  --cor-texto-link:var(--link-mapa);
   --cor-destaque-selecao:var(--p-terracota-sombra);
 
   /* ---------- marca e ação ---------- */
   --cor-marca:var(--pal-azul-450);
   --cor-marca-clara:var(--pal-azul-200);
-  --cor-acao-fundo:var(--aba-mapa);   /* segue a aba da tela (data-aba, abaixo) */
-  --cor-acao-texto:var(--pal-papel-25);
+  --cor-marca-texto:var(--pal-azul-850);   /* a cor da marca quando é texto (etiqueta IA) */
+  --cor-acao-fundo:var(--acao-mapa);   /* segue a aba da tela (data-aba, abaixo) */
+  --cor-acao-texto:var(--acao-texto);
   --cor-acao-suave:var(--pal-nevoa-75);
 
   /* ---------- estado ---------- */
   --cor-status-sucesso:var(--pal-verde-550);
   --cor-status-sucesso-fundo:var(--pal-verde-100);
-  --cor-status-sucesso-texto:var(--pal-verde-650);
+  --cor-status-sucesso-texto:var(--pal-verde-800);
   --cor-status-alerta:var(--pal-terracota-550);
   --cor-status-alerta-fundo:var(--pal-papel-150);
-  --cor-status-alerta-texto:var(--pal-ipe-650);
-  --cor-status-erro:var(--pal-terracota-625);
+  --cor-status-alerta-texto:var(--pal-ipe-800);
+  --cor-status-erro:var(--pal-terracota-800);
   --cor-status-erro-fundo:var(--pal-pessego-100);
 
   /* ---------- ilustração (Figma: traço marrom, halo creme; iguais nos dois temas) ---------- */
@@ -63,9 +65,14 @@
   /* ---------- uma cor por aba (capelos do Figma) e o tom de botão de cada uma ---------- */
   --aba-mapa:var(--pal-azul-450); --aba-ru:var(--pal-terracota-350); --aba-eventos:var(--pal-turquesa-375);
   --aba-milton:var(--pal-marrom-475); --aba-perfil:var(--pal-lilas-450);
-  /* Tom de botão: o capelo fechado no claro (texto creme 4.6:1) e aberto no escuro (texto grafite 7:1). */
-  --acao-mapa:var(--pal-azul-450); --acao-ru:var(--pal-terracota-500); --acao-eventos:var(--pal-azul-525);
-  --acao-milton:var(--pal-marrom-525); --acao-perfil:var(--pal-lilas-500);
+  /* Tom de botão e de link de cada aba, no nível AAA (7:1, scripts/contraste_kit.mjs): no claro, o capelo
+     fechado com texto creme; no escuro, aberto com texto grafite. O link é mais fechado que o botão porque
+     fica sobre os fundos tingidos. */
+  --acao-mapa:var(--pal-azul-650); --acao-ru:var(--pal-terracota-700); --acao-eventos:var(--pal-turquesa-700);
+  --acao-milton:var(--pal-marrom-750); --acao-perfil:var(--pal-lilas-750);
+  --link-mapa:var(--pal-azul-800); --link-ru:var(--pal-terracota-800); --link-eventos:var(--pal-turquesa-800);
+  --link-milton:var(--pal-marrom-750); --link-perfil:var(--pal-lilas-750);
+  --acao-texto:var(--pal-papel-25); --acao-texto-mapa:var(--pal-branco);
 
   /* neutros de base que o tingimento por aba mistura com a cor da aba */
   --base-pagina:var(--pal-papel-125); --base-superficie:var(--pal-papel-50); --base-sutil:var(--pal-papel-175);
@@ -87,25 +94,29 @@
   --cor-fundo-vidro:color-mix(in srgb, var(--pal-grafite-875) 96%, transparent);
   --cor-borda-suave:var(--pal-grafite-775);
   --cor-borda-forte:var(--pal-grafite-700);
-  --cor-texto-primario:var(--pal-papel-100);
-  --cor-texto-secundario:var(--pal-papel-300);
+  --cor-borda-controle:var(--pal-papel-300);
+  --cor-texto-primario:var(--pal-papel-25);
+  --cor-texto-secundario:var(--pal-papel-75);
   --cor-texto-suave:var(--pal-tinta-400);
-  --cor-texto-link:var(--pal-ipe-150);
+  --cor-texto-link:var(--link-mapa);
   --cor-destaque-selecao:var(--pal-terracota-300);
   --cor-marca-clara:var(--pal-azul-550);
-  --cor-acao-texto:var(--pal-grafite-900);
+  --cor-marca-texto:var(--pal-azul-190);
+  --cor-acao-texto:var(--acao-texto);
   --cor-acao-suave:var(--pal-grafite-800);
   --cor-status-sucesso:var(--pal-verde-250);
   --cor-status-sucesso-fundo:var(--pal-verde-800);
-  --cor-status-sucesso-texto:var(--pal-verde-150);
+  --cor-status-sucesso-texto:var(--pal-verde-100);
   --cor-status-alerta:var(--pal-pessego-275);
   --cor-status-alerta-fundo:var(--pal-marrom-775);
-  --cor-status-alerta-texto:var(--pal-ipe-175);
-  --cor-status-erro:var(--pal-pessego-300);
+  --cor-status-alerta-texto:var(--pal-ipe-75);
+  --cor-status-erro:var(--pal-pessego-100);
   --cor-status-erro-fundo:var(--pal-terracota-800);
   --cor-sombra:0 0 0;
   --aba-ru:var(--pal-terracota-300); --aba-eventos:var(--pal-turquesa-350); --aba-milton:var(--pal-ipe-350); --aba-perfil:var(--pal-lilas-350);
-  --acao-ru:var(--pal-terracota-300); --acao-eventos:var(--pal-turquesa-350); --acao-milton:var(--pal-ipe-350); --acao-perfil:var(--pal-lilas-350);
+  --acao-mapa:var(--pal-azul-250); --acao-ru:var(--pal-terracota-290); --acao-eventos:var(--pal-turquesa-250); --acao-milton:var(--pal-ipe-275); --acao-perfil:var(--pal-lilas-250);
+  --link-mapa:var(--pal-azul-160); --link-ru:var(--pal-terracota-160); --link-eventos:var(--pal-turquesa-150); --link-milton:var(--pal-ipe-75); --link-perfil:var(--pal-lilas-150);
+  --acao-texto:var(--pal-grafite-900); --acao-texto-mapa:var(--pal-grafite-900);
   --base-pagina:var(--pal-grafite-900); --base-superficie:var(--pal-grafite-875); --base-sutil:var(--pal-grafite-800);
   --base-selecionado:var(--pal-grafite-775); --base-borda:var(--pal-grafite-775); --base-borda-forte:var(--pal-grafite-700);
   --tinta-pagina:10%; --tinta-superficie:9%; --tinta-sutil:16%; --tinta-borda:32%;
@@ -115,11 +126,12 @@
    Botão primário = cor da aba. O mapa fica neutro (o mapa já é colorido): só o botão e os
    destaques seguem o azul, sempre com texto branco. Os semânticos são declarados de novo
    aqui porque uma variável que aponta para outra é resolvida onde foi declarada. */
-[data-aba=mapa] { --cor-acao-texto:var(--pal-branco); --cor-acao-fundo:var(--acao-mapa); --tema:var(--aba-mapa); --tema-forca:0; }
-[data-aba=ru] { --cor-acao-fundo:var(--acao-ru); --tema:var(--aba-ru); }
-[data-aba=eventos] { --cor-acao-fundo:var(--acao-eventos); --tema:var(--aba-eventos); }
-[data-aba=milton] { --cor-acao-fundo:var(--acao-milton); --tema:var(--aba-milton); }
-[data-aba=perfil] { --cor-acao-fundo:var(--acao-perfil); --tema:var(--aba-perfil); }
+[data-aba] { --cor-acao-texto:var(--acao-texto); }
+[data-aba=mapa] { --cor-acao-texto:var(--acao-texto-mapa); --cor-acao-fundo:var(--acao-mapa); --cor-texto-link:var(--link-mapa); --tema:var(--aba-mapa); --tema-forca:0; }
+[data-aba=ru] { --cor-acao-fundo:var(--acao-ru); --cor-texto-link:var(--link-ru); --tema:var(--aba-ru); }
+[data-aba=eventos] { --cor-acao-fundo:var(--acao-eventos); --cor-texto-link:var(--link-eventos); --tema:var(--aba-eventos); }
+[data-aba=milton] { --cor-acao-fundo:var(--acao-milton); --cor-texto-link:var(--link-milton); --tema:var(--aba-milton); }
+[data-aba=perfil] { --cor-acao-fundo:var(--acao-perfil); --cor-texto-link:var(--link-perfil); --tema:var(--aba-perfil); }
 :root:not([data-contraste]) :is([data-aba=ru], [data-aba=eventos], [data-aba=milton], [data-aba=perfil]) {
   --cor-fundo-pagina:color-mix(in srgb, var(--tema) var(--tinta-pagina), var(--base-pagina));
   --cor-fundo-superficie:color-mix(in srgb, var(--tema) var(--tinta-superficie), var(--base-superficie));
@@ -128,7 +140,6 @@
   --cor-fundo-vidro:color-mix(in srgb, var(--cor-fundo-superficie) 96%, transparent);
   --cor-borda-suave:color-mix(in srgb, var(--tema) var(--tinta-borda), var(--base-borda));
   --cor-borda-forte:color-mix(in srgb, var(--tema) 30%, var(--base-borda-forte));
-  --cor-texto-link:var(--cor-acao-fundo);
   --cor-destaque-selecao:var(--cor-acao-fundo);
   --cor-acao-suave:color-mix(in srgb, var(--tema) 18%, var(--base-superficie));
   --foco:0 0 0 3px var(--cor-fundo-superficie), 0 0 0 5px var(--cor-acao-fundo);
@@ -138,13 +149,13 @@
 :root[data-contraste] {
   --cor-fundo-pagina:var(--pal-papel-10); --cor-fundo-superficie:var(--pal-branco); --cor-fundo-sutil:var(--pal-papel-160);
   --cor-borda-suave:var(--pal-tinta-900); --cor-texto-primario:var(--pal-preto); --cor-texto-secundario:var(--pal-tinta-900);
-  --cor-texto-link:var(--pal-verde-900); --gibi-borda:var(--pal-tinta-900);
+  --cor-texto-link:var(--pal-verde-900); --gibi-borda:var(--pal-tinta-900); --cor-borda-controle:var(--pal-tinta-900);
   --foco:0 0 0 3px var(--pal-branco), 0 0 0 6px var(--pal-azul-800);
 }
 :root[data-contraste][data-theme=dark] {
   --cor-fundo-pagina:var(--pal-preto); --cor-fundo-superficie:var(--pal-grafite-990); --cor-fundo-sutil:var(--pal-grafite-910);
   --cor-borda-suave:var(--pal-nevoa-25); --cor-texto-primario:var(--pal-branco); --cor-texto-secundario:var(--pal-nevoa-25);
-  --cor-texto-link:var(--pal-ipe-75); --gibi-borda:var(--pal-nevoa-25);
+  --cor-texto-link:var(--pal-ipe-75); --gibi-borda:var(--pal-nevoa-25); --cor-borda-controle:var(--pal-nevoa-25);
   --foco:0 0 0 3px var(--pal-preto), 0 0 0 6px var(--pal-ipe-75);
 }
 @media (prefers-contrast: more) { :root:not([data-contraste]) { --cor-texto-secundario:var(--cor-texto-primario); } }

@@ -81,7 +81,7 @@ export function Vitrine() {
         <Texto tipo="apoio">Apoio: texto de ajuda embaixo de algo.</Texto>
         <Texto tipo="legenda">Legenda: 12 px, secundária.</Texto>
         <Texto tipo="rotulo">Rótulo de seção</Texto>
-        <Fila>{(['acao', 'sucesso', 'alerta', 'perigo', 'suave'] as const).map((t) => <Texto key={t} como="span" tom={t}>tom {t}</Texto>)}</Fila>
+        <Fila>{(['acao', 'sucesso', 'alerta', 'perigo'] as const).map((t) => <Texto key={t} como="span" tom={t}>tom {t}</Texto>)}</Fila>
       </Peca>
       <Peca nome="Icone" nivel="átomo" origem={"o Icone de hoje (ui/Icone)"}>
         <Fila>

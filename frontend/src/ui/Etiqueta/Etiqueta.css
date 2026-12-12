@@ -7,4 +7,4 @@
 .k-etiqueta--sucesso { background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
 .k-etiqueta--alerta { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); }
 .k-etiqueta--perigo { background:var(--cor-status-erro-fundo); color:var(--cor-status-erro); }
-.k-etiqueta--ia { background:var(--cor-acao-suave); color:var(--cor-marca); }
+.k-etiqueta--ia { background:var(--cor-acao-suave); color:var(--cor-marca-texto); }

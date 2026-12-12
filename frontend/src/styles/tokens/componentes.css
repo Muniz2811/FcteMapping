@@ -5,7 +5,7 @@
      Use como `font:var(--texto-corpo)`. Em React, o componente Texto/Titulo já escolhe. */
   --texto-titulo-1:var(--peso-forte) var(--t-3xl)/var(--a-3xl) var(--fonte-titulo);       /* título da tela (o .topo h1 de hoje) */
   --texto-titulo-2:var(--peso-forte) var(--t-2xl)/var(--a-2xl) var(--fonte-titulo);       /* seção, folha (o título das folhas de hoje) */
-  --texto-titulo-3:var(--peso-negrito) var(--t-xl)/var(--a-xl) var(--fonte);               /* cartão: acima do título da Linha (md 700) */
+  --texto-titulo-3:var(--peso-forte) var(--t-xl)/var(--a-xl) var(--fonte-titulo);       /* cartão (12/12: na fonte de título, como "O que a galera diz") */
   --texto-corpo:var(--peso-normal) var(--t-lg)/var(--a-xl) var(--fonte);
   --texto-corpo-forte:var(--peso-forte) var(--t-lg)/var(--a-xl) var(--fonte);
   --texto-apoio:var(--peso-normal) var(--t-sm)/var(--a-sm) var(--fonte);

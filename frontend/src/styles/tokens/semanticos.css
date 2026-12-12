@@ -30,7 +30,7 @@
   --cor-texto-secundario:var(--pal-grafite-775);
   --cor-texto-suave:var(--pal-grafite-500);
   --cor-texto-link:var(--link-mapa);
-  --cor-destaque-selecao:var(--p-terracota-sombra);
+  --cor-destaque-selecao:var(--cor-acao-fundo);       /* seleção na cor da tela (antes terracota em toda parte) */
 
   /* ---------- marca e ação ---------- */
   --cor-marca:var(--pal-azul-450);
@@ -120,7 +120,7 @@
   --cor-texto-secundario:var(--pal-papel-75);
   --cor-texto-suave:var(--pal-tinta-400);
   --cor-texto-link:var(--link-mapa);
-  --cor-destaque-selecao:var(--pal-terracota-300);
+  --cor-destaque-selecao:var(--cor-acao-fundo);
   --cor-marca-clara:var(--pal-azul-550);
   --cor-marca-texto:var(--pal-azul-190);
   --cor-acao-texto:var(--acao-texto);

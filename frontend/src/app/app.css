@@ -1464,3 +1464,10 @@ p.aviso-privacidade--curto { display:flex; align-items:center; justify-content:c
 .equipe-tabela td { padding:8px 4px; border-bottom:1px solid var(--cor-borda-suave); }
 .equipe-tabela td:not(:first-child), .equipe-tabela th:not(:first-child) { text-align:right; }
 .equipe-ruim { color:var(--cor-status-alerta-texto); font-weight:700; }
+
+/* (11/12) nota do prato no cartão de refeição da agenda */
+.ag-nota { display:grid; gap:2px; margin-top:2px; font:400 13px/18px var(--fonte); color:var(--cor-texto-primario); }
+.ag-nota b { font-weight:700; }
+.ag-nota b i { font-style:normal; color:#f2b430; }
+.ag-nota small { font-weight:400; color:var(--cor-texto-secundario); }
+.ag-nota > span { color:var(--cor-texto-secundario); }

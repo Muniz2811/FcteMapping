@@ -9,7 +9,7 @@ import {abrirNoMapa, irPara} from '../navegacao.ts';
 import {chegadaNoCampus, comoVem, lerCasa, minutosIda, minutosVolta} from '../casa.ts';
 import {minutosAPe} from '../../campus/navegacao_chat.ts';
 import {pratoQueCurte} from '../gostos.ts';
-import {listarEventos} from '../conta.ts';
+import {listarEventos, resumoDe, resumoIA, type Resumo} from '../conta.ts';
 import {salasVazias} from '../ilha/lugares.ts';
 import {urlFigma} from '../../ui/figma-urls.ts';
 import {CHAVE_AGENDA, hora, montarAgenda, type ItemAgenda, type RefeicaoDoDia, type Respostas, type SalaLivre} from '../agenda.ts';
@@ -66,8 +66,29 @@ const ROTULO: Record<Visual, string> = {aula: 'Aula', ru: 'RU', evento: 'Evento'
 /* (11/12) aula com código do SIGAA abre a página da disciplina (avaliações e resumo da IA) */
 const codigoDe = (ref?: string) => (ref ? lerGrade().find((a) => a.id === ref)?.codigo || '' : '');
 
-function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; resposta?: 'sim' | 'nao'; responder: (r: 'sim' | 'nao' | null) => void;
-  abrirAula: (id: string) => void; faltas?: {texto: string; nivel: string} | null}) {
+/* (11/12) refeição do RU na semana: a nota que a galera deu para aquele prato naquele dia e a
+   frase do resumo da IA (mesmo alvo da tela do RU, "<refeição>-<data>"); dia sem avaliação, nada */
+function NotaPrato({alvo}: {alvo: string}) {
+  const [nota, setNota] = useState<Resumo | null>(null);
+  const [frase, setFrase] = useState('');
+  useEffect(() => {
+    let vivo = true;
+    setNota(null); setFrase('');
+    void resumoDe('ru', alvo).then((r) => { if (vivo && r && r.total > 0 && r.nota !== null) setNota(r); });
+    void resumoIA('ru', alvo).then((r) => { if (vivo && r?.frase) setFrase(r.frase); });
+    return () => { vivo = false; };
+  }, [alvo]);
+  if (!nota && !frase) return null;
+  return (
+    <span className="ag-nota">
+      {nota && <b><i aria-hidden="true">★</i> {nota.nota!.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})} <small>({nota.total} {nota.total === 1 ? 'avaliação' : 'avaliações'})</small></b>}
+      {frase && <span>{frase}</span>}
+    </span>
+  );
+}
+
+function Cartao({it, resposta, responder, abrirAula, faltas, dia}: {it: ItemAgenda; resposta?: 'sim' | 'nao'; responder: (r: 'sim' | 'nao' | null) => void;
+  abrirAula: (id: string) => void; faltas?: {texto: string; nivel: string} | null; dia: string}) {
   const {v, icone} = visualDe(it);
   const quando = `${hora(it.ini)}${it.fim ? ` – ${hora(it.fim)}` : ''}`;
   if (it.tipo === 'sugestao' && resposta === 'nao') {
@@ -82,7 +103,7 @@ function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; r
   // (11/12) sugestão de RU: ver o cardápio completo daquela refeição; o voltar de lá volta pra cá
   const REFEICAO: Record<string, string> = {cafe: 'desjejum', almoco: 'almoco', jantar: 'jantar'};
   const verPrato = sugestao && it.sugestao && REFEICAO[it.sugestao]
-    ? <button type="button" className="link-acao" onClick={() => irPara(`ru/${REFEICAO[it.sugestao!]}`)}>Ver prato</button>
+    ? <button type="button" className="ag-botao ag-botao--leve" onClick={() => irPara(`ru/${REFEICAO[it.sugestao!]}`)}>Ver prato</button>
     : null;
   const corpo = (
     <>
@@ -98,6 +119,7 @@ function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; r
         <strong>{it.titulo}</strong>
         <small>{it.sub}</small>
         {faltas && <small className={`faltas-linha faltas-linha--${faltas.nivel}`}>{faltas.texto}</small>}
+        {sugestao && it.sugestao && REFEICAO[it.sugestao] && <NotaPrato alvo={`${REFEICAO[it.sugestao]}-${dia}`} />}
         {/* (11/12, pedido) aula: "Como chegar" direto daqui, e corrigir os dados da aula */}
         {it.tipo === 'aula' && (
           <span className="ag-acoes">
@@ -225,7 +247,7 @@ export function AgendaDia({grade, abrirAula, faltasDe}: {grade: AulaGrade[];
                 const aula = it.tipo === 'aula' ? grade.find((a) => a.id === it.ref) : undefined;
                 return (
                   <li key={it.id} className={`ag-item ag-item--${it.tipo}`}>
-                    <Cartao it={it} resposta={respostas[it.id]} responder={(r) => responder(it, r)} abrirAula={abrirAula} faltas={aula ? faltasDe(aula) : null} />
+                    <Cartao it={it} resposta={respostas[it.id]} responder={(r) => responder(it, r)} abrirAula={abrirAula} faltas={aula ? faltasDe(aula) : null} dia={data} />
                   </li>
                 );
               })}

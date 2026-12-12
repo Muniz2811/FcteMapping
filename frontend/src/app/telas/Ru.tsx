@@ -322,6 +322,8 @@ function RuHoje({inicial = null}: {inicial?: string | null}) {
     <div className="pagina">
       <CaixaMilton topo placeholder="Pergunte do RU {ao}…" aoEnviar={perguntarAoMilton} aoFalar={() => irPara('milton/ouvindo')} />
       <header className="topo">
+        {/* (11/12) aberta pelo "Ver prato" da agenda (ru/<refeição>): volta para a semana */}
+        {inicial && <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" onClick={() => voltar('grade/semana')} />}
         <div className="topo-texto">
           <h1>Seu RU hoje</h1>
           <p>{dados ? diaCurto(dados) : 'Restaurante Universitário'}{perfil.feito && resumoPerfil(perfil) ? `, ${resumoPerfil(perfil)}` : ''}</p>

@@ -235,12 +235,13 @@ const diaCurto = (d: Cardapio) => {
 
 const hm = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 
-function RuHoje() {
+function RuHoje({inicial = null}: {inicial?: string | null}) {
   const g = useGuia();
   const [perfil] = useGuardado<PerfilRu>(CHAVES.ru, PERFIL_PADRAO);
   // Cardápio primeiro (28/11): a entrevista de comida vira um convite do Milton, nunca uma
   // tela cheia ao tocar na aba.
-  const [refeicao, setRefeicao] = useState<string | null>(null);
+  const [refeicao, setRefeicao] = useState<string | null>(inicial);
+  useEffect(() => { if (inicial) setRefeicao(inicial); }, [inicial]);
   const {dados, erro, carregando} = useCardapio(refeicao);
   const itens = useMemo(() => (dados?.cardapio.itens || []).filter((i) => i && typeof i.nome === 'string'), [dados]);
   const desjejum = dados?.refeicao.id === 'desjejum';
@@ -645,6 +646,8 @@ export function Ru({tela}: {tela: string}) {
   const [, sub, extra] = tela.split('/');
   if (sub === 'entrevista') return <Entrevista />;
   if (sub === 'cardapio') return <CardapioCompleto refeicao={extra || null} />;
+  // (11/12) ru/<refeição>: a aba do RU já aberta naquela refeição ("Ver prato" da agenda)
+  if (sub === 'desjejum' || sub === 'almoco' || sub === 'jantar') return <RuHoje inicial={sub} />;
   return <RuHoje />;
 }
 

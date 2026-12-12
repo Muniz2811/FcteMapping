@@ -82,7 +82,7 @@ function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; r
   // (11/12) sugestão de RU: ver o cardápio completo daquela refeição; o voltar de lá volta pra cá
   const REFEICAO: Record<string, string> = {cafe: 'desjejum', almoco: 'almoco', jantar: 'jantar'};
   const verPrato = sugestao && it.sugestao && REFEICAO[it.sugestao]
-    ? <button type="button" className="link-acao" onClick={() => irPara(`ru/cardapio/${REFEICAO[it.sugestao!]}`)}>Ver prato</button>
+    ? <button type="button" className="link-acao" onClick={() => irPara(`ru/${REFEICAO[it.sugestao!]}`)}>Ver prato</button>
     : null;
   const corpo = (
     <>

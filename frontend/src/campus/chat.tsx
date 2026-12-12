@@ -98,7 +98,7 @@ const ponte: {perguntar: (texto: string) => void; fila: string | null} = {
 
 /* ---------- utilidades ---------- */
 
-/* Só links do próprio app ("/#ued/T-004", "/planta?...") ou http(s) externos. */
+/* Só links do próprio app ("/#ued/T-004", "/?tela=ru") ou http(s) externos. */
 function urlSegura(url: unknown): string | null {
   if (typeof url !== 'string' || !url) return null;
   if (url.startsWith('/') && !url.startsWith('//')) return url;
@@ -228,7 +228,7 @@ function PratoNoChat({prato}: {prato: PratoRU}) {
           </li>
         ))}
       </ul>
-      <Link url={prato.url || '/ru'} className="u-btn u-btn--principal as-prato-btn">Montar meu prato</Link>
+      <Link url={prato.url || '/?tela=ru'} className="u-btn u-btn--principal as-prato-btn">Montar meu prato</Link>
     </figure>
   );
 }

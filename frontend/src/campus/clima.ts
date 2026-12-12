@@ -14,7 +14,9 @@ import {FIGMA_DE, imgFigma} from '../ui/figma-urls.ts';
 import {JANELA, VIDROS, pontosDeLuz} from './luzes.ts';
 import {posicaoSol, posicaoLua, ambiente, climaDoCodigo, SIMULACOES, horaHoje, rumoDoVento, misturar} from './sol.ts';
 import type {Ambiente, Astro, Tempo} from './sol.ts';
-import type {MapLibre} from '../shared/maplibre.ts';
+// Só os tipos: o mapa 3D (mapa3d/main.ts) entrega um adaptador com a mesma forma.
+import type * as MapLibre from 'maplibre-gl';
+import type {FeatureCollection} from 'geojson';
 import type {Colecao} from '../shared/tipos.ts';
 
 // Resposta do Open-Meteo e expressões do MapLibre: formatos abertos.
@@ -162,7 +164,7 @@ export function instalarClima(mapa: MapLibre.Map, {chao = null, exteriores = nul
   mapa.addLayer({id: 'clima-veu', type: 'background',
     paint: {'background-color': '#0a1222', 'background-opacity': 0,
       'background-color-transition': {duration: 1200}, 'background-opacity-transition': {duration: 1200}} as Json}, acima);
-  mapa.addSource('clima-luzes', {type: 'geojson', data: pontosDeLuz(chao, exteriores) as GeoJSON.FeatureCollection});
+  mapa.addSource('clima-luzes', {type: 'geojson', data: pontosDeLuz(chao, exteriores) as FeatureCollection});
   // Raio em metros no chão: px por metro dobra a cada nível de zoom.
   const pxm = (z: number) => (512 * 2 ** z) / (40075016 * Math.cos((LAT * Math.PI) / 180));
   const raio = (k: number, minimo: number): Json => ['interpolate', ['exponential', 2], ['zoom'],

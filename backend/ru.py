@@ -268,7 +268,7 @@ def carregar_reserva(caminho: Path) -> dict[tuple[str, str], dict]:
 
 
 # ---------------------------------------------------------------- cardápio de demonstração
-# Para apresentar a tela sem o RUmo no ar: /ru?exemplo=1 (sempre) ou, com RU_SIMULAR_SEM_RUMO=true,
+# Para apresentar a tela sem o RUmo no ar: /api/ru/cardapio?exemplo=1 (sempre) ou, com RU_SIMULAR_SEM_RUMO=true,
 # sempre que o RUmo não responder. A tela não mostra aviso; a API marca origem "simulado".
 # Pratos típicos do bandejão, sorteados por data e refeição (o mesmo dia sai sempre igual).
 
@@ -483,7 +483,7 @@ def registrar(app: FastAPI, settings: Settings, throttle, transport=None):
         return {'data': dia.isoformat(), 'dia_semana': DIAS[dia.weekday()],
                 'refeicao': {'id': r.id, 'nome': r.nome, 'inicio': hm(r.inicio), 'fim': hm(r.fim)},
                 'itens': resultado['itens'], 'origem': resultado['origem'],
-                'url': f'/ru?data={dia.isoformat()}&refeicao={r.id}'}
+                'url': f'/?tela=ru/{r.id}'}
 
     # O chat (assistente.py) é registrado antes: ele acha esta função em app.state na hora da pergunta.
     app.state.ru_prato = prato_do_chat

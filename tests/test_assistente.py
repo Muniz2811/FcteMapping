@@ -243,10 +243,7 @@ def test_paginas(client):
     # O assistente é um componente React da página do mapa (frontend/src/campus/chat.tsx).
     inicio = client.get('/').text
     assert pagina_de(inicio) == 'campus' and 'id="assistente-raiz"' in inicio
-    assert pagina_de(client.get('/coleta').text) == 'coleta'
-    # link antigo da coleta vai para /coleta; /?pergunta= fica no mapa e abre o assistente
-    antigo = client.get('/?predio=ued&sala=T-004', follow_redirects=False)
-    assert antigo.status_code == 307 and antigo.headers['location'] == '/coleta?predio=ued&sala=T-004'
+    # /?pergunta= fica no mapa e abre o assistente
     assert pagina_de(client.get('/?pergunta=onde+fica+o+RU').text) == 'campus'
 
 

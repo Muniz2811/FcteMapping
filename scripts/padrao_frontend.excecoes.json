@@ -49,17 +49,9 @@
     "src/campus/dia_chat.ts": 3,
     "src/campus/movimento.ts": 1,
     "src/campus/obstaculos.ts": 1,
-    "src/coleta/app.ts": 8,
-    "src/coleta/db.ts": 1,
-    "src/coleta/records.ts": 2,
-    "src/coleta/sync.ts": 4,
-    "src/entrar/entrar.ts": 2,
     "src/mapa3d/navegar.ts": 2,
     "src/mapa3d/relevo.ts": 2,
-    "src/planta/planta.ts": 7,
-    "src/ru/ru.ts": 1,
     "src/shared/cardapio.ts": 1,
-    "src/shared/errors.ts": 1,
     "src/shared/rumo.ts": 1,
     "src/shared/salas.ts": 2
   },
@@ -80,8 +72,6 @@
     "src/campus/config.ts": 2,
     "src/campus/dia_chat.ts": 1,
     "src/mapa3d/navegar.ts": 2,
-    "src/planta/planta.ts": 2,
-    "src/ru/ru.ts": 4,
     "src/shared/modo.ts": 3,
     "src/shared/sala-aberta.ts": 2
   },
@@ -115,11 +105,9 @@
     "src/campus/chat.tsx": 1,
     "src/campus/clima.ts": 1,
     "src/campus/rotas.ts": 1,
-    "src/coleta/app.ts": 1,
     "src/mapa3d/cena.ts": 1,
     "src/mapa3d/construir.worker.ts": 1,
     "src/mapa3d/navegar.ts": 1,
-    "src/planta/planta.ts": 1,
     "src/ru/prato.ts": 1,
     "src/ru/prato3d.ts": 1
   }

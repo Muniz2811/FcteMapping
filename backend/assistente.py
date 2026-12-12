@@ -736,10 +736,10 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
                 # Demonstração: o serviço do grupo está fora; entra a resposta da base de exemplo.
                 parte = demo.parte_chat(grupo, rotas[grupo]) or parte
             if grupo == 'grupo04' and re.search(CARDAPIO, normalizar(rotas[grupo])):
-                # Cardápio: a tela /ru desenha a refeição no prato; o texto continua sendo o do RUmo.
+                # Cardápio: a aba RU desenha a refeição no prato; o texto continua sendo o do RUmo.
                 if prato:
                     parte['prato'] = prato
-                parte['acoes'] = [*parte['acoes'], {'rotulo': 'Ver no prato', 'url': prato['url'] if prato else '/ru'},
+                parte['acoes'] = [*parte['acoes'], {'rotulo': 'Ver no prato', 'url': prato['url'] if prato else '/?tela=ru'},
                                   {'rotulo': 'Como chegar ao RU', 'url': link_rota('ru'), 'rota': True}]
             partes.append(parte | {'rotulo': parte.get('rotulo') or ROTULOS[grupo], 'pergunta': rotas[grupo]})
         if len(partes) > 1 and any(p['encontrou_base'] for p in partes):

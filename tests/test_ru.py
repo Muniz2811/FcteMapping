@@ -194,9 +194,13 @@ def test_demonstracao_sem_aviso_e_so_quando_pedida(ru, tmp_path):
 
 
 def test_pagina_e_api_abertas(ru):
-    # O app não tem mais login: a tela e a API do RU abrem para todos, como o mapa.
+    # O app não tem mais login: a aba e a API do RU abrem para todos, como o mapa.
+    # A página /ru saiu (12/12/2026): o link cai na aba RU, na refeição pedida.
     with ru(rumo()) as c:
-        assert pagina_de(c.get('/ru').text) == 'ru'
+        assert c.get('/ru', follow_redirects=False).headers['location'] == '/?tela=ru'
+        assert c.get('/ru?data=2026-12-12&refeicao=jantar', follow_redirects=False).headers['location'] == '/?tela=ru/jantar'
+        assert c.get('/ru?refeicao=../x', follow_redirects=False).headers['location'] == '/?tela=ru'
+        assert pagina_de(c.get('/ru').text) == 'campus'
         assert c.get('/api/ru/cardapio').status_code == 200
 
 
@@ -222,11 +226,11 @@ def test_chat_de_cardapio_leva_ao_prato(ru, monkeypatch):
     fixar_agora(monkeypatch, 2026, 12, 14)  # segunda
     with ru(rumo()) as c:
         parte = next(p for p in c.post('/api/chat', json={'mensagem': 'O que tem no almoço hoje?'}).json()['partes'] if p['grupo'] == 'grupo04')
-        assert any(a['rotulo'] == 'Ver no prato' and a['url'].startswith('/ru') for a in parte['acoes'])
-        # O prato vem junto para o chat desenhar: mesma leitura do cardápio da tela /ru.
-        assert parte['prato']['itens'] and parte['prato']['url'].startswith('/ru?data=')
+        assert any(a['rotulo'] == 'Ver no prato' and a['url'].startswith('/?tela=ru') for a in parte['acoes'])
+        # O prato vem junto para o chat desenhar: mesma leitura do cardápio da aba RU.
+        assert parte['prato']['itens'] and parte['prato']['url'].startswith('/?tela=ru/')
         preco = next(p for p in c.post('/api/chat', json={'mensagem': 'Quanto custa o RU?'}).json()['partes'] if p['grupo'] == 'grupo04')
-        assert not any(a['url'] == '/ru' for a in preco['acoes'])
+        assert not any(a['url'].startswith('/?tela=ru') for a in preco['acoes'])
 
 
 node = shutil.which('node')

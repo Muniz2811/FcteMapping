@@ -1,10 +1,5 @@
 /// <reference types="vite/client" />
 
-declare module 'maplibre-gl/dist/maplibre-gl-csp.js' {
-  const maplibregl: unknown;
-  export default maplibregl;
-}
-
 // Ditado por voz (Web Speech API): Chrome e Safari ainda usam o prefixo webkit.
 interface Window {
   SpeechRecognition?: new () => SpeechRecognition;

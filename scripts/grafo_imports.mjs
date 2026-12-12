@@ -20,6 +20,8 @@ function paginas() {
   const vite = fs.readFileSync(path.join(RAIZ, 'vite.config.ts'), 'utf8');
   const html = [...vite.matchAll(/resolve\(import\.meta\.dirname,\s*'([^']+\.html)'\)/g)].map((m) => m[1]);
   const entradas = [path.join(SRC, 'sw.ts')];
+  // CSS que o vite.config.ts lê como texto e embute na página (ex.: abertura.css, aberturaNaHora).
+  for (const m of vite.matchAll(/ler\('(src\/[^']+\.css)'\)/g)) entradas.push(path.join(RAIZ, m[1]));
   for (const h of html) {
     const texto = fs.readFileSync(path.join(RAIZ, h), 'utf8');
     for (const m of texto.matchAll(/<script[^>]+src="(\/src\/[^"]+)"/g)) entradas.push(path.join(RAIZ, m[1]));

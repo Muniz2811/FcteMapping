@@ -300,7 +300,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
     # Compatibilidade com clientes antigos: nenhuma rota exige ou cria sessão.
     @app.post('/api/login')
     def login():
-        return {'ok': True, 'usuario': None, 'volta': '/coleta', 'login_exigido': False}
+        return {'ok': True, 'usuario': None, 'volta': '/', 'login_exigido': False}
 
     @app.post('/api/logout')
     def logout():

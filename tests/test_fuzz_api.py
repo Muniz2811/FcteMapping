@@ -166,8 +166,8 @@ def test_mapa_publico_nao_vira_intermediario_do_osm(tmp_path):
         assert client.get('/tiles/sat/16/1/1.jpg').status_code != 401  # satélite do mapa inicial segue aberto
 
 
-def test_previa_do_tempo_fica_no_mapa_e_link_antigo_vai_para_a_coleta(client):
+def test_previa_do_tempo_e_link_antigo_ficam_no_mapa(client):
     previa = client.get('/?clima=chuva&hora=19:30', follow_redirects=False)
     assert previa.status_code == 200 and pagina_de(previa.text) == 'campus'
     antigo = client.get('/?sala=T-012', follow_redirects=False)
-    assert antigo.status_code == 307 and antigo.headers['location'] == '/coleta?sala=T-012'
+    assert antigo.status_code == 200 and pagina_de(antigo.text) == 'campus'

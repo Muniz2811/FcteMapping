@@ -134,12 +134,6 @@
     </div>
   </div>
 
-  <!-- Ação principal do projeto: coletar. Fica sempre à mão, como o "reportar" do Waze. -->
-  <a id="coletar" class="cp-collect" href="/coleta" aria-label="Coletar fotos e dados">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
-    <span>Coletar</span>
-  </a>
-
   <!-- Milton, o guia do campus: botão flutuante com o avatar animado (abre a conversa). -->
   <div class="mi-fab-area">
     <p id="milton-balao" class="mi-balao" hidden><strong>Oi, eu sou <span data-guia="o">o Milton</span>!</strong> Pergunte onde fica uma sala ou o que tem no RU hoje.</p>
@@ -229,8 +223,6 @@
             <span class="rotulo">Ver por dentro</span>
           </button>
         </div>
-        <!-- O motor MapLibre (alternativo, só no modo dev) ainda procura estes. -->
-        <div hidden><a id="d-fotografar" href="/coleta"></a><a id="d-coletar" href="/coleta"></a><p id="d-nota"></p><button id="d-detalhes" type="button"></button></div>
         <div id="d-mais" class="cp-acoes-sec">
           <button id="d-ficha" class="u-btn" type="button" hidden>
             <svg class="ic-linha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="m20 4-6.5 6.5"/><path d="M4 20l6.5-6.5"/></svg>
@@ -347,6 +339,6 @@
   <!-- Painel do assistente (React, src/campus/chat.tsx): tela cheia no celular, coluna à direita no computador. -->
   <div id="assistente-raiz"></div>
 
-  <noscript><p class="cp-toast">O mapa precisa de JavaScript. A coleta continua em <a href="/coleta">/coleta</a>.</p></noscript>
+  <noscript><p class="cp-toast">O Kampi precisa de JavaScript.</p></noscript>
 </body>
 </html>

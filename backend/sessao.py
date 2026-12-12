@@ -47,7 +47,7 @@ def conta_do_cookie(valor: str, k: bytes, accounts: dict[str, str], agora: float
 
 def volta_segura(destino: str | None) -> str:
     """Só caminhos deste site (evita redirecionar para fora pelo ?volta=)."""
-    d = (destino or '/coleta').strip()
+    d = (destino or '/').strip()
     if not d.startswith('/') or d.startswith('//') or '\\' in d or '\n' in d or '\r' in d:
-        return '/coleta'
+        return '/'
     return d

@@ -6,10 +6,6 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 // Mesmas rotas que o FastAPI entrega (backend/web.py), para o `npm run dev` abrir igual.
 const PAGINAS: Record<string, string> = {
-  '/entrar': '/entrar.html',
-  '/coleta': '/coleta.html',
-  '/planta': '/planta.html',
-  '/ru': '/ru.html',
   // Apresentação do Grupo 09: rota sem link em lugar nenhum (noindex).
   '/palco-g09-7q2m': '/apresentacao.html',
 };
@@ -91,20 +87,14 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
-            {name: 'maplibre', test: /node_modules[\\/]maplibre-gl/},
             {name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/},
-            {name: 'leaflet', test: /node_modules[\\/]leaflet/},
-            // Prato 3D do RU (/ru): só baixa quando a tela pede.
+            // Mapa 3D e prato 3D do RU: só baixa quando a tela pede.
             {name: 'three', test: /node_modules[\\/]three[\\/]/},
           ],
         },
       },
       input: {
         campus: resolve(import.meta.dirname, 'index.html'),
-        coleta: resolve(import.meta.dirname, 'coleta.html'),
-        entrar: resolve(import.meta.dirname, 'entrar.html'),
-        planta: resolve(import.meta.dirname, 'planta.html'),
-        ru: resolve(import.meta.dirname, 'ru.html'),
         apresentacao: resolve(import.meta.dirname, 'apresentacao.html'),
       },
     },

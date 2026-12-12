@@ -3,7 +3,6 @@
 
 export type LngLat = [number, number];
 export type Anel = LngLat[];
-export type Caixa = [LngLat, LngLat];
 export type Props = Record<string, any>;
 
 export interface Geometria {

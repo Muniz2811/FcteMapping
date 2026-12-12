@@ -1,0 +1,11 @@
+.folha-do-dia { display:grid; gap:var(--e-3); }
+.folha-puxada { display:grid; gap:var(--tela-gap); margin-top:var(--tela-gap); }
+
+/* sem internet: o aviso entra no lugar da busca e o que está salvo, no lugar da folha (o resto: body.sem-internet) */
+.sem-rede { position:fixed; z-index:var(--z-barra); inset-inline:var(--e-3); top:calc(var(--e-3) + env(safe-area-inset-top, 0px)); max-width:var(--folha-largura); margin-inline:auto; border-radius:var(--cartao-raio); box-shadow:var(--sombra-2); }
+.salvo-no-celular { position:fixed; z-index:var(--z-flutuante); inset-inline:0; bottom:0; padding:var(--e-4) var(--tela-padding) calc(var(--abas-h) + var(--e-2)); border-radius:var(--raio-folha) var(--raio-folha) 0 0; background:var(--cor-fundo-pagina); box-shadow:var(--sombra-3); }
+body.app-tela-aberta .salvo-no-celular { display:none; }
+@media (min-width:900px) {
+  .salvo-no-celular { inset-inline:var(--e-3) auto; bottom:calc(var(--abas-h) + var(--e-3)); width:var(--coluna-pc); padding-bottom:var(--e-4); border-radius:var(--raio-folha); }
+  .sem-rede { inset-inline:calc(var(--coluna-pc) + var(--e-8)) var(--e-3); margin-inline:0; }
+}

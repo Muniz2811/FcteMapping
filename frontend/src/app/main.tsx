@@ -16,7 +16,7 @@ import {BarraAbas} from './BarraAbas.tsx';
 import {irPara, pacotinhoPendente, useTela} from './navegacao.ts';
 import {MapaExtras} from './telas/MapaExtras.tsx';
 import {AjustesDoMapa} from './telas/AjustesDoMapa.tsx';
-import {AvisoOffline} from './telas/Estados.tsx';
+import {SemInternet} from './telas/mapa/SemInternet.tsx';
 import {CHAVES, ler, lerTexto} from '../shared/armazem.ts';
 import {iniciarConta} from './conta.ts';
 import {iniciarGatilhos} from './gatilhos.ts';
@@ -74,7 +74,7 @@ function App() {
       )}
       {!semBarra && <Ilha />}
       {!semBarra && <BarraAbas aba={chat ? 'milton' : aba} humor={humor} conversa={chat} />}
-      <AvisoOffline />
+      <SemInternet />
     </>
   );
 }

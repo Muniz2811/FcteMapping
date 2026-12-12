@@ -4,7 +4,6 @@
 import {lazy, type ComponentType} from 'react';
 import type {Aba} from './navegacao.ts';
 import {PROTOTIPO} from './prototipo.ts';
-import {Notificacoes} from './telas/Estados.tsx';
 import {Pacotinho} from './telas/preguica.ts';
 
 export type Componente = ComponentType<{tela: string}>;
@@ -28,7 +27,6 @@ const TELAS: Record<string, Tela> = {
   perfil: {aba: 'perfil', componente: sobDemanda(() => import('./telas/perfil/index.tsx'), 'Perfil')},
   fluxo: {aba: 'perfil', componente: sobDemanda(() => import('./telas/fluxo/index.tsx'), 'Fluxo')},
   equipe: {aba: 'perfil', componente: sobDemanda(() => import('./telas/Equipe.tsx'), 'Equipe')},
-  avisos: {aba: 'perfil', componente: Notificacoes, semBarra: true},
   grade: {aba: 'mapa', componente: sobDemanda(() => import('./telas/grade/index.tsx'), 'Grade'), semBarra: true},
   sala: {aba: 'mapa', componente: sobDemanda(() => import('./telas/sala/index.tsx'), 'Sala')},
   disciplina: {aba: 'mapa', componente: sobDemanda(() => import('./telas/disciplina/index.tsx'), 'Disciplina'), semBarra: true},

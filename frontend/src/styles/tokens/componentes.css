@@ -141,7 +141,7 @@
   --tela-topo:var(--e-5);
   --tela-fim:var(--e-6);
   --tela-gap:var(--e-5);   /* (12/12) blocos da tela separados de verdade */
-  --tela-largura:520px;
+  --tela-largura:520px; --coluna-pc:400px;   /* no computador, o painel ao lado do mapa */
   --secao-gap:var(--e-3);
   --vt-molde-altura:560px;   /* vitrine: a janela de celular dos moldes */
   /* prato do RU (app/telas/ru): a área do desenho e o desenho 2D */

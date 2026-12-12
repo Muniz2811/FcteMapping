@@ -26,7 +26,7 @@ import {cartaoProativo, dispensarCartao, semCitacoes, telaDaAcao} from '../proat
 import {DetalhePredio} from './DetalhePredio.tsx';
 import {AulaNaSala} from './sala/AulaNaSala.tsx';
 import {DetalheSala} from './sala/DetalheSala.tsx';
-import {FolhaInicial, FolhaMais} from './FolhaInicial.tsx';
+import {FolhaInicial, FolhaMais} from './mapa/FolhaInicial.tsx';
 import {Botao, Icone, Milton} from '../../ui/index.ts';
 import {Folha} from '../../ui/index.ts';
 import {emitir, ouvir} from '../../shared/eventos.ts';

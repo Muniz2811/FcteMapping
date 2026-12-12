@@ -19,12 +19,6 @@
 .botao--bloco { display:flex; width:100%; }
 
 /* botão redondo (voltar, microfone, fechar) */
-.redondo {
-  display:grid; place-items:center; flex:none; padding:0; border-radius:50%; cursor:pointer;
-  background:var(--cor-fundo-sutil); border:1px solid var(--cor-borda-suave); color:var(--cor-texto-primario);
-  transition:transform var(--rapido) var(--curva);
-}
-.redondo:active { transform:scale(.94); }
 
 /* chips */
 .chip {

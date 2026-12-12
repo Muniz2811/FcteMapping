@@ -34,7 +34,6 @@
 .aba-milton:not(.ativa) .icone { opacity:.55; }  /* as outras já vêm a 45% do Figma */
 .aba:active { transform:scale(.94); }
 .aba.ativa { background:color-mix(in srgb, var(--cor-aba) 16%, var(--cor-fundo-superficie)); color:var(--cor-texto-primario); font-weight:700; }
-.aba-rotulo { white-space:nowrap; }
 .aba:focus-visible { box-shadow:var(--foco); outline:none; }
 /* com o teclado aberto no celular a barra some, para não cobrir o campo */
 body.teclado-aberto .barra-abas { display:none; }
@@ -64,8 +63,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .link-acao:hover { text-decoration:underline; }
 
 .nota-sutil { margin:0; padding:10px 12px; border-radius:var(--r-lg); background:var(--cor-fundo-sutil); font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-primario); }
-
-.fechar-x { flex:none; width:28px; height:28px; border:0; border-radius:50%; background:none; cursor:pointer; color:var(--cor-texto-secundario); font-size:var(--t-2xl); line-height:1; }
 
 /* segmentado (Café · Almoço · Jantar; abas internas) */
 
@@ -122,26 +119,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .linha--tema { flex-wrap:wrap; }
 
 /* ---------------------------------------------------------------- Estados */
-.aviso-offline {
-  position:fixed; z-index:45; left:12px; right:12px; top:calc(16px + env(safe-area-inset-top, 0px)); margin-inline:auto; max-width:480px;
-  display:flex; align-items:center; gap:10px; padding:10px 8px 10px 13px; border-radius:var(--r-xl);
-  background:var(--cor-fundo-superficie); border:var(--cartao-borda); box-shadow:var(--sombra-2);
-}
-.aviso-offline > span:not(.milton) { flex:1; display:grid; }
-.aviso-offline strong { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
-.aviso-offline small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.tela-bloqueio { position:relative; display:flex; flex-direction:column; align-items:center; gap:14px; min-height:100%; padding:calc(70px + env(safe-area-inset-top, 0px)) 12px 24px; background:var(--pal-grafite-875) center bottom / cover no-repeat; color:var(--pal-branco); }
-.bloqueio-voltar { position:absolute; left:12px; top:calc(14px + env(safe-area-inset-top, 0px)); }
-.relogio { display:grid; justify-items:center; }
-.relogio strong { font:600 var(--t-6xl)/1.1 var(--fonte-titulo); }
-.relogio span { font:400 var(--t-md)/var(--a-md) var(--fonte); }
-.bloqueio-legenda { color:var(--pal-nevoa-50) !important; }
-.notificacoes { list-style:none; margin:40px 0 0; padding:0; display:grid; gap:16px; width:100%; max-width:400px; }
-.notificacao { display:flex; align-items:center; gap:10px; width:100%; padding:12px; text-align:left; cursor:pointer; border:0; border-radius:var(--r-xl); background:color-mix(in srgb, var(--pal-papel-100) 94%, transparent); color:var(--pal-tinta-850); font:inherit; }
-.notificacao > span { display:grid; }
-.notificacao small { font:400 var(--t-2xs)/var(--a-2xs) var(--fonte); color:var(--pal-tinta-650); }
-.notificacao strong { font:600 var(--t-md)/var(--a-md) var(--fonte); }
-.notificacao span span { font:400 var(--t-2xs)/var(--a-2xs) var(--fonte); color:var(--pal-grafite-550); }
 
 /* ---------------------------------------------------------------- Sala e disciplina */
 .nota-chip { display:inline-flex; align-items:center; gap:4px; flex:none; padding:3px 9px; border-radius:var(--r-pill); background:var(--cor-fundo-sutil); font:600 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-primario); }
@@ -197,16 +174,7 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 /* 10 · Sem internet (Figma 52:2918): mapa desbotado, aviso no lugar da busca, "Salvo no celular" */
 body.sem-internet #mapa { filter:grayscale(.75) brightness(1.04); }
 body.sem-internet .cp-top .cp-search, body.sem-internet .cp-quick { visibility:hidden; }
-body.sem-internet .aviso-offline { top:calc(14px + env(safe-area-inset-top, 0px)) !important; bottom:auto !important; }
-.salvo-celular {
-  position:fixed; z-index:25; left:0; right:0; bottom:0; display:grid; gap:10px; padding:16px 16px calc(var(--abas-h) + 8px);
-  border-radius:var(--r-xl) var(--r-xl) 0 0; background:var(--cor-fundo-superficie); box-shadow:var(--sombra-2);
-}
-body.app-tela-aberta .salvo-celular { display:none; }
-.salvo-item { display:grid; gap:2px; padding:12px; border:0; border-radius:var(--r-lg); background:var(--cor-fundo-sutil); text-align:left; color:var(--cor-texto-primario); font:inherit; cursor:pointer; }
-.salvo-item strong { font:600 var(--t-md)/var(--a-md) var(--fonte); }
-.salvo-item small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-@media (min-width:900px) { .salvo-celular { left:24px; right:auto; width:376px; bottom:96px; border-radius:var(--r-xl); padding-bottom:16px; } }
+@media (min-width:900px) { }
 body.sem-internet:not(.app-tela-aberta) #painel { visibility:hidden; }
 body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important; }
 
@@ -252,7 +220,6 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 /* avaliar agora: meia-folha sobre o mapa */
 .foto-previa { width:100%; max-height:200px; object-fit:cover; border-radius:var(--r-lg); }
 .ic-linha { flex:none; display:inline-block; vertical-align:middle; }
-.redondo .ic-linha { color:var(--cor-texto-primario); }
 
 /* abas: o ícone da aba escolhida dá um pulinho (e o tracinho de cima entra deslizando) */
 .aba.ativa .icone { animation:aba-pula .42s cubic-bezier(.3,1.6,.5,1); }
@@ -295,18 +262,14 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
   animation:topo-entra .4s var(--mola) both;
 }
 .k-caixa-milton--topo input { height:40px; }
-.k-caixa-milton--topo :is(.redondo, .k-botao-icone) { background:var(--cor-fundo-sutil); border:var(--borda-fina) solid var(--contorno); }
+.k-caixa-milton--topo .k-botao-icone { background:var(--cor-fundo-sutil); border:var(--borda-fina) solid var(--contorno); }
 
 /* prato: 2D (desenho) ou 3D (gira com o dedo) */
 
 /* aba do chat com o pet escolhido: apagadinho como os ícones inativos, colorido quando aberta */
 /* Mesma borda creme (#F2EAD8, ~2.7px) que os ícones das outras abas têm no SVG: drop-shadows
    sem desfoque em volta da silhueta do pet. */
-.aba-pet { --borda-aba:drop-shadow(1.4px 0 0 var(--pal-papel-125)) drop-shadow(-1.4px 0 0 var(--pal-papel-125)) drop-shadow(0 1.4px 0 var(--pal-papel-125)) drop-shadow(0 -1.4px 0 var(--pal-papel-125));
-  display:grid; place-items:center; width:28px; height:28px; filter:grayscale(1) contrast(1.05) var(--borda-aba); opacity:.8; transition:filter .2s, opacity .2s; }
 /* inativa: preto e branco, como os outros ícones da barra; colorida só com a conversa aberta */
-.aba-pet--ativo, .aba.ativa .aba-pet { filter:var(--borda-aba); opacity:1; }
-.aba-pet .milton { pointer-events:none; }
 
 /* cartão do pet no Perfil: fundo no tom da aba, texto claro no escuro */
 /* (08/12) Cartão do pet: um palco no cerrado, igual nos dois temas. O pet sai pela borda de cima do
@@ -395,7 +358,6 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
 }
 @keyframes ab-entra { from { opacity:0; translate:0 22px; scale:.97; } }
 @keyframes ab-tile { from { opacity:0; translate:0 26px; scale:.85; } }
-
 
 /* trocar o tema na introdução: o novo tema se abre em círculo a partir da opção tocada */
 html[data-vt=tema] .app-tela, html[data-vt=tema] .barra-abas { view-transition-name:none; }

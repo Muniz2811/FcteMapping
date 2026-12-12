@@ -4,7 +4,7 @@
    aba, fecha. */
 import {useGuia} from '../pets/usarGuia.ts';
 import {irPara, type Aba} from './navegacao.ts';
-import {Icone} from '../ui/index.ts';
+import {Icone, Toque} from '../ui/index.ts';
 import {abrirConversa, fecharConversa} from '../shared/milton.ts';
 
 const ABAS: {id: Aba; rotulo: string; tela: string}[] = [
@@ -23,7 +23,7 @@ export function BarraAbas({aba, conversa}: {aba: Aba; humor?: string; conversa: 
   return (
     <nav className="barra-abas barra-abas--cinco" aria-label="Seções do app">
       {/* o fundo da aba ativa é um só e desliza até a aba tocada (movimento.css) */}
-      <span className="aba-indicador" data-i={i} aria-hidden="true" style={{'--i': Math.max(0, i), '--cor-aba': COR[aba] || COR.mapa} as React.CSSProperties} />
+      <i className="aba-indicador" data-i={i} aria-hidden="true" style={{'--i': Math.max(0, i), '--cor-aba': COR[aba] || COR.mapa} as React.CSSProperties} />
       {ABAS.map((a) => {
         const ativa = a.id === aba;
         const ir = () => {
@@ -35,12 +35,12 @@ export function BarraAbas({aba, conversa}: {aba: Aba; humor?: string; conversa: 
           irPara(a.tela);
         };
         return (
-          <button key={a.id} type="button" className={`aba aba-${a.id} ${ativa ? 'ativa' : ''}`}
+          <Toque key={a.id} className={`aba aba-${a.id} ${ativa ? 'ativa' : ''}`}
             aria-current={ativa ? 'page' : undefined} aria-expanded={a.id === 'milton' ? conversa : undefined} onClick={ir}>
             {/* (12/12, Kampi) a aba do Milton é a faísca da logo; o pet escolhido continua na conversa */}
             <Icone nome={`abas/${a.id}-${ativa || (a.id === 'milton' && conversa) ? 'ativo' : 'inativo'}`} tamanho={26} />
-            <span className="aba-rotulo">{a.id === 'milton' ? g.nome : a.rotulo}</span>
-          </button>
+            <span>{a.id === 'milton' ? g.nome : a.rotulo}</span>
+          </Toque>
         );
       })}
     </nav>

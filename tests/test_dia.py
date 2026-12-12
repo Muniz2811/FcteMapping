@@ -88,7 +88,8 @@ def test_sem_grade_e_dia_livre():
 
 def test_resumo_para_a_fala_leva_so_o_que_o_cartao_mostra():
     r = dia('como vai ser meu dia amanhã')['resumo']
-    assert set(r) == {'rotulo', 'dia_semana', 'livre', 'sem_grade', 'aulas', 'buracos', 'extras', 'clima'}
+    assert set(r) == {'rotulo', 'dia_semana', 'livre', 'sem_grade', 'aulas', 'buracos', 'extras', 'clima', 'casa'}
+    assert r['casa'] is None   # sem 'Como você chega' no Perfil: nada de casa na fala
     assert r['aulas'][0] == {'nome': 'Cálculo 1', 'inicio': '08:00', 'fim': '09:50', 'local': 'UED · S10'}
     assert r['buracos'][0]['inicio'] == '09:50' and 'predio' not in json.dumps(r)
 

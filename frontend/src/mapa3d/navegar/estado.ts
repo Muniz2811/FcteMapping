@@ -40,7 +40,8 @@ export interface Nav {
   alturaPiso(predio: string, andar: number): number;
   pedirRota(origem: Ponta, destino: Ponta, acessivel: boolean): Promise<ResultadoRota | null>;
   // busca
-  montarListaPredios(): void;
+  /** Desmarca o atalho escolhido (volta ao início). */
+  limparAtalhos(): void;
   mostrarLista(titulo: string, itens: Item[], pergunta?: string): void;
   sairDaBusca(): void;
   escolherCampo(qual: Lado): void;

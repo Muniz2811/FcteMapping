@@ -87,23 +87,8 @@ button, input, a { font:inherit; color:inherit; }
 
 .cp-list { list-style:none; margin:0; padding:0; }
 .cp-list li { margin:0; }
-.cp-item {
-  display:flex; align-items:center; gap:var(--e-3); width:100%; min-height:60px; padding:var(--e-2) var(--e-2);
-  border:0; border-radius:var(--r-md); background:none; text-align:left; cursor:pointer; color:var(--cor-texto-primario);
-}
-.cp-item:hover, .cp-item[aria-selected=true] { background:var(--cor-fundo-sutil); }
-.cp-item + .cp-item, li + li > .cp-item { border-top:var(--divisor); border-radius:0; }
-.cp-item .ico {
-  display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:var(--r-sm); color:var(--pal-branco);
-}
-.cp-item .ico svg { width:20px; height:20px; }
-.cp-item .ico svg[viewBox="0 0 100 100"] { width:36px; height:36px; }   /* rostinho do Milton */
-.cp-item .txt { display:flex; flex-direction:column; min-width:0; flex:1; }
+
 /* Até 2 linhas: nomes de prédio parecidos ("Laboratório anexo · ...") só se distinguem pelo fim. */
-.cp-item strong { font-size:var(--t-xl); font-weight:var(--peso-medio); letter-spacing:-0.01em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
-.cp-item small { font-size:var(--t-md); color:var(--cor-texto-suave); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.cp-item .seta { flex:none; color:var(--cor-borda-forte); width:18px; height:18px; }
-.cp-vazio { padding:var(--e-5) var(--e-2); color:var(--cor-texto-suave); font-size:var(--t-lg); }
 
 .cp-title { margin:var(--e-1) 0 var(--e-2); font-size:var(--t-3xl); line-height:1.2; font-weight:var(--peso-titulo); letter-spacing:var(--entreletra-titulo); }
 .cp-facts { display:flex; flex-wrap:wrap; gap:6px var(--e-4); list-style:none; margin:0 0 var(--e-4); padding:0; color:var(--cor-texto-secundario); font-size:var(--t-md); }
@@ -181,30 +166,10 @@ button, input, a { font:inherit; color:inherit; }
 .cp-route-sum strong { font-size:var(--t-5xl); font-weight:var(--peso-titulo); color:var(--cor-status-sucesso); letter-spacing:-.02em; }
 .cp-route-sum span { color:var(--cor-texto-secundario); font-size:var(--t-lg); }
 
-.cp-steps { list-style:none; margin:var(--e-4) 0 0; padding:0; position:relative; }
-.cp-step { display:flex; gap:var(--e-3); align-items:flex-start; padding:var(--e-2) 0; position:relative; }
-.cp-step::before { content:""; position:absolute; left:17px; top:44px; bottom:-8px; width:2px; background:var(--cor-borda-suave); }
-.cp-step.fim::before { display:none; }
-.cp-step .ico {
-  display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%;
-  background:var(--cor-fundo-sutil); color:var(--cor-acao-fundo); position:relative; z-index:1;
-}
-.cp-step .ico svg { width:18px; height:18px; }
-.cp-step.inicio .ico { background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso); }
-.cp-step.chegada .ico { background:var(--cor-acao-fundo); color:var(--pal-branco); }
-.cp-step.escada .ico, .cp-step.rampa .ico, .cp-step.elevador .ico { background:var(--pal-papel-125); color:var(--pal-terracota-575); cursor:pointer; }
-.cp-step.entrar .ico, .cp-step.sair .ico { background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso); }
-.cp-step .txt { display:flex; flex-direction:column; padding-top:7px; font-size:var(--t-lg); font-weight:var(--peso-medio); line-height:1.3; }
 /* Passo tocável: leva ao trecho no mapa; o passo aberto fica realçado. */
-.cp-step[role=button] { cursor:pointer; border-radius:var(--r-md); margin:0 calc(var(--e-2) * -1); padding-left:var(--e-2); padding-right:var(--e-2); }
-.cp-step[role=button]::before { left:calc(17px + var(--e-2)); }
-.cp-step[role=button]:hover { background:var(--cor-fundo-sutil); }
-.cp-step[role=button]:focus-visible { outline:2px solid var(--cor-marca); outline-offset:-2px; }
-.cp-step.atual { background:var(--cor-fundo-sutil); }
-.cp-step.atual .txt { color:var(--cor-acao-fundo); font-weight:var(--peso-forte); }
+
 /* Ações da rota: quebram em duas linhas no celular em vez de espremer o texto. */
 #r-acoes .k-botao { min-width:7.5em; }
-.cp-step small { color:var(--cor-texto-suave); font-size:var(--t-md); font-weight:400; margin-top:2px; }
 
 /* Folha aberta no celular: some o que flutua sobre o mapa, menos o "onde estou". */
 @media (max-width:899px) {
@@ -239,20 +204,14 @@ button, input, a { font:inherit; color:inherit; }
 /* ---------------------------------------------------------------- toque animado (Waze)
    Todo botão afunda ao apertar e volta com mola; uma onda sai do ponto do toque.
    Usa a propriedade "scale" (não "transform"), para não brigar com transforms de posição. */
-button, .u-btn, .u-chip, [role=button] { transition:scale .18s var(--mola), background var(--rapido), box-shadow var(--rapido), color var(--rapido); }
+button, .u-btn, [role=button] { transition:scale .18s var(--mola), background var(--rapido), box-shadow var(--rapido), color var(--rapido); }
 .aperta { scale:.93; transition-duration:.08s; }
 .solta { animation:cp-solta .38s var(--mola); }
 @keyframes cp-solta { 0% { scale:.93; } 55% { scale:1.04; } 100% { scale:1; } }
-.u-chip, .cp-item, .cp-route-field, .cp-step[role=button] { position:relative; overflow:hidden; isolation:isolate; }
+.cp-route-field { position:relative; overflow:hidden; isolation:isolate; }
 
 /* Itens de lista e passos da rota entram em cascata. */
-.cp-view:not([hidden]) .cp-item, #r-passos .cp-step { animation:cp-sobe .34s var(--curva) both; }
-.cp-view:not([hidden]) .cp-item:nth-child(2), #r-passos .cp-step:nth-child(2) { animation-delay:.03s; }
-.cp-view:not([hidden]) .cp-item:nth-child(3), #r-passos .cp-step:nth-child(3) { animation-delay:.06s; }
-.cp-view:not([hidden]) .cp-item:nth-child(4), #r-passos .cp-step:nth-child(4) { animation-delay:.09s; }
-.cp-view:not([hidden]) .cp-item:nth-child(5), #r-passos .cp-step:nth-child(5) { animation-delay:.12s; }
-.cp-view:not([hidden]) .cp-item:nth-child(6), #r-passos .cp-step:nth-child(6) { animation-delay:.15s; }
-.cp-view:not([hidden]) .cp-item:nth-child(n+7), #r-passos .cp-step:nth-child(n+7) { animation-delay:.18s; }
+
 @keyframes cp-sobe { from { opacity:0; translate:0 10px; } to { opacity:1; translate:0 0; } }
 
 /* Resumo da rota "pula" na tela; campo de origem/destino recém-escolhido dá um pulo. */
@@ -289,8 +248,6 @@ button, .u-btn, .u-chip, [role=button] { transition:scale .18s var(--mola), back
 @media (prefers-reduced-motion: reduce) {
   .aperta,
 .solta,
-.cp-view .cp-item,
-#r-passos .cp-step,
 #r-resumo,
 #r-acoes,
 .cp-route-field.mudou,
@@ -299,14 +256,10 @@ button, .u-btn, .u-chip, [role=button] { transition:scale .18s var(--mola), back
 .cp-mira-balao { animation:none !important; transition:none !important; scale:none; translate:none; }
 }
 
-
 /* ---------------------------------------------------------------- passagem de design (iOS)
    Menos peso: ícones em pastilha clara com o glifo na cor (o quadrado escuro cheio pesava a
    lista), títulos 17 regular/500, explicação 13 cinza, separadores finos recuados. */
-.cp-item .ico { color:var(--ico-cor, var(--pal-branco)); }
-.cp-item + .cp-item, li + li > .cp-item { border-top:0; box-shadow:inset 0 1px 0 var(--cor-borda-suave); box-shadow:none; position:relative; }
-.cp-item + .cp-item::before, li + li > .cp-item::before { content:""; position:absolute; top:0; left:56px; right:0; height:1px; background:var(--cor-borda-suave); }
-.cp-item .seta { width:14px; height:14px; opacity:.7; }
+
 h1,
 h2,
 h3 { letter-spacing:var(--entreletra-titulo); }
@@ -326,8 +279,6 @@ h3 { letter-spacing:var(--entreletra-titulo); }
 
 /* ---------------------------------------------------------------- modo escuro: contraste
    Textos em azul da marca e glifos coloridos ficavam escuros sobre o fundo escuro. */
-:root[data-theme=dark] .cp-item .ico { color:var(--pal-nevoa-50); color:color-mix(in srgb, var(--ico-cor, var(--pal-branco)) 45%, var(--pal-branco)); }
-:root[data-theme=dark] .cp-step.escada .ico, :root[data-theme=dark] .cp-step.rampa .ico, :root[data-theme=dark] .cp-step.elevador .ico { background:var(--pal-marrom-750); color:var(--pal-pessego-275); }
 
 :root[data-theme=dark] .cp-mira-balao { background:var(--pal-grafite-875); color:var(--pal-papel-100); }
 :root[data-theme=dark] .cp-route-field.vazio .rotulo { color:var(--pal-papel-300); }
@@ -336,8 +287,7 @@ h3 { letter-spacing:var(--entreletra-titulo); }
    17/600-500 · corpo e botão 15 · secundário 13 cinza · rótulo de seção 12/600 maiúsculo. */
 .cp-route-field .rotulo { font-size:var(--t-xl); font-weight:var(--peso-medio); }
 .cp-route-sum span { font-size:var(--t-lg); color:var(--cor-texto-suave); }
-.cp-step { font-size:var(--t-lg); }
-.cp-step small { font-size:var(--t-md); color:var(--cor-texto-suave); }
+
 .cp-facts li { font-size:var(--t-lg); color:var(--cor-texto-secundario); }
 
 /* Card "RU agora" na folha inicial (src/campus/ru_cartao.ts). */

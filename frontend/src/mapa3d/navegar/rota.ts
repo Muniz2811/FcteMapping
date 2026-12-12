@@ -5,8 +5,9 @@ import {imgFigma} from '../../ui/figma-urls.ts';
 import {guia} from '../../pets/guia.ts';
 import {perguntarNaConversa} from '../../shared/milton.ts';
 import {semAcento} from '../../shared/texto.ts';
-import {metros} from '../../shared/geo.ts';
-import {$, distTexto, iconePasso, pino, type Ponta} from './comum.ts';
+import {metros, distTexto} from '../../shared/geo.ts';
+import {$, pino, type Ponta} from './comum.ts';
+import {passosDaRota} from '../../shared/passos-rota.ts';
 import type {Nav} from './estado.ts';
 
 export function instalarRota(nav: Nav): void {
@@ -81,7 +82,7 @@ export function instalarRota(nav: Nav): void {
     mapa.marcador('destino', null);
     mapa.destino3d(null);
     for (const id of ['r-resumo', 'r-acoes', 'r-calculando', 'r-erro', 'r-milton', 'r-ver-passos']) $(id).hidden = true;
-    $('r-passos').replaceChildren();
+    passosDaRota.publicar({passos: [], atual: -1});
   }
   function calcular() {
     const minha = ++nav.vez;
@@ -90,7 +91,7 @@ export function instalarRota(nav: Nav): void {
     nav.rota.resultado = null;
     // 'r-ver-passos' também: senão o link da rota anterior fica na tela junto com o erro.
     for (const id of ['r-resumo', 'r-acoes', 'r-erro', 'r-milton', 'r-ver-passos']) $(id).hidden = true;
-    $('r-passos').replaceChildren();
+    passosDaRota.publicar({passos: [], atual: -1});
     if (!origem || !destino) { mapa.rota(null); $('r-calculando').hidden = true; return; }
     $('r-calculando').hidden = false;
     void nav.pedirRota(origem, destino, acessivel).then((res) => {
@@ -124,17 +125,7 @@ export function instalarRota(nav: Nav): void {
     $('r-passos').hidden = true;
     verPassos.setAttribute('aria-expanded', 'false');
     verPassos.textContent = `Ver os ${r.passos.length} passos`;
-    $('r-passos').replaceChildren(...r.passos.map((p, i) => {
-      const li = document.createElement('li');
-      li.className = `cp-step ${p.icone}${i === r.passos.length - 1 ? ' fim' : ''}`;
-      li.innerHTML = `<span class="ico">${iconePasso(p.icone)}</span>`;
-      const txt = document.createElement('span');
-      txt.className = 'txt';
-      txt.append(p.texto);
-      if (p.metros) { const m = document.createElement('small'); m.textContent = distTexto(p.metros); txt.append(m); }
-      li.append(txt);
-      return li;
-    }));
+    passosDaRota.publicar({passos: r.passos.map((p) => ({texto: p.texto, metros: p.metros, manobra: p.icone})), atual: -1});
     const {trechos, internos, pontos} = nav.trechosDa(r);
     mapa.rota(trechos, internos);
     const a = pontos[0], b = pontos[pontos.length - 1];
@@ -148,7 +139,7 @@ export function instalarRota(nav: Nav): void {
     const abrir = $('r-passos').hidden;
     $('r-passos').hidden = !abrir;
     $('r-ver-passos').setAttribute('aria-expanded', String(abrir));
-    $('r-ver-passos').textContent = abrir ? 'Esconder os passos' : `Ver os ${$('r-passos').childElementCount} passos`;
+    $('r-ver-passos').textContent = abrir ? 'Esconder os passos' : `Ver os ${passosDaRota.ler().passos.length} passos`;
   });
   $('r-de').addEventListener('click', () => {
     const opcoes = $('r-rapidos');

@@ -5,6 +5,7 @@ import {type LngLat} from '../../shared/tipos.ts';
 import {emitir} from '../../shared/eventos.ts';
 import {metros} from '../../shared/geo.ts';
 import {$} from './comum.ts';
+import {passosDaRota} from '../../shared/passos-rota.ts';
 import type {Nav} from './estado.ts';
 
 export function instalarSeguir(nav: Nav): void {
@@ -60,7 +61,7 @@ export function instalarSeguir(nav: Nav): void {
     if (!r) return;
     let soma = 0, atual = r.passos.length - 1;
     for (let i = 0; i < r.passos.length; i++) { soma += r.passos[i].metros || 0; if (soma >= percorrido) { atual = i; break; } }
-    $('r-passos').querySelectorAll('.cp-step').forEach((x, i) => { x.classList.toggle('atual', i === atual); x.toggleAttribute('aria-current', i === atual); });
+    if (passosDaRota.ler().atual !== atual) passosDaRota.publicar({...passosDaRota.ler(), atual});
   }
   /** O Milton que anda na rota: um Wobnimo pequeno num marcador do mapa (criado uma vez). */
   let elMiltonRota: HTMLElement | null = null;

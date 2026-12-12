@@ -229,6 +229,11 @@ export function Vitrine() {
           <Linha titulo="Automático" texto="Igual ao celular" marcado={radio === 'a'} onClick={() => setRadio('a')} />
           <Linha titulo="Claro" texto="Papel creme" marcado={radio === 'b'} onClick={() => setRadio('b')} />
         </Lista>
+        <Lista variante="trilha" rotulo="Passo a passo de exemplo">
+          <Linha icone="acoes/seguir-reto" titulo="Siga pela calçada" texto="40 m" />
+          <Linha icone="acoes/virar-direita" titulo="Vire à direita na UED" texto="15 m" atual />
+          <Linha icone="acoes/chegada" titulo="Chegou na I10" />
+        </Lista>
       </Peca>
       <Peca nome="Faixa" nivel="átomo" origem={"a hora simulada dos ajustes do mapa e do painel do tempo"}>
         <Faixa rotulo="Hora" valor={hora} min={0} max={23.75} passo={0.25} aoMudar={setHora} formatar={(h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`} />

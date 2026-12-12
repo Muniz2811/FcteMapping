@@ -13,3 +13,10 @@
 .k-lista--embutida > li:not(:has(> .k-linha)) { padding-block:var(--e-3); }
 .k-lista--embutida > li:not(:has(> .k-linha)):first-child { padding-top:0; }
 .k-lista--embutida > li:not(:has(> .k-linha)):last-child { padding-bottom:0; }
+/* trilha: Linhas sem moldura, o traço desce do ícone de uma até o ícone da seguinte */
+.k-lista--trilha > li { position:relative; }
+.k-lista--trilha > li > .k-linha { background:none; border-color:transparent; }
+.k-lista--trilha > li:not(:last-child)::before {
+  content:""; position:absolute; left:calc(var(--linha-padding) + var(--icone-badge) / 2 - var(--borda-media) / 2);
+  top:calc(50% + var(--icone-badge) / 2); bottom:calc(var(--icone-badge) / 2 - 50%); width:var(--borda-media); background:var(--cor-borda-suave);
+}

@@ -12,7 +12,7 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
 | 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; a `FonteDeDados` veio com a tela 3) |
 | 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | **feita** (15 de 15 telas, 12/12) ✅ |
-| 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | **em andamento** (4.1 feita; 4.2: `navegar.ts`) |
+| 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | **em andamento** (4.1 e 4.2 feitas; 4.3: `cena.ts`) |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
 
 ---
@@ -424,7 +424,7 @@ Tamanho: cerca de meio dia por tela grande, 7 a 9 dias no total.
 | Passo | O que |
 |---|---|
 | 4.1 ✅ | `index.html`: botões, busca, destino, filtros e andares com as classes do kit e os montadores. **Feita (12/12):** controles da direita em React (`telas/mapa/Controles.tsx`, peça nova `GrupoDeBotoes`, ações em `shared/controle-mapa.ts`), no azul do mapa, zoom só no computador. Botões da ficha e da rota em `k-botao`, voltar/fechar/microfone/limpar/sair do prédio em `k-botao-icone`, tipo do lugar em `k-etiqueta`, opções da partida e "Rota sem escadas" em `k-linha` (+ `k-interruptor`), o "Calculando a rota" com o esqueleto do kit. Busca e cartão do tempo sem a borda do antigo estilo gibi (tokens `--gibi-*` saíram). Saiu o CSS de `u-btn`, `cp-back`, `u-tag`, `cp-esqueleto` e do interruptor antigo. Ficam para a 4.2 os itens montados no `navegar.ts` (`cp-item`, `u-chip`). Exceções: 1.465 → 1.338
-| 4.2 | `navegar.ts` (1.566) dividido em `busca`, `detalhe`, `rota`, `gps`, `hash`, `controles`, e os painéis em React (portais) com `CartaoDeLugar`, `Lista`, `Segmentado`; os montadores de HTML saem |
+| 4.2 ✅ | `navegar.ts` (1.566) dividido em `busca`, `detalhe`, `rota`, `gps`, `hash`, `controles`, e os painéis em React (portais) com `CartaoDeLugar`, `Lista`, `Segmentado`; os montadores de HTML saem. **Feita (12/12):** virou a pasta `mapa3d/navegar/` (folha, dados, busca, detalhe, gps, trajeto, rota, seguir, controles + `comum.ts`, `estado.ts` com o contexto `Nav` e `index.ts`), conferida linha a linha contra o original. Os dois montadores de HTML que sobravam viraram React: resultados e atalhos da busca (`ListaDoMapa.tsx`, `Linha` e `Chip`) e o passo a passo (`PassosDaRota.tsx`, `Lista variante="trilha"` e `Linha atual`, peças melhoradas). O motor publica em lojas (`shared/loja.ts`, que a ficha do prédio também passou a usar; `lista-mapa.ts`, `passos-rota.ts`). Saíram `#lista-predios` e `#compartilhar-local` (escondidos, nada os mostrava) e o CSS de `u-chip`, `cp-item`, `cp-step`. `distTexto` foi para `shared/geo.ts`. Exceções: 1.338 → 1.258
 | 4.3 | `cena.ts` (1.610) nas três seções que já tem: pincel, peças, montagem |
 | 4.4 | `rotas.ts` (1.619), `construir.worker.ts` (604), `interiores.ts` (6 eventos por texto) |
 | 4.5 | `clima.ts` (672, 9 `localStorage`), `ru/prato.ts` (747) e `ru/prato3d.ts` (795) |

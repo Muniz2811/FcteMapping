@@ -9,9 +9,9 @@ import {completarFicha, lerFicha, publicarFicha} from '../../shared/ficha-predio
 import {emitir, ouvir} from '../../shared/eventos.ts';
 import {perguntarNaConversa} from '../../shared/milton.ts';
 import {filaDoRu, talvez} from '../../shared/api.ts';
-import {metros} from '../../shared/geo.ts';
+import {metros, distTexto} from '../../shared/geo.ts';
 import {dataISO, minutoDoDia} from '../../shared/tempo.ts';
-import {$, LARGO, distTexto, anelDe, distanciaM, VISTAS, DA_PORTARIA, type Ponta, type Item} from './comum.ts';
+import {$, LARGO, anelDe, distanciaM, VISTAS, DA_PORTARIA, type Ponta, type Item} from './comum.ts';
 import type {Nav} from './estado.ts';
 
 export function instalarDetalhe(nav: Nav): void {

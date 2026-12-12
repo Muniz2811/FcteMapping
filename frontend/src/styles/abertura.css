@@ -48,7 +48,6 @@
   .ab.saindo { transform:none; }
 }
 
-
 /* (11/12) Adesivos da marca (public/assets/marca/adesivos) em volta da logo: entram com um "pop"
    em sequência e ficam balançando. Sem frases: o texto fica só para leitor de tela. */
 .ab-adesivos { position:absolute; inset:0; pointer-events:none; }

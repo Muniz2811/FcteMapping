@@ -5,17 +5,7 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
 
 /* ---------- componentes base (usados em todas as páginas) ---------- */
 
-
 /* Etiqueta de filtro (pílula). */
-.u-chip {
-  display:inline-flex; align-items:center; gap:6px; flex:none; height:36px; padding:0 14px 0 10px;
-  border-radius:var(--r-pill); border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario);
-  font:var(--peso-medio) var(--t-md)/1 var(--fonte); cursor:pointer; white-space:nowrap;
-}
-.u-chip .bola { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; color:var(--pal-branco); }
-.u-chip .bola svg { width:13px; height:13px; }
-.u-chip[aria-pressed=true] { background:var(--cor-acao-fundo); border-color:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
-
 
 :focus-visible { outline:none; box-shadow:var(--foco); }
 
@@ -35,7 +25,7 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
 /* Sem tamanho declarado (as <img> do index.html), o ícone ocupa a caixa onde está; com
    width/height (imgFigma, <Icone>), vale o tamanho pedido. */
 .icone-figma:not([width]) { width:100%; height:100%; }
-:is(.bola, .ico, .cl-chip-ico):has(> .icone-figma) { background:none !important; box-shadow:none !important; padding:0 !important; }
+:is(.ico, .cl-chip-ico):has(> .icone-figma) { background:none !important; box-shadow:none !important; padding:0 !important; }
 .cp-inside-back > .icone-figma { width:var(--icone-m); height:var(--icone-m); }
 .cp-search-mic > .icone-figma, .cp-search-clear > .icone-figma { width:var(--icone-g); height:var(--icone-g); }
 

@@ -1,8 +1,8 @@
 /* Busca: campo, lista de resultados, voz, atalhos e a escolha de partida/destino. */
 import {entenderFrase} from '../../campus/rota_link.ts';
-import {iconeHtml} from '../../shared/icone-ambiente.ts';
-import {imgFigma} from '../../ui/figma-urls.ts';
+import {FIGMA_DE} from '../../ui/figma-urls.ts';
 import {miltonSvg} from '../../ui/milton.ts';
+import {atalhosDoMapa, listaDoMapa, type ItemDaLista} from '../../shared/lista-mapa.ts';
 import {lerGrade} from '../../app/grade.ts';
 import {guia} from '../../pets/guia.ts';
 import {perguntarNaConversa} from '../../shared/milton.ts';
@@ -10,41 +10,14 @@ import {$, LARGO, ATALHOS, distanciaM, type Ponta, type Item, type SpeechRecogni
 import type {Nav} from './estado.ts';
 
 export function instalarBusca(nav: Nav): void {
-  /* ---------------------------------------------------------------- listas */
-  function botaoItem(rotulo: string, extra: string, icone: string, ir: () => void): HTMLLIElement {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'cp-item';
-    b.setAttribute('role', 'option');
-    b.innerHTML = `<span class="ico">${icone || imgFigma('destaques/local', 24)}</span>`;
-    const txt = document.createElement('span');
-    txt.className = 'txt';
-    const forte = document.createElement('strong'), peq = document.createElement('small');
-    forte.textContent = rotulo; peq.textContent = extra;
-    txt.append(forte, peq);
-    b.append(txt);
-    b.insertAdjacentHTML('beforeend', imgFigma('acoes/avancar', 18, 'seta'));
-    b.addEventListener('click', ir);
-    li.append(b);
-    return li;
-  }
-
-  function montarListaPredios() {
-    const ul = $('lista-predios');
-    const comPlanta = nav.indice.filter((it) => it.alvo.tipo === 'predio' && nav.plantas.has(it.predio));
-    ul.replaceChildren(...comPlanta.map((it) => {
-      const pl = nav.plantas.get(it.predio)!;
-      const n = pl.doc.features.filter((f) => f.properties.tipo === 'ambiente' && f.properties.nomeado).length;
-      return botaoItem(it.rotulo, `${it.extra}, ${n} ambientes`, it.icone, () => nav.escolher(it));
-    }));
-  }
+  /* ---------------------------------------------------------------- listas (o React desenha: telas/mapa/ListaDoMapa) */
+  const item = (titulo: string, texto: string, icone: string, ir: () => void): ItemDaLista => ({titulo, texto, icone: icone || 'destaques/local', ir});
 
   function mostrarLista(titulo: string, itens: Item[], pergunta = '') {
     $('lista-titulo').textContent = titulo === 'Resultados'
       ? (!itens.length && pergunta ? `${guia().nome} responde` : `${new Set(itens.map((i) => `${i.rotulo}|${i.extra}`)).size} ${itens.length === 1 ? 'resultado' : 'resultados'}`)
       : titulo;
-    const lis: HTMLLIElement[] = [];
+    const lis: ItemDaLista[] = [];
     // Busca (Figma 52:2833): mais perto primeiro e "2 min a pé" quando há GPS; o mesmo nome no
     // mesmo prédio e andar vira uma linha só ("Sanitário Feminino · UAC · Térreo · 2 aqui").
     const comDist = itens.map((it) => ({it, m: nav.meuPonto ? Math.round(distanciaM(nav.meuPonto, it.centro) * 1.25) : null}));
@@ -58,26 +31,19 @@ export function instalarBusca(nav: Nav): void {
     }
     for (const {it, m, n} of grupos.values()) {
       const extra = [it.extra, m !== null ? `${Math.max(1, Math.round(m / 75))} min a pé` : '', n > 1 ? `${n} aqui` : ''].filter(Boolean).join(', ');
-      lis.push(botaoItem(it.rotulo, extra, it.icone, () => nav.escolher(it)));
+      lis.push(item(it.rotulo, extra, it.icone, () => nav.escolher(it)));
     }
     // Como no Figma (Busca): "Perguntar ao Milton" no fim; sozinho quando nada bate.
     // (29/11) O Milton responde também sobre RU, eventos, disciplinas e transporte: quando a
     // busca é uma pergunta ou fala disso, perguntar a ele vem primeiro.
     if (pergunta && !nav.escolhendo) {
       const assunto = /\?|^(o que|oq|quando|qual|quais|quanto|como|tem |que horas|cad[eê])|\b(ru|card[aá]pio|almo[cç]o|jantar|caf[eé]|comida|evento|palestra|hackathon|disciplina|mat[eé]ria|aula|prova|professor|[oô]nibus|transporte|circular|metr[oô]|carona|hor[aá]rio)\b/i.test(pergunta.trim());
-      const li = botaoItem(`Perguntar ${guia().pro}: “${pergunta.length > 48 ? `${pergunta.slice(0, 46)}…` : pergunta}”`,
-        assunto ? 'Lugares, RU, eventos, disciplinas e transporte' : `${guia().ele} responde e te leva até lá`,
-        miltonSvg(32, assunto ? 'pensando' : 'neutro'), () => { sairDaBusca(); nav.inicio(); perguntarNaConversa(pergunta); });
-      li.classList.add('cp-perguntar');
+      const li: ItemDaLista = {titulo: `Perguntar ${guia().pro}: “${pergunta.length > 48 ? `${pergunta.slice(0, 46)}…` : pergunta}”`,
+        texto: assunto ? 'Lugares, RU, eventos, disciplinas e transporte' : `${guia().ele} responde e te leva até lá`,
+        milton: true, ir: () => { sairDaBusca(); nav.inicio(); perguntarNaConversa(pergunta); }};
       if (assunto) lis.unshift(li); else lis.push(li);
     }
-    if (!lis.length) {
-      const li = document.createElement('li');
-      li.className = 'cp-vazio';
-      li.textContent = nav.plantas.size ? 'Nada encontrado com esse nome.' : 'Carregando as plantas dos prédios…';
-      lis.push(li);
-    }
-    $('resultados').replaceChildren(...lis);
+    listaDoMapa.publicar({itens: lis, vazio: nav.plantas.size ? 'Nada encontrado com esse nome.' : 'Carregando as plantas dos prédios…'});
     nav.mostrar('v-lista', 'alto');
   }
 
@@ -99,8 +65,8 @@ export function instalarBusca(nav: Nav): void {
     const frase = nav.escolhendo ? null : entenderFrase(q);
     mostrarLista(titulo, frase ? [] : nav.procurar(q), q.trim().length > 2 ? q.trim() : '');
     if (frase) {
-      const li = botaoItem(frase.de ? `De ${frase.de} para ${frase.para}` : `Ir para ${frase.para}`, 'Traçar a rota a pé', imgFigma('acoes/passo-a-passo', 24), () => rotaPorFrase(frase));
-      $('resultados').prepend(li);
+      const li = item(frase.de ? `De ${frase.de} para ${frase.para}` : `Ir para ${frase.para}`, 'Traçar a rota a pé', 'acoes/passo-a-passo', () => rotaPorFrase(frase));
+      listaDoMapa.publicar({...listaDoMapa.ler(), itens: [li, ...listaDoMapa.ler().itens]});
     }
   });
   campo.addEventListener('keydown', (e) => {
@@ -152,25 +118,20 @@ export function instalarBusca(nav: Nav): void {
 
 
   /* ---------------------------------------------------------------- atalhos */
-  const atalhos = $('atalhos');
-  atalhos.replaceChildren(...ATALHOS.map((a) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'u-chip';
-    b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = `<span class="bola">${iconeHtml(a.icone)}</span>`;
-    b.append(a.nome);
-    b.addEventListener('click', () => {
-      for (const x of atalhos.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+  const publicarAtalhos = (ativo = '') => atalhosDoMapa.publicar(ATALHOS.map((a) => ({
+    nome: a.nome, icone: FIGMA_DE[a.icone] || 'destaques/local', ativo: a.nome === ativo,
+    ir: () => {
+      publicarAtalhos(a.nome);
       const itens = nav.indice.filter((it) => {
         if (!it.sala) return false;
         const f = nav.plantas.get(it.predio)?.doc.features.find((x) => String(x.properties.id) === it.sala);
         return f && a.cats.includes(String(f.properties.categoria)) && (!a.filtro || a.filtro.test(it.rotulo));
       });
       mostrarLista(a.nome, itens);
-    });
-    return b;
-  }));
+    },
+  })));
+  publicarAtalhos();
+  nav.limparAtalhos = () => publicarAtalhos();
 
   /* (08/12) A busca do mapa é a caixa do Milton, como no RU e nos Eventos: o campo aceita
      lugar e pergunta (entenderFrase), e o ícone é o rosto dele no lugar da lupa. */
@@ -213,10 +174,7 @@ export function instalarBusca(nav: Nav): void {
     const outra = nav.rota?.[lado];
     const aulas = salasDasAulas().filter((it) => !(outra?.tipo === 'sala' && it.alvo.tipo === 'sala' && outra.id === it.alvo.id && outra.predio === it.alvo.predio));
     mostrarLista(titulo, [...aulas, ...sugestoesDePredio()]);
-    const dica = document.createElement('li');
-    dica.className = 'cp-vazio dica-escolha';
-    dica.textContent = 'Toque num prédio ou digite o nome da sala na busca lá em cima.';
-    $('resultados').prepend(dica);
+    listaDoMapa.publicar({...listaDoMapa.ler(), dica: 'Toque num prédio ou digite o nome da sala na busca lá em cima.'});
   }
   function escolherCampo(qual: 'origem' | 'destino') {
     nav.escolhendo = qual;
@@ -228,5 +186,5 @@ export function instalarBusca(nav: Nav): void {
   }
   campo.addEventListener('blur', () => { setTimeout(() => { if (!nav.escolhendo) campo.placeholder = dicaDaBusca(); }, 200); });
 
-  Object.assign(nav, {montarListaPredios, mostrarLista, sairDaBusca, escolherCampo, listaDeEscolha, dicaDaBusca, definirPonta});
+  Object.assign(nav, {mostrarLista, sairDaBusca, escolherCampo, listaDeEscolha, dicaDaBusca, definirPonta});
 }

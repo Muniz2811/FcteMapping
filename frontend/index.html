@@ -119,10 +119,6 @@
         </div>
         <!-- (11/12) Folha puxada pra cima: semana, caminho, perguntas e semestre (FolhaInicial.tsx) -->
         <div id="inicio-mais"></div>
-        <!-- Lista de prédios e "compartilhar onde estou" saíram da folha inicial (28/11): os prédios
-             ficam no mapa e na busca; compartilhar fica no destino e na rota. -->
-        <button id="compartilhar-local" type="button" hidden></button>
-        <ul id="lista-predios" hidden></ul>
       </div>
 
       <!-- Resultados da busca ou de um atalho -->
@@ -133,7 +129,7 @@
           </button>
           <h3 id="lista-titulo" class="cp-h"></h3>
         </div>
-        <ul id="resultados" class="cp-list" role="listbox" aria-label="Resultados"></ul>
+        <ul id="resultados" class="cp-list" aria-label="Resultados"></ul>
       </div>
 
       <!-- Detalhe de um prédio ou de uma sala -->
@@ -278,7 +274,7 @@
           </button>
         </div>
         <button id="r-ver-passos" class="k-botao k-botao--texto k-botao--md cp-ver-passos" type="button" aria-expanded="false" aria-controls="r-passos" hidden>Ver o passo a passo</button>
-        <ol id="r-passos" class="cp-steps" aria-label="Passo a passo" hidden></ol>
+        <div id="r-passos" class="cp-passos" hidden></div>
         <button id="r-milton" class="k-linha" type="button" hidden>
           <span class="k-linha-texto"><strong>Dúvida no caminho?</strong><small>Pergunte <span data-guia="ao">ao Milton</span> sobre esta rota</small></span>
         </button>

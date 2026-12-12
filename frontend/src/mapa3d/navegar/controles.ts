@@ -1,7 +1,6 @@
-/* Botões do mapa (o React desenha: telas/mapa/Controles) e "compartilhar onde estou". */
+/* Botões do mapa (o React desenha: telas/mapa/Controles): zoom, bússola, 3D, interior e onde estou. */
 import {registrarControleMapa} from '../../shared/controle-mapa.ts';
 import {gravarLigado, ligado} from '../../shared/armazem.ts';
-import {$} from './comum.ts';
 import type {Nav} from './estado.ts';
 
 export function instalarControles(nav: Nav): void {
@@ -26,10 +25,5 @@ export function instalarControles(nav: Nav): void {
       nav.aviso(ligar ? 'Interior dos prédios ligado ao aproximar.' : 'Interior dos prédios desligado.', 2200);
     },
     localizar: () => { void nav.localizar(); },
-  });
-  $('compartilhar-local').addEventListener('click', async () => {
-    const p = nav.meuPonto || (await nav.gps.obter())?.ponto;
-    if (!p) { nav.aviso('Não consegui sua localização.'); return; }
-    nav.compartilhar('Estou aqui no campus', `#aqui=${p[1].toFixed(6)},${p[0].toFixed(6)}`);
   });
 }

@@ -14,6 +14,8 @@ import {FolhaInicial, FolhaMais} from './FolhaInicial.tsx';
 import {FotoDaBusca} from './FotoDaBusca.tsx';
 import {RecadosDoGuia} from './RecadosDoGuia.tsx';
 import {RotaAndando} from './RotaAndando.tsx';
+import {AtalhosDoMapa, ResultadosDoMapa} from './ListaDoMapa.tsx';
+import {PassosDaRota} from './PassosDaRota.tsx';
 import {MenuDaBusca, TempoDeAgora} from './Topo.tsx';
 import './mapa.css';
 
@@ -54,6 +56,9 @@ export function MapaExtras() {
       <DetalhePredio />
       {navegando && <Em id="nav-extra"><RotaAndando /></Em>}
       <Em id="controles"><Controles /></Em>
+      <Em id="resultados"><ResultadosDoMapa /></Em>
+      <Em id="atalhos"><AtalhosDoMapa /></Em>
+      <Em id="r-passos"><PassosDaRota /></Em>
       <Em id="inicio-dia"><TempoDeAgora /></Em>
       <FotoDaBusca />
       <MenuDaBusca />

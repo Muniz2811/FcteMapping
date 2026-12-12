@@ -4,8 +4,8 @@ import {type Linha, type Rota} from '../../campus/rotas.ts';
 import {criarGpsCampus} from '../../campus/gps.ts';
 import {type LngLat} from '../../shared/tipos.ts';
 import {emitir} from '../../shared/eventos.ts';
-import {metros} from '../../shared/geo.ts';
-import {$, distTexto} from './comum.ts';
+import {metros, distTexto} from '../../shared/geo.ts';
+import {$} from './comum.ts';
 import type {Nav} from './estado.ts';
 
 export function instalarGps(nav: Nav): void {

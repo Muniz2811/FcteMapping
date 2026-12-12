@@ -143,7 +143,7 @@ export function instalarFolha(nav: Nav): void {
     mapa.destacarPredio(null);
     nav.escolhendo = null;
     mostrar('v-inicio', 'baixo', false);
-    for (const b of $('atalhos').querySelectorAll('button')) b.setAttribute('aria-pressed', 'false');
+    nav.limparAtalhos();
   }
 
   /* (08/12) Afastou o mapa bem além do prédio (pinça ou roda) com a ficha aberta: a ficha e o

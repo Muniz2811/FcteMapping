@@ -2,7 +2,7 @@
 import {type ResultadoRota} from '../../campus/rotas.ts';
 import {registrarNavegacaoChat} from '../../campus/navegacao_chat.ts';
 import {infoDe} from '../../shared/ambientes.ts';
-import {iconeHtml} from '../../shared/icone-ambiente.ts';
+import {FIGMA_DE} from '../../ui/figma-urls.ts';
 import {tipoDoPredio} from '../../campus/predios_icones.ts';
 import {type Colecao, type LngLat, type Planta} from '../../shared/tipos.ts';
 import {PARADAS} from '../../app/dia.ts';
@@ -39,7 +39,7 @@ export function instalarDados(nav: Nav): void {
       const rotulo = planta ? `${planta.nome}${planta.titulo ? `, ${planta.titulo}` : ''}` : String(p.nome || p.predio);
       const anel = anelDe(f);
       itens.push({rotulo, extra: planta ? `${planta.andares.length} ${planta.andares.length === 1 ? 'andar' : 'andares'}` : tipo.rotulo,
-        icone: tipo.icone, chave: semAcento(`${rotulo} ${p.nome || ''} ${p.predio || ''} ${tipo.rotulo}`), limpa: limpar(`${rotulo} ${p.predio || ''}`),
+        icone: FIGMA_DE[tipo.tipo] || 'destaques/local', chave: semAcento(`${rotulo} ${p.nome || ''} ${p.predio || ''} ${tipo.rotulo}`), limpa: limpar(`${rotulo} ${p.predio || ''}`),
         alvo: {tipo: 'predio', feicao: f, nome: planta?.nome || String(p.nome || p.predio)}, centro: centroDe(anel), predio: String(p.predio || p.id || '')});
     }
     for (const pl of nav.plantas.values()) {
@@ -48,7 +48,7 @@ export function instalarDados(nav: Nav): void {
         if (s.tipo !== 'ambiente' || !s.nomeado) continue;
         const info = infoDe(s);
         const centro = (s.rotulo as LngLat) || centroDe(anelDe(f));
-        itens.push({rotulo: String(s.nome), extra: `${pl.nome}, ${nomeDoAndar(pl.andares, Number(s.andar))}`, icone: iconeHtml(info.icone),
+        itens.push({rotulo: String(s.nome), extra: `${pl.nome}, ${nomeDoAndar(pl.andares, Number(s.andar))}`, icone: (info.icone && FIGMA_DE[info.icone]) || 'destaques/local',
           chave: semAcento(`${s.nome} ${info.um} ${s.id} ${pl.nome} ${pl.titulo || ''}`), limpa: limpar(`${s.nome} ${s.id}`),
           alvo: {tipo: 'sala', predio: pl.id, id: String(s.id), nome: `${s.nome} (${pl.nome})`}, centro, predio: pl.id, sala: String(s.id), andar: Number(s.andar)});
       }
@@ -74,7 +74,6 @@ export function instalarDados(nav: Nav): void {
     ]) as [Colecao, {id: string; nome: string; titulo?: string; ambientes: number}[]];
     nav.campus = c;
     montarIndice();
-    nav.montarListaPredios();
     const docs = await Promise.all(lista.filter((p) => p.ambientes > 0).map(async (meta) => {
       try {
         const doc = await planta<Colecao & {properties: {andares: {nivel: number; nome: string}[]}}>(meta.id);
@@ -86,7 +85,6 @@ export function instalarDados(nav: Nav): void {
     }));
     for (const p of docs) if (p) nav.plantas.set(p.id, p);
     montarIndice();
-    nav.montarListaPredios();
     // A ficha de um prédio já estava aberta antes das plantas chegarem: refaz com andares e "Ver por dentro".
     const aberto = nav.predioNaFicha;
     if (aberto && nav.plantas.has(aberto.predio) && !$('v-detalhe').hidden && $('d-nome').textContent === aberto.rotulo) {

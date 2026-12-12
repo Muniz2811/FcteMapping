@@ -1,7 +1,9 @@
 /* Rota em andamento: a instrução no topo, "Pode falar", "Centralizar" (quando a pessoa arrastou o mapa) e, no pé,
-   a hora de chegada com "Encerrar". Os números são do motor do mapa (mapa3d/navegar.ts), lidos do painel da rota. */
-import {useEffect, useState} from 'react';
+   a hora de chegada com "Encerrar". Os passos vêm de shared/passos-rota.ts; tempo e distância, do painel da rota. */
+import {useEffect, useState, useSyncExternalStore} from 'react';
 import {MANOBRA} from '../../../shared/manobra.ts';
+import {passosDaRota} from '../../../shared/passos-rota.ts';
+import {distTexto} from '../../../shared/geo.ts';
 import {hhmm, minutoDoDia} from '../../../shared/tempo.ts';
 import {Botao, CabecalhoDeCartao, Icone, Linha, Texto, Titulo} from '../../../ui/index.ts';
 import {irPara} from '../../navegacao.ts';
@@ -9,23 +11,23 @@ import {irPara} from '../../navegacao.ts';
 const el = (id: string) => document.getElementById(id);
 const texto = (id: string) => el(id)?.textContent || '';
 
-/** Redesenha quando o painel da rota muda (passo novo, "Centralizar" à mostra) e a cada 15 s, pela hora de chegar. */
+/** Redesenha quando o passo muda, quando o "Centralizar" aparece e a cada 15 s, pela hora de chegar. */
 function useRota() {
   const [, setTique] = useState(0);
   useEffect(() => {
     const mexeu = () => setTique((t) => t + 1);
     const obs = new MutationObserver(mexeu);
-    const passos = el('r-passos'), seguir = el('r-seguir');
-    if (passos) obs.observe(passos, {subtree: true, attributes: true, childList: true});
+    const seguir = el('r-seguir');
     if (seguir) obs.observe(seguir, {attributes: true, attributeFilter: ['hidden']});
     const t = setInterval(mexeu, 15000);
     return () => { obs.disconnect(); clearInterval(t); };
   }, []);
-  const passo = el('r-passos')?.querySelector('.cp-step.atual') || el('r-passos')?.querySelector('.cp-step');
+  const {passos, atual} = useSyncExternalStore(passosDaRota.ouvir, passosDaRota.ler);
+  const passo = passos[atual] || passos[0];
   return {
-    instrucao: passo?.querySelector('.txt')?.firstChild?.textContent || 'Siga a linha no mapa',
-    metros: passo?.querySelector('.txt small')?.textContent || 'Agora',
-    manobra: MANOBRA[[...(passo?.classList || [])].find((c) => c in MANOBRA) || 'reto'] || 'seguir-reto',
+    instrucao: passo?.texto || 'Siga a linha no mapa',
+    metros: passo?.metros ? distTexto(passo.metros) : 'Agora',
+    manobra: MANOBRA[passo?.manobra || 'reto'] || 'seguir-reto',
     arrastou: Boolean(el('r-seguir') && !el('r-seguir')!.hidden),
     chega: hhmm((minutoDoDia() + (parseInt(texto('r-tempo'), 10) || 0)) % 1440),
     resumo: [texto('r-tempo'), texto('r-distancia').replace(' a pé', ''), el('r-para')?.querySelector('.rotulo')?.textContent].filter(Boolean).join(', '),

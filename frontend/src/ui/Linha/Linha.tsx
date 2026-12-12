@@ -31,14 +31,16 @@ export interface LinhaProps {
   /** Opção de uma escolha única (role=radio): o rádio aparece à direita. */
   marcado?: boolean;
   desligado?: boolean;
+  /** O item em que a pessoa está (passo atual da rota): fundo sutil e título na cor da ação. */
+  atual?: boolean;
   /** Barra fina sob o texto (0 a 1): missão, meta, lotação. */
   progresso?: number;
   tomProgresso?: TomBarra;
   className?: string;
 }
 
-export function Linha({titulo, texto, icone, milton, inicio, valor, direita, seta, onClick, href, novaAba, rotulo, marcado, desligado, progresso, tomProgresso, className = ''}: LinhaProps) {
-  const cls = `k-linha ${className}`.trim();
+export function Linha({titulo, texto, icone, milton, inicio, valor, direita, seta, onClick, href, novaAba, rotulo, marcado, desligado, atual, progresso, tomProgresso, className = ''}: LinhaProps) {
+  const cls = `k-linha ${atual ? 'k-linha--atual' : ''} ${className}`.replace(/\s+/g, ' ').trim();
   const radio = marcado !== undefined;
   const miolo = (
     <>
@@ -59,5 +61,5 @@ export function Linha({titulo, texto, icone, milton, inicio, valor, direita, set
       role={radio ? 'radio' : undefined} aria-checked={radio ? marcado : undefined}>{miolo}</button>;
   }
   if (rotulo) return <label className={cls}>{miolo}</label>;
-  return <div className={cls}>{miolo}</div>;
+  return <div className={cls} aria-current={atual ? 'step' : undefined}>{miolo}</div>;
 }

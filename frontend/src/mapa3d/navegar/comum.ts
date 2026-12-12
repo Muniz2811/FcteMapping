@@ -1,7 +1,5 @@
 /* Navegação no mapa 3D: tipos e utilitários que todas as partes usam (navegar/*). */
 import {paraLocal} from '../geo.ts';
-import {imgFigma} from '../../ui/figma-urls.ts';
-import {MANOBRA} from '../../shared/manobra.ts';
 import {semAcento} from '../../shared/texto.ts';
 import {PORTARIA_NORTE} from '../../shared/lugares.ts';
 import type {Alvo} from '../../campus/rotas.ts';
@@ -22,7 +20,6 @@ export interface SpeechRecognitionLike {
 export const $ = (id: string) => document.getElementById(id) as HTMLElement;
 export const limpar = (t: string) => semAcento(t).replace(/[^a-z0-9]/g, '');
 export const LARGO = matchMedia('(min-width: 900px)');
-export const distTexto = (m: number) => (m < 1000 ? `${Math.max(5, Math.round(m / 5) * 5)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 
 export function anelDe(f: Feicao): LngLat[] {
   const g = f.geometry as {type: string; coordinates: unknown};
@@ -45,10 +42,6 @@ export const ATALHOS: {nome: string; cats: string[]; filtro?: RegExp; icone: str
   {nome: 'Acessível', cats: ['elevador', 'rampa'], icone: 'elevador'},
 ];
 
-/* Ícone de cada passo da rota (do Figma; rampa sem ícone no Figma fica com o desenho antigo). */
-export function iconePasso(icone: string): string {
-  return imgFigma(`acoes/${MANOBRA[icone] || 'seguir-reto'}`, 22);
-}
 
 export const VISTAS: Vista[] = ['v-inicio', 'v-lista', 'v-detalhe', 'v-rota', 'v-mira'];
 export const distanciaM = (a: LngLat, b: LngLat) => { const [ax, az] = paraLocal(a), [bx, bz] = paraLocal(b); return Math.hypot(ax - bx, az - bz); };

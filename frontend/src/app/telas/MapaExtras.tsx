@@ -2,8 +2,8 @@
    O mapa é o de sempre (mapa3d/navegar.ts, DOM com ids); aqui o React só encaixa as partes novas em
    lugares marcados no index.html:
    - #inicio-extra: o cartão do Milton (próxima aula ou convite da grade);
-   - #detalhe-extra: nota real da sala (resumo público) e Avaliações · Avaliar · Tirar foto, com a
-     sala clicada (shared/sala-aberta.ts);
+   - #detalhe-extra: a ficha da sala clicada (DetalheSala.tsx, shared/sala-aberta.ts);
+   - #d-lugar-nota, #d-mov e #d-lugar-predio: a ficha do prédio (DetalhePredio.tsx);
    - #nav-extra: faixa da instrução no topo e "Chega 9:56, Encerrar" na rota em andamento (real). */
 import {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -11,11 +11,10 @@ import {CHAVES, ler, useGuardado} from '../armazem.ts';
 import {comoInstalar, instalado, instalarPeloNavegador, usePodeInstalar, LOJA_APPLE, LOJA_PLAY, ehIos} from '../instalar.ts';
 import {CHAVE_GRADE, DIAS_LONGOS, proximaAula, textoFalta, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
-import {comConta, contaDisponivel, entrarComGoogle, listarEventos, resumoDe, resumoIA, useConta, type Resumo, type ResumoIA} from '../conta.ts';
+import {comConta, contaDisponivel, entrarComGoogle, listarEventos, useConta} from '../conta.ts';
 import {MODO_DEMO} from '../demo.ts';
 import {cardapioAgora} from '../../shared/cardapio.ts';
 import {idDaSala, lembrarSala, salaDoDetalhe, type SalaAberta} from '../../shared/sala-aberta.ts';
-import {tipoDoLugar} from './AvaliarLugar.tsx';
 import {MANOBRA} from '../../shared/manobra.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {guia} from '../../pets/guia.ts';
@@ -24,6 +23,8 @@ import {cartaoProativo, dispensarCartao, semCitacoes, telaDaAcao} from '../proat
 /* (11/12) "Perguntar" e o pet do recado abrem a mesma conversa da aba (chat.tsx), não a tela antiga
    da rota 'milton' (MiltonTela.tsx): antes, o mesmo menu levava a telas diferentes. */
 const abrirConversa = () => { void import('../../campus/chat.tsx').then(() => window.milton?.abrir()); };
+import {DetalhePredio} from './DetalhePredio.tsx';
+import {DetalheSala} from './DetalheSala.tsx';
 import {FolhaInicial, FolhaMais} from './FolhaInicial.tsx';
 import {Botao, Icone, Milton} from '../../ui/index.ts';
 import {Folha} from '../../ui/index.ts';
@@ -315,89 +316,6 @@ function useSalaAberta(): SalaAberta | null {
   return sala;
 }
 
-/* Sala (29/11): as avaliações gerais e as fotos aparecem logo abaixo do nome, sem precisar
-   tocar em nada. Nota, quantas avaliações, as marcas mais citadas e o comentário mais recente
-   (views públicas do Supabase, sem autor) e as fotos da coleta (/api/records/gallery). Sem
-   nada ainda, um convite curto para avaliar ou fotografar. Tocar no bloco abre todas. */
-interface FotoSala {url: string}
-async function fotosDaSala(sala: SalaAberta): Promise<FotoSala[]> {
-  try {
-    const r = await fetch(`/api/records/gallery?building=${encodeURIComponent(sala.predioNome)}`, {credentials: 'same-origin', signal: AbortSignal.timeout(6000)});
-    if (!r.ok) return [];
-    const lista = await r.json() as {id: string; code: string | null; photo_count: number | null; updated_at?: string; created_at?: string}[];
-    const daSala = lista.filter((x) => (x.code || '').toLowerCase() === sala.codigo.toLowerCase() && (x.photo_count || 0) > 0);
-    return daSala.flatMap((x) => Array.from({length: Math.min(6, x.photo_count || 0)}, (_, i) => ({url: `/api/records/${x.id}/photo?index=${i}&v=${encodeURIComponent(x.updated_at || x.created_at || '')}`}))).slice(0, 8);
-  } catch { return []; }
-}
-
-/* (11/12, pedido) Nota em destaque na ficha da sala (e do prédio, navegar.ts, mesmas classes):
-   a nota grande com as estrelas, o total, "Avaliar" e "Foto", e embaixo o resumo da IA das
-   avaliações (backend/moderacao.py) com os pontos bons e ruins. As fotos vêm logo depois. */
-// (11/12) a faísca do Kampi (a mesma da aba do guia) é o símbolo da IA em todo o app
-const ICONE_IA = <Icone nome="abas/milton-ativo" tamanho={16} />;
-
-function DetalheExtra({sala}: {sala: SalaAberta}) {
-  const id = idDaSala(sala);
-  const tipo = tipoDoLugar(sala);
-  const [resumo, setResumo] = useState<Resumo | null>(null);
-  const [ia, setIa] = useState<ResumoIA | null>(null);
-  const [fotos, setFotos] = useState<FotoSala[]>([]);
-  const [pronto, setPronto] = useState(false);
-  useEffect(() => {
-    let vivo = true;
-    setResumo(null); setIa(null); setFotos([]); setPronto(false);
-    void Promise.all([resumoDe(tipo.alvo, id), fotosDaSala(sala)]).then(([r, f]) => {
-      if (!vivo) return;
-      setResumo(r); setFotos(f); setPronto(true);
-    });
-    void resumoIA(tipo.alvo, id).then((r) => { if (vivo) setIa(r); });
-    return () => { vivo = false; };
-  }, [tipo.alvo, id]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const ir = (tela: string) => { lembrarSala(sala); irPara(tela); };
-  const todas = () => ir(tipo.alvo === 'sala' ? `sala/${id}` : `local/${id}`);
-  const tem = Boolean(resumo && resumo.total > 0 && resumo.nota !== null);
-  const nota = tem ? resumo!.nota! : 0;
-  const n = nota.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
-  return (
-    <>
-      <section className="nota-card" aria-label="Avaliações" aria-busy={!pronto}>
-        <div className="nota-card-topo">
-          <strong className="nota-card-num">{tem ? n : '–'}</strong>
-          <button type="button" className="nota-card-meio" onClick={todas} disabled={!tem}>
-            <span className="lugar-estrelas" role="img" aria-label={tem ? `${n} de 5 estrelas` : 'Sem avaliações'}>
-              {Array.from({length: 5}, (_, i) => <i key={i} className="lugar-estrela" style={{'--cheio': `${Math.round(Math.max(0, Math.min(1, nota - i)) * 100)}%`} as React.CSSProperties} />)}
-            </span>
-            <small>{tem ? `${resumo!.total} ${resumo!.total === 1 ? 'avaliação' : 'avaliações'}` : pronto ? 'Sem avaliações ainda' : 'Carregando…'}</small>
-          </button>
-          <span className="nota-card-acoes">
-            <button type="button" onClick={() => ir(`avaliar/lugar/${id}`)}>Avaliar</button>
-            <button type="button" onClick={() => ir(`avaliar/foto-sala/${id}`)}>Foto</button>
-          </span>
-        </div>
-        {ia?.frase && (
-          <div className="nota-card-ia">
-            <span className="lugar-ia-selo">{ICONE_IA}Resumo da IA</span>
-            <p>{ia.frase}</p>
-            {ia.pontos.length > 0 && (
-              <details className="nota-card-mais">
-                <summary>Ver o que falaram</summary>
-                <ul className="nota-card-pontos">
-                  {ia.pontos.slice(0, 3).map((p) => <li key={p.texto} className={`nota-ponto nota-ponto--${p.sinal === '+' ? 'bom' : p.sinal === '-' ? 'ruim' : 'meio'}`}>{p.sinal === '+' ? '+' : p.sinal === '-' ? '−' : '~'} {p.texto}</li>)}
-                </ul>
-              </details>
-            )}
-          </div>
-        )}
-      </section>
-      {fotos.length > 0 && (
-        <div className="sala-nota-fotos">
-          {fotos.map((f, i) => <button key={f.url} type="button" onClick={todas} aria-label={`Foto ${i + 1}`}><img src={f.url} alt="" loading="lazy" /></button>)}
-        </div>
-      )}
-    </>
-  );
-}
-
 /* ---------- rota em andamento ---------- */
 
 function useNavegando(): boolean {
@@ -619,7 +537,8 @@ export function MapaExtras() {
             e o "Ver" não levava a lugar claro. Sem aula para a folha, fica só o recado do guia. */}
         {temFolha === false && <MiltonRecados />}</Portal>
       <Portal id="inicio-mais"><FolhaMais /></Portal>
-      {sala && <Portal id="detalhe-extra"><DetalheExtra key={idDaSala(sala)} sala={sala} /></Portal>}
+      {sala && <Portal id="detalhe-extra"><DetalheSala key={idDaSala(sala)} sala={sala} /></Portal>}
+      <DetalhePredio />
       {navegando && <Portal id="nav-extra"><NavegacaoAtiva /></Portal>}
       <CameraBusca />
       <Portal id="inicio-dia"><InicioDia /></Portal>

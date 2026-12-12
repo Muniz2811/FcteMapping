@@ -19,14 +19,29 @@ export interface ColunasProps {
   valores: number[];
   /** Coluna em destaque (agora). */
   destaque?: number;
+  /** O que o gráfico mostra; vazio quando quem está em volta já diz. */
   rotulo: string;
-  altura?: number;
+  /** Colunas quase coladas (mini gráfico). */
+  junta?: boolean;
+  /** Tocáveis: cada coluna vira um botão com a altura toda do gráfico. */
+  aoEscolher?: (i: number) => void;
+  escolhida?: number;
+  /** Nome de cada coluna para o leitor de tela (só nas tocáveis). */
+  rotuloDe?: (i: number) => string;
 }
 
-export function Colunas({valores, destaque, rotulo, altura = 32}: ColunasProps) {
-  return (
-    <span className="k-colunas" role="img" aria-label={rotulo} style={{height: altura}}>
-      {valores.map((v, i) => <i key={i} className={i === destaque ? 'agora' : ''} style={{height: `${Math.max(.08, Math.min(1, v)) * 100}%`}} />)}
-    </span>
+/** A altura vem de --colunas-altura; as cores, de --colunas-agora e --colunas-fundo. */
+export function Colunas({valores, destaque, rotulo, junta, aoEscolher, escolhida, rotuloDe}: ColunasProps) {
+  const classes = `k-colunas ${junta ? 'k-colunas--junta' : ''}`.trim();
+  const barra = (v: number, i: number, solta = false) => (
+    <i key={solta ? i : undefined} className={[i === destaque && 'agora', !v && aoEscolher && 'vazia'].filter(Boolean).join(' ')} style={{height: `${v ? Math.max(12, Math.round(Math.min(1, v) * 100)) : 6}%`}} />
   );
+  if (aoEscolher) {
+    return (
+      <span className={`${classes} k-colunas--tocavel`} role="group" aria-label={rotulo}>
+        {valores.map((v, i) => <button key={i} type="button" aria-label={rotuloDe?.(i)} aria-pressed={i === escolhida} onClick={() => aoEscolher(i)}>{barra(v, i)}</button>)}
+      </span>
+    );
+  }
+  return <span className={classes} role={rotulo ? 'img' : undefined} aria-label={rotulo || undefined}>{valores.map((v, i) => barra(v, i, true))}</span>;
 }

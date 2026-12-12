@@ -612,22 +612,20 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
    embaixo ("Como chegar" cheio, as outras claras); a fala do Milton; a prévia da rota já
    desenhada no mapa; e as características em linhas com ícone (navegar.ts, fichaDeLugar).
    (08/12) A ficha de sala usa o mesmo desenho (data-tipo=sala). */
-#v-detalhe:not([data-tipo=predio]):not([data-tipo=sala]) #d-lugar, #v-detalhe:not([data-tipo=predio]) #d-lugar-nota { display:none !important; }
+/* nota, movimento e rota do prédio (React) só no prédio; a grade da sala (#d-lugar) só na sala; vazio não ocupa espaço */
+#v-detalhe:not([data-tipo=sala]) #d-lugar, #v-detalhe:not([data-tipo=predio]) > :is(#d-lugar-nota, #d-mov, #d-lugar-predio), #v-detalhe > :is(#d-lugar-nota, #d-mov, #d-lugar-predio):empty { display:none !important; }
 #v-detalhe #d-lugar[hidden] { display:none; }
 .cp-destino-acoes #d-rota .ic-rota { display:none; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]):not([hidden]) { display:flex; flex-direction:row; flex-wrap:wrap; align-items:flex-start; column-gap:8px; row-gap:12px; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > * { flex:0 0 100%; min-width:0; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > .cp-view-head { order:0; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > .cp-destino { order:1; }
-#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > #d-lugar-nota { order:2; margin-top:-8px; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > #d-lugar-nota { order:2; }
 /* (11/12) prédio: resumo da IA embaixo das estrelas e o movimento numa linha logo acima do "Como chegar" */
-#v-detalhe:not([data-tipo=predio]) :is(#d-lugar-ia, #d-mov) { display:none !important; }
-#v-detalhe[data-tipo=predio] > #d-lugar-ia { order:2; }
 #v-detalhe[data-tipo=predio] > #d-mov { order:3; }
-#v-detalhe > :is(#d-lugar-ia, #d-mov)[hidden] { display:none; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > :is(.cp-destino-acoes, #d-mais) { display:contents; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > #d-dica { order:4; }
-#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > #d-lugar { order:5; }
+#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > :is(#d-lugar, #d-lugar-predio) { order:5; }
 #v-detalhe[data-tipo=predio] > #detalhe-extra { order:6; }
 /* (08/12) sala: a nota (estrelas, Avaliar, Foto) logo abaixo do nome, como no prédio */
 #v-detalhe[data-tipo=sala] > #detalhe-extra { order:2; margin-top:-8px; }
@@ -657,65 +655,9 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 .ic-mascara { display:inline-block; background:currentColor; -webkit-mask:var(--ic) center/contain no-repeat; mask:var(--ic) center/contain no-repeat; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-compartilhar .rotulo::after { content:''; }
 
-.lugar-nota { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
-
-.lugar-estrelas { display:inline-flex; gap:2px; }
-.lugar-estrela { position:relative; width:14px; height:14px; background:color-mix(in srgb, var(--cor-texto-secundario) 30%, transparent);
-  clip-path:polygon(50% 0, 61.5% 35%, 98% 35.5%, 68.5% 57.5%, 79.5% 92%, 50% 71%, 20.5% 92%, 31.5% 57.5%, 2% 35.5%, 38.5% 35%); }
-.lugar-estrela::after { content:''; position:absolute; inset:0 auto 0 0; width:var(--cheio, 0%); background:var(--pal-ipe-250); }
-.lugar-tipo { display:inline-flex; align-items:center; gap:4px; }
-.lugar-tipo::before { content:''; margin-left:.6em; }
-.lugar-acesso { display:inline-flex; align-items:center; gap:4px; margin-left:.6em; font:600 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-primario); }
-.lugar-acesso .icone-figma { width:18px; height:18px; }
-/* (11/12) ficha do prédio: estrelas maiores e a nota com mais peso */
-#d-lugar-nota .lugar-estrela { width:20px; height:20px; }
-
-.lugar-ia { display:grid; gap:4px; margin:0; padding:10px 12px; border-radius:var(--r-md); background:var(--cor-fundo-sutil); }
-.lugar-ia-selo { display:inline-flex; align-items:center; gap:5px; font:700 var(--t-xs)/var(--a-xs) var(--fonte); letter-spacing:.04em; text-transform:uppercase; color:var(--pal-ipe-425); }
-:root[data-theme=dark] .lugar-ia-selo { color:var(--pal-ipe-100); }
-
-/* movimento compacto: ponto, nível, alunos agora e um mini gráfico; toque abre o gráfico por hora */
-.mov { --mov-cor:var(--pal-verde-400); }
-.mov--moderado { --mov-cor:var(--pal-ipe-275); } .mov--cheio { --mov-cor:var(--pal-terracota-350); }
-.mov-linha { display:flex; align-items:center; gap:10px; width:100%; padding:8px 12px; border:1px solid var(--cor-borda-suave); border-radius:var(--r-md);
-  background:var(--cor-fundo-superficie); color:inherit; font:inherit; text-align:left; cursor:default; }
-button.mov-linha { cursor:pointer; }
+/* bolinha de estado da ficha da sala (campus/aula_na_sala.ts); no prédio é o Movimento do kit */
 .mov-ponto { flex:none; width:10px; height:10px; border-radius:50%; background:var(--mov-cor); box-shadow:0 0 0 4px color-mix(in srgb, var(--mov-cor) 22%, transparent); }
-.mov-txt { display:flex; flex-direction:column; min-width:0; flex:1; }
-.mov-txt strong { font:600 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
-.mov-txt small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.mov-mini { display:flex; align-items:flex-end; gap:1px; width:64px; height:22px; flex:none; }
-.mov-mini i { flex:1; border-radius:var(--r-xs) var(--r-xs) var(--r-xs) var(--r-xs); background:color-mix(in srgb, var(--aba-mapa) 28%, var(--cor-fundo-superficie)); }
-.mov-mini i.agora { background:var(--mov-cor); }
-.mov-seta { flex:none; color:var(--cor-texto-secundario); transition:rotate .2s; }
-.mov-linha[aria-expanded=true] .mov-seta { rotate:180deg; }
-.mov-painel { display:grid; gap:6px; margin-top:8px; padding:12px 14px; border-radius:var(--r-md); background:var(--cor-fundo-sutil); }
-.mov-painel[hidden] { display:none; }
-.mov-barras { height:56px; }
-.mov-barras button { flex:1; padding:0; border:0; border-radius:var(--r-xs) var(--r-xs) var(--r-xs) var(--r-xs); cursor:pointer;
-  background:color-mix(in srgb, var(--aba-mapa) 28%, var(--cor-fundo-superficie)); transition:background .15s; }
-.mov-barras button.agora { background:color-mix(in srgb, var(--mov-cor) 55%, var(--cor-fundo-superficie)); }
-.mov-barras button.vazio { opacity:.45; }
-.mov-barras button[aria-pressed=true] { background:var(--aba-mapa); opacity:1; }
-.mov-barras button.agora[aria-pressed=true] { background:var(--mov-cor); }
-.mov-estimativa { display:grid; gap:2px; margin:4px 0 0; font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
-.mov-estimativa small { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-
 .lugar { display:grid; gap:10px; }
-.lugar-rota { display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; border-radius:var(--r-lg); cursor:pointer; text-align:left;
-  border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
-.lugar-rota-ico { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:50%; background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
-.lugar-rota-ico svg { width:20px; height:20px; }
-.lugar-rota-txt { flex:1; display:grid; min-width:0; }
-.lugar-rota-txt strong { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
-.lugar-rota-txt small { font:400 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-secundario); }
-.lugar-rota > svg:last-child { flex:none; width:18px; height:18px; color:var(--cor-texto-secundario); }
-.lugar-rota[aria-busy=true] .lugar-rota-ico { animation:respira 1.2s ease-in-out infinite; }
-.lugar-info { list-style:none; margin:0; padding:4px 0 0; border-top:1px solid var(--cor-borda-suave); display:grid; }
-.lugar-info li { display:flex; align-items:center; gap:14px; padding:10px 2px; font:400 var(--t-lg)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
-.lugar-info li + li { border-top:1px solid color-mix(in srgb, var(--cor-borda-suave) 60%, transparent); }
-.lugar-info li > svg { flex:none; width:22px; height:22px; color:var(--aba-mapa); }
-@media (prefers-reduced-motion: reduce) { .lugar-rota[aria-busy=true] .lugar-rota-ico { animation:none; } }
 /* rótulos das ações redondas inteiros, em até duas linhas */
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) .rotulo { white-space:normal; overflow:visible; text-overflow:clip; max-width:100%; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) { overflow:visible; max-width:none; }
@@ -736,9 +678,6 @@ button.mov-linha { cursor:pointer; }
 /* (08/12) nota da sala numa linha, como a do prédio: estrelas, total e os links Avaliar e Foto */
 .sala-nota { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
 
-.sala-nota-fotos { display:flex; gap:6px; flex:0 0 100%; overflow-x:auto; padding-top:4px; }
-.sala-nota-fotos img { width:96px; height:72px; object-fit:cover; border-radius:var(--r-md); display:block; }
-.sala-nota-fotos button { border:0; padding:0; background:none; flex:none; }
 
 /* (08/12) a busca com o rosto do Milton no lugar da lupa (navegar.ts, dicaDaBusca) */
 .cp-search-milton--rosto { display:grid; place-items:center; }
@@ -819,10 +758,6 @@ html:root :is(.cp-search-milton, .k-caixa-milton .milton) :is(img, svg) { width:
   box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--aba-mapa) 35%, transparent);
 }
 
-/* (11/12) Movimento do prédio na ficha (navegar.ts, mostrarMovimento): nível com bolinha de cor,
-   uma frase com a fonte do dado e, para salas de aula, as barras do dia com a hora atual em destaque. */
-.lugar-mov { display:grid; gap:6px; padding:12px 14px; margin-bottom:10px; border-radius:var(--r-md); background:var(--cor-fundo-sutil); }
-
 .lugar-mov-barras { display:flex; align-items:flex-end; gap:3px; height:44px; margin-top:4px; }
 .lugar-mov-barras i { flex:1; border-radius:var(--r-xs) var(--r-xs) var(--r-xs) var(--r-xs); background:color-mix(in srgb, var(--aba-mapa) 28%, var(--cor-fundo-superficie)); }
 .lugar-mov-barras i.agora { background:var(--mov-cor); }
@@ -886,21 +821,9 @@ html:root :is(.cp-search-milton, .k-caixa-milton .milton) :is(img, svg) { width:
 /* hora de sair de casa (Perfil > Como você chega) */
 .fi-sair { display:flex; align-items:center; gap:6px; margin-top:4px !important; font:700 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
 .fi-sair img { width:18px; height:18px; flex:none; }
-/* (11/12) turmas de agora no prédio e aulas da sala (SIGAA) */
-.lugar-mov-aulas { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:6px; }
-.lugar-mov-aulas li { display:grid; grid-template-columns:1fr auto; column-gap:8px; align-items:center; }
-.lugar-mov-aulas li strong { font:600 var(--t-sm)/var(--a-sm) var(--fonte); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.lugar-mov-aulas li small { grid-column:1; font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.lugar-mov-aulas li b { grid-column:2; grid-row:1 / 3; font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); min-width:36px; text-align:right; }
-.lugar-mov-aulas li.mais { font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-
 /* ---------- (11/12) ficha da sala: movimento e aulas na semana (campus/aula_na_sala.ts) ---------- */
-.lugar-mov { gap:8px; padding:14px 16px; }
-
 .lugar-mov-horas { font:600 var(--t-xs)/var(--a-xs) var(--fonte); }
 .lugar-mov-barras i.vazio { opacity:.45; }
-.lugar-mov-aulas li strong { font:600 var(--t-md)/var(--a-md) var(--fonte); }
-.lugar-mov-aulas li small, .lugar-mov-aulas li.mais { font:400 var(--t-sm)/var(--a-sm) var(--fonte); }
 
 .sala-dias { display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; }
 .sala-dia { display:grid; justify-items:center; gap:2px; padding:8px 0; border:0; border-radius:var(--r-md); background:var(--cor-fundo-sutil);
@@ -961,35 +884,4 @@ body.buscando .cp-quick, body:has(.cp-search:focus-within) .cp-quick, body:has(#
 .sala-card .sala-dia--hoje { box-shadow:inset 0 0 0 2px var(--pal-azul-450); }
 .sala-card .sala-dia[aria-selected=true] { background:var(--pal-azul-450); box-shadow:none; }
 
-/* (11/12, pedido) Nota em destaque na ficha do prédio e da sala: nota grande, estrelas, total e o resumo da IA */
-.nota-card { display:grid !important; gap:12px; padding:14px 16px; border-radius:var(--r-lg); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
-#v-detalhe:is([data-tipo=predio], [data-tipo=sala]) > #d-lugar-nota.nota-card { margin-top:0; }
 #v-detalhe[data-tipo=sala] > #detalhe-extra { margin-top:0 !important; display:grid; gap:10px; }
-.nota-card-topo { display:flex; align-items:center; gap:12px; }
-.nota-card-num { font:600 var(--t-5xl)/var(--a-5xl) var(--fonte-titulo); color:var(--cor-texto-primario); min-width:52px; }
-.nota-card-meio { display:grid; gap:2px; flex:1; min-width:0; padding:0; border:0; background:none; text-align:left; font:inherit; color:inherit; cursor:pointer; }
-.nota-card-meio:disabled { cursor:default; }
-.nota-card-meio small { font:400 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-secundario); }
-.nota-card .lugar-estrela { width:22px; height:22px; }
-.nota-card-acoes { display:flex; gap:6px; flex:none; }
-.nota-card-acoes button { min-height:36px; padding:0 14px; border:1px solid var(--cor-borda-suave); border-radius:var(--r-pill); background:var(--cor-fundo-superficie);
-  font:600 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--aba-mapa); cursor:pointer; }
-.nota-card-acoes button:focus-visible, .nota-card-meio:focus-visible { outline:none; box-shadow:var(--foco); }
-.nota-card-ia { display:grid; gap:6px; padding-top:12px; border-top:1px solid var(--cor-borda-suave); }
-.nota-card-ia p { margin:0; font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
-.nota-card-pontos { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
-.nota-ponto { padding:3px 10px; border-radius:var(--r-pill); font:600 var(--t-xs)/var(--a-xs) var(--fonte); }
-/* (11/12) etiquetas com fundo claro do cartão de cima e contorno na cor: não somem no fundo creme */
-.nota-ponto { background:var(--cor-fundo-superficie); box-shadow:inset 0 0 0 1.5px var(--np); color:var(--np); }
-.nota-ponto--bom { --np:var(--pal-verde-400); } .nota-ponto--ruim { --np:var(--pal-terracota-625); } .nota-ponto--meio { --np:var(--pal-ipe-500); }
-:root[data-theme=dark] .nota-ponto--bom { --np:var(--pal-verde-250); }
-:root[data-theme=dark] .nota-ponto--ruim { --np:var(--pal-pessego-300); }
-:root[data-theme=dark] .nota-ponto--meio { --np:var(--pal-ipe-150); }
-.nota-card-tags { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin:0; font:400 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-secundario); }
-/* (11/12, pedido) pontos do resumo da IA escondidos atrás de "Ver o que falaram" */
-.nota-card-mais summary { display:inline-flex; align-items:center; gap:4px; list-style:none; cursor:pointer; font:600 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--aba-mapa); }
-.nota-card-mais summary::-webkit-details-marker { display:none; }
-.nota-card-mais summary::after { content:''; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); transition:transform .2s; }
-.nota-card-mais[open] summary::after { transform:translateY(1px) rotate(-135deg); }
-.nota-card-mais summary:focus-visible { outline:none; box-shadow:var(--foco); border-radius:var(--r-xs); }
-.nota-card-mais .nota-card-pontos { margin-top:8px; }

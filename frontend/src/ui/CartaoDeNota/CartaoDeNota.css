@@ -1,0 +1,40 @@
+.k-nota { display:grid; gap:var(--e-3); padding:var(--nota-padding); border-radius:var(--raio-cartao); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
+.k-nota--galera { padding:var(--e-4); border:var(--cartao-borda); background:var(--cartao-fundo); }
+.k-nota small { font:var(--texto-apoio); color:var(--cor-texto-secundario); }
+.k-nota-frase { margin:0; font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
+
+/* resumo: número grande, estrelas e total, botões */
+.k-nota-topo { display:flex; align-items:center; gap:var(--e-3); }
+.k-nota-num { min-width:var(--nota-num-largura); font:var(--peso-forte) var(--t-5xl)/var(--a-5xl) var(--fonte-titulo); }
+.k-nota-meio { display:grid; flex:1; gap:var(--e-meio); min-width:0; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; }
+button.k-nota-meio:not(:disabled) { cursor:pointer; }
+.k-nota-meio:focus-visible { outline:none; border-radius:var(--r-xs); box-shadow:var(--sombra-foco); }
+.k-nota-acoes { display:flex; flex:none; gap:var(--e-1-5); }
+.k-nota-acoes > .k-botao { padding:var(--nota-botao-padding); background:var(--cor-fundo-superficie); color:var(--cor-texto-link); font:var(--texto-etiqueta); }
+.k-nota-ia { display:grid; gap:var(--e-1-5); padding-top:var(--e-3); border-top:var(--borda-fina) solid var(--cor-borda-suave); }
+.k-nota-selo { display:inline-flex; align-items:center; gap:var(--e-1); font:var(--texto-rotulo); letter-spacing:var(--entreletra-rotulo); text-transform:uppercase; color:var(--cor-ia-texto); }
+.k-nota-pe { display:flex; flex-wrap:wrap; align-items:center; gap:var(--e-1) var(--e-4); font:var(--texto-apoio); color:var(--cor-texto-secundario); }
+.k-nota-pe strong { display:inline-flex; align-items:center; gap:var(--e-1); font:var(--texto-etiqueta); color:var(--cor-texto-primario); }
+
+/* galera: faísca e título, depois a nota */
+.k-nota-cabeca, .k-nota-linha { display:flex; align-items:center; gap:var(--e-2-5); }
+.k-nota-cabeca > img { flex:none; }
+.k-nota-cabeca > span { display:grid; min-width:0; }
+.k-nota-cabeca h2 { margin:0; font:var(--peso-forte) var(--t-xl)/var(--a-xl) var(--fonte-titulo); color:var(--cor-texto-primario); }
+.k-nota-linha > strong { font:var(--peso-forte) var(--t-4xl)/var(--a-4xl) var(--fonte-titulo); }
+
+/* "Ver o que falaram": os pontos bons, ruins e no meio */
+.k-nota-mais > summary { display:inline-flex; align-items:center; gap:var(--e-1); list-style:none; cursor:pointer; font:var(--texto-etiqueta); color:var(--cor-texto-link); }
+.k-nota-mais > summary::-webkit-details-marker { display:none; }
+.k-nota-mais > summary::after {
+  content:''; width:var(--nota-seta); height:var(--nota-seta); border:solid currentColor; border-width:0 var(--borda-media) var(--borda-media) 0;
+  transform:translateY(-2px) rotate(45deg); transition:transform var(--rapido);
+}
+.k-nota-mais[open] > summary::after { transform:translateY(1px) rotate(-135deg); }
+.k-nota-mais > summary:focus-visible { outline:none; border-radius:var(--r-xs); box-shadow:var(--sombra-foco); }
+.k-nota-mais > ul { display:flex; flex-wrap:wrap; gap:var(--e-1-5); list-style:none; margin:var(--e-2) 0 0; padding:0; }
+.k-nota-ponto { padding:var(--nota-ponto-padding); border-radius:var(--raio-pilula); background:var(--cor-fundo-superficie); box-shadow:inset 0 0 0 var(--borda-ponto) var(--contorno); font:var(--texto-etiqueta-p); }
+.k-nota-ponto--bom { --contorno:var(--cor-status-sucesso); color:var(--cor-status-sucesso-texto); }
+.k-nota-ponto--ruim { --contorno:var(--cor-borda-erro); color:var(--cor-status-erro); }
+.k-nota-ponto--meio { --contorno:var(--cor-status-alerta); color:var(--cor-status-alerta-texto); }
+.k-nota-base { margin:var(--e-2) 0 0; font:var(--texto-legenda); color:var(--cor-texto-secundario); }

@@ -119,7 +119,6 @@ export function mostrarAulaNaSala(predio: string, sala: string, nomeSala = ''): 
       ].sort((a, b) => a.ini - b.ini);
       lista.replaceChildren(...itens.map((x) => x.li));
       if (!itens.length) lista.append(el('li', 'sala-aulas-vazio', 'Sala livre o dia todo.'));
-      dispatchEvent(new Event('folha-conteudo-mudou'));
     };
     for (const dia of [1, 2, 3, 4, 5, 6]) {
       const n = (grade.get(dia)?.length || 0) + eventosDoDia(dia).length;

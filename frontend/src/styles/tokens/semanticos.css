@@ -46,6 +46,9 @@
   --cor-status-erro:var(--pal-terracota-760);   /* vermelho escuro: 7:1 e ainda lido como erro */
   --cor-borda-erro:var(--pal-terracota-625);   /* borda de campo com erro: 3:1, ainda lida como vermelho */
   --cor-status-erro-fundo:var(--pal-pessego-100);
+  /* movimento de um lugar (bolinha e barra de agora): iguais nos dois temas */
+  --cor-movimento-calmo:var(--pal-verde-400); --cor-movimento-medio:var(--pal-ipe-275); --cor-movimento-cheio:var(--pal-terracota-350);
+  --cor-ia-texto:var(--pal-ipe-800);   /* selo "Resumo da IA" (o dourado da faísca, no tom que se lê) */
 
   /* ---------- ilustração (Figma: traço marrom, halo creme; iguais nos dois temas) ---------- */
   --cor-ilustracao-traco:var(--pal-marrom-750);
@@ -117,6 +120,7 @@
   --cor-status-erro:var(--pal-pessego-100);
   --cor-borda-erro:var(--pal-pessego-300);
   --cor-status-erro-fundo:var(--pal-terracota-800);
+  --cor-ia-texto:var(--pal-ipe-75);
   --cor-sombra:0 0 0;
   --aba-ru:var(--pal-terracota-300); --aba-eventos:var(--pal-turquesa-350); --aba-milton:var(--pal-ipe-350); --aba-perfil:var(--pal-lilas-350);
   --acao-mapa:var(--pal-azul-250); --acao-ru:var(--pal-terracota-290); --acao-eventos:var(--pal-turquesa-250); --acao-milton:var(--pal-ipe-275); --acao-perfil:var(--pal-lilas-250);

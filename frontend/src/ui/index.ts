@@ -19,7 +19,7 @@ export {Campo, Seletor, AreaDeTexto, type CampoProps, type SeletorProps, type Ar
 export {BarraDeProgresso, Colunas, type BarraDeProgressoProps, type ColunasProps, type TomBarra} from './BarraDeProgresso/BarraDeProgresso.tsx';
 export {Pontos} from './Pontos/Pontos.tsx';
 export {Indicador, type TomIndicador} from './Indicador/Indicador.tsx';
-export {Estrelas} from './Estrelas/Estrelas.tsx';
+export {Estrelas, textoNota, type EstrelasProps} from './Estrelas/Estrelas.tsx';
 export {Rosto, Rostos, notaParaRosto, type Nota3} from './Rosto/Rosto.tsx';
 export {Contador, type ContadorProps} from './Contador/Contador.tsx';
 export {Chip, Chips, classesDoChip, type ChipProps, type TamanhoChip} from './Chip/Chip.tsx';
@@ -41,6 +41,11 @@ export {Estado, type EstadoProps, type TipoEstado} from './Estado/Estado.tsx';
 export {AvisoFlutuante, type AvisoFlutuanteProps} from './AvisoFlutuante/AvisoFlutuante.tsx';
 export {Formulario, type FormularioProps} from './Formulario/Formulario.tsx';
 export {Balao, type BalaoProps} from './Balao/Balao.tsx';
+
+export {CartaoDeNota, type CartaoDeNotaProps, type PontoDaNota} from './CartaoDeNota/CartaoDeNota.tsx';
+export {CartaoDeLugar, type CartaoDeLugarProps} from './CartaoDeLugar/CartaoDeLugar.tsx';
+export {FaixaDeFotos} from './FaixaDeFotos/FaixaDeFotos.tsx';
+export {Movimento, type MovimentoProps, type HoraDoMovimento, type TurmaDoMovimento} from './Movimento/Movimento.tsx';
 
 // moldes de tela
 export {Tela, type TelaProps} from './Tela/Tela.tsx';

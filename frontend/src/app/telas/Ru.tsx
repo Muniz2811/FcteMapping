@@ -12,9 +12,9 @@ import {perguntarAoMilton} from './MiltonTela.tsx';
 import {GOSTOS} from '../gostos.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import type {Prato3D} from '../../ru/prato3d.ts';
-import {resumoDe, resumoIA, type Resumo, type ResumoIA} from '../conta.ts';
+import {legendaDaNota, useNota} from '../useNota.ts';
 import {CHAVE_PRESENCA, avisarPresenca, lerEspera, pararDeAvisar, type Espera} from '../ruEspera.ts';
-import {Botao, BotaoIcone, Chip, Contador, Etiqueta, Icone, Milton, Pontos, urlIcone} from '../../ui/index.ts';
+import {Botao, BotaoIcone, CartaoDeNota, Chip, Contador, Etiqueta, Icone, Milton, Pontos, textoNota, urlIcone} from '../../ui/index.ts';
 import {CaixaMilton, Folha} from '../../ui/index.ts';
 
 /* Prato em 3D (o mesmo do /ru): gira com o dedo; tocar numa porção abre o "Montar do meu jeito".
@@ -279,20 +279,11 @@ function RuHoje({inicial = null}: {inicial?: string | null}) {
     const t = setInterval(() => void rodar(), 120000);
     return () => { vivo = false; clearInterval(t); };
   }, [dados?.refeicao.id, dados?.situacao.estado, avisando]);  // eslint-disable-line react-hooks/exhaustive-deps
-  // "O que a galera diz": resumo da IA das avaliações desta refeição (backend/moderacao.py)
-  const [falam, setFalam] = useState<ResumoIA | null>(null);
-  // (11/12, Figma "Seu RU hoje · proposta") a nota de hoje vai no canto do prato e no cartão
-  const [notaHoje, setNotaHoje] = useState<Resumo | null>(null);
-  const alvoAval = dados ? `${dados.refeicao.id}-${dados.data}` : '';
-  useEffect(() => {
-    setFalam(null); setNotaHoje(null);
-    if (!alvoAval) return;
-    let vivo = true;
-    void resumoIA('ru', alvoAval).then((r) => { if (vivo && r && (r.frase || r.pontos.length)) setFalam(r); });
-    void resumoDe('ru', alvoAval).then((r) => { if (vivo && r && r.total > 0 && r.nota !== null) setNotaHoje(r); });
-    return () => { vivo = false; };
-  }, [alvoAval]);
-  const notaTxt = notaHoje?.nota != null ? notaHoje.nota.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) : '';
+  // "O que a galera diz" desta refeição: a nota vai no canto do prato e no cartão
+  const galera = useNota('ru', dados ? `${dados.refeicao.id}-${dados.data}` : '');
+  const notaHoje = galera.resumo;
+  const notaTxt = notaHoje ? textoNota(notaHoje.nota) : '';
+  const deHoje = `do ${(ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'RU').toLowerCase()} de hoje`;
   const descricao = descreverPrato(prato.grupos, prato.escolha, prato.extras);
   const nomes = ['proteina', 'feijao', 'legume', 'salada', 'arroz', 'pao', 'complemento', 'fruta']
     .map((g) => prato.escolha[g]?.nome).filter(Boolean).slice(0, 3) as string[];
@@ -444,35 +435,10 @@ function RuHoje({inicial = null}: {inicial?: string | null}) {
 
       {/* (11/12) a avaliação sempre à vista: nota, frase da IA e "Avaliar" (folha rápida, foto opcional) no mesmo cartão */}
       {dados && !erro && (
-        <section className="nota-card ru-nota" aria-label="O que a galera diz">
-          <div className="ru-nota-topo">
-            <Icone nome="abas/milton-ativo" tamanho={28} className="ru-nota-faisca" />
-            <span className="ru-nota-texto">
-              <h2 className="ru-nota-titulo">O que a galera diz</h2>
-              <small>{notaHoje ? `${notaHoje.total} ${notaHoje.total === 1 ? 'avaliação' : 'avaliações'} do ${(ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'RU').toLowerCase()} de hoje` : falam ? `${falam.base.comentarios} ${falam.base.comentarios === 1 ? 'comentário' : 'comentários'} do ${(ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'RU').toLowerCase()} de hoje` : `Ninguém avaliou o ${(ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'RU').toLowerCase()} de hoje ainda`}</small>
-            </span>
-          </div>
-          {notaHoje && (
-            <div className="ru-nota-linha">
-            <strong className="ru-nota-num">{notaTxt}</strong>
-            <span className="lugar-estrelas" role="img" aria-label={`${notaTxt} de 5 estrelas`}>
-              {Array.from({length: 5}, (_, i) => <i key={i} className="lugar-estrela" style={{'--cheio': `${Math.round(Math.max(0, Math.min(1, (notaHoje.nota || 0) - i)) * 100)}%`} as React.CSSProperties} />)}
-            </span>
-            </div>
-          )}
-          {falam?.frase && <p className="ru-nota-frase">{falam.frase}</p>}
-          {falam && falam.pontos.length > 0 && (
-            <details className="nota-card-mais">
-              <summary>Ver o que falaram</summary>
-              <ul className="nota-card-pontos">
-                {falam.pontos.slice(0, 4).map((pt) => <li key={pt.texto} className={`nota-ponto nota-ponto--${pt.sinal === '+' ? 'bom' : pt.sinal === '-' ? 'ruim' : 'meio'}`}>{pt.sinal === '+' ? '+' : pt.sinal === '-' ? '−' : '~'} {pt.texto}</li>)}
-              </ul>
-              <p className="ru-nota-base">Quem avaliou não aparece.</p>
-            </details>
-          )}
-          {/* a IA confere a foto com o cardápio de hoje e já marca o que você comeu (Avaliacoes.tsx) */}
-          {itens.length > 0 && dados && <Botao tipo="principal" onClick={() => irPara(`avaliar/${dados.refeicao.id === 'desjejum' ? 'cafe' : dados.refeicao.id}`)}>{`Avaliar ${({desjejum: 'o café', almoco: 'o almoço', jantar: 'o jantar'} as Record<string, string>)[dados.refeicao.id] || 'a refeição'}`}</Botao>}
-        </section>
+        <CartaoDeNota variante="galera" titulo="O que a galera diz" nota={notaHoje?.nota ?? null} resumo={galera.ia} maxPontos={4}
+          legenda={legendaDaNota(galera, deHoje, `Ninguém avaliou ${deHoje.replace(/^do/, 'o')} ainda`)}
+          /* a IA confere a foto com o cardápio de hoje e já marca o que você comeu (Avaliacoes.tsx) */
+          acoes={itens.length > 0 && <Botao bloco onClick={() => irPara(`avaliar/${dados.refeicao.id === 'desjejum' ? 'cafe' : dados.refeicao.id}`)}>{`Avaliar ${({desjejum: 'o café', almoco: 'o almoço', jantar: 'o jantar'} as Record<string, string>)[dados.refeicao.id] || 'a refeição'}`}</Botao>} />
       )}
 
       {itens.length > 0 && !erro && (

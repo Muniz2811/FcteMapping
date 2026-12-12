@@ -188,8 +188,8 @@ Arquivo de destino: `src/ui/<Nome>/<Nome>.tsx` + `<Nome>.css`, lendo só tokens.
 | **`Carregando`** | já existe (logo) + `Esqueleto` (blocos cinza no formato do conteúdo) | `as-carregando-*` (6 classes), `prato-carregando`, `cp-esqueleto`, `cp-calculando`, `Pensando` do chat (vira variante "IA pensando") | 6 |
 | **`Aviso flutuante`** (toast) | `Texto` + `Botao texto` | `cp-toast`, `Notificacoes`, `notificacao` | 3 |
 | **`Formulario`** | `CampoRotulado`s + `Acoes` no rodapé + erro geral | `form-evento`, `fluxo-form`, `as-form`, `EditarAula`, `EntrarSigaa`, `ConfereReal` | 6 |
-| **`CartaoDeNota`** | `Cartao` + `CabecalhoDeCartao` + `Metrica` + `Pontos` + `Etiqueta`s + `Acoes` | `NotaGalera` (React) **e** a cópia montada por texto em `navegar.ts` (`nota-card-*`) | RU, mapa |
-| **`CartaoDeLugar`** | `Cartao` + `Titulo 3` + `Estrelas` + `BarraDeProgresso colunas` + `Acoes` | `lugar-*` e `mov-*` em `navegar.ts`, `DetalheExtra` (MapaExtras), `cp-destino` | mapa |
+| **`CartaoDeNota`** | `Cartao` + `CabecalhoDeCartao` + `Metrica` + `Pontos` + `Etiqueta`s + `Acoes` | **Feito.** Eram 4 cópias: `NotaGalera`, `Ru.tsx`, a sala em `MapaExtras` e o texto em `navegar.ts`. Os dados vêm de `app/useNota.ts` | RU, eventos, disciplinas, sala, prédio |
+| **`CartaoDeLugar`** | `Cartao` + `Titulo 3` + `Estrelas` + `BarraDeProgresso colunas` + `Acoes` | **Feito** (com `Movimento` e `FaixaDeFotos` à parte, porque os botões da ficha ficam entre eles). Falta o `cp-destino`, na 4.2 | mapa |
 | **`Balao`** (conversa) | `Avatar` + bolha + `Texto` + `Acoes` | `as-bolha-*`, `milton-cartao-balao`, `cp-mira-balao`, `MsgResposta`, `caixa-milton` | chat, Milton, mapa |
 | **`Expansivel`** (feito) | chave (`<button aria-expanded>`) + `Gaveta` com altura animada; controlado ou sozinho | `Gaveta`/`Camada`/`or-chave` do "De onde veio", "Ver mais" de listas, perguntas frequentes | chat, Origem |
 | **`BarraDeAbas`** | já existe (`BarraAbas.tsx`) | — | app |
@@ -285,12 +285,14 @@ Telas que viram pasta na fase 3:
 O mapa tem 43 botões e os painéis de busca, destino, rota, andares e filtros escritos no `index.html` e preenchidos
 por `navegar.ts` com `innerHTML` (11 vezes). Para não haver um segundo visual:
 
-1. **Fase 2:** cada componente do kit exporta também um **montador de HTML** com as mesmas classes
-   (`botaoHtml({tipo, icone, rotulo})`, `linhaHtml(...)`, `etiquetaHtml(...)`). O componente React e o montador usam a
-   mesma função de classes (`classesDoBotao(props)`), então não divergem.
+1. **Fase 2 (decidido em 12/12):** os cartões do mapa não têm montador de HTML. O React já está na página quando a
+   ficha abre, então o `navegar.ts` só **publica dados** (`shared/ficha-predio.ts`) e o React desenha com o kit em
+   portais (`app/telas/DetalhePredio.tsx`, ao lado do `DetalheSala.tsx`). Um desenho só, nada para divergir. Montador
+   (`botaoHtml`, `etiquetaHtml`, `linhaHtml`, com as mesmas funções `classesDo...` do React) só se um pedaço do mapa
+   precisar de HTML por texto na 4.1.
 2. **Fase 3, junto com a tela que os usa:** `config.ts` (painel de configurações) vira `Folha` em React com `Lista`,
-   `Linha` e `Interruptor`. `ru_cartao.ts` vira o `CartaoRu`, o mesmo da tela RU. O `nota-card` de `navegar.ts` passa a
-   usar o `CartaoDeNota` da tela RU.
+   `Linha` e `Interruptor`. `ru_cartao.ts` vira o `CartaoRu`, o mesmo da tela RU. O `nota-card` já
+   é o `CartaoDeNota` em todo lugar.
 3. **Fase 4:** o `index.html` troca `u-btn`, `cp-back` etc. pelos montadores. Depois o `navegar.ts` é dividido
    (`busca`, `detalhe`, `rota`, `gps`, `hash`, `controles` e um `index.ts` que liga as peças), e os painéis viram
    componentes React em portais, como o `MapaExtras` já faz. Aí os montadores de HTML saem.
@@ -336,7 +338,7 @@ conferida no Chrome (`?tela=…`) nos temas claro, escuro e alto contraste. Ver 
 | 2.1 Fundamentos | Tokens de texto, papéis de raio, toque, sombra de foco, tamanhos de ícone, movimento (4.0) | Tokens nos temas claro, escuro e alto contraste |
 | 2.2 Átomos | Os átomos da 4.1, cada um em `ui/<Nome>/`; `componentes.tsx` desmontado (os que já existem mudam de pasta, mantendo o visual) | `tsc` e grafo verdes |
 | 2.3 Moléculas | As 15 da 4.2 (`Citacao` já feita) | idem |
-| 2.4 Organismos e moldes | Os 13 da 4.3, os 5 da 4.4 e os montadores de HTML (seção 6). **Feito (12/12):** Topo, Folha, CaixaMilton e Carregando em pastas (DicaMilton virou Aviso), Cartao, Secao, Lista, Estado, Esqueleto, AvisoFlutuante, Formulario, Balao e os 5 moldes, na vitrine; o CSS do kit carrega antes do das telas. **Falta:** CartaoDeNota, CartaoDeLugar e os montadores de HTML (vão juntos, por causa do navegar.ts) | idem |
+| 2.4 Organismos e moldes | Os 13 da 4.3, os 5 da 4.4 e os montadores de HTML (seção 6). **Feito (12/12):** Topo, Folha, CaixaMilton e Carregando em pastas (DicaMilton virou Aviso), Cartao, Secao, Lista, Estado, Esqueleto, AvisoFlutuante, Formulario, Balao, os 5 moldes, CartaoDeNota, CartaoDeLugar, Movimento e FaixaDeFotos, na vitrine; o CSS do kit carrega antes do das telas. Os montadores de HTML saíram do plano (seção 6) | idem |
 | 2.5 Vitrine | `?tela=dev/componentes` (com `?prototipo=1`), todas as variantes | Conferida no Chrome nos 3 temas, sem erro no console |
 | 2.6 Serviços | `api.ts`, `armazem` com todas as chaves, `eventos.ts`, `shared/texto|tempo|geo|andares|lugares`, `telas.ts`, `FonteDeDados` (seção 5.1). Só criados, e os usos fora de tela já trocados (`shared/`, `app/*.ts`, `campus/movimento.ts`…) | `fetch`/`storage`/`evento` fora de tela zerados |
 | 2.7 Travas novas | Regras da seção 7 ligadas, com as exceções de hoje. **Parte feita (12/12):** espaço, borda, peso, sombra, camada, opacidade, tamanho e duração soltos; kit em zero, telas com 3.639 exceções | `pytest` verde; a lista mostra o trabalho por tela |

@@ -8,6 +8,15 @@
 .k-barra--perigo > i { background:var(--cor-status-erro); }
 .k-barra--neutro > i { background:var(--cor-texto-suave); }
 
-.k-colunas { display:flex; align-items:flex-end; gap:var(--e-meio); width:100%; }
-.k-colunas > i { flex:1; min-width:var(--coluna-min); border-radius:var(--r-xs) var(--r-xs) 0 0; background:var(--cor-borda-forte); }
-.k-colunas > i.agora { background:var(--cor-acao-fundo); }
+.k-colunas { display:flex; align-items:flex-end; gap:var(--colunas-vao); width:100%; height:var(--colunas-altura); }
+.k-colunas--junta { gap:var(--colunas-vao-junta); }
+.k-colunas i { flex:1; min-width:0; border-radius:var(--r-xs); background:var(--colunas-fundo, var(--cor-borda-forte)); }
+.k-colunas i.agora { background:var(--colunas-agora, var(--cor-acao-fundo)); }
+/* tocável: o botão ocupa a altura toda (o dedo não precisa acertar uma barra de 3 px) */
+.k-colunas--tocavel > button { display:flex; align-items:flex-end; flex:1; min-width:0; height:100%; padding:0; border:0; border-radius:var(--r-xs); background:none; cursor:pointer; }
+.k-colunas--tocavel i { transition:background var(--rapido); }
+.k-colunas--tocavel i.agora { background:color-mix(in srgb, var(--colunas-agora, var(--cor-acao-fundo)) 55%, var(--cor-fundo-superficie)); }
+.k-colunas--tocavel i.vazia { opacity:var(--opacidade-desligado); }
+.k-colunas--tocavel > [aria-pressed=true] > i { background:var(--aba-mapa); opacity:1; }
+.k-colunas--tocavel > [aria-pressed=true] > i.agora { background:var(--colunas-agora, var(--cor-acao-fundo)); }
+.k-colunas--tocavel > button:focus-visible { outline:none; box-shadow:var(--sombra-foco); }

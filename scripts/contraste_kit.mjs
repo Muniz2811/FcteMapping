@@ -20,6 +20,7 @@
    Sai com código 1 se algum texto ou controle reprovar no AAA. */
 import {createRequire} from 'node:module';
 import {existsSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 
 const args = process.argv.slice(2);
 const URL_BASE = args.includes('--url') ? args[args.indexOf('--url') + 1] : 'http://localhost:5173';
@@ -31,7 +32,8 @@ async function carregarPlaywright() {
   for (const c of candidatos) {
     try {
       if (c.startsWith('/')) { if (existsSync(c)) return await import(c); continue; }
-      return await import(req.resolve(c));
+      const m = await import(pathToFileURL(req.resolve(c)).href);   // no Windows, C:\… só entra como file://
+      return m.chromium ? m : m.default;
     } catch { /* tenta o próximo */ }
   }
   console.error('Não achei o playwright-core. Instale (npm i -D playwright-core no frontend) ou aponte PLAYWRIGHT_CORE para ele.');

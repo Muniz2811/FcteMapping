@@ -4,9 +4,9 @@
 import {useState, type ReactNode} from 'react';
 import {
   Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoIcone, Busca, CabecalhoDeCartao,
-  CaixaMilton, Campo, CampoRotulado, CamposLadoALado, Cartao, Chip, Chips, Citacao, Colunas, Contador, DataHora, Esqueleto, Estado,
-  Estrelas, Etiqueta, Expansivel, Folha, Formulario, Icone, Imagem, Indicador, Interruptor, Linha, Lista, Marcador, Metrica, Metricas,
-  Milton, Opcao, Passos, Pontos, Rosto, Secao, Segmentado, Seletor, Separador, Tela, TelaDeConclusao, TelaDeDetalhe, TelaDeLista,
+  CaixaMilton, Campo, CampoRotulado, CamposLadoALado, Cartao, CartaoDeLugar, CartaoDeNota, Chip, Chips, Citacao, Colunas, Contador, DataHora, Esqueleto, Estado,
+  Estrelas, Etiqueta, Expansivel, FaixaDeFotos, Folha, Formulario, Icone, Imagem, Indicador, Interruptor, Linha, Lista, Marcador, Metrica, Metricas,
+  Milton, Movimento, Opcao, Passos, Pontos, Rosto, Secao, Segmentado, Seletor, Separador, Tela, TelaDeConclusao, TelaDeDetalhe, TelaDeLista,
   TelaDePassos, Texto, Titulo, Topo,
   type Nota3,
 } from '../../ui/index.ts';
@@ -40,6 +40,16 @@ const SUGESTOES = [
   {id: 'ued', titulo: 'UED', texto: 'Unidade de Ensino e Docência', icone: 'predios/laboratorio'},
   {id: 'ru', titulo: 'RU', texto: 'Restaurante Universitário', icone: 'ru/almoco'},
 ];
+
+const FALAS = {frase: 'A galera gosta do silêncio, mas reclama do ar-condicionado.', pontos: [
+  {texto: 'Silenciosa', sinal: '+'}, {texto: 'Ar-condicionado fraco', sinal: '-'}, {texto: 'Tomadas só na parede', sinal: '~'}]} as const;
+const DIA = [0, 120, 340, 310, 280, 90, 60, 300, 330, 290, 210, 60, 140, 150, 80, 0];
+const horaDoDia = (i: number) => ({
+  frase: <span>{i === 3 ? 'Agora (10h)' : `Às ${7 + i}h`}: {DIA[i] ? <><strong>cerca de {DIA[i]} alunos</strong> em aula.</> : 'nenhuma aula prevista.'}</span>,
+  fonte: 'Estimativa pelas matrículas no SIGAA.',
+  turmas: i === 3 ? [{titulo: 'Estruturas de Dados 2', texto: 'I2 · Maria Silva · até 11:50', valor: 58}, {titulo: 'Cálculo 1', texto: 'S3 · João Souza · até 11:50', valor: 45}] : [],
+  mais: i === 3 ? 'e mais 4 turmas' : undefined,
+});
 
 export function Vitrine() {
   const [tema, setTema] = useState<Tema>(document.documentElement.dataset.theme === 'dark' ? 'escuro' : 'claro');
@@ -202,7 +212,7 @@ export function Vitrine() {
         <Acoes alinhar="fim"><Botao tipo="discreto">Agora não</Botao><Botao>Continuar</Botao></Acoes>
         <Acoes bloco><Botao>Continuar</Botao><Botao tipo="discreto">Pular</Botao></Acoes>
       </Peca>
-      <Peca nome="CabecalhoDeCartao" nivel="molécula" origem={"o topo dos cartões (ru-cartao-cab, nota-card-topo…)"}>
+      <Peca nome="CabecalhoDeCartao" nivel="molécula" origem={"o topo dos cartões (ru-cartao-cab, avaliacao-cab…)"}>
         <CabecalhoDeCartao inicio="acoes/estrela" titulo="Nota da galera" legenda="32 avaliações hoje" direita={<Etiqueta tom="sucesso">Bom</Etiqueta>} />
         <CabecalhoDeCartao inicio={<DataHora dia={15} mes="dez" />} titulo="Hackathon FCTE" legenda="09h · UAC, Auditório" direita={<BotaoIcone icone="acoes/compartilhar" rotulo="Compartilhar" tipo="limpo" />} />
       </Peca>
@@ -287,6 +297,26 @@ export function Vitrine() {
       <Peca nome="Balao" nivel="organismo" origem={".as-bolha e .as-bolha-bot do chat"} novas={"a sua fala no tom de botão da aba (AAA)"}>
         <Balao autor="voce">Onde almoço perto da UED?</Balao>
         <Balao autor="guia" acoes={<Chips><Chip onClick={() => {}}>Como chego?</Chip><Chip onClick={() => {}}>Cardápio</Chip></Chips>}>O RU fica a 4 min a pé. Hoje tem feijoada.</Balao>
+      </Peca>
+
+      <Peca nome="CartaoDeNota" nivel="organismo" origem={"a nota da sala, do prédio, do RU, dos eventos e das disciplinas (eram 4 cópias)"}>
+        <CartaoDeNota titulo="Avaliações da sala" nota={3.5} legenda="18 avaliações" resumo={{...FALAS, pontos: [...FALAS.pontos]}} aoAbrir={() => {}}
+          acoes={<><Botao tipo="fantasma" tamanho="sm">Avaliar</Botao><Botao tipo="fantasma" tamanho="sm">Foto</Botao></>} />
+        <CartaoDeNota titulo="Avaliações do prédio" nota={null} legenda="Sem avaliações ainda"><span>Ensino</span><strong><Icone nome="sistema/acessibilidade" tamanho={18} />Acessível</strong></CartaoDeNota>
+        <CartaoDeNota variante="galera" titulo="O que a galera diz" nota={4.2} legenda="32 avaliações do almoço de hoje" resumo={{...FALAS, pontos: [...FALAS.pontos]}} acoes={<Botao bloco>Avaliar o almoço</Botao>} />
+      </Peca>
+      <Peca nome="FaixaDeFotos" nivel="molécula" origem={"as fotos da coleta na ficha da sala"}>
+        <FaixaDeFotos fotos={['/assets/marca/kampi-horizontal-cor.svg', '/assets/marca/kampi-horizontal-cor.svg?2']} aoAbrir={() => {}} />
+      </Peca>
+      <Peca nome="CartaoDeLugar" nivel="organismo" origem={"a prévia da rota e as características do prédio no mapa"}>
+        <CartaoDeLugar rota={{titulo: '3 min a pé', texto: '190 m, saindo da portaria norte'}}
+          fatos={[{icone: 'acoes/local', texto: 'Campus Gama, FCTE (UnB)'}, {icone: 'acoes/camadas', texto: '2 andares, 82 ambientes'}, {icone: 'acoes/visto', texto: 'Banheiro, Elevador'}]} />
+        <CartaoDeLugar rota={{titulo: 'Calculando a rota…', calculando: true}} fatos={[]} />
+      </Peca>
+      <Peca nome="Movimento" nivel="organismo" origem={"a linha de movimento do prédio e da fila do RU no mapa"}>
+        <Movimento nivel="calmo" titulo="Calmo agora" texto="Fila curta agora." />
+        <Movimento nivel="cheio" titulo="Cheio agora" texto="Cerca de 310 alunos em aula"
+          dia={{valores: DIA.map((n) => n / 340), agora: 3, inicial: 3, rotulo: 'Alunos em aula por hora', rotuloDe: (i) => `${7 + i}h: ${DIA[i]} alunos`, marcas: ['7h', '12h', '17h', '22h'], detalhe: horaDoDia}} />
       </Peca>
 
       <Titulo nivel={2} como="h2">Moldes de tela</Titulo>

@@ -204,15 +204,13 @@
           </div>
           <span id="d-nota-chip" class="nota-chip" hidden></span>
         </div>
-        <!-- (08/12) Prédio, como a ficha de um app de mapa: estrelas e tipo aqui; prévia da rota
-             e características em #d-lugar (navegar.ts, fichaDeLugar). Sala: escondidos. -->
-        <div id="d-lugar-nota" class="lugar-nota" hidden></div>
-        <!-- (11/12) Prédio: resumo da IA das avaliações e o movimento numa linha acima do "Como chegar". -->
-        <p id="d-lugar-ia" class="lugar-ia" hidden></p>
-        <!-- (29/11) Sala: avaliações gerais e fotos logo abaixo do nome (MapaExtras.tsx). -->
+        <!-- Prédio: nota (#d-lugar-nota), movimento (#d-mov) e como chegar (#d-lugar-predio), desenhados em
+             React com o kit (app/telas/DetalhePredio.tsx). Na sala ficam escondidos (mapa.css). -->
+        <div id="d-lugar-nota"></div>
+        <!-- (29/11) Sala: avaliações gerais e fotos logo abaixo do nome (DetalheSala.tsx). -->
         <div id="detalhe-extra"></div>
         <p id="d-dica" class="cp-dica" hidden><span id="d-dica-milton" class="cp-dica-milton" aria-hidden="true"></span><span id="d-dica-texto"></span></p>
-        <div id="d-mov" class="mov" hidden></div>
+        <div id="d-mov"></div>
         <div class="cp-destino-acoes">
           <button id="d-rota" class="u-btn u-btn--principal u-btn--bloco" type="button" hidden>
             <svg class="ic-linha ic-rota" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 10.6 20 3.5l-7.1 16.5-2.1-7.2z"/></svg>
@@ -245,6 +243,8 @@
             <span class="rotulo">Enviar</span>
           </button>
         </div>
+        <!-- Prédio (React) e sala (campus/aula_na_sala.ts): um lugar para cada, que um apaga o que o outro desenha. -->
+        <div id="d-lugar-predio"></div>
         <div id="d-lugar" class="lugar" hidden></div>
       </article>
 

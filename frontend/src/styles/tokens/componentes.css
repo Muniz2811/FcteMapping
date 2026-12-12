@@ -41,7 +41,8 @@
   --chip-raio:var(--raio-pilula);
   --chip-padding:0 var(--e-3);
   /* ---------- peças pequenas do kit (medida própria de cada uma) ---------- */
-  --barra-fina:6px; --barra-grossa:10px; --coluna-min:3px;
+  --barra-fina:6px; --barra-grossa:10px; --colunas-altura:32px; --colunas-vao:3px; --colunas-vao-junta:1px;
+  --estrela:22px;   /* estrelas da média (preenchimento parcial) */
   --campo-limpar:28px;
   --citacao-tamanho:17px;
   --contador-botao:42px;
@@ -85,6 +86,15 @@
   --cartao-borda:1px solid var(--cor-borda-suave);
   --cartao-sombra:var(--sombra-1);
   --cartao-sombra-grande:var(--sombra-2);
+  /* ---------- faixa de fotos ---------- */
+  --foto-largura:96px; --foto-altura:72px;
+  /* ---------- cartão de nota ---------- */
+  --nota-padding:14px var(--e-4); --nota-num-largura:52px; --nota-botao-padding:0 14px; --nota-seta:7px;
+  --nota-ponto-padding:3px var(--e-2-5);
+  /* ---------- cartão de lugar ---------- */
+  --lugar-padding:var(--e-3) 14px; --lugar-bola:38px; --lugar-fato-gap:14px;
+  /* ---------- movimento ---------- */
+  --mov-ponto:10px; --mov-halo:4px; --mov-mini-largura:64px; --mov-mini-altura:22px; --mov-altura:44px; --mov-painel-padding:var(--e-3) 14px; --mov-valor:36px;
   /* ---------- linha de lista ---------- */
   --linha-padding:var(--e-3);
   --linha-gap:var(--e-3);

@@ -34,6 +34,7 @@
 
   /* ---------- borda (espessura) ---------- */
   --borda-fina:1px;       /* cartão, campo, separador */
+  --borda-ponto:1.5px;    /* contorno de etiqueta pequena na cor do estado */
   --borda-media:2px;      /* controle (caixa, rádio), foco desenhado */
   --borda-selecao:2.5px;  /* opção escolhida (Opcao, Rostos) */
   --borda-grossa:3px;     /* anel de parada (rota do "De onde veio") */

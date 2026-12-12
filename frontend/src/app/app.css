@@ -196,8 +196,8 @@ p.aviso-privacidade { display:block; }
 
 /* (11/12) cartões do RU no mesmo ritmo: padding 16, vão 12, título de cartão 16/22 DynaPuff,
    número em destaque 24/30, apoio 13/18, legenda 12/16 */
-.ru-espera, .ru-nota { display:grid; gap:12px; padding:16px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
-.ru-espera > *, .ru-nota > * { margin:0; }
+.ru-espera { display:grid; gap:12px; padding:16px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
+.ru-espera > * { margin:0; }
 .ru-espera-cab { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
 .ru-espera-tit { display:grid; }
 .ru-espera-tit h2 { margin:0; font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); color:var(--cor-texto-primario); }
@@ -234,19 +234,6 @@ p.aviso-privacidade { display:block; }
 .prato-montar { justify-self:start; margin-top:2px; padding:0; border:0; background:none; font:700 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--aba-ru); cursor:pointer; }
 .prato-montar::after { content:' ›'; }
 .prato-montar:focus-visible { outline:none; box-shadow:var(--foco); border-radius:var(--r-xs); }
-.nota-card.ru-nota { background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); border-radius:var(--r-lg); padding:16px; gap:12px; }
-.ru-nota > :is(.botao, .k-botao) { display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; }
-.ru-nota-topo { display:flex; align-items:center; gap:10px; }
-.ru-nota-faisca { flex:none; }
-.ru-nota-texto { display:grid; min-width:0; }
-.ru-nota-titulo { margin:0; font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); color:var(--cor-texto-primario); }
-.ru-nota-texto small { font:400 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-secundario); }
-.ru-nota-linha { display:flex; align-items:center; gap:10px; }
-.ru-nota-num { font:600 var(--t-4xl)/var(--a-4xl) var(--fonte-titulo); color:var(--cor-texto-primario); }
-.ru-nota .lugar-estrela { width:20px; height:20px; }
-.ru-nota-frase { margin:0; font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
-.ru-nota .nota-card-mais summary { color:var(--tema, var(--aba-ru)); }
-.ru-nota-base { margin:8px 0 0; font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
 .ru-perguntas-titulo { margin:0; font:700 var(--t-xs)/var(--a-xs) var(--fonte); letter-spacing:.06em; text-transform:uppercase; color:var(--cor-texto-secundario); }
 
 .cardapio { list-style:none; margin:0; padding:0; border-radius:var(--r-xl); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); overflow:hidden; }

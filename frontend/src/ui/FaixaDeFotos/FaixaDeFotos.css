@@ -1,0 +1,4 @@
+.k-fotos { display:flex; gap:var(--e-1-5); padding-top:var(--e-1); overflow-x:auto; }
+.k-fotos > button { flex:none; padding:0; border:0; border-radius:var(--r-md); background:none; cursor:pointer; }
+.k-fotos > button:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
+.k-fotos img { display:block; width:var(--foto-largura); height:var(--foto-altura); border-radius:var(--r-md); object-fit:cover; }

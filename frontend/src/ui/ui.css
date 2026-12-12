@@ -57,7 +57,7 @@ span.chip { cursor:default; }
 
 /* cartões */
 .cartao {
-  background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); border-radius:var(--r-lg);
+  background:var(--cor-fundo-superficie); border:var(--cartao-borda); border-radius:var(--r-lg);
   padding:12px; color:var(--cor-texto-primario);
 }
 .cartao--grande { border-radius:var(--r-xl); box-shadow:0 4px 14px color-mix(in srgb, var(--pal-marrom-750) 8%, transparent); }
@@ -88,7 +88,7 @@ a.cartao, button.cartao { display:block; width:100%; text-align:left; text-decor
 /* linhas */
 .linha {
   display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; text-align:left; text-decoration:none;
-  border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); color:var(--cor-texto-primario); font:inherit;
+  border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); color:var(--cor-texto-primario); font:inherit;
 }
 button.linha, a.linha { cursor:pointer; }
 .linha-texto { flex:1; min-width:0; display:grid; gap:2px; }

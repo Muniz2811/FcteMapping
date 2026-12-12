@@ -125,7 +125,7 @@
 .cl-dias { margin:0; padding:0; list-style:none; }
 .cl-dias li {
   display:grid; grid-template-columns:64px 40px 34px minmax(50px, 1fr) 34px; grid-template-areas:"dia ico min barra max" "dia ico solar solar solar";
-  align-items:center; column-gap:var(--e-2); row-gap:2px; padding:8px 0; border-top:1px solid var(--cor-borda-suave); font-size:var(--t-md);
+  align-items:center; column-gap:var(--e-2); row-gap:2px; padding:8px 0; border-top:var(--divisor); font-size:var(--t-md);
   font-variant-numeric:tabular-nums;
 }
 .cl-dias li:first-child { border-top:0; padding-top:0; }

@@ -499,7 +499,7 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
 :root[data-theme=dark] .mi-linha .mi-ia { background:var(--mi-gravata); color:var(--pal-tinta-850); }
 
 /* Prato do RU dentro da resposta do RUmo (cardápio). */
-.as-prato { margin:4px 0 10px; padding:10px; border-radius:var(--r-lg); background:var(--cor-fundo-sutil); border:1px solid var(--cor-borda-suave); }
+.as-prato { margin:4px 0 10px; padding:10px; border-radius:var(--r-lg); background:var(--cor-fundo-sutil); border:var(--cartao-borda); }
 .as-prato figcaption { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:4px; }
 .as-prato figcaption strong { font-size:var(--t-lg); }
 .as-prato figcaption span { color:var(--cor-texto-suave); font-size:var(--t-xs); text-transform:capitalize; }
@@ -522,7 +522,7 @@ body.mi-offline .mi-avatar { filter:grayscale(1) opacity(.65); }
 .as-dia-fala { margin-bottom:8px; animation:conteudo-entra .4s var(--mola) both; }
 .as-bilhete {
   position:relative; display:flex; align-items:center; gap:12px; margin:4px 0 14px; padding:10px 10px 10px 12px;
-  border-radius:var(--r-xl); background:var(--cor-fundo-sutil); border:1px solid var(--cor-borda-suave); animation:conteudo-entra .45s var(--mola) both;
+  border-radius:var(--r-xl); background:var(--cor-fundo-sutil); border:var(--cartao-borda); animation:conteudo-entra .45s var(--mola) both;
   box-shadow:0 4px 14px color-mix(in srgb, var(--pal-grafite-725) 10%, transparent);
 }
 .as-bilhete-data {

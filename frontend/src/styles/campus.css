@@ -126,7 +126,7 @@ button, input, a { font:inherit; color:inherit; }
   border:0; border-radius:var(--r-md); background:none; text-align:left; cursor:pointer; color:var(--cor-texto-primario);
 }
 .cp-item:hover, .cp-item[aria-selected=true] { background:var(--cor-fundo-sutil); }
-.cp-item + .cp-item, li + li > .cp-item { border-top:1px solid var(--cor-borda-suave); border-radius:0; }
+.cp-item + .cp-item, li + li > .cp-item { border-top:var(--divisor); border-radius:0; }
 .cp-item .ico {
   display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:var(--r-sm); color:var(--pal-branco);
 }
@@ -404,7 +404,7 @@ h3 { letter-spacing:var(--entreletra-titulo); }
 /* Card "RU agora" na folha inicial (src/campus/ru_cartao.ts). */
 .ru-cartao {
   display:flex; align-items:center; gap:12px; margin:0 0 12px; padding:10px 12px 10px 10px; border-radius:var(--r-lg);
-  background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-1); color:var(--cor-texto-primario); text-decoration:none;
+  background:var(--cor-fundo-superficie); border:var(--cartao-borda); box-shadow:var(--sombra-1); color:var(--cor-texto-primario); text-decoration:none;
   transition:transform var(--rapido) var(--curva), box-shadow var(--rapido);
 }
 .ru-cartao:hover { box-shadow:var(--sombra-2); }

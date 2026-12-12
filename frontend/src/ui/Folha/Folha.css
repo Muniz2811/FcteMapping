@@ -6,7 +6,7 @@
 .k-folha {
   width:min(100%, var(--folha-largura)); max-height:88dvh; overflow:auto; display:grid; gap:var(--e-3);
   padding:var(--e-2) var(--e-4) calc(var(--e-4) + env(safe-area-inset-bottom, 0px)); border-radius:var(--folha-raio) var(--folha-raio) 0 0;
-  background:var(--cor-fundo-superficie); border:var(--borda-fina) solid var(--cor-borda-suave); border-bottom:0; box-shadow:var(--sombra-2);
+  background:var(--cor-fundo-superficie); border:var(--cartao-borda); border-bottom:0; box-shadow:var(--sombra-2);
 }
 .k-folha:focus { outline:none; }
 /* :is(.folha-alca, …): a AvaliarAgora ainda desenha a alça à mão. */

@@ -454,6 +454,7 @@ Tamanho: 2 dias. **Total restante: 15 a 19 dias.**
 ## 11. Pendências soltas
 
 - `tests/test_ru.py::test_chat_de_cardapio_leva_ao_prato` falha desde antes da fase 0 (`KeyError: 'prato'`: o chat não traz o prato quando o RUmo de teste responde). Corrigir junto com a tela 14 (chat) ou antes, no backend.
+- **Estilo (12/12), aprovado:** sem bordas no app todo (`--cartao-borda` transparente; controles mantêm borda; volta no alto contraste), divisória mais suave (`--divisor`), +1 px na escala de leitura (`--t-xs` a `--t-2xl`), título da `Linha` em 700 e `--texto-titulo-3` em 17/700, seta da `Linha` no tom da aba (`--linha-seta`), sombra da barra de abas para cima (`--sombra-barra`), engrenagem colorida `sistema/configuracoes`. As molduras antigas que ainda têm borda própria (controles fora) vão sumindo conforme cada tela é migrada.
 - **Da tela 1 (12/12):**
   - "Nomes dos prédios" nos Ajustes do mapa liga a classe `sem-rotulos`, mas os nomes são desenhados no canvas (`cena.ts`) e nada lê a classe: a chave não faz nada (já era assim). Ligar na fase 4.3 ou tirar a chave.
   - O painel do tempo (`campus/clima.ts`) tem uma cópia em HTML do teste de hora/tempo/estação: na 4.5 ele passa a usar o `SimularTempo` e a `Faixa`.

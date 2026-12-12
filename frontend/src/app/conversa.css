@@ -19,7 +19,7 @@
 }
 .as-bolha-bot,
 .as-parte {
-  background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); border:1px solid var(--cor-borda-suave);
+  background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); border:var(--cartao-borda);
   border-radius:var(--r-xl); box-shadow:none; font:400 var(--t-md)/var(--a-md) var(--fonte);
 }
 .as-fala { background:var(--cor-fundo-sutil); }
@@ -48,7 +48,7 @@
 }
 /* computador: na coluna da esquerda, no lugar das telas */
 @media (min-width:900px) {
-  .as-painel { left:12px; top:12px; bottom:calc(12px + 72px + 34px); width:400px; border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-3); }
+  .as-painel { left:12px; top:12px; bottom:calc(12px + 72px + 34px); width:400px; border:var(--cartao-borda); box-shadow:var(--sombra-3); }
   body.assistente-aberto .cp-top, body.assistente-aberto #painel { visibility:hidden; }
 }
 
@@ -57,7 +57,7 @@
 .mi-avatar::after { background:none !important; background-image:none !important; }
 
 /* Milton sem IA (Figma 52:2967) */
-.as-sem-ia { display:grid; gap:10px; padding:13px; border-radius:var(--r-xl); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
+.as-sem-ia { display:grid; gap:10px; padding:13px; border-radius:var(--r-xl); background:var(--cor-fundo-superficie); border:var(--cartao-borda); }
 .as-sem-ia > p { margin:0; font:400 var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
 
 .as-sem-ia-acoes { display:flex; flex-wrap:wrap; gap:8px; }

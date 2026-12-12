@@ -72,7 +72,7 @@ export function PerfilInicio() {
 
       <Lista variante="agrupada">
         <Linha icone="sistema/grade" titulo="Sobre você" texto={resumoSobreVoce(lerGrade().length, !!ru?.feito)} seta onClick={() => irPara('perfil/sobre')} />
-        <Linha icone="acoes/configuracoes" titulo="Configurações" texto={`Tema ${nomeDoTema(tema).toLowerCase()}, voz e modo leve`} seta onClick={() => irPara('perfil/ajustes')} />
+        <Linha icone="sistema/configuracoes" titulo="Configurações" texto={`Tema ${nomeDoTema(tema).toLowerCase()}, voz e modo leve`} seta onClick={() => irPara('perfil/ajustes')} />
         <Linha icone="sistema/acessibilidade" titulo="Acessibilidade" texto={resumoDeAcessibilidade()} seta onClick={() => irPara('perfil/acessibilidade')} />
         <Linha icone="sistema/privacidade" titulo="Privacidade e dados" texto={`O que ${g.o} sabe de você e a LGPD`} seta onClick={() => irPara('perfil/dados')} />
       </Lista>

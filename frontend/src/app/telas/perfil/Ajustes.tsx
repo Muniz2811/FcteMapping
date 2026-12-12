@@ -59,7 +59,7 @@ export function TelaDeAjustes() {
       {avancado && <Demonstracao />}
       {MODO_DEV && (
         <Lista variante="agrupada">
-          <Linha icone="acoes/configuracoes" titulo="Ajustes do mapa" texto="Desenvolvimento: motor, hora, tempo e botões" seta
+          <Linha icone="sistema/configuracoes" titulo="Ajustes do mapa" texto="Desenvolvimento: motor, hora, tempo e botões" seta
             onClick={() => { irPara(''); emitir('mapa-ajustes'); }} />
         </Lista>
       )}

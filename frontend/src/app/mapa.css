@@ -43,7 +43,7 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
 .cp-inside { background:var(--aba-mapa); color:var(--cor-acao-texto); align-self:flex-start; }
 
 /* ---------------------------------------------------------------- controles do mapa */
-.cp-ferramentas { border-radius:var(--r-xl); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-2); backdrop-filter:none; -webkit-backdrop-filter:none; }
+.cp-ferramentas { border-radius:var(--r-xl); background:var(--cor-fundo-superficie); border:var(--cartao-borda); box-shadow:var(--sombra-2); backdrop-filter:none; -webkit-backdrop-filter:none; }
 .cp-ferr { color:var(--cor-texto-primario); font-family:var(--fonte-titulo); }
 .cp-ferr:hover { background:var(--cor-fundo-sutil); }
 #localizar[aria-pressed=true] { color:var(--aba-mapa); }
@@ -62,7 +62,7 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
   :root { --abas-folha:calc(88px + env(safe-area-inset-bottom, 0px)); }
 }
 .cp-sheet {
-  background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); border-bottom:0;
+  background:var(--cor-fundo-superficie); border:var(--cartao-borda); border-bottom:0;
   border-radius:var(--r-xl) var(--r-xl) 0 0; box-shadow:var(--sombra-2);
 }
 .cp-grip { height:20px; }
@@ -94,7 +94,7 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
 .hoje-extra { display:flex; }
 .ru-cartao {
   display:flex; align-items:center; gap:8px; width:100%; margin:0; padding:8px; border-radius:var(--r-lg); text-align:left; cursor:pointer;
-  background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:none; color:var(--cor-texto-primario); font:inherit;
+  background:var(--cor-fundo-superficie); border:var(--cartao-borda); box-shadow:none; color:var(--cor-texto-primario); font:inherit;
 }
 .ru-cartao-prato { width:28px; height:28px; border-radius:0; background:none; }
 .ru-cartao-prato:empty::before { display:none; }
@@ -142,7 +142,7 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
 .cp-filtros button[aria-pressed=true] { background:var(--cor-acao-fundo); border-color:transparent; color:var(--cor-acao-texto); }
 .cp-item + .cp-item, li + li > .cp-item { border-top:0; }
 .cp-list { display:grid; gap:8px; }
-#resultados .cp-item { background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
+#resultados .cp-item { background:var(--cor-fundo-superficie); border:var(--cartao-borda); }
 .cp-item:hover, .cp-item[aria-selected=true] { background:var(--cor-fundo-sutil); }
 .cp-item .ico { border-radius:50%; box-shadow:0 0 0 2px var(--cor-ilustracao-halo); }
 .cp-item strong { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); letter-spacing:0; }
@@ -248,12 +248,12 @@ body.navegando .cp-toast { top:calc(104px + env(safe-area-inset-top, 0px)) !impo
      até o espaço que sobra acima da barra de abas; antes era um bloco fixo, vazio e por baixo
      dos atalhos. */
   .cp-sheet { top:calc(var(--cp-top-fim, 178px) + 10px); left:12px; width:400px; bottom:auto; height:auto !important;
-    max-height:calc(100dvh - var(--cp-top-fim, 178px) - 10px - 12px - 76px - 12px); border-radius:var(--r-xl); border-bottom:1px solid var(--cor-borda-suave); padding-top:12px; }
+    max-height:calc(100dvh - var(--cp-top-fim, 178px) - 10px - 12px - 76px - 12px); border-radius:var(--r-xl); border-bottom:var(--divisor); padding-top:12px; }
   .cp-sheet-body { padding-bottom:16px; }
   .cp-fabs { top:12px; }
   /* No computador a barra fica sob o painel da esquerda, flutuando como um cartão. */
-  .barra-abas { left:12px; right:auto; width:400px; bottom:12px; height:76px; padding:6px 12px; border:1px solid var(--cor-borda-suave); border-radius:var(--r-xl); }
-  .app-tela { inset:12px auto 12px 12px; width:400px; border-radius:var(--r-xl); border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-3); padding-bottom:calc(72px + 40px); padding-top:0; }
+  .barra-abas { left:12px; right:auto; width:400px; bottom:12px; height:76px; padding:6px 12px; border:var(--cartao-borda); border-radius:var(--r-xl); }
+  .app-tela { inset:12px auto 12px 12px; width:400px; border-radius:var(--r-xl); border:var(--cartao-borda); box-shadow:var(--sombra-3); padding-bottom:calc(72px + 40px); padding-top:0; }
   .app-tela.sem-barra { padding-bottom:0; }
   .app-tela .pagina, .app-tela .fluxo { min-height:100% !important; }
   .app-tela:is([data-tela="avaliar/aula"], [data-tela^="avaliar/aula/"], [data-tela^="avaliar/lugar/"], [data-tela="avaliar/almoco"], [data-tela^="avaliar/evento/"]) { border:0; box-shadow:none; background:transparent; }
@@ -292,11 +292,11 @@ body.app-tela-aberta .cl-chip, body.navegando .cl-chip { visibility:hidden; }
 /* Menu do campo "De" (só abre ao tocar nele): preso logo abaixo do campo, como um menu suspenso. */
 .cp-partida--menu {
   margin:-2px 0 2px; gap:0; overflow:hidden; border-radius:0 0 var(--r-lg) var(--r-lg);
-  background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); border-top:0;
+  background:var(--cor-fundo-superficie); border:var(--cartao-borda); border-top:0;
   box-shadow:0 6px 14px rgb(var(--cor-sombra) / .1); animation:menu-abre .16s var(--curva);
 }
 .cp-partida--menu .cp-opcao { min-height:48px; border:0; border-radius:0; background:none; }
-.cp-partida--menu .cp-opcao + .cp-opcao { border-top:1px solid var(--cor-borda-suave); }
+.cp-partida--menu .cp-opcao + .cp-opcao { border-top:var(--divisor); }
 .cp-partida--menu .cp-opcao .ico { width:30px; height:30px; }
 #r-de[aria-expanded=true] { border-radius:var(--r-lg) var(--r-lg) 0 0; }
 @keyframes menu-abre { from { opacity:0; translate:0 -4px; } }
@@ -347,7 +347,7 @@ body:has(#dentro:not([hidden])) :is(.cp-quick, .cl-chip, .hoje-cartao) { display
 .cp-inside {
   display:flex; align-items:center; gap:8px; padding:4px 12px 4px 4px; border-radius:var(--r-pill);
   background:var(--cor-fundo-superficie) !important; color:var(--cor-texto-primario) !important;
-  border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-2); align-self:flex-start;
+  border:var(--cartao-borda); box-shadow:var(--sombra-2); align-self:flex-start;
   animation:dentro-entra .32s var(--curva);
 }
 .cp-inside[hidden] { display:none; }
@@ -481,7 +481,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 #falar, #camera-busca { display:none !important; }
 .busca-menu {
   position:absolute; right:0; top:calc(100% + 8px); z-index:30; display:grid; gap:4px; width:min(280px, calc(100vw - 32px)); padding:6px;
-  border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:0 10px 30px color-mix(in srgb, var(--pal-grafite-950) 20%, transparent);
+  border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); box-shadow:0 10px 30px color-mix(in srgb, var(--pal-grafite-950) 20%, transparent);
   animation:fala-entra .25s cubic-bezier(.3,1.4,.5,1);
 }
 .busca-menu button { display:flex; align-items:center; gap:12px; padding:10px 12px; border:0; border-radius:var(--r-md); background:none; color:var(--cor-texto-primario); text-align:left; cursor:pointer; }
@@ -732,7 +732,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
    (sair para a aula, RU com fila curta, onde estudar) e o resto em chips pequenos numa fileira.
    Sem caixa, sem rótulo: fica acima do recado do guia, separado dele por uma linha fina. */
 .hoje-agora { display:grid; gap:10px; margin:0 0 4px; }
-.hoje-agora:not(:last-child) { margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--cor-borda-suave); }
+.hoje-agora:not(:last-child) { margin-bottom:10px; padding-bottom:10px; border-bottom:var(--divisor); }
 
 /* (11/12) Capelo da busca: sem o contorno branco, o desenho ficou menor dentro do quadrado.
    Um pouco maior (36 px e o desenho ocupando o quadro), no mesmo peso do microfone ao lado. */
@@ -773,7 +773,7 @@ html:root :is(.cp-search-milton, .k-caixa-milton .milton) :is(img, svg) { width:
 /* a folha tem 1 px de borda: o conteúdo volta 1 px para bater os 16 px do protótipo */
 .fi, .fi-mais { margin-inline:-1px; }
 .fi-mais:empty { display:none; }
-.fi-secao { gap:12px; padding:16px 0; border-top:1px solid var(--cor-borda-suave); }
+.fi-secao { gap:12px; padding:16px 0; border-top:var(--divisor); }
 .fi-secao:last-child { padding-bottom:8px; }
 .fi-secao > .fi-rotulo { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); letter-spacing:0; text-transform:none; color:var(--cor-texto-primario); }
 .fi p { margin:0; }
@@ -799,7 +799,7 @@ html:root :is(.cp-search-milton, .k-caixa-milton .milton) :is(img, svg) { width:
 .fi-botao { min-height:48px; border:0; border-radius:var(--r-pill); background:var(--pal-azul-450); color:var(--pal-branco); font:700 var(--t-lg)/1 var(--fonte) !important; cursor:pointer; }
 :root[data-theme=dark] .fi-botao { background:var(--pal-azul-250); color:var(--pal-grafite-900); }
 .fi-ladrilhos { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.fi-ladrilho { display:flex; gap:10px; align-items:center; padding:12px; border-radius:var(--r-md); border:1px solid var(--cor-borda-suave);
+.fi-ladrilho { display:flex; gap:10px; align-items:center; padding:12px; border-radius:var(--r-md); border:var(--cartao-borda);
   background:var(--cor-fundo-superficie); min-width:0; text-align:left; color:var(--cor-texto-primario); font:inherit; cursor:pointer; }
 .fi-ladrilho img { width:24px; height:24px; flex:none; }
 .fi-ladrilho:only-child { grid-column:1 / -1; }

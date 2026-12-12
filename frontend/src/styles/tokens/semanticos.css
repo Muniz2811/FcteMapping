@@ -126,6 +126,7 @@
   --cor-status-erro-fundo:var(--pal-terracota-800);
   --cor-ia-texto:var(--pal-ipe-75);
   --cor-sombra:0 0 0;
+  --sombra-barra:0 -2px 16px rgb(var(--cor-sombra) / .30), 0 6px 20px rgb(var(--cor-sombra) / .40);   /* no escuro a sombra precisa de mais força */
   --aba-ru:var(--pal-terracota-300); --aba-eventos:var(--pal-turquesa-350); --aba-milton:var(--pal-ipe-350); --aba-perfil:var(--pal-lilas-350);
   --acao-mapa:var(--pal-azul-250); --acao-ru:var(--pal-terracota-290); --acao-eventos:var(--pal-turquesa-250); --acao-milton:var(--pal-ipe-275); --acao-perfil:var(--pal-lilas-250);
   --link-mapa:var(--pal-azul-160); --link-ru:var(--pal-terracota-160); --link-eventos:var(--pal-turquesa-150); --link-milton:var(--pal-ipe-75); --link-perfil:var(--pal-lilas-150);

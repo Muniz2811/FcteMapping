@@ -19,19 +19,19 @@
     "src/ui/ui.css": 23
   },
   "borda-solta": {
-    "src/app/app.css": 70,
-    "src/app/conversa.css": 9,
-    "src/app/ilha/ilha.css": 7,
-    "src/app/mapa.css": 37,
+    "src/app/app.css": 37,
+    "src/app/conversa.css": 6,
+    "src/app/ilha/ilha.css": 5,
+    "src/app/mapa.css": 23,
     "src/app/movimento.css": 1,
-    "src/mapa3d/interiores.css": 5,
+    "src/mapa3d/interiores.css": 4,
     "src/styles/apresentacao.css": 9,
     "src/styles/base.css": 8,
-    "src/styles/campus.css": 8,
-    "src/styles/chat.css": 16,
-    "src/styles/clima.css": 3,
+    "src/styles/campus.css": 6,
+    "src/styles/chat.css": 14,
+    "src/styles/clima.css": 2,
     "src/styles/milton-amigavel.css": 7,
-    "src/ui/ui.css": 7
+    "src/ui/ui.css": 5
   },
   "peso-solto": {
     "src/app/app.css": 186,
@@ -49,7 +49,7 @@
     "src/ui/ui.css": 19
   },
   "sombra-solta": {
-    "src/app/app.css": 27,
+    "src/app/app.css": 25,
     "src/app/conversa.css": 2,
     "src/app/ilha/ilha.css": 4,
     "src/app/mapa.css": 18,

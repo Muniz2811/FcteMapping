@@ -8,12 +8,13 @@
   --fonte:"Nunito Variable","Nunito",system-ui,"Segoe UI",Roboto,sans-serif;
   --fonte-titulo:"Kampi Titulo","DynaPuff",system-ui,sans-serif;
   --t-2xs:11px; --a-2xs:14px;
-  --t-xs:12px;  --a-xs:16px;
-  --t-sm:13px;  --a-sm:18px;
-  --t-md:14px;  --a-md:20px;
-  --t-lg:15px;
-  --t-xl:16px;  --a-xl:22px;
-  --t-2xl:18px; --a-2xl:24px;
+  /* (12/12) +1 px em tudo o que é leitura (legenda a título de seção), a pedido: os títulos de tela ficam */
+  --t-xs:13px;  --a-xs:17px;
+  --t-sm:14px;  --a-sm:19px;
+  --t-md:15px;  --a-md:21px;
+  --t-lg:16px;
+  --t-xl:17px;  --a-xl:23px;
+  --t-2xl:19px; --a-2xl:25px;
   --t-titulo:20px; --a-titulo:26px;   /* título de tela (Figma H1) */
   --t-3xl:22px; --a-3xl:28px;
   --t-4xl:24px; --a-4xl:30px;
@@ -46,6 +47,8 @@
   --sombra-1:0 1px 2px rgb(var(--cor-sombra) / .08);
   --sombra-2:0 4px 14px rgb(var(--cor-sombra) / .10);
   --sombra-3:0 8px 24px rgb(var(--cor-sombra) / .14);
+  /* barra de abas flutuando: sombra para cima também (a de baixo some no pé da tela) */
+  --sombra-barra:0 -2px 16px rgb(var(--cor-sombra) / .10), 0 6px 20px rgb(var(--cor-sombra) / .14);
 
   /* ---------- camadas (z-index) ---------- */
   --z-base:0; --z-acima:1; --z-flutuante:10; --z-barra:40; --z-folha:60; --z-aviso:80; --z-topo:100;

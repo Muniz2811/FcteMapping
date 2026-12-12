@@ -52,7 +52,7 @@ body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; tran
 }
 
 .ilha-corpo {
-  position:relative; border-radius:var(--r-xl); background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave);
+  position:relative; border-radius:var(--r-xl); background:var(--cor-fundo-superficie); border:var(--cartao-borda);
   color:var(--cor-texto-primario);
   box-shadow:var(--sombra-2);
 }
@@ -158,7 +158,7 @@ body.folha-aberta .ilha:not(.ilha--aberta):not(.ilha--maquete) { opacity:0; tran
 .ilha-salas a small, .ilha-salas p { font-size:var(--t-2xs); color:var(--cor-texto-secundario); }
 .ilha-salas p { margin:6px 0 0; }
 
-.ilha-acoes { display:flex; gap:8px; padding:10px 12px 12px; border-top:1px solid var(--cor-borda-suave); }
+.ilha-acoes { display:flex; gap:8px; padding:10px 12px 12px; border-top:var(--divisor); }
 .ilha-btn {
   flex:1; height:42px; border-radius:var(--r-lg); border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-superficie);
   color:var(--cor-texto-primario); font:700 var(--t-xs)/1 var(--fonte); cursor:pointer;

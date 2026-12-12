@@ -12,7 +12,7 @@
 .k-lugar-rota[aria-busy=true] > .k-lugar-bola { animation:k-lugar-respira var(--brilho) ease-in-out infinite; }
 @keyframes k-lugar-respira { 50% { opacity:var(--opacidade-pulso); } }
 @media (prefers-reduced-motion:reduce) { .k-lugar-rota[aria-busy=true] > .k-lugar-bola { animation:none; } }
-.k-lugar ul { display:grid; list-style:none; margin:0; padding:var(--e-1) 0 0; border-top:var(--borda-fina) solid var(--cor-borda-suave); }
+.k-lugar ul { display:grid; list-style:none; margin:0; padding:var(--e-1) 0 0; border-top:var(--divisor); }
 .k-lugar li { display:flex; align-items:center; gap:var(--lugar-fato-gap); padding:var(--e-2-5) var(--e-meio); font:var(--peso-normal) var(--t-lg)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
 .k-lugar li + li { border-top:var(--borda-fina) solid color-mix(in srgb, var(--cor-borda-suave) 60%, transparent); }
 .k-lugar li > svg { flex:none; color:var(--cor-texto-link); }

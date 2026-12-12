@@ -6,7 +6,7 @@
   white-space:pre-wrap; overflow-wrap:anywhere;
 }
 .k-balao--guia .k-balao-bolha {
-  padding:var(--balao-padding-guia); border:var(--borda-fina) solid var(--cor-borda-suave); border-radius:var(--r-xl) var(--r-xl) var(--r-xl) var(--r-xs);
+  padding:var(--balao-padding-guia); border:var(--cartao-borda); border-radius:var(--r-xl) var(--r-xl) var(--r-xl) var(--r-xs);
   background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); white-space:normal;
 }
 .k-balao--voce .k-balao-bolha { padding:var(--balao-padding-voce); border-radius:var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg); background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }

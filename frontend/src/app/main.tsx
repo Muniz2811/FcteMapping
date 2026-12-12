@@ -24,6 +24,7 @@ import {Ilha} from './ilha/Ilha.tsx';
 import {ligarDemo, atualizarDemo} from './demo.ts';
 import {Carregando} from '../ui/Carregando.tsx';
 import {Pacotinho} from './telas/preguica.ts';
+import {PROTOTIPO} from './prototipo.ts';
 
 type Tela = ComponentType<{tela: string}>;
 const carregar = <K extends string>(f: () => Promise<Record<K, Tela>>, nome: K) => lazy(() => f().then((m) => ({default: m[nome]})));
@@ -40,6 +41,7 @@ const Sala = carregar(() => import('./telas/Sala.tsx'), 'Sala');
 const AvaliarAgora = carregar(() => import('./telas/AvaliarAgora.tsx'), 'AvaliarAgora');
 const Fluxo = carregar(() => import('./telas/Fluxo.tsx'), 'Fluxo');
 const Equipe = carregar(() => import('./telas/Equipe.tsx'), 'Equipe');
+const Vitrine = carregar(() => import('./telas/Vitrine.tsx'), 'Vitrine');
 
 function telaDe(tela: string): Tela | null {
   const raiz = tela.split('/')[0];
@@ -58,12 +60,13 @@ function telaDe(tela: string): Tela | null {
     case 'pacotinho': return Pacotinho;
     case 'fluxo': return Fluxo;
     case 'equipe': return Equipe;
+    case 'dev': return PROTOTIPO ? Vitrine : null;
     default: return null;
   }
 }
 
 // Telas de fluxo (entrevista, câmera, ouvindo, abertura) ocupam a tela toda, sem a barra.
-const SEM_BARRA = /^(pacotinho|boas-vindas|grade|ru\/entrevista|milton\/ouvindo|eventos\/(interesses|cartaz|confere)|local|avaliar|avisos|disciplina)/;
+const SEM_BARRA = /^(pacotinho|boas-vindas|grade|ru\/entrevista|milton\/ouvindo|eventos\/(interesses|cartaz|confere)|local|avaliar|avisos|disciplina|dev)/;
 
 const primeiraVisita = () => !ler(CHAVES.boasVindas, false);
 

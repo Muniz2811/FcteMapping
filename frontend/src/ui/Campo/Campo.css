@@ -9,6 +9,13 @@
 .k-campo :is(input, select, textarea) {
   flex:1; min-width:0; align-self:stretch; margin:0; padding:0; border:0; outline:none; background:none; color:inherit; font:var(--texto-campo);
 }
+.k-campo :is(input, select, textarea):focus-visible { box-shadow:none; }
+:root[data-contraste] .k-campo :is(input, select, textarea):focus-visible { outline:none !important; box-shadow:none !important; }
+:root[data-contraste] .k-campo:focus-within { outline:3px solid currentColor; outline-offset:3px; }
+.k-campo input::-webkit-search-cancel-button, .k-campo input::-webkit-search-decoration { -webkit-appearance:none; appearance:none; }
+.k-campo input:is([type=date], [type=time]) { -webkit-appearance:none; appearance:none; }
+.k-campo input::-webkit-date-and-time-value { text-align:left; }
+.k-campo input::-webkit-datetime-edit { padding:0; }
 .k-campo :is(input, textarea)::placeholder { color:var(--cor-texto-suave); }
 .k-campo-icone { color:var(--cor-texto-secundario); }
 .k-campo-limpar { display:grid; place-items:center; width:28px; height:28px; margin-right:calc(-1 * var(--e-1)); padding:0; border:0; border-radius:50%; background:var(--cor-fundo-sutil); color:var(--cor-texto-secundario); cursor:pointer; }

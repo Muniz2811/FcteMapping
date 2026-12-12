@@ -28,7 +28,7 @@ export function Aviso({children, tom = 'sutil', icone, milton, humor = 'neutro',
   return (
     <div className={`k-aviso k-aviso--${tom} ${compacto ? 'k-aviso--compacto' : ''} ${className}`.trim()}
       role={anunciar ? (tom === 'perigo' || tom === 'alerta' ? 'alert' : 'status') : undefined}>
-      {comMilton ? <Milton tamanho={compacto ? 28 : 32} humor={humor} seguir={false} /> : icone ? <Icone nome={icone} tamanho="m" className="k-aviso-icone" /> : null}
+      {comMilton ? <Milton tamanho={compacto ? 28 : 32} humor={humor} seguir={false} ia={tom === 'ia'} /> : icone ? <Icone nome={icone} tamanho="m" className="k-aviso-icone" /> : null}
       <p>{children}</p>
       {acao && <Botao tipo="texto" tamanho="sm" onClick={acao.onClick}>{acao.rotulo}</Botao>}
     </div>

@@ -12,7 +12,7 @@ export interface LinhaProps {
   texto?: ReactNode;
   /** Ícone de linha/figura à esquerda (32 px). */
   icone?: string;
-  /** Rostinho do guia à esquerda. */
+  /** Ícone da IA (o pet de capelo) à esquerda: só em linhas que levam ao Milton. */
   milton?: boolean;
   /** Qualquer outra coisa à esquerda (Avatar, Imagem). */
   inicio?: ReactNode;
@@ -31,7 +31,7 @@ export function Linha({titulo, texto, icone, milton, inicio, direita, seta, onCl
   const miolo = (
     <>
       {icone && <Icone nome={icone} tamanho={32} />}
-      {milton && <Milton tamanho={32} seguir={false} />}
+      {milton && <Milton tamanho={32} seguir={false} ia />}
       {inicio}
       <span className="k-linha-texto"><strong>{titulo}</strong>{texto && <small>{texto}</small>}</span>
       {direita}

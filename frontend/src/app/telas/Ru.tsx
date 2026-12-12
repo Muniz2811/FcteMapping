@@ -15,6 +15,7 @@ import {GOSTOS} from '../gostos.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import type {Prato3D} from '../../ru/prato3d.ts';
 import {resumoDe, resumoIA, type Resumo, type ResumoIA} from '../conta.ts';
+import {CHAVE_PRESENCA, avisarPresenca, lerEspera, pararDeAvisar, type Espera} from '../ruEspera.ts';
 
 /* Prato em 3D (o mesmo do /ru): gira com o dedo; tocar numa porção abre o "Montar do meu jeito".
    Sem WebGL, avisa e a tela volta para o desenho 2D. */
@@ -255,6 +256,25 @@ function RuHoje() {
     fetch('/api/ru/fila').then((r) => (r.ok ? r.json() : null)).then((d) => { if (vivo && d && d.nivel !== 'sem_dados') setFila(d); }).catch(() => {});
     return () => { vivo = false; };
   }, [dados?.situacao.estado]);
+  // (11/12) espera simulada (SIGAA + quem avisou pelo app + votos de fila) e o tempo a pé daqui
+  const [espera, setEspera] = useState<Espera | null>(null);
+  const [aPe, setAPe] = useState<number | null>(null);
+  const [avisando, setAvisando] = useGuardado<boolean>(CHAVE_PRESENCA, false);
+  const temLocal = ler<boolean | null>(CHAVES.localizacao, null) === true;
+  useEffect(() => {
+    if (!dados) return;
+    let vivo = true;
+    const rodar = async () => {
+      const min = await avisarPresenca();
+      if (!vivo) return;
+      setAPe(min);
+      const e = await lerEspera(min, dados.refeicao.id);
+      if (vivo) setEspera(e);
+    };
+    void rodar();
+    const t = setInterval(() => void rodar(), 120000);
+    return () => { vivo = false; clearInterval(t); };
+  }, [dados?.refeicao.id, dados?.situacao.estado, avisando]);  // eslint-disable-line react-hooks/exhaustive-deps
   // "O que a galera diz": resumo da IA das avaliações desta refeição (backend/moderacao.py)
   const [falam, setFalam] = useState<ResumoIA | null>(null);
   // (11/12, Figma "Seu RU hoje · proposta") a nota de hoje vai no canto do prato e no cartão
@@ -335,6 +355,7 @@ function RuHoje() {
                 </div>
                 <h2 className="t-h2">{titulo || 'Prato do dia'}</h2>
                 <p className="t-pequeno">{nota}</p>
+                <button type="button" className="prato-montar" onClick={(e) => { e.stopPropagation(); setMontando(true); }} onKeyDown={(e) => e.stopPropagation()}>Montar do meu jeito</button>
               </>
             ) : (
               <>
@@ -346,62 +367,71 @@ function RuHoje() {
         </article>
       )}
 
-      {/* (11/12, Figma "Seu RU hoje · proposta") os três quadrados: horário, a fila que a galera
-          contou (estimativa, com há quanto tempo) e a rota a pé */}
+      {/* (11/12) fila logo abaixo do prato e compacta: a espera simulada em destaque, o horário e o
+          tempo a pé na mesma linha, a previsão em barras baixas e o aviso "tô chegando" numa linha só */}
       {dados && !erro && (
-        <div className="ru-rapido">
-          <div className="ru-rapido-item">
-            <small>{dados.situacao.estado === 'aberto' ? 'Aberto agora' : 'Abre'}</small>
-            <strong>{dados.refeicao.inicio}–{dados.refeicao.fim}</strong>
+        <section className="ru-espera" aria-label="Espera na fila">
+          <div className="ru-espera-cab">
+            <div className="ru-espera-num">
+              <small>Espera na fila <em>estimativa</em></small>
+              <strong>{espera?.refeicao === dados.refeicao.id && espera.aberto && espera.espera != null
+                ? (espera.espera ? `~${espera.espera} min` : 'Sem fila')
+                : dados.situacao.estado !== 'aberto' ? 'Fechado'
+                : fila ? (({curta: 'Curta', longa: 'Grande', dividida: 'Média'} as Record<string, string>)[fila.nivel] || '–') : '–'}</strong>
+            </div>
+            <div className="ru-espera-info">
+              <span>{dados.situacao.estado === 'aberto' ? 'Aberto' : 'Abre'} {dados.refeicao.inicio}–{dados.refeicao.fim}</span>
+              <button type="button" onClick={() => abrirNoMapa(dados.links?.rota || '#rota=|ru')}>{aPe != null ? `${aPe} min a pé` : 'Ver rota'}</button>
+            </div>
           </div>
-          <div className="ru-rapido-item" title={fila?.texto}>
-            <small>{fila?.minutos != null ? `Fila · há ${fila.minutos} min` : 'Fila'}</small>
-            <strong>{fila ? (({curta: 'Curta', longa: 'Grande', dividida: 'Média'} as Record<string, string>)[fila.nivel] || 'Sem notícia') : dados.situacao.estado === 'aberto' ? 'Sem notícia' : '–'}</strong>
-          </div>
-          <button type="button" className="ru-rapido-item" onClick={() => abrirNoMapa(dados.links?.rota || '#rota=|ru')}>
-            <small>A pé</small>
-            <strong>Ver rota</strong>
-          </button>
-        </div>
+          {espera?.refeicao === dados.refeicao.id && espera.aberto && (
+            <>
+              {espera.se_sair_agora?.espera != null && (
+                <p className="ru-espera-frase">Saindo agora, você chega às <b>{espera.se_sair_agora.chega}</b> e espera <b>{espera.se_sair_agora.espera ? `~${espera.se_sair_agora.espera} min` : 'quase nada'}</b>.</p>
+              )}
+              {espera.previsao.length > 1 && espera.previsao.some((p) => (p.espera || 0) > 0) && (() => {
+                const max = Math.max(1, ...espera.previsao.map((p) => p.espera || 0));
+                const chega = aPe != null ? espera.previsao.reduce((a, p) => (Math.abs(p.daqui - aPe) < Math.abs(a.daqui - aPe) ? p : a)).daqui : 0;
+                return (
+                  <div className="ru-espera-barras" role="img" aria-label={espera.previsao.map((p) => `${p.hora}: ${p.espera ?? 0} min`).join(', ')}>
+                    {espera.previsao.map((p) => (
+                      <span key={p.daqui} className={p.daqui === chega ? 'ru-espera-barra ru-espera-barra--voce' : 'ru-espera-barra'}>
+                        <i style={{height: `${Math.max(8, ((p.espera || 0) / max) * 100)}%`}} />
+                        <small>{p.daqui === 0 ? 'agora' : p.hora}</small>
+                      </span>
+                    ))}
+                  </div>
+                );
+              })()}
+            </>
+          )}
+          {espera?.refeicao === dados.refeicao.id && !espera.aberto && (espera.pico?.espera ?? 0) > 0 && (
+            <p className="ru-espera-frase">O mais cheio deve ser por volta das <b>{espera.pico!.hora}</b>, com <b>~{espera.pico!.espera} min</b> de fila.</p>
+          )}
+          <label className="ru-espera-avisar" title={'Conta com as aulas que acabam (SIGAA), quem avisou pelo app e os votos de fila. Do seu celular só vai "chegando" ou "no RU", nunca a posição; some em 20 min.'}>
+            <input type="checkbox" role="switch" checked={avisando} disabled={!temLocal}
+                   onChange={(e) => { if (e.target.checked) setAvisando(true); else { setAvisando(false); void pararDeAvisar(); } }} />
+            <span>{temLocal ? 'Contar que eu tô chegando' : 'Ligue a localização no Perfil para contar que tá chegando'}</span>
+            {espera?.refeicao === dados.refeicao.id && espera.chegando + espera.no_ru > 0 && <small>{espera.chegando + espera.no_ru} pelo app</small>}
+          </label>
+        </section>
       )}
 
-      {itens.length > 0 && !erro && (
-        <>
-          <div className="ru-acoes">
-            {/* a IA confere a foto com o cardápio de hoje e já marca o que você comeu (Avaliacoes.tsx) */}
-            <Botao tipo="primario" onClick={() => irPara('avaliar/almoco')}><Icone nome="acoes/camera" tamanho={18} />Avaliar com foto</Botao>
-            <Botao tipo="secundario" onClick={() => setMontando(true)}>Montar do meu jeito</Botao>
-          </div>
-          <MontarPrato aberta={montando} aoFechar={() => setMontando(false)} grupos={prato.grupos} itens={itens}
-            escolha={prato.escolha} extras={prato.extras} perfil={perfil}
-            aoSalvar={(escolha, extras) => setManual({chave: chaveManual, escolha, extras})} aoRestaurar={() => setManual(null)} />
-        </>
-      )}
-
-      {!perfil.feito && (
-        <button type="button" className="convite-grade convite-ru" onClick={() => irPara('ru/entrevista')}>
-          <Icone nome="badges/ru" tamanho={36} />
-          <span><strong>Monto o prato pra você?</strong><small>4 perguntas rápidas: objetivo, como você come, alergias e refeições.</small></span>
-          <Icone nome="acoes/avancar" tamanho={18} />
-        </button>
-      )}
-
-      {(falam?.frase || notaHoje) && (
+      {/* (11/12) a avaliação sempre à vista: nota, frase da IA e "Avaliar com foto" no mesmo cartão */}
+      {dados && !erro && (
         <section className="nota-card ru-nota" aria-label="O que a galera diz">
           <div className="ru-nota-topo">
             <span className="ru-nota-faisca" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5zM19 15c.25 2 1.25 3 3.25 3.25-2 .25-3 1.25-3.25 3.25-.25-2-1.25-3-3.25-3.25 2-.25 3-1.25 3.25-3.25z" /></svg></span>
             <span className="ru-nota-texto">
               <h2 className="ru-nota-titulo">O que a galera diz</h2>
-              <small>{notaHoje ? `${notaHoje.total} ${notaHoje.total === 1 ? 'avaliação' : 'avaliações'}` : `${falam!.base.comentarios} ${falam!.base.comentarios === 1 ? 'comentário' : 'comentários'}`} do {(ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'RU').toLowerCase()} de hoje</small>
+              <small>{notaHoje ? `${notaHoje.total} ${notaHoje.total === 1 ? 'avaliação' : 'avaliações'} do ${(ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'RU').toLowerCase()} de hoje` : falam ? `${falam.base.comentarios} ${falam.base.comentarios === 1 ? 'comentário' : 'comentários'} do ${(ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'RU').toLowerCase()} de hoje` : `Ninguém avaliou o ${(ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'RU').toLowerCase()} de hoje ainda`}</small>
             </span>
+            {notaHoje && <strong className="ru-nota-num">{notaTxt}</strong>}
           </div>
           {notaHoje && (
-            <div className="ru-nota-estrelas">
-              <span className="lugar-estrelas" role="img" aria-label={`${notaTxt} de 5 estrelas`}>
-                {Array.from({length: 5}, (_, i) => <i key={i} className="lugar-estrela" style={{'--cheio': `${Math.round(Math.max(0, Math.min(1, (notaHoje.nota || 0) - i)) * 100)}%`} as React.CSSProperties} />)}
-              </span>
-              <strong>{notaTxt}</strong>
-            </div>
+            <span className="lugar-estrelas" role="img" aria-label={`${notaTxt} de 5 estrelas`}>
+              {Array.from({length: 5}, (_, i) => <i key={i} className="lugar-estrela" style={{'--cheio': `${Math.round(Math.max(0, Math.min(1, (notaHoje.nota || 0) - i)) * 100)}%`} as React.CSSProperties} />)}
+            </span>
           )}
           {falam?.frase && <p className="ru-nota-frase">{falam.frase}</p>}
           {falam && falam.pontos.length > 0 && (
@@ -413,7 +443,23 @@ function RuHoje() {
               <p className="ru-nota-base">Quem avaliou não aparece.</p>
             </details>
           )}
+          {/* a IA confere a foto com o cardápio de hoje e já marca o que você comeu (Avaliacoes.tsx) */}
+          {itens.length > 0 && <Botao tipo="primario" onClick={() => irPara('avaliar/almoco')}><Icone nome="acoes/camera" tamanho={18} />Avaliar com foto</Botao>}
         </section>
+      )}
+
+      {itens.length > 0 && !erro && (
+        <MontarPrato aberta={montando} aoFechar={() => setMontando(false)} grupos={prato.grupos} itens={itens}
+          escolha={prato.escolha} extras={prato.extras} perfil={perfil}
+          aoSalvar={(escolha, extras) => setManual({chave: chaveManual, escolha, extras})} aoRestaurar={() => setManual(null)} />
+      )}
+
+      {!perfil.feito && (
+        <button type="button" className="convite-grade convite-ru" onClick={() => irPara('ru/entrevista')}>
+          <Icone nome="badges/ru" tamanho={36} />
+          <span><strong>Monto o prato pra você?</strong><small>4 perguntas rápidas: objetivo, como você come, alergias e refeições.</small></span>
+          <Icone nome="acoes/avancar" tamanho={18} />
+        </button>
       )}
 
       <section className="ru-perguntas" aria-label={`Pergunte ${g.ao}`}>

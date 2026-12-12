@@ -31,6 +31,7 @@ from .visao_app import registrar as registrar_visao
 from .objetos import registrar as registrar_objetos
 from .ru_ia import registrar as registrar_ru_ia
 from .trajeto import registrar as registrar_trajeto
+from .ru_espera import registrar as registrar_ru_espera
 from .records import (STATUSES, RecordEdit, RecordInput, ReviewInput, add_history, apply_edit, apply_review,
                       coverage, filter_records, geojson, nearby, public_gallery, suggestions)
 from .schemas import AnalysisResponse, Privacy
@@ -192,7 +193,8 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
               # Funções de IA do app (cartaz, placa, bandeja, missões): cada uma gasta cota do Gemini.
               'ia': RateLimiter(settings.rate_limit_ia),
               # Busca de endereço e tempo de viagem no Google Maps (trajeto.py): cada chamada custa cota.
-              'trajeto': RateLimiter(30)}
+              'trajeto': RateLimiter(30),
+              'ru_espera': RateLimiter(30)}
     client_errors: deque = deque(maxlen=200)
     try:
         consent = json.loads(settings.consent_path.read_text(encoding='utf-8-sig'))
@@ -381,6 +383,7 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
     registrar_objetos(app, store.list, throttle)
     registrar_ru_ia(app, ia, identidade, throttle, foto_limpa_para_ia, app.state.moderador.banco)
     registrar_trajeto(app, settings, throttle)
+    registrar_ru_espera(app, settings, throttle, app.state.moderador.banco)
 
     @app.get('/api/form')
     def form_config():

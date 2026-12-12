@@ -177,7 +177,7 @@ p.aviso-privacidade { display:block; }
 
 /* ---------------------------------------------------------------- RU */
 .prato-do-dia { padding:0; overflow:hidden; }
-.prato-imagem { display:grid; place-items:center; height:160px; width:100%; border-radius:0; background:radial-gradient(circle at 50% 55%, #fffaf0 0, var(--cor-fundo-sutil) 75%); }
+.prato-imagem { display:grid; place-items:center; height:140px; width:100%; border-radius:0; background:radial-gradient(circle at 50% 55%, #fffaf0 0, var(--cor-fundo-sutil) 75%); }
 :root[data-theme=dark] .prato-imagem { background:radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--tema, #ec7e45) 22%, #2f3442) 0, var(--cor-fundo-sutil) 75%); }
 .prato-imagem > svg { width:180px; height:180px; margin-top:6px; }
 .prato-imagem--vazio { height:120px; }
@@ -235,6 +235,35 @@ p.aviso-privacidade { display:block; }
 button.ru-rapido-item { cursor:pointer; }
 button.ru-rapido-item strong { color:var(--aba-ru); }
 button.ru-rapido-item:focus-visible { outline:none; box-shadow:var(--foco); }
+.ru-espera { display:grid; gap:10px; padding:12px 14px; border-radius:20px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
+.ru-espera > * { margin:0; }
+.ru-espera-cab { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.ru-espera-num { display:grid; min-width:0; }
+.ru-espera-num small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-espera-num em { font-style:normal; margin-left:4px; padding:0 6px; border-radius:999px; background:var(--cor-fundo-sutil); font-size:11px; }
+.ru-espera-num strong { font:600 24px/30px var(--fonte-titulo); color:var(--aba-ru); }
+.ru-espera-info { display:grid; justify-items:end; gap:4px; text-align:right; font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-espera-info button { min-height:32px; padding:0 12px; border:1px solid color-mix(in srgb, var(--aba-ru) 45%, transparent); border-radius:999px;
+  background:color-mix(in srgb, var(--aba-ru) 6%, var(--cor-fundo-superficie)); color:var(--aba-ru); font:700 13px/1 var(--fonte); cursor:pointer; }
+.ru-espera-info button:focus-visible { outline:none; box-shadow:var(--foco); }
+.ru-espera-frase { font:400 14px/20px var(--fonte); color:var(--cor-texto-primario); }
+.ru-espera-frase b { font-weight:700; color:var(--aba-ru); }
+.ru-espera-barras { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; height:52px; align-items:end; }
+.ru-espera-barra { display:grid; grid-template-rows:1fr auto; gap:3px; height:100%; justify-items:center; }
+.ru-espera-barra i { align-self:end; width:100%; border-radius:5px 5px 2px 2px; background:color-mix(in srgb, var(--aba-ru) 30%, transparent); }
+.ru-espera-barra small { font:400 11px/14px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-espera-barra--voce i { background:var(--aba-ru); }
+.ru-espera-barra--voce small { font-weight:700; color:var(--aba-ru); }
+.ru-espera-avisar { display:flex; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--cor-borda-suave); cursor:pointer;
+  font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-espera-avisar input { flex:none; width:18px; height:18px; margin:0; accent-color:var(--aba-ru); }
+.ru-espera-avisar span { flex:1; min-width:0; }
+.ru-espera-avisar small { flex:none; font:600 12px/16px var(--fonte); color:var(--aba-ru); }
+.prato-montar { justify-self:start; margin-top:2px; padding:0; border:0; background:none; font:700 13px/18px var(--fonte); color:var(--aba-ru); cursor:pointer; }
+.prato-montar::after { content:' ›'; }
+.prato-montar:focus-visible { outline:none; box-shadow:var(--foco); border-radius:6px; }
+.ru-nota-num { margin-left:auto; font:600 24px/30px var(--fonte-titulo); color:var(--cor-texto-primario); }
+.ru-nota > .botao { display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; }
 .ru-nota { background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); border-radius:20px; gap:10px; }
 .ru-nota-topo { display:flex; align-items:center; gap:10px; }
 .ru-nota-faisca { color:#f2b430; display:grid; }
@@ -828,7 +857,7 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
 .prato-imagem--2d, .prato-imagem--3d { position:relative; }
 .prato-imagem--3d { height:220px; place-items:stretch; }
 .prato-2d { display:grid; place-items:center; }
-.prato-2d > svg { width:180px; height:180px; margin-top:6px; }
+.prato-2d > svg { width:136px; height:136px; margin-top:2px; }
 .prato-3d { width:100%; height:100%; }
 .prato-3d .ru-3d-tela { display:block; width:100% !important; height:100% !important; touch-action:pan-y; cursor:grab; outline:none; }
 .prato-modo {

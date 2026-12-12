@@ -82,7 +82,7 @@ export function abrirNoMapa(hash: string): void {
   location.hash = alvo;
 }
 
-/** Ainda sem pet e sem "agora não" nesta sessão: o pacotinho (telas/Pacotinho.tsx) está esperando. */
+/** Ainda sem pet e sem "agora não" nesta sessão: o pacotinho (telas/pacotinho) está esperando. */
 export function pacotinhoPendente(): boolean {
   if (ler(CHAVES.pet, null)) return false;
   return !ler(CHAVES.pacotinhoDepois, false);

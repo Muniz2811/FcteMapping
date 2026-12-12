@@ -16,7 +16,8 @@ import {ErroDeApi, estadoDaIA} from '../../../shared/api.ts';
 import {Aviso, Avatar, Botao, BotaoIcone, Interruptor, Linha, Lista, Tela, Texto, Topo} from '../../../ui/index.ts';
 import {SeuPet} from './SeuPet.tsx';
 import {MissoesDaSemana} from './Missoes.tsx';
-import {nomeDoTema, resumoDeAcessibilidade, useTema} from './Ajustes.tsx';
+import {resumoDeAcessibilidade} from './Ajustes.tsx';
+import {nomeDoTema, useTema} from '../../useTema.ts';
 
 const P = fonte.perfil;
 

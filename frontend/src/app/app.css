@@ -77,13 +77,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 
 /* ---------------------------------------------------------------- abertura */
 .abertura { display:flex; flex-direction:column; min-height:100dvh; max-width:520px; margin:0 auto; }
-.abertura-mapa { position:relative; height:214px; overflow:hidden; flex:none; }
-.abertura-mapa > img:first-child { width:100%; height:100%; object-fit:cover; object-position:50% 12%; }
-.abertura-mapa::after { content:""; position:absolute; left:0; right:0; bottom:0; height:120px; background:linear-gradient(to bottom, transparent, var(--cor-fundo-pagina)); }
-
-.abertura-corpo { flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; padding:0 var(--margem) calc(26px + env(safe-area-inset-bottom, 0px)); margin-top:0; position:relative; z-index:1; }
-
-.abertura-titulo { font:600 var(--t-4xl)/var(--a-4xl) var(--fonte-titulo); text-align:center; margin:0; }
 .vantagens { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:10px; width:100%; }
 .vantagens li { display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); }
 .vantagens strong { display:block; font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
@@ -92,8 +85,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .check svg { width:14px; height:14px; }
 .tiles { list-style:none; margin:0; padding:18px 0 0; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; width:100%; }
 .tiles li { display:grid; justify-items:center; align-content:start; gap:8px; padding:14px 6px 12px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); text-align:center; font:700 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-primario); }
-.abertura-rodape { margin-top:auto; display:grid; gap:10px; width:100%; justify-items:center; padding-top:16px; }
-.lojas { display:flex; gap:10px; width:100%; padding:0 10px; }
 .loja { flex:1; display:flex; align-items:center; gap:10px; padding:9px 14px; border-radius:var(--r-md); background:var(--pal-tinta-850); color:var(--pal-branco); text-decoration:none; white-space:nowrap; font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
 .loja svg { width:22px; height:22px; flex:none; }
 .loja small { display:block; font:400 var(--t-2xs)/var(--a-2xs) var(--fonte); opacity:.8; }
@@ -227,18 +218,8 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
    volta do campus no meio dela (cena.ts: areaLivre). A folha encosta com uma alça e sombra curta. */
 .abertura-mapa--vivo { height:42dvh; min-height:200px; background:none; }
 .abertura-mapa--vivo::after { display:none; }
-.app-tela[data-tela^="boas-vindas"] .abertura-corpo {
-  background:var(--cor-fundo-pagina); border-radius:var(--r-2xl) var(--r-2xl) 0 0; padding-top:14px; margin-top:-26px; gap:8px;
-  box-shadow:0 -4px 16px color-mix(in srgb, var(--pal-grafite-950) 14%, transparent); animation:abertura-sobe .5s cubic-bezier(.2,.9,.3,1) both;
-}
-.app-tela[data-tela^="boas-vindas"] .abertura-corpo::before {
-  content:""; position:absolute; top:7px; left:50%; width:38px; height:4px; margin-left:-19px; border-radius:var(--r-xs); background:var(--cor-borda-suave);
-}
-.app-tela[data-tela^="boas-vindas"] .abertura-titulo { font-size:var(--t-4xl); line-height:31px; }
 .app-tela[data-tela^="boas-vindas"] .tiles { padding-top:6px; gap:8px; }
 .app-tela[data-tela^="boas-vindas"] .tiles li { padding:10px 4px 9px; gap:6px; border-radius:var(--r-lg); font-size:var(--t-xs); line-height:15px; }
-.app-tela[data-tela^="boas-vindas"] .abertura-rodape { padding-top:10px; }
-.app-tela[data-tela^="boas-vindas"] .ab-passos { margin-top:6px; }
 /* computador: a introdução fica na coluna e o mapa inteiro aparece ao lado, sem faixa */
 @media (min-width:900px) {
   .abertura-mapa--vivo { height:24dvh; }
@@ -251,24 +232,11 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
   /* a faixa do mapa parte de 42% e cede até 72 px; a folha ocupa o resto (sem vão embaixo) e, se
      o conteúdo passar disso, rola por dentro */
   .app-tela[data-tela^="boas-vindas"] .abertura-mapa--vivo { flex:0 1 42dvh; height:auto; min-height:72px; }
-  .app-tela[data-tela^="boas-vindas"] .abertura-corpo {
-    flex:1 0 auto; max-height:calc(100dvh - 72px + 26px); min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:0;
-  }
-  .app-tela[data-tela^="boas-vindas"] .abertura-rodape {
-    position:sticky; bottom:0; z-index:2; margin-top:auto; background:var(--cor-fundo-pagina);
-    padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px));
-  }
 }
 /* celular baixo: folha mais compacta para o mapa não sumir */
 @media (max-width:899px) and (max-height:700px) {
-  .app-tela[data-tela^="boas-vindas"] .abertura-titulo { font-size:var(--t-3xl); line-height:28px; }
-  .app-tela[data-tela^="boas-vindas"] .abertura-corpo { gap:6px; }
-  .app-tela[data-tela^="boas-vindas"] .abertura-opcoes { gap:6px; }
-  .app-tela[data-tela^="boas-vindas"] .abertura-opcoes .opcao { padding-top:9px; padding-bottom:9px; }
 }
 /* (11/12) a folha sobe inteira de baixo, já com o conteúdo (antes surgia vazia e semitransparente) */
-@keyframes abertura-sobe { from { translate:0 100%; } }
-.abertura-opcoes { width:100%; }
 .amostra-tema { flex:none; width:44px; height:44px; border-radius:var(--r-md); border:2px solid var(--cor-borda-suave); }
 .amostra-tema--claro { background:linear-gradient(135deg, var(--pal-papel-50) 55%, var(--aba-mapa) 55%); }
 .amostra-tema--escuro { background:linear-gradient(135deg, var(--pal-grafite-875) 55%, var(--pal-azul-450) 55%); }
@@ -417,60 +385,18 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
    palavra por palavra, o bichinho chega pulando com brilhos, o mapa gira
    em volta do campus e, no pedido de localização, mostra um radar. Tudo é transform/opacity (fica no compositor,
    leve no celular) e só roda sem prefers-reduced-motion; sem movimento fica tudo parado e visível. */
-.ab-passos { display:flex; gap:6px; justify-content:center; margin:0 0 2px; }
-.ab-passos i { width:8px; height:6px; border-radius:var(--r-xs); background:var(--cor-borda-suave); }
-.ab-passos i.feito { background:color-mix(in srgb, var(--cor-acao-fundo) 50%, var(--cor-borda-suave)); }
-.ab-passos i.agora { width:26px; background:var(--cor-acao-fundo); }
-.ab-estrela { position:relative; display:grid; place-items:center; width:var(--t); height:var(--t); }
-.ab-brilhos { position:absolute; inset:-20%; pointer-events:none; }
-.ab-brilhos i { position:absolute; width:12px; height:12px; background:var(--pal-ipe-100); opacity:.0;
-  clip-path:polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
-.ab-brilhos i:nth-child(1) { left:4%; top:20%; }
-.ab-brilhos i:nth-child(2) { right:2%; top:6%; width:9px; height:9px; background:var(--pal-turquesa-250); }
-.ab-brilhos i:nth-child(3) { left:12%; bottom:8%; width:8px; height:8px; background:var(--pal-terracota-375); }
-.ab-brilhos i:nth-child(4) { right:8%; bottom:24%; }
-.ab-tile-icone { display:inline-grid; }
 /* radar sobre o mapa: onde você está, no meio do campus */
-.ab-radar { position:absolute; z-index:1; left:50%; top:56%; width:0; height:0; }
-.ab-radar i { position:absolute; left:-60px; top:-60px; width:120px; height:120px; border-radius:50%;
-  border:2px solid color-mix(in srgb, var(--pal-azul-550) 70%, transparent); background:color-mix(in srgb, var(--pal-azul-550) 12%, transparent); opacity:0; }
-.ab-radar b { position:absolute; left:-10px; top:-10px; width:20px; height:20px; border-radius:50%; background:var(--aba-mapa); border:3px solid var(--pal-branco); box-shadow:0 2px 8px color-mix(in srgb, var(--pal-grafite-950) 30%, transparent); }
 /* velocímetro do modo leve */
 
 @media (prefers-reduced-motion: no-preference) {
-  .bv-intro .abertura-corpo > * { animation:ab-entra .62s var(--mola) both; animation-delay:calc(var(--n, 0) * 55ms + 60ms); }
-  .bv-intro .abertura-corpo > :nth-child(2) { --n:1; } .bv-intro .abertura-corpo > :nth-child(3) { --n:2; }
-  .bv-intro .abertura-corpo > :nth-child(4) { --n:3; } .bv-intro .abertura-corpo > :nth-child(5) { --n:4; }
-  .bv-intro .abertura-corpo > :nth-child(6) { --n:5; } .bv-intro .abertura-corpo > :nth-child(7) { --n:6; }
-  .bv-intro .abertura-corpo > .ab-titulo { animation:none; }
-  .bv-intro .ab-palavra { display:inline-block; animation:ab-palavra .6s var(--mola) both; animation-delay:calc(260ms + var(--p) * 75ms); }
-  .bv-intro .abertura-corpo > .ab-estrela { animation:ab-chega .9s var(--mola) both .12s; }
-  .ab-brilhos i { animation:ab-brilho 2.8s ease-in-out infinite; }
-  .ab-brilhos i:nth-child(2) { animation-delay:.7s; } .ab-brilhos i:nth-child(3) { animation-delay:1.4s; } .ab-brilhos i:nth-child(4) { animation-delay:2.1s; }
   .bv-intro .tiles li { animation:ab-tile .7s var(--mola) both; animation-delay:calc(480ms + var(--i) * 110ms); }
-  .ab-passos i { transition:width .45s var(--mola), background-color .3s; }
-  .ab-passos i.agora { animation:ab-passo .7s var(--mola) both .2s; }
-  .ab-radar i { animation:ab-radar 2.7s cubic-bezier(.2,.6,.4,1) infinite; }
-  .ab-radar i:nth-child(2) { animation-delay:.9s; } .ab-radar i:nth-child(3) { animation-delay:1.8s; }
-  .ab-radar b { animation:ab-chega .7s var(--mola) both .3s; }
 
   /* "Vamos lá": um brilho atravessa o botão de vez em quando */
-  .ab-brilha { position:relative; overflow:hidden; isolation:isolate; }
-  .ab-brilha::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-    background:linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--pal-branco) 38%, transparent) 50%, transparent 65%); translate:-110% 0; animation:ab-varre 4.2s ease-in-out 1.4s infinite; }
-  .bv-intro--primeira .ab-brilha { animation:ab-cutuca 4.2s ease-in-out 1.4s infinite; }
 }
 @keyframes ab-entra { from { opacity:0; translate:0 22px; scale:.97; } }
-@keyframes ab-palavra { from { opacity:0; translate:0 .55em; rotate:4deg; } }
-@keyframes ab-chega { 0% { opacity:0; scale:.3; translate:0 30px; } 60% { opacity:1; } }
-@keyframes ab-brilho { 0%, 100% { opacity:0; scale:.2; rotate:0deg; } 18% { opacity:1; scale:1; } 40% { opacity:0; scale:.4; rotate:90deg; } }
 @keyframes ab-tile { from { opacity:0; translate:0 26px; scale:.85; } }
 
-@keyframes ab-passo { from { width:8px; } }
-@keyframes ab-radar { 0% { opacity:.9; scale:.15; } 100% { opacity:0; scale:1.6; } }
 
-@keyframes ab-varre { 0% { translate:-110% 0; } 30%, 100% { translate:110% 0; } }
-@keyframes ab-cutuca { 0%, 8%, 100% { scale:1; } 4% { scale:1.035; } }
 /* trocar o tema na introdução: o novo tema se abre em círculo a partir da opção tocada */
 html[data-vt=tema] .app-tela, html[data-vt=tema] .barra-abas { view-transition-name:none; }
 html[data-vt=tema]::view-transition-old(root) { animation:none; }
@@ -479,33 +405,16 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 
 /* (08/12) Baixar o app: selos das lojas no desenho oficial e vantagens enxutas */
 
-.lojas--oficial { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; padding:0; }
-.loja-selo { display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px; padding:8px 16px; border-radius:var(--r-md); cursor:pointer;
-  background:var(--pal-grafite-950); color:var(--pal-branco); border:1px solid var(--pal-papel-300); text-align:left; font:600 var(--t-2xl)/var(--a-xl) -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing:-.2px; }
-.loja-selo small { display:block; font:500 var(--t-2xs)/var(--a-2xs) -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing:.3px; opacity:.95; }
-.loja-selo .loja-logo { width:24px; height:26px; flex:none; }
-.loja-selo:active { transform:scale(.98); }
-
 /* (08/12) Perfil > Contagem de faltas */
 .faltas-linha { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 
 /* (08/12) Introdução: aura atrás do bichinho (destaca do fundo, no claro e no escuro), o
    bichinho é tocável, atalhos são botões e o balão de fala troca com o toque. */
-.ab-estrela { isolation:isolate; }
-.ab-estrela::before { content:''; position:absolute; inset:-34%; z-index:-1; border-radius:50%; pointer-events:none;
-  background:radial-gradient(circle, color-mix(in srgb, var(--pal-papel-150) 95%, transparent) 0%, color-mix(in srgb, var(--pal-ipe-175) 45%, transparent) 38%, color-mix(in srgb, var(--pal-ipe-175) 0%, transparent) 70%); }
 /* no escuro o halo é o do Pedro (.milton--grande, logo abaixo): sem aura dupla */
-:root[data-theme=dark] .ab-estrela::before { display:none; }
-@media (prefers-reduced-motion: no-preference) { .ab-estrela::before { animation:ab-aura 3.4s ease-in-out infinite; } }
-@keyframes ab-aura { 50% { transform:scale(1.1); opacity:.8; } }
-.ab-pet-toque { display:grid; place-items:center; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.ab-pet-toque:active .ab-estrela { transform:scale(.94); }
-.ab-pet-toque:focus-visible { outline:none; box-shadow:var(--foco); border-radius:50%; }
+@media (prefers-reduced-motion: no-preference) { }
 .tiles .ab-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; width:100%; height:100%; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
 
 .tiles li { transition:transform .2s var(--curva), box-shadow .2s; }
-
-.ab-lgpd { margin:4px 0 0; }
 
 /* Mascotes no tema escuro (08/12): um halo claro e suave atrás do pet (luz de palco), em vez de
    contorno. O contorno feito com sombras virava borrão branco no Safari e nos ícones pequenos; o
@@ -522,38 +431,13 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 
 /* (11/12) Primeira tela enxuta (BoasVindas em Abertura.tsx): uma frase, atalhos em pílulas
    discretas numa linha só e os links secundários lado a lado, pequenos. */
-.bv-sub { max-width:280px; margin:0; text-align:center; font:600 var(--t-lg)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
-.bv-recursos { list-style:none; margin:6px 0 4px; padding:0; display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
-.bv-recurso { display:inline-flex; align-items:center; gap:6px; padding:7px 14px 7px 10px; border-radius:var(--r-pill);
-  border:var(--cartao-borda); background:transparent; color:var(--cor-texto-primario); font:700 var(--t-sm)/var(--a-sm) var(--fonte); cursor:pointer;
-  transition:background .2s, border-color .2s, transform .2s var(--curva); }
-.bv-recurso:hover { background:var(--cor-fundo-sutil); }
-.bv-recurso--ativo { border-color:var(--cor-acao-fundo); background:color-mix(in srgb, var(--cor-acao-fundo) 12%, transparent); }
-.bv-recurso:active { transform:scale(.96); }
-.bv-links { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:4px; color:var(--cor-texto-secundario); font:600 var(--t-sm)/var(--a-sm) var(--fonte); }
-.bv-links button { padding:6px 2px; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
-.bv-links button:hover { color:var(--cor-texto-primario); }
 @media (prefers-reduced-motion: no-preference) {
-  .bv-intro .bv-recursos li { animation:ab-tile .6s var(--mola) both; animation-delay:calc(380ms + var(--i) * 90ms); }
 }
 
 /* (11/12) Todas as telas da introdução: a folha tem a altura do conteúdo (o mapa fica com o que
    sobra, sem vão no meio da folha) e os espaços seguem uma escala só: grupos separados por
    16-24 px, itens do mesmo grupo por 6-8 px. */
 .app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-mapa--vivo { flex:1 1 auto; }
-.app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-corpo {
-  flex:0 0 auto; gap:0; padding-top:22px; padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px)); }
-.app-tela[data-tela^="boas-vindas"] .bv-intro .ab-passos { margin:0 0 16px; }
-.bv-intro .ab-pet-toque,
-.bv-intro .abertura-corpo > .ab-estrela { margin-bottom:12px; }
-.app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-titulo { margin:0 0 6px; }
-.app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-corpo > p { margin:0; max-width:300px; }
-.app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-opcoes { margin:14px 0 0; width:100%; }
-.app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-opcoes { display:grid; gap:8px; }
-.bv-intro .bv-recursos { margin:18px 0 0; }
-.app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-rodape {
-  position:static; margin-top:22px; padding:0; width:100%; display:grid; gap:4px; background:none; }
-.bv-intro .bv-links { margin-top:2px; }
 .bv-intro .t-legenda.centro { margin-top:8px; }
 /* títulos das opções na fonte do texto, como os botões */
 .bv-intro .opcao-texto strong { font:700 var(--t-xl)/var(--a-xl) var(--fonte); }
@@ -561,152 +445,35 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 /* (11/12) Grade, passo 0: aviso de privacidade numa linha só, sem caixa, logo acima do botão. */
 /* (11/12) Separador sem caractere: entre partes de um rótulo fica só um respiro (.sep) */
 .sep { display:inline-block; width:.8em; }
-.sep-solo { display:inline-block; width:1.2em; }
 
 /* (11/12) Escolha da universidade e do campus (Abertura.tsx, Campus): dois passos curtos,
    minimalistas. Título, as opções e o botão; quase nada escrito. */
 .esc { position:relative; min-height:100dvh; max-width:480px; margin:0 auto; display:flex; flex-direction:column;
   padding:calc(28px + env(safe-area-inset-top, 0px)) var(--margem) 0; background:var(--cor-fundo-pagina); }
-
-.esc-topo { display:flex; align-items:center; justify-content:space-between; height:66px; }
-.esc-voltar { display:grid; place-items:center; width:44px; height:44px; margin-left:-6px; border:0; border-radius:50%; background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); cursor:pointer; }
-
-.esc-titulo { margin:48px 0 0; font:600 var(--t-5xl)/1.1 var(--fonte-titulo); color:var(--cor-texto-primario); }
-.esc-lista { display:flex; flex-direction:column; gap:10px; margin:28px 0 0; }
-.esc-uni { display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:var(--r-xl); border:2px solid transparent; background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); text-align:left; cursor:pointer; }
-.esc-uni img { flex:none; width:44px; height:44px; padding:10px 8px; box-sizing:border-box; border-radius:50%; background:var(--pal-branco); border:1px solid var(--cor-borda-suave); object-fit:contain; }
-.esc-uni strong { font:700 var(--t-xl)/var(--a-xl) var(--fonte); }
-.esc-grade { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:28px 0 0; }
-.esc-campus { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:2px; min-height:112px; padding:16px; border-radius:var(--r-xl);
-  border:2px solid transparent; background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); text-align:left; cursor:pointer; transition:transform .2s var(--curva); }
-.esc-campus strong { margin-top:auto; padding-top:14px; font:700 var(--t-xl)/var(--a-xl) var(--fonte); }
-.esc-campus small { font:700 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--aba-mapa); letter-spacing:.03em; }
-.esc-campus:disabled { background:var(--cor-fundo-sutil); color:var(--cor-texto-secundario); cursor:default; }
-.esc-campus:disabled .icone { filter:grayscale(1); opacity:.45; }
-.esc-ativo { border-color:var(--aba-mapa); }
-.esc-uni:active, .esc-campus:not(:disabled):active { transform:scale(.97); }
-.esc-nota { margin:16px 0 0; font:600 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-secundario); }
-.esc-rodape { position:sticky; bottom:0; margin-top:auto; padding:24px 0 calc(18px + env(safe-area-inset-bottom, 0px)); background:var(--cor-fundo-pagina); }
 @media (prefers-reduced-motion: no-preference) {
   .esc > * { animation:ab-entra .5s var(--mola) both; }
   .esc > :nth-child(2) { animation-delay:60ms; } .esc > :nth-child(3) { animation-delay:120ms; }
   .esc > :nth-child(4) { animation-delay:180ms; } .esc > :nth-child(5) { animation-delay:220ms; }
-  .esc-campus { animation:ab-tile .55s var(--mola) both; animation-delay:calc(140ms + var(--i) * 60ms); }
 }
-
-.esc-busca { display:flex; align-items:center; gap:10px; margin:24px 0 0; padding:0 16px; height:52px; border-radius:var(--r-lg);
-  background:var(--cor-fundo-superficie); border:var(--borda-fina) solid var(--contorno); color:var(--cor-texto-secundario); }
-.esc-busca input { flex:1; min-width:0; border:0; outline:0; background:none; color:var(--cor-texto-primario); font:600 var(--t-xl)/var(--a-xl) var(--fonte); }
-.esc-busca:focus-within { border-color:var(--aba-mapa); box-shadow:0 0 0 3px color-mix(in srgb, var(--aba-mapa) 22%, transparent); }
-.esc-busca + .esc-lista { margin-top:14px; }
 /* símbolo da UnB preenchendo o círculo inteiro, sem branco em volta */
-.esc-uni img { padding:0; border:0; object-fit:cover; object-position:center; }
 /* cartão da universidade mais leve, no mesmo peso da busca */
-.esc-uni { gap:12px; padding:12px 16px; min-height:52px; border-radius:var(--r-lg); }
-.esc-uni img { width:30px; height:30px; }
-.esc-uni strong { font:600 var(--t-xl)/var(--a-xl) var(--fonte); }
-.esc-legenda { margin:8px 0 0; font:600 var(--t-lg)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }
 
 /* (11/12) Busca e resultado num bloco só: a universidade vira uma linha da lista, presa à busca. */
-.esc-bloco { margin:24px 0 0; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); overflow:hidden; }
-.esc-bloco .esc-busca { margin:0; border:0; border-radius:0; background:none; box-shadow:none; }
-.esc-bloco:focus-within { border-color:var(--aba-mapa); box-shadow:0 0 0 3px color-mix(in srgb, var(--aba-mapa) 22%, transparent); }
-.esc-bloco .esc-lista { margin:0; gap:0; border-top:var(--divisor); }
-.esc-bloco .esc-lista:empty { display:none; }
-.esc-bloco .esc-uni { position:relative; width:100%; min-height:56px; padding:12px 16px; border:0; border-radius:0; background:none; }
-.esc-bloco .esc-uni + .esc-uni { border-top:var(--divisor); }
-.esc-bloco .esc-uni.esc-ativo { background:color-mix(in srgb, var(--aba-mapa) 9%, transparent); }
-.esc-bloco .esc-uni.esc-ativo::after { content:''; position:absolute; right:20px; top:50%; width:6px; height:12px; margin-top:-8px;
-  border:solid var(--aba-mapa); border-width:0 2.5px 2.5px 0; rotate:45deg; }
 
 /* (11/12) Começo sem mapa (Comeco.tsx): topo com voltar e pontinhos de progresso, chaves de
    acessibilidade, temas lado a lado e a distância de cada lugar quando há localização. */
-.esc-topo-lado { width:44px; }
-.esc-pontos { display:flex; gap:6px; }
-.esc-pontos i { width:8px; height:8px; border-radius:var(--r-pill); background:color-mix(in srgb, var(--cor-texto-secundario) 25%, transparent); transition:width .3s var(--curva), background .3s; }
-.esc-pontos i.feito { background:color-mix(in srgb, var(--aba-mapa) 45%, transparent); }
-.esc-pontos i.agora { width:22px; background:var(--aba-mapa); }
-.esc .esc-titulo { margin-top:36px; }
-.esc-ilustra { flex:1; display:grid; place-items:center; min-height:160px; position:relative; }
-.esc-ilustra .ab-radar { position:absolute; left:50%; top:50%; width:0; height:0; }
 
 /* (11/12) "Onde você está?": mapinha desenhado nas cores da interface, apagando nas bordas */
-.esc-ilustra--mapa { margin-inline:-16px; }
-.esc-mapa { position:absolute; inset:0; width:100%; height:100%;
-  -webkit-mask-image:radial-gradient(closest-side, var(--pal-grafite-950) 62%, transparent 100%); mask-image:radial-gradient(closest-side, var(--pal-grafite-950) 62%, transparent 100%); }
-.esc-mapa-rua { fill:var(--cor-fundo-superficie); }
-.esc-mapa-quadra { fill:var(--cor-fundo-sutil); }
-.esc-mapa-predio { fill:color-mix(in srgb, var(--p-inativo-sombra) 45%, var(--cor-fundo-sutil)); }
-.esc-mapa-praca { fill:color-mix(in srgb, var(--p-salvia-luz) 55%, var(--cor-fundo-sutil)); }
-.esc-mapa-arvore { fill:color-mix(in srgb, var(--p-salvia-sombra) 80%, var(--cor-fundo-sutil)); }
-.esc-mapa-trilha { fill:none; stroke:color-mix(in srgb, var(--p-ipe-luz) 60%, var(--cor-fundo-sutil)); stroke-width:6; stroke-linecap:round; }
-.esc-mapa-lago { fill:color-mix(in srgb, var(--p-ceu-luz) 70%, var(--cor-fundo-sutil)); }
-.esc-mapa-avenida { fill:none; stroke:color-mix(in srgb, var(--p-ipe-luz) 55%, var(--cor-fundo-superficie)); stroke-width:14; stroke-linecap:round; }
-.esc-mapa-caminho { fill:none; stroke:var(--aba-mapa); stroke-width:4; stroke-linecap:round; stroke-dasharray:2 9; opacity:.85; }
-.esc-mapa-marca circle { fill:var(--marca, var(--aba-mapa)); stroke:var(--cor-fundo-superficie); stroke-width:2.5; }
-.esc-mapa-marca .esc-mapa-marca-miolo { fill:var(--cor-fundo-superficie); stroke:none; }
-.esc-mapa-marca--ru { --marca:var(--aba-ru); } .esc-mapa-marca--eventos { --marca:var(--aba-eventos); } .esc-mapa-marca--perfil { --marca:var(--aba-perfil); }
-:root[data-theme=dark] .esc-mapa-praca { fill:color-mix(in srgb, var(--p-salvia-sombra) 30%, var(--cor-fundo-sutil)); }
-:root[data-theme=dark] .esc-mapa-arvore { fill:color-mix(in srgb, var(--p-salvia-sombra) 60%, var(--cor-fundo-sutil)); }
-:root[data-theme=dark] .esc-mapa-lago { fill:color-mix(in srgb, var(--p-ceu-sombra) 40%, var(--cor-fundo-sutil)); }
-:root[data-theme=dark] .esc-mapa-predio { fill:color-mix(in srgb, var(--pal-grafite-950) 22%, var(--cor-fundo-sutil)); }
-:root[data-theme=dark] .esc-mapa-avenida, :root[data-theme=dark] .esc-mapa-trilha { stroke:color-mix(in srgb, var(--p-ipe-sombra) 30%, var(--cor-fundo-superficie)); }
 @media (prefers-reduced-motion: no-preference) {
-  .esc-mapa { animation:esc-mapa-entra .7s var(--curva) both; }
-  .esc-mapa-caminho { animation:esc-mapa-anda 1.4s linear infinite; }
 }
-@keyframes esc-mapa-entra { from { opacity:0; scale:.94; } }
-@keyframes esc-mapa-anda { to { stroke-dashoffset:-22; } }
-.esc .lojas--oficial { margin-bottom:4px; }
-.esc-rodape { display:grid; gap:6px; }
-.esc-rodape .ab-lgpd { margin:4px 0 0; }
-.esc-temas { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:24px 0 0; }
-.esc-tema { display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 8px; border-radius:var(--r-lg); border:2px solid transparent;
-  background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); font:700 var(--t-md)/var(--a-md) var(--fonte); cursor:pointer; }
-.esc-tema .amostra-tema { width:40px; height:40px; border-radius:50%; }
-.esc-chaves { margin-top:14px; }
-.esc-chave { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:54px; padding:12px 16px; border:0; background:none;
-  color:var(--cor-texto-primario); font:600 var(--t-lg)/var(--a-md) var(--fonte); text-align:left; cursor:pointer; }
-.esc-chave + .esc-chave { border-top:var(--divisor); }
-.esc-chave i { flex:none; position:relative; width:44px; height:26px; border-radius:var(--r-pill); background:color-mix(in srgb, var(--cor-texto-secundario) 30%, transparent); transition:background .2s; }
-.esc-chave i::after { content:''; position:absolute; left:3px; top:3px; width:20px; height:20px; border-radius:50%; background:var(--pal-branco); transition:translate .2s var(--curva); }
-.esc-chave[aria-checked=true] i { background:var(--aba-mapa); }
-.esc-chave[aria-checked=true] i::after { translate:18px 0; }
-.esc-dist { font:700 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.esc-uni .esc-dist { margin-left:auto; margin-right:28px; }
-.esc .loja-selo span { white-space:nowrap; }
-.esc-tema.esc-ativo, .esc-uni.esc-ativo, .esc-campus.esc-ativo { border-color:var(--aba-mapa); }
-.esc-campus-extenso { font:600 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); text-align:left; text-wrap:balance; }
-.esc-campus:disabled small { color:inherit; }
-.esc-campus small.esc-dist { color:var(--cor-texto-secundario); letter-spacing:0; font-weight:700; }
 
 /* (11/12) Primeira tela = a própria tela de carregamento (#abertura): só o "Começar" entra por
    cima, logo abaixo da logo, quando o app fica pronto. */
-.esc-comecar { position:fixed; z-index:101; left:0; right:0; top:calc(50% - 3vh + 118px); display:flex; justify-content:center; padding:0 32px;
-  animation:esc-comecar-entra .5s var(--mola) both; }
-.esc-comecar :is(.botao, .k-botao) { max-width:260px; }
-@keyframes esc-comecar-entra { from { opacity:0; translate:0 14px; } }
-@media (prefers-reduced-motion: reduce) { .esc-comecar { animation:none; } }
+@media (prefers-reduced-motion: reduce) { }
 
 /* (11/12) Baixe o app: o ícone grande num círculo azul com adesivos flutuando, três vantagens
    curtas num cartão e as lojas embaixo. */
-.esc-app-heroi { position:relative; display:grid; place-items:center; width:184px; height:184px; margin:28px auto 0; border-radius:50%;
-  background:radial-gradient(circle, color-mix(in srgb, var(--aba-mapa) 22%, transparent) 0%, color-mix(in srgb, var(--aba-mapa) 6%, transparent) 70%, transparent 71%); }
-.esc-app-icone { width:104px; height:104px; border-radius:var(--r-2xl); box-shadow:0 14px 30px -10px color-mix(in srgb, var(--aba-mapa) 70%, transparent);
-  animation:esc-app-flutua 4s ease-in-out infinite alternate; }
-.esc-app-ad { position:absolute; width:var(--t); animation:ab-ad-pop .6s cubic-bezier(.3,1.6,.5,1) both, esc-app-flutua var(--fd) ease-in-out infinite alternate; animation-delay:var(--d), calc(var(--d) + .6s); }
-.esc-app-ad.b1 { --t:52px; --d:.15s; --fd:3.4s; left:-10px; top:6px; rotate:-12deg; }
-.esc-app-ad.b2 { --t:40px; --d:.3s;  --fd:4.2s; right:-6px; top:30px; rotate:14deg; }
-.esc-app-ad.b3 { --t:36px; --d:.45s; --fd:3.8s; right:18px; bottom:-4px; rotate:-6deg; }
-@keyframes esc-app-flutua { to { translate:0 -8px; } }
-.esc-titulo--centro, .esc-legenda--centro { text-align:center; }
-.esc .esc-titulo--centro { margin-top:18px; }
-.esc-vantagens { list-style:none; margin:22px 0 0; padding:6px 0; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); }
-.esc-vantagens li { display:flex; align-items:center; gap:14px; padding:10px 16px; font:600 var(--t-lg)/var(--a-md) var(--fonte); color:var(--cor-texto-primario); }
-.esc-vantagens li + li { border-top:var(--divisor); }
-.esc-vantagens span { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:var(--r-sm); background:color-mix(in srgb, var(--aba-mapa) 12%, transparent); }
-.esc:has(.esc-app-heroi) .esc-rodape { margin-top:auto; padding-top:20px; }
-@media (prefers-reduced-motion: reduce) { .esc-app-icone, .esc-app-ad { animation:none; } }
+@media (prefers-reduced-motion: reduce) { }
 
 /* (11/12) Perfil equilibrado: o pet não sobra mais para fora do cartão, então os 40 px em cima
    viravam um buraco entre o cabeçalho e o cartão. Missões no peso das outras listas (texto,

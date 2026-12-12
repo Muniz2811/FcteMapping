@@ -1,35 +1,16 @@
 /* Perfil > Configurações (avisos, tema, voz, modo leve, modo avançado e, nele, a demonstração) e
    Perfil > Acessibilidade (alto contraste e texto maior). Cada ajuste é uma Linha com Interruptor ou com o
    valor atual; o tema abre uma Folha de escolha. */
-import {useEffect, useState} from 'react';
-import {flushSync} from 'react-dom';
+import {useState} from 'react';
 import {irPara, voltar} from '../../navegacao.ts';
 import {emitir} from '../../../shared/eventos.ts';
-import {trocarTemaDe} from '../../tema-transicao.ts';
 import {fonte} from '../../FonteDeDados.ts';
 import {CHAVES} from '../../../shared/armazem.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {MODO_DEV, MODO_LEVE, altoContraste, definirAltoContraste, definirModoAvancado, definirModoLeve, definirTextoMaior, modoAvancado, textoMaior} from '../../../shared/modo.ts';
-import {definirTema, ouvirTema, preferenciaDeTema} from '../../../shared/tema.ts';
+import {TEMAS, nomeDoTema, useTema} from '../../useTema.ts';
 import {Folha, Interruptor, Linha, Lista, Tela, Titulo, Topo} from '../../../ui/index.ts';
 import {Demonstracao} from './Demonstracao.tsx';
-
-const TEMAS = [
-  {id: 'auto', nome: 'Automático', texto: 'Igual ao celular'},
-  {id: 'claro', nome: 'Claro', texto: 'Papel creme'},
-  {id: 'escuro', nome: 'Escuro', texto: 'Azul profundo'},
-] as const;
-
-export const nomeDoTema = (id: string): string => TEMAS.find((t) => t.id === id)?.nome ?? 'Automático';
-
-export function useTema(): [string, (p: string, el: Element | null, depois: () => void) => void] {
-  const [pref, setPref] = useState(preferenciaDeTema);
-  useEffect(() => ouvirTema(setPref), []);
-  const mudar = (p: string, el: Element | null, depois: () => void) => {
-    trocarTemaDe(el, () => { definirTema(p); flushSync(() => { setPref(p); depois(); }); });
-  };
-  return [pref, mudar];
-}
 
 /** Ajuste liga/desliga: a linha inteira é o rótulo da chave. */
 function Chave({icone, titulo, texto, ligado, aoMudar}: {icone: string; titulo: string; texto?: string; ligado: boolean; aoMudar: (v: boolean) => void}) {

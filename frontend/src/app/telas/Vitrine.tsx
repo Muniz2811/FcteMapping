@@ -3,7 +3,7 @@
    Toda peça nova do kit entra aqui no mesmo commit. */
 import {useState, type ReactNode} from 'react';
 import {
-  CartaoDeAgenda, SeletorDeDia, Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoDeFoto, BotaoGoogle, BotaoIcone, Busca, CabecalhoDeCartao, Camera,
+  BotaoDeLoja, CartaoDeAgenda, SeletorDeDia, Toque, Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoDeFoto, BotaoGoogle, BotaoIcone, Busca, CabecalhoDeCartao, Camera,
   CaixaMilton, Campo, CampoRotulado, CamposLadoALado, Cartao, CartaoDeLugar, CartaoDeNota, Chip, Chips, Citacao, Colunas, Contador, DataHora, Esqueleto, Estado,
   Estrelas, Etiqueta, Expansivel, Faixa, FaixaDeFotos, Folha, Formulario, Icone, Imagem, Indicador, Interruptor, Linha, Lista, Marcador, Metrica, Metricas,
   Milton, Movimento, Opcao, Passos, Pontos, Rosto, Secao, Segmentado, Seletor, Separador, Tela, TelaDeConclusao, TelaDeDetalhe, TelaDeLista,
@@ -340,6 +340,10 @@ export function Vitrine() {
       </Peca>
       <Peca nome="FaixaDeFotos" nivel="molécula" origem={"as fotos da coleta na ficha da sala"}>
         <FaixaDeFotos fotos={['/assets/marca/kampi-horizontal-cor.svg', '/assets/marca/kampi-horizontal-cor.svg?2']} aoAbrir={() => {}} />
+      </Peca>
+      <Peca nome="BotaoDeLoja · Toque" nivel="átomo" origem={".loja-selo do começo; o botão sem visual do pacotinho"} novas={"Toque, para quando o desenho é o botão"}>
+        <BotaoDeLoja loja="google" onClick={() => {}} /><BotaoDeLoja loja="apple" onClick={() => {}} />
+        <Toque rotulo="Tocar no guia"><Milton tamanho={72} /></Toque>
       </Peca>
       <Peca nome="CartaoDeAgenda" nivel="organismo" origem={".ag-cartao da Sua semana e a cópia em HTML na ficha da sala"}>
         <CartaoDeAgenda tom="trajeto" icone="badges/onibus" quando="7:05" selo="Trajeto" titulo="Sair de casa" texto="De ônibus, 45 min até o campus" />

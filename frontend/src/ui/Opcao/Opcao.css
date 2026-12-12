@@ -13,3 +13,4 @@
 .k-opcao--vertical { flex-direction:column; justify-content:center; gap:var(--e-2); padding-block:var(--e-5); text-align:center; }
 .k-opcao--vertical.k-opcao--ativa { padding-block:calc(var(--e-5) + var(--borda-fina) - var(--borda-selecao)); }
 .k-opcao--vertical .k-opcao-texto strong { font:var(--texto-corpo); }
+.k-opcao:disabled { opacity:var(--opacidade-desligado); cursor:default; }

@@ -70,6 +70,7 @@ export const CHAVES = {
   ruFilaAberta: 'fcte-ru-fila-aberta',
   eventosPerguntado: 'fcte-eventos-perguntado',
   agenda: 'fcte-agenda-respostas',
+  passoDoComeco: 'kampi-comeco-passo',
   eventosVou: 'fcte-eventos-vou',
   eventosVouLista: 'fcte-eventos-vou-lista',
   eventosNomes: 'fcte-eventos-nomes',

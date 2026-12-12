@@ -37,7 +37,7 @@ const TELAS: Record<string, Tela> = {
     aba: (t) => (/^avaliar\/(almoco|jantar|cafe)$/.test(t) ? 'ru' : /^avaliar\/evento\//.test(t) ? 'eventos' : 'mapa'),
     componente: Avaliacoes, semBarra: true, folha: /^avaliar\/(almoco|jantar|cafe|evento\/|disciplina\/|aula\/|lugar\/)/,
   },
-  'boas-vindas': {aba: 'mapa', componente: sobDemanda(() => import('./telas/Abertura.tsx'), 'Abertura'), semBarra: true},
+  'boas-vindas': {aba: 'mapa', componente: sobDemanda(() => import('./telas/comeco/index.tsx'), 'Abertura'), semBarra: true},
   pacotinho: {aba: 'mapa', componente: Pacotinho, semBarra: true},
   // a vitrine do kit (?tela=dev/componentes)
   ...(PROTOTIPO ? {dev: {aba: 'mapa', componente: sobDemanda(() => import('./telas/Vitrine.tsx'), 'Vitrine'), semBarra: true} satisfies Tela} : {}),

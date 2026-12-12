@@ -38,7 +38,7 @@ const PAPEIS_DO_KIT = ['topo', 'cartao', 'card', 'chip', 'campo', 'titulo', 'bot
 /** Utilitários que moram em src/shared/ (texto, tempo, geo, andares). */
 const COPIADAS = ['semAcento', 'hhmm', 'metros', 'nomeAndar', 'minDoDia', 'diaDaSemana', 'plural'];
 /** Ilustrações desenhadas de propósito em SVG (não são ícone). */
-const ILUSTRACOES = ['src/app/telas/Pacotinho.tsx', 'src/app/telas/PacotinhoAdesivos.tsx'];
+const ILUSTRACOES = ['src/app/telas/pacotinho/ArtePacote.tsx', 'src/app/telas/pacotinho/Carta.tsx', 'src/app/telas/pacotinho/Adesivos.tsx', 'src/app/telas/comeco/MapaDesenhado.tsx'];
 
 /** Cada regra: em que arquivos vale, onde é permitida e o que procura (por linha). */
 export const REGRAS = {

@@ -11,7 +11,7 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 1 | Tokens em camadas | ✅ `9b339d5` |
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
 | 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; a `FonteDeDados` veio com a tela 3) |
-| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 a 9 ✅, próxima 10 (Abertura, Começo e Pacotinho) |
+| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 a 10 ✅, próxima 11 (FolhaInicial, Estados e BarraAbas) |
 | 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
 
@@ -92,7 +92,7 @@ Regras:
 - **2.8:** skills `kampi-componentes` e `kampi-servicos`.
 - **Exceções da trava:** 4.534 ao ligar as 17 regras.
 
-**Fase 3, em andamento** (9 de 15 telas; detalhe de cada uma na tabela da fase 3; próxima: 10, Abertura, Começo e Pacotinho).
+**Fase 3, em andamento** (10 de 15 telas; detalhe de cada uma na tabela da fase 3; próxima: 11, FolhaInicial, Estados e BarraAbas).
 - **1 · Perfil, Faltas, Equipe e Ajustes do mapa (`07ce432`, `0db9cb6`):** pasta `telas/perfil/`, peças `Faixa` e `Linha` com valor.
 - **2 · RU (`acd92b4`):** pasta `telas/ru/`. O cartão do RU no mapa (`ru_cartao.ts`) fica para a fase 4.
 - **3 · Eventos (`f951e64`):** pasta `telas/eventos/`, uma tela só para dado real e de exemplo, peça `Camera`.
@@ -102,8 +102,9 @@ Regras:
 - **7 · Disciplina e Fluxo:** pastas `telas/disciplina/` e `telas/fluxo/`; a disciplina fora da grade não mostra mais conteúdo inventado.
 - **8 · Sala e Como você chega:** pastas `telas/sala/` e `telas/perfil/casa/`; a página da sala e a de avaliações do lugar viraram uma só.
 - **9 · Milton:** pasta `telas/milton/` (início, escuta por voz, atalhos de agora).
+- **10 · Abertura, Começo e Pacotinho:** pastas `telas/comeco/` (um arquivo por passo) e `telas/pacotinho/`; medidas de ilustração em `styles/tokens/ilustracoes.css`.
 - **Conferido no código (12/12):** as telas feitas têm zero exceções, zero `<button>` e `header.topo` à mão e zero `PROTOTIPO`.
-- **Exceções da trava:** 3.065. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
+- **Exceções da trava:** 2.627. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
 
 ---
 
@@ -402,7 +403,7 @@ Em cada tela, numa visita só:
 | 7 ✅ | **Disciplina** + **Fluxo** | 3 / 0 / 0 / 0 | **Feita (12/12).** Pastas `telas/disciplina/` (o conteúdo de exemplo vem de `fonte.disciplina`) e `telas/fluxo/` (`useFluxo.ts` com os dados do RUmo). Disciplina real mostra só o que existe: nota da turma e pergunta ao Milton. Fluxograma que falha ao abrir ganhou "Tentar de novo" |
 | 8 ✅ | **Sala** + **ComoChega** + `salas_livres.ts` | 4 / 3 / 0 / 0 | **Feita (12/12).** Pasta `telas/sala/`: uma página só para `sala/…` e `local/…` (nota, marcas, aulas da semana, recentes, pergunta ao Milton), mais `AulaNaSala` e `DetalheSala` do mapa. A sala de exemplo I-9 saiu. `ComoChega` foi para `telas/perfil/casa/` (`useEndereco`, `useTempos`) com a `Busca` do kit, com e sem Google. `salas_livres.ts` já estava no padrão. Corrigido: marca elogiosa aparecia com sinal de menos |
 | 9 ✅ | **MiltonTela** | 2 / 1 / 0 / 0 | **Feita (12/12).** Pasta `telas/milton/`: `InicioDoMilton`, `Ouvindo`, `useParaVoceAgora` e `useVoz`. O ônibus de exemplo vem de `fonte.atalhosDoMilton`; o "notei que você almoça às 12h" inventado saiu. Classes antigas `.cartao`, `.chips`, `.campo`, `.segmentado`, `.pagina` e `.barra` não têm mais dono e foram apagadas do CSS |
-| 10 | **Abertura** + **Começo** + **Pacotinho** | 18 / 0 / 4 / 3 | `TelaDePassos`; ilustrações SVG declaradas |
+| 10 ✅ | **Abertura** + **Começo** + **Pacotinho** | 18 / 0 / 4 / 3 | **Feita (12/12).** Pastas `telas/comeco/` (Comeco, um arquivo por passo, BoasVindas sobre o mapa) e `telas/pacotinho/` (Pacote, Fileira, Carta, ArtePacote, Adesivos). Todos os passos no molde `TelaDePassos`. Peças novas: `BotaoDeLoja` e `Toque` (o desenho é o botão); `Opcao desligado`. Tokens novos em `ilustracoes.css`. O tema do app virou `app/useTema.ts`, o mesmo no começo e no Perfil. O título que subia palavra por palavra e os brilhos em volta do pet saíram |
 | 11 | **FolhaInicial** + **Estados** + **BarraAbas** | 11 / 1 / 0 / 0 | `Estado`, `Aviso flutuante` |
 | 12 | **MapaExtras** | 11 / 3 / 8 / 2 | Vira pasta (630 linhas) |
 | 13 | **Ilha** | 9 / 0 / 0 / 3 | |

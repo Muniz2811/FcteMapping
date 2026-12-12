@@ -1,7 +1,7 @@
 /* Os adesivos da abertura do Kampi (index.html, .ab-adesivos) saindo de dentro do pacotinho: sobem
    pela boca, abrem em arco e pousam em volta da tela, onde ficam flutuando. */
 import type {CSSProperties} from 'react';
-import type {Motivo as TipoMotivo} from '../../pets/index.ts';
+import type {Motivo as TipoMotivo} from '../../../pets/index.ts';
 
 /** nome, pouso (% da tela), largura, inclinação e a ordem de saída */
 const LISTA: [nome: string, x: number, y: number, t: number, r: number][] = [
@@ -22,9 +22,9 @@ export function Adesivos({origem}: {origem: {x: number; y: number} | null}) {
       {LISTA.map(([nome, x, y, t, r], i) => {
         const dx = origem.x - innerWidth * x / 100, dy = origem.y - innerHeight * y / 100;
         return (
-          <span key={nome} className="adesivo-x" style={{left: `${x}%`, top: `${y}%`, '--n': i, '--dx': `${dx}px`, '--dy': `${dy}px`, '--alto': `${-60 - (i % 3) * 34}px`, '--t': `${t}px`, '--r': `${r}deg`} as CSSProperties}>
-            <span className="adesivo-y"><img src={`/assets/marca/adesivos/${nome}.png`} alt="" draggable={false} /></span>
-          </span>
+          <div key={nome} className="adesivo-x" style={{left: `${x}%`, top: `${y}%`, '--n': i, '--dx': `${dx}px`, '--dy': `${dy}px`, '--alto': `${-60 - (i % 3) * 34}px`, '--t': `${t}px`, '--r': `${r}deg`} as CSSProperties}>
+            <div className="adesivo-y"><img src={`/assets/marca/adesivos/${nome}.png`} alt="" draggable={false} /></div>
+          </div>
         );
       })}
     </div>

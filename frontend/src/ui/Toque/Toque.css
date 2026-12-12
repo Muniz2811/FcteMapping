@@ -1,0 +1,2 @@
+.k-toque { padding:0; border:0; background:none; color:inherit; font:inherit; text-align:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.k-toque:focus-visible { outline:none; box-shadow:var(--sombra-foco); }

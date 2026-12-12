@@ -1,4 +1,4 @@
-/* Instalar o app (08/12): usado na introdução (Abertura.tsx, passo "Leve no celular") e nos
+/* Instalar o app (08/12): usado na introdução (telas/comeco) e nos
    recados do Milton (MapaExtras.tsx). No Android/Chrome, o pedido de instalação do navegador
    (beforeinstallprompt); no iPhone, o caminho pelo Compartilhar do Safari. Os links das lojas
    vêm do build (VITE_LOJA_PLAY e VITE_LOJA_APPLE); sem eles, o botão da loja instala pelo

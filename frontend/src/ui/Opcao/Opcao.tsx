@@ -15,14 +15,15 @@ export interface OpcaoProps {
   /** Dentro de um radiogroup: role=radio em vez de botão de alternar. */
   radio?: boolean;
   direita?: ReactNode;
+  desligado?: boolean;
   /** Figura em cima e título embaixo, centrados (grade de escolhas da entrevista). */
   vertical?: boolean;
   className?: string;
 }
 
-export function Opcao({titulo, texto, icone, figura, ativo, onClick, radio, direita, vertical, className = ''}: OpcaoProps) {
+export function Opcao({titulo, texto, icone, figura, ativo, onClick, radio, direita, desligado, vertical, className = ''}: OpcaoProps) {
   return (
-    <button type="button" className={['k-opcao', ativo && 'k-opcao--ativa', vertical && 'k-opcao--vertical', className].filter(Boolean).join(' ')}
+    <button type="button" disabled={desligado} className={['k-opcao', ativo && 'k-opcao--ativa', vertical && 'k-opcao--vertical', className].filter(Boolean).join(' ')}
       role={radio ? 'radio' : undefined} aria-checked={radio ? Boolean(ativo) : undefined} aria-pressed={radio ? undefined : ativo} onClick={onClick}>
       {icone && <span className="k-opcao-figura"><Icone nome={icone} tamanho={36} /></span>}
       {figura && <span className="k-opcao-figura"><Icone nome={figura} tamanho={vertical ? 56 : 48} /></span>}

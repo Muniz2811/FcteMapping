@@ -126,7 +126,7 @@ misturada no preto (claro) ou no branco (escuro), com `color-mix(in srgb, var(--
 ## Exceções de propósito
 
 - Desenho em `.ts` (cenas 3D, `ru/prato*.ts`, `campus/chao3d.ts`) e arte de SVG/canvas
-  (`fill=`, `fillStyle`, como `app/telas/pacotinho-arte.ts`): `var()` não vale ali; cor literal
+  (`fill=`, `fillStyle`, como `app/telas/pacotinho/arte.ts`): `var()` não vale ali; cor literal
   é permitida e a trava ignora.
 - `styles/abertura.css` vai embutido no `<head>` antes dos tokens (vite.config.ts embute
   `paleta.css` junto): use só `--pal-*` nele, com o semântico na frente quando houver.

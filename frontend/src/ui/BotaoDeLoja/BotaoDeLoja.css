@@ -1,0 +1,11 @@
+/* cores da marca de terceiro: iguais nos dois temas */
+.k-loja {
+  display:flex; align-items:center; justify-content:center; gap:var(--e-2-5); min-height:var(--toque-lg); padding:var(--e-2) var(--e-4); border:0; border-radius:var(--raio-interno);
+  background:var(--pal-preto); color:var(--pal-branco); text-align:left; white-space:nowrap; cursor:pointer; transition:transform var(--rapido) var(--curva);
+}
+.k-loja:active { transform:scale(.98); }
+.k-loja:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
+.k-loja > svg { flex:none; width:var(--loja-logo); height:auto; }
+.k-loja > span { display:grid; }
+.k-loja i { font:var(--peso-normal) var(--t-2xs)/var(--a-2xs) var(--fonte); font-style:normal; }
+.k-loja b { font:var(--peso-forte) var(--t-xl)/var(--a-xl) var(--fonte); }

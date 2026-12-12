@@ -8,6 +8,8 @@ export {Titulo, type TituloProps} from './Titulo/Titulo.tsx';
 export {Icone, urlIcone, type IconeProps, type TamanhoIcone} from './Icone/Icone.tsx';
 export {Botao, classesDoBotao, type BotaoProps, type TipoBotao, type TamanhoBotao} from './Botao/Botao.tsx';
 export {BotaoDeFoto, type BotaoDeFotoProps} from './BotaoDeFoto/BotaoDeFoto.tsx';
+export {BotaoDeLoja} from './BotaoDeLoja/BotaoDeLoja.tsx';
+export {Toque} from './Toque/Toque.tsx';
 export {BotaoGoogle} from './BotaoGoogle/BotaoGoogle.tsx';
 export {BotaoIcone, classesDoBotaoIcone, type BotaoIconeProps, type TipoBotaoIcone} from './BotaoIcone/BotaoIcone.tsx';
 export {Etiqueta, classesDaEtiqueta, type EtiquetaProps, type TomEtiqueta} from './Etiqueta/Etiqueta.tsx';

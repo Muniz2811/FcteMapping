@@ -16,4 +16,4 @@ export function telaPreguicosa<K extends string>(f: () => Promise<Record<K, Tela
 }
 
 /** O pacotinho vem logo depois da escolha do campus (Comeco.tsx), que o baixa antes. */
-export const Pacotinho = telaPreguicosa(() => import('./Pacotinho.tsx'), 'Pacotinho');
+export const Pacotinho = telaPreguicosa(() => import('./pacotinho/index.tsx'), 'Pacotinho');

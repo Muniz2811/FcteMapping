@@ -1,0 +1,38 @@
+.mapinha-quadro { position:relative; flex:1; min-height:var(--mapinha-min); margin-inline:calc(-1 * var(--tela-padding)); }
+.mapinha {
+  position:absolute; inset:0; width:100%; height:100%; animation:mapinha-entra var(--mapinha-entra) var(--curva) both;
+  mask-image:radial-gradient(closest-side, var(--pal-preto) 62%, transparent 100%);
+}
+.mapinha-rua { fill:var(--cor-fundo-superficie); }
+.mapinha-quadra { fill:var(--cor-fundo-sutil); }
+.mapinha-predio { fill:color-mix(in srgb, var(--p-inativo-sombra) 45%, var(--cor-fundo-sutil)); }
+.mapinha-praca { fill:color-mix(in srgb, var(--p-salvia-luz) 55%, var(--cor-fundo-sutil)); }
+.mapinha-arvore { fill:color-mix(in srgb, var(--p-salvia-sombra) 80%, var(--cor-fundo-sutil)); }
+.mapinha-trilha { fill:none; stroke:color-mix(in srgb, var(--p-ipe-luz) 60%, var(--cor-fundo-sutil)); stroke-width:6; stroke-linecap:round; }
+.mapinha-lago { fill:color-mix(in srgb, var(--p-ceu-luz) 70%, var(--cor-fundo-sutil)); }
+.mapinha-avenida { fill:none; stroke:color-mix(in srgb, var(--p-ipe-luz) 55%, var(--cor-fundo-superficie)); stroke-width:14; stroke-linecap:round; }
+.mapinha-caminho { fill:none; stroke:var(--aba-mapa); stroke-width:4; stroke-linecap:round; stroke-dasharray:2 9; opacity:var(--mapinha-opacidade); }
+.mapinha-marca circle { fill:var(--marca, var(--aba-mapa)); stroke:var(--cor-fundo-superficie); stroke-width:2.5; }
+.mapinha-marca .mapinha-miolo { fill:var(--cor-fundo-superficie); stroke:none; }
+.mapinha-marca--ru { --marca:var(--aba-ru); } .mapinha-marca--eventos { --marca:var(--aba-eventos); } .mapinha-marca--perfil { --marca:var(--aba-perfil); }
+:root[data-theme=dark] .mapinha-praca { fill:color-mix(in srgb, var(--p-salvia-sombra) 30%, var(--cor-fundo-sutil)); }
+:root[data-theme=dark] .mapinha-arvore { fill:color-mix(in srgb, var(--p-salvia-sombra) 60%, var(--cor-fundo-sutil)); }
+:root[data-theme=dark] .mapinha-lago { fill:color-mix(in srgb, var(--p-ceu-sombra) 40%, var(--cor-fundo-sutil)); }
+:root[data-theme=dark] .mapinha-predio { fill:color-mix(in srgb, var(--pal-grafite-950) 22%, var(--cor-fundo-sutil)); }
+:root[data-theme=dark] .mapinha-avenida, :root[data-theme=dark] .mapinha-trilha { stroke:color-mix(in srgb, var(--p-ipe-sombra) 30%, var(--cor-fundo-superficie)); }
+@keyframes mapinha-entra { from { opacity:0; scale:.94; } }
+@keyframes mapinha-anda { to { stroke-dashoffset:-22; } }
+
+/* radar: três ondas e o ponto "você" */
+.radar { position:absolute; left:50%; top:50%; }
+.radar > :is(i, b) { position:absolute; left:0; top:0; translate:-50% -50%; border-radius:50%; }
+.radar > i {
+  width:var(--radar); height:var(--radar); border:var(--borda-media) solid color-mix(in srgb, var(--aba-mapa) 70%, transparent); background:color-mix(in srgb, var(--aba-mapa) 12%, transparent); opacity:0;
+  animation:radar-onda var(--radar-tempo) ease-out infinite;
+}
+.radar > i:nth-child(2) { animation-delay:var(--radar-onda); }
+.radar > i:nth-child(3) { animation-delay:calc(2 * var(--radar-onda)); }
+.radar > b { width:var(--radar-ponto); height:var(--radar-ponto); border:var(--borda-selecao) solid var(--pal-branco); background:var(--aba-mapa); box-shadow:var(--sombra-2); }
+@keyframes radar-onda { from { opacity:1; scale:.15; } to { opacity:0; scale:1.6; } }
+.mapinha-caminho { animation:mapinha-anda var(--mapinha-anda) linear infinite; }
+@media (prefers-reduced-motion:reduce) { .mapinha, .mapinha-caminho, .radar > i { animation:none; } }

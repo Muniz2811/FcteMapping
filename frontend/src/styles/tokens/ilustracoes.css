@@ -1,0 +1,21 @@
+/* Medidas e tempos das ilustrações e da entrada do app (começo, boas-vindas): o que é desenho, não peça do
+   kit. Mesma regra dos componentes: o CSS da tela só usa o nome. */
+:root {
+  --ilus-entra:.5s; --ilus-passo:.06s;   /* cascata: cada bloco entra um passo depois do anterior */
+  --ilus-flutua:4s; --ilus-flutua-sobe:-8px;
+  /* boas-vindas sobre o mapa 3D: a faixa do mapa e a folha que encosta nela */
+  --entrada-mapa:42dvh; --entrada-mapa-min:72px; --entrada-mapa-pc:24dvh; --entrada-encosto:26px; --entrada-texto:300px;
+  --entrada-sombra:0 -4px 16px rgb(var(--cor-sombra) / .14);
+  --comecar-topo:calc(50% - 3vh + 118px); --comecar-largura:260px;   /* o botão embaixo da logo da abertura */
+  /* leva o Kampi no bolso: o ícone do app com os adesivos em volta */
+  --app-heroi:184px; --app-icone:104px; --app-sombra:0 14px 30px -10px color-mix(in srgb, var(--aba-mapa) 70%, transparent);
+  --app-adesivo-1:52px; --app-adesivo-2:40px; --app-adesivo-3:36px; --loja-logo:24px;
+  /* mapinha de "Onde você está?" e o radar */
+  --mapinha-min:160px; --mapinha-entra:.7s; --mapinha-anda:1.4s; --mapinha-opacidade:.85;
+  --radar:120px; --radar-ponto:20px; --radar-tempo:2.7s; --radar-onda:.9s;
+  --amostra-tema:40px;
+  /* pacotinho (telas/pacotinho): o pacote, as cartas e os tempos da animação (o nome é a duração em centésimos) */
+  --pac-largura:244px; --pac-largura-pc:280px; --pac-chao:170px; --pac-fileira:540px; --pac-carta-min:184px; --pac-carta:212px; --pac-carta-pc:228px; --pac-final:300px;
+  --pac-contorno:3px; --pac-apagada:.62; --pac-frase:.85; --pac-brilho:.5; --pac-brilho-leve:.3;
+  --pac-t100:1s; --pac-t105:1.05s; --pac-t110:1.1s; --pac-t115:1.15s; --pac-t160:1.6s; --pac-t270:2.7s; --pac-t280:2.8s; --pac-t320:3.2s; --pac-t380:3.8s; --pac-t390:3.9s; --pac-t400:4s; --pac-t440:4.4s; --pac-t600:6s; --pac-t85:.85s; --pac-t90:.9s;
+}

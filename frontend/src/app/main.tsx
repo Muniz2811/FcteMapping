@@ -44,7 +44,7 @@ function App() {
     const three = true;   // motor único: Three.js
     const atualizar = () => {
       // Folhas por cima do mapa (Figma 59:5900 Depois da aula, 73:7863 Sala).
-      const sobreOMapa = folha || /^(sala|boas-vindas)(\/|$)/.test(tela);
+      const sobreOMapa = folha || /^boas-vindas(\/|$)/.test(tela);
       const cobreMapa = Boolean(Componente) && !sobreOMapa && !(three && painelLateral.matches);
       document.body.toggleAttribute('data-mapa-encoberto', cobreMapa);
       emitir('mapa-visibilidade');
@@ -99,7 +99,7 @@ if (raiz) {
     if (primeiraVisita()) {
       // (11/12) baixa a introdução já, junto com o mapa: antes ela só começava a baixar quando a
       // logo saía, e no primeiro acesso sobrava uma folha vazia até o arquivo chegar
-      void import('./telas/Abertura.tsx');
+      void import('./telas/comeco/index.tsx');
       // (11/12) primeiro o começo sem mapa (app, jeito, conta, local, universidade e campus,
       // Comeco.tsx); com o campus escolhido, o pacotinho e depois "quem é você" com o pet escolhido
       irPara(!ler<string>(CHAVES.campus, '') ? 'boas-vindas/campus' : pacotinhoPendente() ? 'pacotinho' : 'boas-vindas/quem', {substituir: true});

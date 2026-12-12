@@ -1,0 +1,43 @@
+/* ---------- começo, antes do mapa ---------- */
+.comecar { position:fixed; z-index:calc(var(--z-topo) + 1); inset-inline:0; top:var(--comecar-topo); display:flex; justify-content:center; padding-inline:var(--e-8); animation:bloco-entra var(--ilus-entra) var(--mola) both; }
+.comecar > button { max-width:var(--comecar-largura); }
+.comeco { min-height:100dvh; background:var(--cor-fundo-pagina); }
+.comeco-figura { flex:1; display:grid; place-items:center; }
+.comeco-simbolo { flex:none; width:var(--amostra-tema); height:var(--amostra-tema); border-radius:50%; object-fit:cover; }
+
+.app-heroi { position:relative; display:grid; place-items:center; flex:none; width:var(--app-heroi); height:var(--app-heroi); margin-inline:auto; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, var(--aba-mapa) 22%, transparent), color-mix(in srgb, var(--aba-mapa) 6%, transparent) 70%); }
+.app-icone { width:var(--app-icone); height:var(--app-icone); border-radius:var(--r-2xl); box-shadow:var(--app-sombra); animation:app-flutua var(--ilus-flutua) ease-in-out infinite alternate; }
+.app-adesivo { position:absolute; width:var(--app-adesivo-1); left:-5%; top:3%; rotate:-12deg; animation:app-flutua var(--ilus-flutua) ease-in-out infinite alternate-reverse; }
+.app-adesivo:nth-child(2) { width:var(--app-adesivo-2); left:auto; right:-3%; top:16%; rotate:14deg; }
+.app-adesivo:nth-child(3) { width:var(--app-adesivo-3); left:auto; right:10%; top:auto; bottom:-2%; rotate:-6deg; }
+@keyframes app-flutua { to { translate:0 var(--ilus-flutua-sobe); } }
+
+.amostra-tema { flex:none; width:var(--amostra-tema); height:var(--amostra-tema); border-radius:50%; border:var(--borda-media) solid var(--cor-borda-suave); }
+.amostra-tema--auto { background:linear-gradient(135deg, var(--pal-papel-50) 50%, var(--pal-grafite-875) 50%); }
+.amostra-tema--claro { background:linear-gradient(135deg, var(--pal-papel-50) 55%, var(--pal-azul-450) 55%); }
+.amostra-tema--escuro { background:linear-gradient(135deg, var(--pal-grafite-875) 55%, var(--pal-azul-450) 55%); }
+
+/* ---------- boas-vindas: o mapa vivo em cima e a folha que encosta nele ----------
+   No celular a tela cabe na altura útil: a faixa do mapa é quem cede espaço e, se nem assim couber, só o
+   miolo da folha rola, com os botões presos embaixo. */
+.app-tela:is([data-tela="boas-vindas"], [data-tela="boas-vindas/quem"]) { background:none; }
+.entrada { display:flex; flex-direction:column; height:100dvh; max-width:var(--tela-largura); margin:0 auto; overflow:hidden; }
+.entrada-mapa { flex:0 1 var(--entrada-mapa); min-height:var(--entrada-mapa-min); }
+.entrada-folha {
+  position:relative; flex:1 0 auto; display:flex; flex-direction:column; align-items:center; gap:var(--e-3); max-height:calc(100dvh - var(--entrada-mapa-min) + var(--entrada-encosto));
+  margin-top:calc(-1 * var(--entrada-encosto)); padding:var(--e-5) var(--tela-padding) 0; overflow-y:auto; overscroll-behavior:contain;
+  border-radius:var(--raio-folha) var(--raio-folha) 0 0; background:var(--cor-fundo-pagina); box-shadow:var(--entrada-sombra); animation:folha-encosta var(--ilus-entra) var(--curva) both;
+}
+.entrada-folha > p { max-width:var(--entrada-texto); }
+.entrada-folha > [role=radiogroup] { width:100%; }
+.entrada-folha > * { flex:none; animation:bloco-entra var(--ilus-entra) var(--mola) both; }
+.entrada-folha > :nth-child(2) { animation-delay:var(--ilus-passo); }
+.entrada-folha > :nth-child(3) { animation-delay:calc(2 * var(--ilus-passo)); }
+.entrada-folha > :nth-child(4) { animation-delay:calc(3 * var(--ilus-passo)); }
+.entrada-folha > :nth-child(n+5) { animation-delay:calc(4 * var(--ilus-passo)); }
+.entrada-pe { position:sticky; bottom:0; z-index:var(--z-acima); display:grid; gap:var(--e-1); width:100%; margin-top:auto; padding:var(--e-3) 0 calc(var(--e-3) + env(safe-area-inset-bottom, 0px)); background:var(--cor-fundo-pagina); }
+@keyframes folha-encosta { from { translate:0 100%; } }
+@keyframes bloco-entra { from { opacity:0; translate:0 var(--e-5); } }
+/* computador: a folha fica na coluna e o mapa inteiro aparece ao lado */
+@media (min-width:900px) { .entrada { height:100%; } .entrada-mapa { flex-basis:var(--entrada-mapa-pc); } }
+@media (prefers-reduced-motion:reduce) { .comecar, .app-icone, .app-adesivo, .entrada-folha, .entrada-folha > * { animation:none; } }

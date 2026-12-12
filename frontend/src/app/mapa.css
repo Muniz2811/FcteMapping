@@ -1032,3 +1032,8 @@ body.buscando .cp-quick, body:has(.cp-search:focus-within) .cp-quick, body:has(#
 .sala-lista { gap:8px; margin-top:4px; }
 .sala-lista .ag-cartao { padding:12px 14px; }
 .sala-agora { border-color:var(--ag-cor); }
+/* (11/12) dentro do cartão da sala o fundo é o mesmo dos dias: os dias ganham fundo claro e contorno */
+.sala-card .sala-dia { background:var(--cor-fundo-superficie); box-shadow:inset 0 0 0 1px var(--cor-borda-suave); }
+.sala-card .sala-dia--livre { background:transparent; }
+.sala-card .sala-dia--hoje { box-shadow:inset 0 0 0 2px #2878c8; }
+.sala-card .sala-dia[aria-selected=true] { background:#2878c8; box-shadow:none; }

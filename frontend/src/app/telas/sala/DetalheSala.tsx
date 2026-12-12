@@ -1,4 +1,4 @@
-/* Ficha da sala na folha do mapa: a nota da galera com "Avaliar" e "Foto", o resumo da IA e as fotos da
+/* Ficha da sala na folha do mapa: a nota da galera com "Avaliar", o resumo da IA e as fotos da
    coleta (/api/records/gallery), logo abaixo do nome e sem precisar tocar em nada. Tocar nas estrelas ou
    numa foto abre todas. Entra em #detalhe-extra (telas/mapa). */
 import {useEffect, useState} from 'react';
@@ -26,10 +26,7 @@ export function DetalheSala({sala}: {sala: SalaAberta}) {
     <>
       <CartaoDeNota titulo="Avaliações" nota={nota.resumo?.nota ?? null} resumo={nota.ia} carregando={nota.carregando} aoAbrir={todas}
         legenda={nota.resumo ? textoAvaliacoes(nota.resumo.total) : nota.carregando ? 'Carregando…' : 'Sem avaliações ainda'}
-        acoes={<>
-          <Botao tipo="fantasma" tamanho="sm" onClick={() => ir(`avaliar/lugar/${id}`)}>Avaliar</Botao>
-          <Botao tipo="fantasma" tamanho="sm" onClick={() => ir(`avaliar/foto-sala/${id}`)}>Foto</Botao>
-        </>} />
+        acoes={<Botao tipo="fantasma" tamanho="sm" onClick={() => ir(`avaliar/lugar/${id}`)}>Avaliar</Botao>} />
       <FaixaDeFotos fotos={fotos} aoAbrir={todas} />
     </>
   );

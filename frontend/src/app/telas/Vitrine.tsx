@@ -367,7 +367,7 @@ export function Vitrine() {
 
       <Peca nome="BotaoGoogle" nivel="átomo" origem={"o login na hora de enviar e o da introdução (eram 2 desenhos)"}><BotaoGoogle /></Peca>
       <Peca nome="BotaoDeFoto" nivel="molécula" origem={"a foto da bandeja do RU"}><BotaoDeFoto aoEscolher={() => {}}>Foto da bandeja</BotaoDeFoto></Peca>
-      <Peca nome="Camera" nivel="organismo" origem={"a câmera do cartaz de evento e a da foto da sala"}>
+      <Peca nome="Camera" nivel="organismo" origem={"a câmera do cartaz de evento"}>
         <div className="vt-molde"><Camera dica="Enquadra o cartaz" rotuloObturador="Tirar foto" aoFechar={() => {}} aoEscolher={() => {}}
           rodape={<Botao tipo="texto">Preencher sem foto</Botao>} /></div>
       </Peca>

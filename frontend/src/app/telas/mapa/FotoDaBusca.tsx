@@ -67,7 +67,7 @@ export function FotoDaBusca() {
     URL.revokeObjectURL(url);
     emitir('fcte-acao', 'foto');
     const sala = salaDoDetalhe();
-    if (sala) { lembrarSala(sala); irPara(`avaliar/lugar/${idDaSala(sala)}`); } else irPara('avaliar/foto-sala');
+    if (sala) { lembrarSala(sala); irPara(`avaliar/lugar/${idDaSala(sala)}`); } else irPara('avaliar');
   };
   return (
     <>

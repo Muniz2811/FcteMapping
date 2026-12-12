@@ -37,7 +37,9 @@ function posicao(): Promise<Alvo | null> {
   });
 }
 
-export async function montarHeroi(grade: AulaGrade[], agora: Date): Promise<{heroi: Heroi; dicaRota: Dica | null} | null> {
+/** `rapido`: sem rota a pé e sem GPS, para a folha já mostrar a aula enquanto o mapa carrega (a conta
+    completa chega depois e completa os minutos). */
+export async function montarHeroi(grade: AulaGrade[], agora: Date, rapido = false): Promise<{heroi: Heroi; dicaRota: Dica | null} | null> {
   const prox = proximaAula(grade, agora);
   if (!prox) return null;
   const a = prox.aula;
@@ -47,7 +49,7 @@ export async function montarHeroi(grade: AulaGrade[], agora: Date): Promise<{her
   const primeiraDoDia = !grade.some((x) => x.dias.includes(prox.dia) && minutosDe(x.inicio) < prox.inicioMin);
   let sair: Heroi['sair'];
   if (casa && primeiraDoDia && prox.faltaMin > 0) {
-    const peCampus = a.predio && a.sala ? await minutosAPe(chegadaNoCampus(casa), sala(a.predio, a.sala), 20000).catch(() => null) : null;
+    const peCampus = !rapido && a.predio && a.sala ? await minutosAPe(chegadaNoCampus(casa), sala(a.predio, a.sala), 20000).catch(() => null) : null;
     // (11/12) o tempo daquele dia, com o trânsito do horário quando veio do Google Maps
     const h = horaDeSair(casa, prox.inicioMin, peCampus, prox.dia);
     const ida = minutosIda(casa, prox.dia);
@@ -58,9 +60,9 @@ export async function montarHeroi(grade: AulaGrade[], agora: Date): Promise<{her
   }
   if (prox.hoje) {
     const anterior = grade.filter((x) => x.dias.includes(agora.getDay()) && minutosDe(x.fim) <= m).sort((x, y) => x.fim.localeCompare(y.fim)).pop();
-    const gps = await posicao();
+    const gps = rapido ? null : await posicao();
     const deOnde: Alvo | null = gps || (anterior?.predio && anterior.sala ? sala(anterior.predio, anterior.sala) : null);
-    const pe = deOnde && a.predio && a.sala ? await minutosAPe(deOnde, sala(a.predio, a.sala)) : null;
+    const pe = !rapido && deOnde && a.predio && a.sala ? await minutosAPe(deOnde, sala(a.predio, a.sala)) : null;
     const emAula = prox.faltaMin === 0;
     const de = !gps && anterior?.predio && anterior.sala ? `${anterior.predio}/${anterior.sala}` : '';
     const sairRota = prox.inicioMin - (pe ?? 0) - 3;

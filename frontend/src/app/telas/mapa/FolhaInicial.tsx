@@ -39,7 +39,11 @@ export function FolhaInicial({aoMudar, aoTer}: {aoMudar?: () => void; aoTer?: (t
   const [dia, setDia] = useState<{heroi: Heroi | null; dica: Dica | null} | null>(null);   // null: ainda fazendo a primeira conta
   useEffect(() => {
     let vivo = true;
-    // espera o mapa montar (as rotas a pé vêm dele) antes da primeira conta
+    // Primeiro a aula sem as contas do mapa, na hora (a folha mostra o resumo enquanto o mapa carrega:
+    // campus/entrada.ts); depois a conta completa, com a rota a pé, que espera o mapa montar.
+    void montarHeroi(grade, new Date(), true).then((r) => {
+      if (vivo && r) setDia((x) => x ?? {heroi: r.heroi, dica: null});
+    }).catch(() => null);
     const t = setTimeout(() => void (async () => {
       const h = await montarHeroi(grade, new Date()).catch(() => null);
       const d = await montarDica(Boolean(h && !h.heroi.noite));

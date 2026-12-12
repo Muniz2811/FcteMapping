@@ -9,6 +9,7 @@ import {preencherGuia} from '../pets/guia.ts';
 import {registrarServiceWorker} from '../shared/sw-registro.ts';
 import {ouvir} from '../shared/eventos.ts';
 import {aplicarElementos} from '../shared/elementos-do-mapa.ts';
+import {prepararEntrada} from './entrada.ts';
 
 preencherGuia();
 // Service worker (src/sw.ts): só depois do load, para não disputar rede com o mapa.
@@ -57,3 +58,5 @@ if (perguntaDireta) void import('./chat/index.tsx');
 
 // A engrenagem do mapa abre os Ajustes do mapa (app/telas/AjustesDoMapa.tsx); os elementos escondidos valem já.
 aplicarElementos();
+// Enquanto o mapa carrega, a folha mostra o resumo do dia (campus/entrada.ts).
+prepararEntrada();

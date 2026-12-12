@@ -386,6 +386,8 @@ export interface Mapa3D {
   /** Resolve quando o primeiro quadro do mapa já foi desenhado (shaders compilados): a tela de
       carregamento só sai depois disso, senão sobrava tela preta no primeiro acesso. */
   pronto(): Promise<void>;
+  /** Entrada do app: os prédios sobem do chão, cada um no seu tempo (0 ms: aparecem de uma vez). */
+  subirPredios(duracao?: number): void;
   irPara(o: {centro?: LngLat; zoom?: number; rumo?: number; inclinacao?: number; duracao?: number}): void;
   zoom(): number;
   rumo(): number;
@@ -536,9 +538,20 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   cena.add(marcas);
 
   const matPredios = new THREE.MeshToonMaterial({gradientMap: GRADIENTE, vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1});
+  // Entrada do app (subirPredios): cada prédio sai de dentro do chão, com um atraso sorteado pelo id
+  // e uma mola no fim; o chão esconde a parte enterrada. 1 = todos no lugar.
+  const SUBIDA = {uSubida: {value: REDUZIDO ? 1 : 0}};
   matPredios.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float brilho;\nvarying float vBrilho;\nvarying vec3 vPosP;\nvarying vec3 vNorP;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBrilho = brilho;\nvPosP = (modelMatrix * vec4(position, 1.0)).xyz;\nvNorP = normal;');
+    Object.assign(s.uniforms, SUBIDA);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float brilho;\nattribute float idPredio;\nuniform float uSubida;\nvarying float vBrilho;\nvarying vec3 vPosP;\nvarying vec3 vNorP;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        if (uSubida < 1.0) {
+          float atraso = fract(sin(idPredio * 12.9898 + 4.1) * 43758.5453) * .45;
+          float t = clamp((uSubida - atraso) / .55, 0.0, 1.0) - 1.0;
+          float e = 1.0 + 2.70158 * t * t * t + 1.70158 * t * t;
+          transformed.y -= (1.0 - e) * 60.0;
+        }
+        vBrilho = brilho;\nvPosP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvNorP = normal;`);
     comTinta(s, true);
     // Janelas desenhadas nas fachadas lisas (brilho 3, construir.worker.ts): uma por andar
     // (3,6 m) a cada 2,8 m. De dia, vidro um pouco mais escuro; à noite só ~15% acendem: o campus
@@ -570,7 +583,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   relevarGeometria(predios.geometry);
   // Os brises são mais finos que um texel da sombra do campus. Na fachada,
   // usamos a luz toon e o degradê dos vértices; o prédio ainda sombreia o piso.
-  predios.castShadow = true;
+  predios.castShadow = SUBIDA.uSubida.value >= 1;
   cena.add(predios);
 
   const gLinhas = new THREE.BufferGeometry();
@@ -580,6 +593,8 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   gLinhas.computeBoundingSphere();
   const materialLinha = new THREE.LineBasicMaterial({color: '#4a3426', transparent: true, opacity: .55});
   const linhas: THREE.LineSegments = new THREE.LineSegments(gLinhas, materialLinha);
+  // os contornos dos prédios só aparecem quando eles terminam de subir
+  linhas.visible = SUBIDA.uSubida.value >= 1;
   cena.add(linhas);
 
   const vagaKa = vagaDoKa(geo.carros);
@@ -1055,6 +1070,11 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     if (total > inicio) g.addGroup(inicio, total - inicio, 0);
   }
   let animPiso = 0;
+  let animSubida = 0, duracaoSubida = 1800;
+  function fimDaSubida() {
+    animSubida = 0; SUBIDA.uSubida.value = 1; materialLinha.opacity = .55; linhas.visible = true;
+    predios.castShadow = true; sombraPronta = false;
+  }
   const interno = interiores(container, geo.edificios, e => aoClicar?.({id: e.id, nome: e.nome}, e.centro), (id, buffers) => {
     if (piso) { cena.remove(piso); piso.geometry.dispose(); piso = undefined; }
     const ocultas = geo.faixas.filter(f => f.dono === id && id);
@@ -1096,6 +1116,13 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       const k = Math.min(1, (agora - animPiso) / 520), e = 1 - (1 - k) ** 3;
       piso.position.y = -3.2 * (1 - e) + Math.sin(k * Math.PI) * .25;
       if (k < 1) mexendo = agora; else { animPiso = 0; piso.position.y = 0; sombraPronta = false; }
+    }
+    if (animSubida) {
+      const k = Math.min(1, (agora - animSubida) / duracaoSubida);
+      SUBIDA.uSubida.value = k;
+      linhas.visible = k > .85;
+      materialLinha.opacity = .55 * THREE.MathUtils.clamp((k - .85) / .15, 0, 1);
+      if (k < 1) mexendo = agora; else fimDaSubida();
     }
     if (voo) {
       const t = Math.min(1, (agora - voo.t0) / voo.dur), k = t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
@@ -1484,6 +1511,10 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   return {
     canvas: renderer.domElement,
     pronto: () => primeiroQuadro,
+    subirPredios: (duracao = 1800) => {
+      if (REDUZIDO || duracao <= 0 || SUBIDA.uSubida.value >= 1) { fimDaSubida(); acordar(); return; }
+      duracaoSubida = duracao; animSubida = performance.now(); acordar();
+    },
     irPara,
     zoom: () => zoomDaDistancia(camera.position.distanceTo(controles.target), container.clientHeight),
     rumo: rumoAtual,

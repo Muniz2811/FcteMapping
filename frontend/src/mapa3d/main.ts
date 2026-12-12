@@ -9,6 +9,7 @@ import {carregarRelevo} from './relevo.ts';
 import {instalarNavegacao} from './navegar.ts';
 import {instalarMaquete} from './maquete.ts';
 import type {Mapa3D} from './cena.ts';
+import {terminarEntrada} from '../campus/entrada.ts';
 import {emitir, ouvir} from '../shared/eventos.ts';
 import {climaDoMapa, registrarClima} from '../shared/clima-controle.ts';
 
@@ -127,13 +128,18 @@ async function iniciar() {
   }
   // A logo leva ~1,6 s para se montar: fica pelo menos 2,4 s desde a abertura da página. Nas
   // boas-vindas, espera também a folha entrar e o conteúdo aparecer (até 1,2 s) por baixo dela.
-  const espera = Math.max(0, 2400 - performance.now());
+  // Com a folha do resumo por cima (campus/entrada.ts) a logo está pequena: não precisa esperar ela se montar.
+  const comFolha = document.documentElement.classList.contains('entrada-folha');
+  const espera = comFolha ? 0 : Math.max(0, 2400 - performance.now());
   const naIntro = /^\?tela=boas-vindas/.test(location.search) || document.querySelector('.bv-intro');
   await new Promise((ok) => setTimeout(ok, Math.max(espera, naIntro ? 1200 : 0)));
   progresso(1, 'Pronto!');
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const ab = document.getElementById('abertura');
     ab?.classList.add('saindo');
+    // a folha desce e os prédios sobem do chão; com o mapa coberto por uma tela, eles só aparecem
+    terminarEntrada();
+    mapa.subirPredios(coberto() ? 0 : 1800);
     // (08/12) a introdução (Abertura.tsx) só entra com o mapa já desenhado atrás dela
     document.documentElement.classList.add('mapa-pronto');
     emitir('mapa-pronto');

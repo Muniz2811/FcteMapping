@@ -1,0 +1,21 @@
+/* Entrada do app (campus/entrada.ts). Enquanto o mapa carrega (html.entrada-folha), a folha do início
+   sobe até logo abaixo da busca com o resumo do dia; a abertura vira só o fundo de papel atrás dela. Com o
+   mapa pronto (html.entrada-descendo), a folha desce com mola até a altura de sempre e o mapa aparece. */
+html.entrada-folha .ab { z-index:var(--z-acima); }
+html.entrada-folha .ab-adesivos { opacity:0; transition:opacity var(--lento) var(--curva); }
+
+@media (max-width:899px) {
+  html.entrada-folha .ab-centro { opacity:0; transition:opacity var(--lento) var(--curva); }
+  html.entrada-folha .cp-sheet { height:calc(100dvh - var(--entrada-topo)) !important; max-height:none; animation:entrada-sobe var(--entrada-dura) var(--entrada-curva) both; }
+  html.entrada-descendo .cp-sheet { transition:height var(--entrada-dura) var(--entrada-curva) !important; }
+}
+@media (min-width:900px) {
+  /* no computador a folha já é a coluna da esquerda: a logo fica no meio do espaço do mapa */
+  html.entrada-folha .ab-centro { transform:translateX(var(--entrada-painel-meio)) scale(.7); transition:transform var(--entrada-dura) var(--entrada-curva); }
+}
+@keyframes entrada-sobe { from { transform:translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.entrada-folha .cp-sheet { animation:none; }
+  html.entrada-descendo .cp-sheet { transition:none !important; }
+}

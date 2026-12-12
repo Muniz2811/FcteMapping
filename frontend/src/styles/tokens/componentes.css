@@ -147,6 +147,7 @@
   /* prato do RU (app/telas/ru): a área do desenho e o desenho 2D */
   --prato-altura:140px; --prato-altura-vazio:120px; --prato-altura-3d:220px; --prato-desenho:136px;
   --prato-selo:var(--toque-sm);   /* nota e seletor 2D/3D no canto do prato */
+  --grade-robo:65px;   /* o quadro do Turnstile (telas/grade) */
   /* câmera de tela cheia (ui/Camera): escura nos dois temas */
   --camera-fundo:var(--pal-grafite-950); --camera-texto:var(--pal-papel-50); --camera-canto-cor:var(--p-ipe-luz);
   --camera-quadro:340px; --camera-proporcao:.78; --camera-canto:26px; --camera-obturador:72px;

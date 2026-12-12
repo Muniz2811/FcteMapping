@@ -1,0 +1,2 @@
+/* o quadro da verificação de robô (Turnstile) tem tamanho fixo: a vaga dele não pula quando ele chega */
+.grade-robo { display:flex; justify-content:center; min-height:var(--grade-robo); }

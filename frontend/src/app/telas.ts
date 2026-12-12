@@ -29,7 +29,7 @@ const TELAS: Record<string, Tela> = {
   fluxo: {aba: 'perfil', componente: sobDemanda(() => import('./telas/Fluxo.tsx'), 'Fluxo')},
   equipe: {aba: 'perfil', componente: sobDemanda(() => import('./telas/Equipe.tsx'), 'Equipe')},
   avisos: {aba: 'perfil', componente: Notificacoes, semBarra: true},
-  grade: {aba: 'mapa', componente: sobDemanda(() => import('./telas/Grade.tsx'), 'Grade'), semBarra: true},
+  grade: {aba: 'mapa', componente: sobDemanda(() => import('./telas/grade/index.tsx'), 'Grade'), semBarra: true},
   sala: {aba: 'mapa', componente: sobDemanda(() => import('./telas/Sala.tsx'), 'Sala')},
   disciplina: {aba: 'mapa', componente: sobDemanda(() => import('./telas/Disciplina.tsx'), 'Disciplina'), semBarra: true},
   local: {aba: 'mapa', componente: Avaliacoes, semBarra: true},

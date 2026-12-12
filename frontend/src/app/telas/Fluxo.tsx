@@ -14,7 +14,6 @@ import {Botao, BotaoIcone, Etiqueta, Icone, Milton} from '../../ui/index.ts';
 import {Folha} from '../../ui/index.ts';
 import {perguntarNaConversa} from '../../shared/milton.ts';
 
-export const CHAVE_FLUXO = 'fcte-fluxo';
 interface Guardado {curriculo_id: string; aprovadas: string[]}
 
 type Filtro = 'todas' | 'liberadas' | 'cursando' | 'cursadas' | 'gargalos';
@@ -50,7 +49,7 @@ function useCurriculos() {
 
 export function Fluxo() {
   const {lista, erro: erroLista} = useCurriculos();
-  const [guardado, setSalvo] = useGuardado<Guardado | null>(CHAVE_FLUXO, null);
+  const [guardado, setSalvo] = useGuardado<Guardado | null>(CHAVES.fluxo, null);
   // Depois de "Apagar tudo" a chave volta como null.
   const salvo: Guardado = {curriculo_id: guardado?.curriculo_id || '', aprovadas: Array.isArray(guardado?.aprovadas) ? guardado!.aprovadas : []};
   const curriculoId = lista.length ? curriculoInicial(lista, salvo.curriculo_id) : '';

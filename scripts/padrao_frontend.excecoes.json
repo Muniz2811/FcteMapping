@@ -1,6 +1,6 @@
 {
   "espaco-solto": {
-    "src/app/app.css": 299,
+    "src/app/app.css": 273,
     "src/app/conversa.css": 21,
     "src/app/ilha/ilha.css": 51,
     "src/app/mapa.css": 197,
@@ -19,7 +19,7 @@
     "src/ui/ui.css": 20
   },
   "borda-solta": {
-    "src/app/app.css": 16,
+    "src/app/app.css": 15,
     "src/app/conversa.css": 6,
     "src/app/ilha/ilha.css": 5,
     "src/app/mapa.css": 22,
@@ -33,7 +33,7 @@
     "src/ui/ui.css": 5
   },
   "peso-solto": {
-    "src/app/app.css": 100,
+    "src/app/app.css": 94,
     "src/app/conversa.css": 15,
     "src/app/ilha/ilha.css": 14,
     "src/app/mapa.css": 70,
@@ -82,7 +82,7 @@
     "src/ui/ui.css": 1
   },
   "opacidade-solta": {
-    "src/app/app.css": 20,
+    "src/app/app.css": 19,
     "src/app/mapa.css": 4,
     "src/app/movimento.css": 1,
     "src/app/pacotinho.css": 7,
@@ -98,7 +98,7 @@
     "src/ui/ui.css": 1
   },
   "tamanho-solto": {
-    "src/app/app.css": 136,
+    "src/app/app.css": 133,
     "src/app/conversa.css": 8,
     "src/app/ilha/ilha.css": 32,
     "src/app/mapa.css": 173,
@@ -142,7 +142,6 @@
     "src/app/telas/Estados.tsx": 6,
     "src/app/telas/Fluxo.tsx": 2,
     "src/app/telas/FolhaInicial.tsx": 4,
-    "src/app/telas/Grade.tsx": 2,
     "src/app/telas/MapaExtras.tsx": 7,
     "src/app/telas/MiltonTela.tsx": 2,
     "src/app/telas/Pacotinho.tsx": 5,
@@ -156,7 +155,6 @@
     "src/app/telas/ComoChega.tsx": 4,
     "src/app/telas/Disciplina.tsx": 2,
     "src/app/telas/Fluxo.tsx": 7,
-    "src/app/telas/Grade.tsx": 10,
     "src/app/telas/MapaExtras.tsx": 1,
     "src/app/telas/MiltonTela.tsx": 1,
     "src/app/telas/Pacotinho.tsx": 2,
@@ -172,7 +170,6 @@
     "src/app/telas/Estados.tsx": 4,
     "src/app/telas/Fluxo.tsx": 21,
     "src/app/telas/FolhaInicial.tsx": 9,
-    "src/app/telas/Grade.tsx": 12,
     "src/app/telas/MapaExtras.tsx": 9,
     "src/app/telas/MiltonTela.tsx": 9,
     "src/app/telas/Pacotinho.tsx": 14,
@@ -182,7 +179,7 @@
     "src/campus/Origem.tsx": 7
   },
   "classe-do-kit": {
-    "src/app/app.css": 119,
+    "src/app/app.css": 103,
     "src/app/conversa.css": 16,
     "src/app/ilha/ilha.css": 29,
     "src/app/mapa.css": 185,

@@ -16,7 +16,7 @@
 .k-agenda-selo { padding:var(--etiqueta-padding-p); border-radius:var(--raio-pilula); background:color-mix(in srgb, var(--agenda-tinta) 14%, transparent); color:var(--cor-texto-primario); font:var(--texto-etiqueta-p); white-space:nowrap; }
 .k-agenda-corpo > strong { font:var(--texto-titulo-3); }
 .k-agenda-corpo > small { font:var(--texto-apoio); color:var(--cor-texto-secundario); }
-.k-agenda-acoes { display:flex; flex-wrap:wrap; align-items:center; gap:var(--e-2); margin-top:var(--e-1-5); }
+.k-agenda-acoes { display:flex; flex-wrap:wrap; align-items:center; gap:var(--e-1-5); margin-top:var(--e-1-5); }
 
 .k-agenda--agora { border-color:var(--agenda-cor); }
 /* sugestão: fundo claro e tracejado de traço longo (a borda dashed do CSS não deixa escolher o traço): um

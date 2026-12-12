@@ -57,14 +57,13 @@ body.app-tela-aberta .cp-top, body.app-tela-aberta .cp-fabs, body.app-tela-abert
 body[data-mapa-encoberto] #mapa,
 body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:hidden; }
 
-.pagina, .fluxo {
+.pagina {
   display:flex; flex-direction:column; gap:var(--vao); min-height:100%;
   width:100%; max-width:520px; margin:0 auto;
   padding:calc(20px + env(safe-area-inset-top, 0px)) var(--margem) var(--secao);
 }
-.fluxo { gap:0; padding-bottom:calc(26px + env(safe-area-inset-bottom, 0px)); }
 .app-tela:not(.sem-barra) .pagina { min-height:calc(100dvh - var(--abas-h)); }
-.app-tela.sem-barra .fluxo, .app-tela.sem-barra .pagina { min-height:100dvh; }
+.app-tela.sem-barra .pagina { min-height:100dvh; }
 .t-h1.grande, h1.grande { font-size:var(--t-3xl); line-height:28px; }
 .centro { text-align:center; justify-self:center; align-self:center; }
 .espaco-flex { flex:1; min-height:8px; }
@@ -94,13 +93,6 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 .pagina--folha .segmentado button.ativo { background:var(--cor-acao-fundo); color:var(--cor-acao-texto); border-color:transparent; }
 
 /* ---------------------------------------------------------------- fluxos (entrevistas) */
-.fluxo-topo { display:flex; align-items:center; justify-content:space-between; }
-.fluxo-topo :is(.redondo, .k-botao-icone) { background:var(--cor-fundo-superficie); }
-.fluxo-titulo { margin-top:32px; font:600 var(--t-4xl)/var(--a-4xl) var(--fonte-titulo); }
-.fluxo-intro { display:grid; gap:8px; margin-top:8px; }
-.fluxo-corpo { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
-.fluxo-rodape { margin-top:auto; display:grid; gap:4px; padding-top:16px; }
-.fluxo-rodape :is(.botao--texto, .k-botao--discreto) { padding-top:10px; }
 .lista-opcoes { display:grid; gap:8px; }
 .lista-opcoes:has(.opcao-icone, .k-opcao-figura) { gap:10px; }
 .lista-aulas { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
@@ -140,10 +132,7 @@ body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:h
 :root[data-theme=dark] .loja { background:var(--pal-grafite-950); border:var(--cartao-borda); }
 
 @keyframes pulso { 70% { box-shadow:0 0 0 16px color-mix(in srgb, var(--pal-azul-550) 0%, transparent); } }
-.aviso-privacidade { display:flex; align-items:center; gap:10px; width:100%; margin-top:8px; padding:12px 14px; border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); }
-.aviso-privacidade p { margin:0; font:400 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
 /* quando o aviso é o próprio parágrafo (grade), o texto corre normal, sem virar colunas */
-p.aviso-privacidade { display:block; }
 
 /* ---------------------------------------------------------------- RU */
 
@@ -203,8 +192,6 @@ p.aviso-privacidade { display:block; }
 /* ---------------------------------------------------------------- Avaliações */
 /* Botão do Google no padrão claro da marca (branco, borda cinza, texto quase preto) nos dois
    temas: no azul do app o "G" colorido perdia contraste. */
-.aceite { display:flex; align-items:center; justify-content:center; gap:8px; font:400 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-primario); }
-.aceite input { width:18px; height:18px; accent-color:var(--p-salvia-sombra); }
 /* tela que é só uma folha (app/telas.ts): o mapa continua à vista e tocável */
 .app-tela--folha { background:transparent; pointer-events:none; }
 
@@ -331,7 +318,6 @@ p.aviso-privacidade { display:block; }
 /* filtro em chip (contraste das abas) */
 .publicado { align-items:center; text-align:center; padding-top:calc(72px + env(safe-area-inset-top, 0px)); }
 .publicado .botoes-dupla { width:100%; }
-.chips.fluxo-corpo { flex-direction:row; flex-wrap:wrap; align-content:flex-start; }
 
 /* 07 · Avaliações (Figma 41:1608) */
 .k-folha > h2.t-h1 { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); }
@@ -374,9 +360,6 @@ body.app-tela-aberta .salvo-celular { display:none; }
 @media (min-width:900px) { .salvo-celular { left:24px; right:auto; width:376px; bottom:96px; border-radius:var(--r-xl); padding-bottom:16px; } }
 body.sem-internet:not(.app-tela-aberta) #painel { visibility:hidden; }
 body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important; }
-.erro-envio { color:var(--cor-status-alerta-texto); text-align:center; }
-
-.fluxo .nota-sutil { margin-top:12px; }
 
 /* ---------------------------------------------------------------- primeira abertura sobre o mapa 3D (28/11)
    Em cima, o mapa de verdade passeando; embaixo, o papel com o Milton e as perguntas. */
@@ -438,16 +421,10 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 
 /* grade: editar aula */
 .campo-rotulo { display:grid; gap:6px; font:600 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
-.campos-dupla { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:10px; }
-.campos-dupla > .campo-rotulo { min-width:0; }
-.campos-dupla .campo { box-sizing:border-box; width:100%; min-width:0; }
 /* Safari do iOS: hora/data nativas têm largura mínima própria e passam da coluna (estouravam a
    folha "Nova aula"); sem a aparência nativa elas obedecem ao width. O seletor continua nativo. */
 .campo[type="time"], .campo[type="date"] { -webkit-appearance:none; appearance:none; display:block; min-width:0; max-width:100%; }
 .campo[type="time"]::-webkit-date-and-time-value, .campo[type="date"]::-webkit-date-and-time-value { text-align:center; }
-.sugestoes-sala { list-style:none; margin:-4px 0 0; padding:0; display:grid; gap:4px; }
-.sugestoes-sala button { width:100%; display:grid; text-align:left; padding:8px 12px; border-radius:var(--r-md); border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); cursor:pointer; }
-.sugestoes-sala small { color:var(--cor-texto-secundario); font:400 var(--t-xs)/var(--a-xs) var(--fonte); }
 .dia-grade { display:grid; gap:6px; }
 .aula-linha--botao { width:100%; border:0; background:var(--cor-fundo-superficie); color:inherit; text-align:left; cursor:pointer; }
 
@@ -492,8 +469,6 @@ a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
 .fluxo-detalhe .rotulo-secao { margin:8px 0 0; }
 .fluxo-incerta { border-left:3px dashed var(--cor-borda-suave); padding-left:8px; }
 /* Alertas do RUmo na semana (telas/Grade.tsx, #64) e aviso antes do arquivo (#132) */
-
-.aviso-privacidade { margin-bottom:8px; }
 
 /* RU · Montar do meu jeito (Grupo 04, #58/#63): um item por compartimento. */
 
@@ -703,13 +678,6 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 }
 
 /* Entrar com o SIGAA (telas/Grade.tsx): o form não muda o layout do passo. */
-.fluxo-form { display: contents; }
-.campos-sigaa { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 12px; }
-.campos-sigaa:disabled { opacity: .55; }
-.aviso-sigaa { font-size:var(--t-sm); line-height: 1.45; color: var(--texto-suave, inherit); }
-.aviso-sigaa summary { cursor: pointer; font-weight: 600; color: var(--cor-texto-primario); padding: 4px 0; }
-.aviso-sigaa ul { margin: 8px 0 0; padding: 12px 14px 12px 30px; display: grid; gap: 6px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--cor-texto-primario) 5%, transparent); }
-.turnstile { min-height: 65px; display: flex; justify-content: center; }
 .ler-ia { display:grid; gap:6px; margin:8px 0; }
 .ilha-alerta-faltas { display:block; color:var(--cor-status-alerta-texto); font-weight:600; }
 
@@ -741,8 +709,7 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 .bv-intro .abertura-corpo > .ab-estrela { margin-bottom:12px; }
 .app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-titulo { margin:0 0 6px; }
 .app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-corpo > p { margin:0; max-width:300px; }
-.app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-opcoes,
-.bv-intro .aviso-privacidade { margin:14px 0 0; width:100%; }
+.app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-opcoes { margin:14px 0 0; width:100%; }
 .app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-opcoes { display:grid; gap:8px; }
 .bv-intro .bv-recursos { margin:18px 0 0; }
 .app-tela[data-tela^="boas-vindas"] .bv-intro .abertura-rodape {
@@ -753,7 +720,6 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 .bv-intro .opcao-texto strong { font:700 var(--t-xl)/var(--a-xl) var(--fonte); }
 
 /* (11/12) Grade, passo 0: aviso de privacidade numa linha só, sem caixa, logo acima do botão. */
-p.aviso-privacidade--curto { display:flex; align-items:center; justify-content:center; gap:6px; margin:16px 0 0; padding:0; border:0; background:none; font:600 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-secundario); }
 /* (11/12) Separador sem caractere: entre partes de um rótulo fica só um respiro (.sep) */
 .sep { display:inline-block; width:.8em; }
 .sep-solo { display:inline-block; width:1.2em; }

@@ -47,7 +47,6 @@
 .pacotinho--cartas .pacote { animation:pac-pacote-cai .9s cubic-bezier(.5,0,.7,.4) .25s forwards; pointer-events:none; }
 .pacotinho--cartas .pacote-chao { animation:pac-some .4s var(--saida) forwards; }
 
-
 /* ------------------------------------------------------------ as cartas
    Papel na cor do pet, sem contorno, com a sombra suave e os raios do app (20 px). Atrás do bicho,
    um adesivo da marca tom sobre tom. Verso no azul do pacote com o símbolo. */
@@ -124,7 +123,6 @@
 @keyframes pac-some { to { opacity:0; scale:.6; } }
 @keyframes pac-reflexo { 0%, 60% { transform:translateX(0); } 100% { transform:translateX(300px); } }
 @keyframes pac-chama { 0%, 100% { transform:translateX(0); } 50% { transform:translateX(4px); } }
-@keyframes pac-treme { 0% { rotate:0deg; scale:1; } 25% { rotate:-4deg; scale:1.04; } 50% { rotate:3deg; } 75% { rotate:-2deg; } 100% { rotate:0deg; scale:1.06; } }
 @keyframes pac-fita-voa { to { transform:translate(70px, -170px) rotate(-24deg); opacity:0; } }
 @keyframes pac-pacote-cai { to { translate:0 120px; scale:.82; opacity:0; } }
 @keyframes pac-carta-sai {
@@ -137,7 +135,6 @@
 @keyframes pac-vira { 0% { transform:rotateY(180deg); } 70% { transform:rotateY(-12deg) scale(1.04); } 100% { transform:none; } }
 @keyframes pac-revela { 0% { opacity:0; background-position:0 0, 0% 0%; } 35% { opacity:.55; } 100% { opacity:0; background-position:0 0, 100% 100%; } }
 @keyframes pac-check { from { scale:0; rotate:-30deg; } }
-
 
 @media (prefers-reduced-motion: reduce) {
   .pacote, .pacote-chao, .pacote-reflexo, .pacote-puxe, .cartas > li, .pacotinho-final, .pacotinho--cartas .pacotinho-cab { animation:none !important; }

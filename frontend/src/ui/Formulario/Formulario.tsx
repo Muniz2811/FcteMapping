@@ -10,14 +10,16 @@ export interface FormularioProps {
   /** Uma fileira Acoes (o botão de enviar é type="submit"). */
   acoes: ReactNode;
   rotulo?: string;
+  /** Para um botão de enviar fora do formulário (no pé da tela): `<Botao type="submit" form={id}>`. */
+  id?: string;
   className?: string;
   children: ReactNode;
 }
 
-export function Formulario({aoEnviar, erro, acoes, rotulo, className = '', children}: FormularioProps) {
+export function Formulario({aoEnviar, erro, acoes, rotulo, id, className = '', children}: FormularioProps) {
   const enviar = (e: FormEvent) => { e.preventDefault(); aoEnviar(); };
   return (
-    <form className={`k-formulario ${className}`.trim()} onSubmit={enviar} aria-label={rotulo} noValidate>
+    <form id={id} className={`k-formulario ${className}`.trim()} onSubmit={enviar} aria-label={rotulo} noValidate>
       {erro && <Aviso tom="perigo" anunciar>{erro}</Aviso>}
       {children}
       {acoes}

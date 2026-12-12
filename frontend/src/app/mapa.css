@@ -255,7 +255,7 @@ body.navegando .cp-toast { top:calc(104px + env(safe-area-inset-top, 0px)) !impo
   .barra-abas { left:12px; right:auto; width:400px; bottom:12px; height:76px; padding:6px 12px; border:var(--cartao-borda); border-radius:var(--r-xl); }
   .app-tela { inset:12px auto 12px 12px; width:400px; border-radius:var(--r-xl); border:var(--cartao-borda); box-shadow:var(--sombra-3); padding-bottom:calc(72px + 40px); padding-top:0; }
   .app-tela.sem-barra { padding-bottom:0; }
-  .app-tela .pagina, .app-tela .fluxo { min-height:100% !important; }
+  .app-tela .pagina { min-height:100% !important; }
   .app-tela.app-tela--folha { border:0; box-shadow:none; background:transparent; }
   body.app-tela-aberta .cp-top, body.app-tela-aberta #painel { visibility:hidden; }
   body.app-tela-aberta .cp-fabs { visibility:visible; }
@@ -755,7 +755,6 @@ html:root :is(.cp-search-milton, .k-caixa-milton .milton) :is(img, svg) { width:
   background:color-mix(in srgb, var(--aba-mapa) 20%, var(--cor-fundo-superficie));
   box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--aba-mapa) 35%, transparent);
 }
-
 
 /* ---------- (11/12) folha inicial do protótipo (FolhaInicial.tsx) ----------
    Mesmos números do protótipo: selo 76×60 r14, dica r14 com faísca 24, botão 44 em pílula,

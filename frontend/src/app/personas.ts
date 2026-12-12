@@ -5,7 +5,6 @@
    apaga tudo e o app volta ao comportamento genérico. */
 import {CHAVES, gravar} from '../shared/armazem.ts';
 import {gravarGrade, type AulaGrade} from './grade.ts';
-import {CHAVE_FLUXO} from './telas/Fluxo.tsx';
 import {carregarSalas} from '../shared/salas.ts';
 import {rumoGet, type GrafoCompleto, type TurmaOferta} from '../shared/rumo.ts';
 import type {PerfilRu} from '../ru/perfil.ts';
@@ -76,7 +75,7 @@ export async function aplicarPersona(id: string): Promise<void> {
     const g = await rumoGet<GrafoCompleto>('grafo', {curriculo_id: p.curriculo}).catch(() => null);
     aprovadas = (g?.nos || []).filter((n) => n.semestre && n.semestre <= p.cursadasAte).map((n) => n.codigo);
   }
-  gravar(CHAVE_FLUXO, {curriculo_id: p.curriculo, aprovadas});
+  gravar(CHAVES.fluxo, {curriculo_id: p.curriculo, aprovadas});
   gravar(CHAVE_PERSONA, p.id);
 }
 
@@ -85,6 +84,6 @@ export function limparPersona(): void {
   gravar(CHAVES.curso, null);
   gravar(CHAVES.ru, null);
   gravarGrade([]);
-  gravar(CHAVE_FLUXO, {curriculo_id: '', aprovadas: []});
+  gravar(CHAVES.fluxo, {curriculo_id: '', aprovadas: []});
   gravar(CHAVE_PERSONA, null);
 }

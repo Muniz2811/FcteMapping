@@ -626,3 +626,19 @@ def tempo_viagem(modo: str, sentido: str, quando: datetime) -> dict:
     base = BASE_DEMO.get(modo, 30)
     fator = {'onibus': 1.25, 'carro': 1.45, 'carona': 1.45, 'moto': 1.2}.get(modo, 1.0) if pico else 1.0
     return {'minutos': round(base * fator), 'metros': 9800, 'transito': modo in ('carro', 'carona', 'moto')}
+
+
+def fila_moderacao() -> dict:
+    """Fila de exemplo da equipe: o que a checagem automática segurou e por quê."""
+    criado = agora().isoformat(timespec='seconds')
+    return {'avaliacoes': [
+        {'id': '00000000-0000-4000-8000-000000000001', 'alvo_tipo': 'sala', 'alvo_id': 'uac/s9', 'nota': 2,
+         'comentario': 'Ar-condicionado quebrado de novo, liga pro 9 9999-0000 que o técnico resolve',
+         'moderacao_motivo': 'telefone no texto', 'moderado_por': 'regras', 'criado_em': criado},
+        {'id': '00000000-0000-4000-8000-000000000002', 'alvo_tipo': 'disciplina', 'alvo_id': 'FGA0030', 'nota': 3,
+         'comentario': 'Matéria puxada, o professor corre demais nas aulas de árvore',
+         'moderacao_motivo': 'comentário sobre pessoa', 'moderado_por': 'ia', 'criado_em': criado}],
+        'eventos': [
+        {'id': '00000000-0000-4000-8000-000000000003', 'titulo': 'Festa open bar na quadra', 'local': 'Quadra do campus',
+         'inicio': criado, 'inscricao_url': 'https://exemplo.invalid/festa', 'moderacao_motivo': 'pode não ser do campus',
+         'moderado_por': 'ia', 'criado_em': criado}], 'exemplo': True}

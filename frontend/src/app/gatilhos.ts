@@ -10,6 +10,7 @@ import {ler, gravar, CHAVES} from './armazem.ts';
 import {aulaQueAcabou} from './grade.ts';
 import {irPara, telaAtual} from './navegacao.ts';
 import {lembrarSala} from '../shared/sala-aberta.ts';
+import {CHAVE_PRESENCA, avisarPresenca} from './ruEspera.ts';
 
 const CHAVE_DIA = 'fcte-ultimo-pedido';
 const CHAVE_PULOS = 'fcte-pulos';
@@ -75,7 +76,17 @@ async function conferir() {
   } finally { rodando = false; }
 }
 
+/* (11/12) aviso "tô chegando / no RU" fora da tela do RU, só para quem ligou o aviso e só nos
+   horários de refeição (app/ruEspera.ts decide o estado; a posição não sai do celular) */
+async function avisarRu() {
+  if (document.hidden || !ler<boolean>(CHAVE_PRESENCA, false) || telaAtual().startsWith('ru')) return;
+  const h = new Date().getHours();
+  if (h < 6 || h >= 21) return;
+  await avisarPresenca(true);
+}
+
 export function iniciarGatilhos(): void {
+  setInterval(() => void avisarRu(), 120000);
   setTimeout(() => void conferir(), 8000);
   setInterval(() => void conferir(), 60000);
   addEventListener('popstate', () => setTimeout(() => void conferir(), 1500));

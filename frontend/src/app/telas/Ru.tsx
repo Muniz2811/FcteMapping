@@ -439,7 +439,7 @@ function RuHoje() {
         );
       })()}
 
-      {/* (11/12) a avaliação sempre à vista: nota, frase da IA e "Avaliar com foto" no mesmo cartão */}
+      {/* (11/12) a avaliação sempre à vista: nota, frase da IA e "Avaliar" (folha rápida, foto opcional) no mesmo cartão */}
       {dados && !erro && (
         <section className="nota-card ru-nota" aria-label="O que a galera diz">
           <div className="ru-nota-topo">
@@ -468,7 +468,7 @@ function RuHoje() {
             </details>
           )}
           {/* a IA confere a foto com o cardápio de hoje e já marca o que você comeu (Avaliacoes.tsx) */}
-          {itens.length > 0 && <Botao tipo="primario" onClick={() => irPara('avaliar/almoco')}><Icone nome="acoes/camera" tamanho={18} />Avaliar com foto</Botao>}
+          {itens.length > 0 && dados && <Botao tipo="primario" onClick={() => irPara(`avaliar/${dados.refeicao.id === 'desjejum' ? 'cafe' : dados.refeicao.id}`)}>{`Avaliar ${({desjejum: 'o café', almoco: 'o almoço', jantar: 'o jantar'} as Record<string, string>)[dados.refeicao.id] || 'a refeição'}`}</Botao>}
         </section>
       )}
 

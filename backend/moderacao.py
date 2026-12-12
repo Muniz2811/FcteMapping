@@ -288,6 +288,8 @@ def registrar(app: FastAPI, settings: Settings, ia: IA, identidade, throttle, tr
     @app.get('/api/moderacao')
     async def fila(request: Request):
         """Fila da equipe: o que ficou pendente e por quê (sem o id de quem enviou)."""
+        if demo.eh_demo(request):
+            return demo.fila_moderacao()
         await identidade.exigir_admin(request)
         if not banco.disponivel:
             raise HTTPException(503, 'Configure SUPABASE_URL e SUPABASE_SECRET_KEY no servidor.')
@@ -301,6 +303,8 @@ def registrar(app: FastAPI, settings: Settings, ia: IA, identidade, throttle, tr
 
     @app.post('/api/moderacao/{tipo}/{item_id}')
     async def decidir(request: Request, tipo: Literal['avaliacao', 'evento'], item_id: UUID, corpo: Decisao):
+        if demo.eh_demo(request):   # na demonstração a decisão só volta, não grava nada
+            return {'id': str(item_id), 'moderacao': 'publicada' if corpo.decisao == 'publicar' else 'removida'}
         await identidade.exigir_admin(request)
         if not banco.disponivel:
             raise HTTPException(503, 'Configure SUPABASE_URL e SUPABASE_SECRET_KEY no servidor.')

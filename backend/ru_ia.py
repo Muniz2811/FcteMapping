@@ -59,7 +59,7 @@ def estimar_fila(avaliacoes: list[dict], agora: datetime) -> dict:
         marcas = a.get('marcas') or []
         if 'Fila rápida' in marcas:
             rapida += 1
-        elif 'Fila longa' in marcas:
+        elif 'Fila longa' in marcas or 'Fila grande' in marcas:   # a folha rápida usa "Fila grande"
             longa += 1
         else:
             continue

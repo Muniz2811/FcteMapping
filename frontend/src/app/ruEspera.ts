@@ -46,18 +46,29 @@ function codigo(): string {
 }
 
 let ultimo: string | null = null;
-/* Avisa o estado de agora. Devolve os minutos a pé até o RU (ou null sem localização). */
-export async function avisarPresenca(): Promise<number | null> {
+/* Rota do mapa em andamento terminando no RU (navegar.ts guarda o fim e os minutos no body). */
+export function rotaParaORu(): number | null {
+  const fim = document.body.dataset.rotaDestino?.split(',').map(Number);
+  if (!document.body.classList.contains('navegando') || !fim || fim.length !== 2 || distancia(fim as [number, number], RU) > 80) return null;
+  return Number(document.body.dataset.rotaMinutos) || null;
+}
+
+/* Avisa o estado de agora. Devolve os minutos a pé até o RU (ou null sem localização).
+   Com a tela do RU aberta, perto do RU (até 2 km) conta como "chegando". Em segundo plano
+   (gatilhos.ts), só conta "chegando" com uma rota para o RU em andamento; "no RU" e "saiu"
+   valem nos dois casos. */
+export async function avisarPresenca(fundo = false): Promise<number | null> {
   const p = await posicao();
   if (!p) return null;
   const d = distancia(p, RU);
   const min = minutosAPe(d);
   if (!ler<boolean>(CHAVE_PRESENCA, false)) return min;
-  const estado = d <= NO_RU_M ? 'no_ru' : d <= LONGE_M ? 'chegando' : ultimo && ultimo !== 'saiu' ? 'saiu' : null;
+  const indo = !fundo || rotaParaORu() != null;
+  const estado = d <= NO_RU_M ? 'no_ru' : d <= LONGE_M && indo ? 'chegando' : ultimo && ultimo !== 'saiu' ? 'saiu' : null;
   if (estado) {
     ultimo = estado;
     void fetch('/api/ru/presenca', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({codigo: codigo(), estado, em_min: estado === 'chegando' ? Math.min(30, min) : 0})}).catch(() => {});
+      body: JSON.stringify({codigo: codigo(), estado, em_min: estado === 'chegando' ? Math.min(30, (fundo && rotaParaORu()) || min) : 0})}).catch(() => {});
   }
   return min;
 }

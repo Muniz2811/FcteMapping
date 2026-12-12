@@ -26,7 +26,7 @@ import {CHAVE_CONQUISTA, CHAVE_MISSOES, type Conquista} from '../missoes_uso.ts'
 import {carregarOferta} from '../salas_livres.ts';
 import {petPorId, type PetId} from '../../pets/index.ts';
 import {PetVivo} from '../../pets/PetVivo.tsx';
-import {apagarPreferenciasDaConta, contaDisponivel, entrarComGoogle, minhasAvaliacoes, sair, useConta, type MinhaAvaliacao} from '../conta.ts';
+import {apagarPreferenciasDaConta, comConta, contaDisponivel, entrarComGoogle, minhasAvaliacoes, sair, useConta, type MinhaAvaliacao} from '../conta.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {CHAVE_PERSONA, PERSONAS, aplicarPersona, limparPersona} from '../personas.ts';
 import {rumoGet} from '../../shared/rumo.ts';
@@ -159,6 +159,15 @@ function SeuPet() {
 
 function PerfilInicio() {
   const g = useGuia();
+  // (11/12) link da tela da equipe: só se /api/ia/estado responde (admin, ou a demonstração)
+  const {usuario: quem} = useConta();
+  const [equipe, setEquipe] = useState(false);
+  useEffect(() => {
+    if (!quem && !MODO_DEMO) { setEquipe(false); return; }
+    let vivo = true;
+    void comConta().then((init) => fetch('/api/ia/estado', init)).then((r) => { if (vivo) setEquipe(r.ok); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [quem]);
   const [tema, mudarTema] = useTema();
   const [escolherTema, setEscolherTema] = useState(false);
   const [curso] = useGuardado<{nome: string; semestre: number; integralizacao?: number; formado?: boolean} | null>(CHAVES.curso, null);
@@ -186,6 +195,8 @@ function PerfilInicio() {
 
       {/* (08/12) Demonstração logo no começo: quem avalia liga e vê o app cheio */}
       <div className="grupo-lista grupo-demo">
+        {/* (11/12) só aparece para quem é da equipe (ADMIN_EMAILS) ou na demonstração */}
+        {equipe && <Item icone="sistema/grade" titulo="Equipe" texto="O que a IA segurou para revisar e o uso da IA" onClick={() => irPara('equipe')} />}
         <Item icone="sistema/demo" titulo="Modo demonstração" texto={MODO_DEMO ? 'Ligado: estudante fictício, eventos e notas de exemplo' : 'Enche o app com um estudante fictício, eventos e notas de exemplo'}
           chave={{ligado: MODO_DEMO, aoMudar: (v) => (v ? ligarDemo('/?tela=perfil') : desligarDemo())}} />
       </div>

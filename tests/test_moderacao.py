@@ -196,3 +196,17 @@ def test_ia_sem_chave_nao_chama_nada(tmp_path):
     assert not ia.ativa and ia.estado() == {'ativa': False, 'modelo': None, 'funcoes': {}}
     with pytest.raises(IAError):
         asyncio.run(ia.gerar('x', 'p', {}, dict))  # sai antes de chamar o Gemini
+
+
+def test_fila_da_equipe_na_demonstracao_sem_gravar(tmp_path):
+    from fastapi.testclient import TestClient
+    from backend.main import create_app
+    from .conftest import make_settings
+    c = TestClient(create_app(make_settings(tmp_path)))
+    h = {'X-Kampi-Demo': '1'}
+    fila = c.get('/api/moderacao', headers=h).json()
+    assert fila['exemplo'] and fila['avaliacoes'] and fila['eventos']
+    r = c.post(f"/api/moderacao/evento/{fila['eventos'][0]['id']}", json={'decisao': 'remover'}, headers=h)
+    assert r.json()['moderacao'] == 'removida'
+    assert c.get('/api/ia/estado', headers=h).status_code == 200
+    assert c.get('/api/moderacao').status_code in (401, 403, 503)

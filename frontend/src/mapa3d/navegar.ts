@@ -832,7 +832,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     const linha = box.querySelector<HTMLButtonElement>('.mov-linha')!, painel = box.querySelector<HTMLElement>('.mov-painel')!;
     const abrir = (v: boolean) => { linha.setAttribute('aria-expanded', String(v)); painel.hidden = !v; };
     abrir(aberto);
-    linha.addEventListener('click', () => abrir(painel.hidden));
+    linha.addEventListener('click', () => abrir(painel.hidden !== false));
     const barras = box.querySelector<HTMLElement>('.mov-barras')!;
     barras.replaceChildren(...m.porHora.map((n, i) => {
       const b = document.createElement('button');
@@ -1437,6 +1437,7 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     caminhoNav = null;
     $('r-seguir').hidden = true;
     document.body.classList.remove('navegando');
+    delete document.body.dataset.rotaDestino; delete document.body.dataset.rotaMinutos;
     mapa.marcador('previa', null);
     $('r-iniciar').hidden = false;
     $('r-parar').hidden = true;
@@ -1446,6 +1447,8 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     if (!r) return;
     navegando = true;
     document.body.classList.add('navegando');
+    // (11/12) para o aviso "tô chegando" do RU (app/ruEspera.ts): onde a rota termina e quanto falta
+    if ('destino' in r) { document.body.dataset.rotaDestino = r.destino.join(','); document.body.dataset.rotaMinutos = String(Math.round(r.minutos)); }
     $('r-iniciar').hidden = true;
     $('r-parar').hidden = false;
     marcarPasso(0);

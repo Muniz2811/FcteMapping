@@ -4,7 +4,7 @@
    A lógica fica em app/agenda.ts; aqui só os dados do dia e a tela. */
 import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
 import {CHAVES, ler, useGuardado} from '../armazem.ts';
-import {DIAS_LONGOS, type AulaGrade} from '../grade.ts';
+import {DIAS_LONGOS, lerGrade, type AulaGrade} from '../grade.ts';
 import {abrirNoMapa, irPara} from '../navegacao.ts';
 import {chegadaNoCampus, comoVem, lerCasa, minutosIda, minutosVolta} from '../casa.ts';
 import {minutosAPe} from '../../campus/navegacao_chat.ts';
@@ -63,6 +63,9 @@ function visualDe(it: ItemAgenda): {v: Visual; icone: string} {
 }
 const ROTULO: Record<Visual, string> = {aula: 'Aula', ru: 'RU', evento: 'Evento', estudo: 'Estudo', trajeto: 'Trajeto'};
 
+/* (11/12) aula com código do SIGAA abre a página da disciplina (avaliações e resumo da IA) */
+const codigoDe = (ref?: string) => (ref ? lerGrade().find((a) => a.id === ref)?.codigo || '' : '');
+
 function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; resposta?: 'sim' | 'nao'; responder: (r: 'sim' | 'nao' | null) => void;
   abrirAula: (id: string) => void; faltas?: {texto: string; nivel: string} | null}) {
   const {v, icone} = visualDe(it);
@@ -100,6 +103,7 @@ function Cartao({it, resposta, responder, abrirAula, faltas}: {it: ItemAgenda; r
           <span className="ag-acoes">
             {it.lugar && <button type="button" className="ag-botao" onClick={() => abrirNoMapa(`#rota=|${it.lugar}`)}>Como chegar</button>}
             <button type="button" className="ag-botao ag-botao--leve" onClick={() => it.ref && abrirAula(it.ref)}>Corrigir</button>
+            {codigoDe(it.ref) && <button type="button" className="ag-botao ag-botao--leve" onClick={() => irPara(`disciplina/${codigoDe(it.ref)}`)}>Avaliações</button>}
           </span>
         )}
         {sugestao && (resposta === 'sim' ? (

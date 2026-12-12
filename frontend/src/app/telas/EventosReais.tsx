@@ -10,6 +10,7 @@ import {INTERESSES} from '../dados.ts';
 import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
 import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
+import {NotaGalera} from './NotaGalera.tsx';
 import {CHAVE_ULTIMO_EVENTO, comConta, contaDisponivel, denunciarEvento, entrarEFazer, listarEventos, publicarEvento, situacaoDoEvento, useConta, type EventoPublico, type NovoEvento} from '../conta.ts';
 import {MODO_DEMO, publicarEventoDemo, situacaoDemo} from '../demo.ts';
 import type {EventoComSigaa} from '../eventos-sigaa.ts';
@@ -233,6 +234,12 @@ export function DetalheReal({id}: {id: string}) {
           <Botao onClick={() => { setVou(indo ? vou.filter((x) => x !== e.id) : [...vou, e.id]); lembrarIda(e, !indo); }} aria-pressed={indo}>{indo ? 'Vou ✓' : 'Quero ir'}</Botao>
           <Botao tipo="secundario" onClick={() => abrirNoMapa(`#rota=|q:${encodeURIComponent(e.local)}`)}>Ver no mapa</Botao>
         </div>
+        {/* (11/12) as avaliações de depois do evento (avaliar/evento/<id>) agora aparecem aqui,
+            com o resumo da IA; quem marcou "Vou" pode avaliar quando o evento começou */}
+        <NotaGalera alvo="evento" id={e.id} de="deste evento"
+          acao={indo && new Date(e.inicio).getTime() < Date.now()
+            ? {rotulo: 'Avaliar o evento', onClick: () => { gravar('fcte-eventos-nomes', {...ler<Record<string, string>>('fcte-eventos-nomes', {}), [e.id]: e.titulo}); irPara(`avaliar/evento/${e.id}`); }}
+            : undefined} />
         {e.sigaa
           ? <p className="t-legenda rodape-evento"><span>Fonte: SIGAA UnB<span className="sep"> </span>Extensão (inscrições abertas no campus Gama)</span></p>
           : <p className="t-legenda rodape-evento"><span>Publicado por um aluno<span className="sep"> </span>conferido por quem publicou</span>

@@ -24,10 +24,18 @@ const hojeISO = () => new Date().toLocaleDateString('sv-SE', {timeZone: 'America
 
 function pedidoDe(tela: string): Pedido | null {
   const p = tela.split('/');
-  if (p[1] === 'almoco') {
-    return {titulo: 'Como tava o almoço?', sub: `RU, ${new Date().toLocaleDateString('pt-BR', {weekday: 'long'})}`, alvo: 'ru', id: `almoco-${hojeISO()}`,
+  // (11/12) avaliar/almoco, avaliar/jantar e avaliar/cafe: cada refeição no próprio resumo
+  // (o mesmo alvo que a tela do RU lê: "<refeição>-<data>")
+  const REFEICAO: Record<string, [string, string]> = {almoco: ['almoco', 'o almoço'], jantar: ['jantar', 'o jantar'], cafe: ['desjejum', 'o café']};
+  if (REFEICAO[p[1]]) {
+    const [rid, nome] = REFEICAO[p[1]];
+    return {titulo: `Como tava ${nome}?`, sub: `RU, ${new Date().toLocaleDateString('pt-BR', {weekday: 'long'})}`, alvo: 'ru', id: `${rid}-${hojeISO()}`,
       marcas: ['Comida boa', 'Porção boa', 'Fila rápida', 'Fila grande', 'Sem sal', 'Frio'], nota: 'Leva 5 segundos, entra no resumo do RU', chavePulo: 'ru',
       foto: {titulo: 'Foto do prato?', texto: 'Mostra pra galera como veio de verdade.', tela: 'avaliar/foto-prato'}};
+  }
+  if (p[1] === 'disciplina' && p[2]) {
+    return {titulo: 'Como tá a disciplina?', sub: `${p[2].toUpperCase()}, anônimo`, alvo: 'disciplina', id: p[2].toUpperCase(),
+      marcas: ['Explica bem', 'Provas justas', 'Material bom', 'Muita lista', 'Puxada'], nota: 'Anônima e moderada; sem comentário sobre pessoas', chavePulo: `disciplina/${p[2]}`};
   }
   if (p[1] === 'evento' && p[2]) {
     const nome = ler<Record<string, string>>('fcte-eventos-nomes', {})[p[2]] || 'o evento';
@@ -121,6 +129,6 @@ export function AvaliarAgora({tela}: {tela: string}) {
   );
 }
 
-export const ehAvaliarAgora = (tela: string) => /^avaliar\/(almoco|evento\/|aula\/|lugar\/)/.test(tela) || tela === 'avaliar/almoco';
+export const ehAvaliarAgora = (tela: string) => /^avaliar\/(almoco|jantar|cafe|evento\/|disciplina\/|aula\/|lugar\/)/.test(tela);
 
 export type {SalaAberta};

@@ -1,26 +1,54 @@
 /* 12 · Disciplina com RAG (Figma 73:8067) e 11 · Disciplina resumo (59:6170).
    Protótipo: conteúdo, materiais e respostas de exemplo. A caixa de pergunta manda para o
-   Milton de verdade (/api/chat), com o nome da disciplina na pergunta. */
-import {useState} from 'react';
-import {BotaoRedondo, CaixaMilton, Chip, Etiqueta, Milton} from '../../ui/componentes.tsx';
+   Milton de verdade (/api/chat), com o nome da disciplina na pergunta. (11/12) A aba Avaliações
+   e a nota do topo são de verdade: avaliações de alvo "disciplina" (disciplina/<código>) com o
+   resumo da IA, e "Avaliar a disciplina" abre a folha rápida (avaliar/disciplina/<código>). */
+import {useEffect, useState} from 'react';
+import {resumoDe, type Resumo} from '../conta.ts';
+import {NotaGalera} from './NotaGalera.tsx';
+import {lerGrade} from '../grade.ts';
+import {BotaoRedondo, CaixaMilton, Chip, Milton} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
 import {DISCIPLINA as D} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
-import {Barras} from './Sala.tsx';
 
 const ABAS = ['Conteúdo', 'Materiais', 'Avaliações'];
 
-export function Disciplina() {
+export function Disciplina({tela = ''}: {tela?: string}) {
+  const codigo = (tela.split('/')[1] || 'FGA0030').toUpperCase();
   const [aba, setAba] = useState('Conteúdo');
+  const [nota, setNota] = useState<Resumo | null>(null);
+  useEffect(() => { void resumoDe('disciplina', codigo).then((r) => setNota(r && r.total > 0 && r.nota !== null ? r : null)); }, [codigo]);
   const pct = Math.round((D.semana / D.semanas) * 100);
-  const perguntar = (t: string) => perguntarAoMilton(`Na disciplina ${D.nome}: ${t}`);
+  // (11/12) disciplina da grade de verdade (aberta pela agenda): nome real, avaliações e pergunta;
+  // o conteúdo e os materiais de exemplo só aparecem no protótipo (sem código na rota)
+  const aula = tela.split('/')[1] ? lerGrade().find((a) => a.codigo?.toUpperCase() === codigo) : undefined;
+  const perguntar = (t: string) => perguntarAoMilton(`Na disciplina ${aula?.nome || D.nome}: ${t}`);
+  if (aula) {
+    return (
+      <div className="pagina">
+        <header className="disc-cab">
+          <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('grade/semana')} />
+          <small className="t-rotulo">Disciplina<span className="sep"> </span>{codigo}</small>
+          {nota && <span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />{nota.nota!.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})} <small>({nota.total})</small></span>}
+        </header>
+        <div><h1 className="t-h1 grande">{aula.nome}</h1><p className="t-pequeno">{[aula.local, aula.turma].filter(Boolean).join(', ')}</p></div>
+        <NotaGalera alvo="disciplina" id={codigo} titulo="O que a turma diz" de="anônimas" vazio="Ninguém avaliou ainda. Anônimo e moderado."
+          acao={{rotulo: 'Avaliar a disciplina', onClick: () => irPara(`avaliar/disciplina/${codigo}`)}} />
+        <div className="espaco-flex" />
+        <div className="disc-pergunte">
+          <CaixaMilton milton placeholder="Pergunte sobre a disciplina…" aoEnviar={perguntar} aoFalar={() => irPara('milton/ouvindo')} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="pagina">
       <header className="disc-cab">
         <BotaoRedondo icone="acoes/voltar" rotulo="Voltar" tamanho={36} onClick={() => voltar('perfil')} />
-        <small className="t-rotulo">Disciplina<span className="sep"> </span>FGA0030</small>
-        <span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />4,1 <small>(38)</small></span>
+        <small className="t-rotulo">Disciplina<span className="sep"> </span>{codigo}</small>
+        {nota && <span className="nota-chip"><Icone nome="acoes/estrela" tamanho={14} />{nota.nota!.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})} <small>({nota.total})</small></span>}
       </header>
       <div><h1 className="t-h1 grande">{D.nome} 2</h1><p className="t-pequeno">{D.linha}<span className="sep"> </span>Turma A</p></div>
 
@@ -48,14 +76,8 @@ export function Disciplina() {
         </ul>
       )}
       {aba === 'Avaliações' && (
-        <section className="cartao cartao--grande">
-          <header className="topo"><Milton tamanho={32} seguir={false} ia /><div className="topo-texto"><h2 className="t-h2">O que a turma diz</h2><p className="t-legenda">{D.turma.total} avaliações anônimas<span className="sep"> </span>{D.turma.periodos}</p></div></header>
-          <p className="t-pequeno forte">{D.turma.resumo}</p>
-          <Barras itens={D.turma.barras.map((b) => [b.nome, b.valor * 5] as const)} />
-          <div className="chips">{D.turma.pros.map((p) => <Etiqueta key={p} tom="sucesso">+ {p}</Etiqueta>)}{D.turma.contras.map((c) => <Etiqueta key={c} tom="alerta">− {c}</Etiqueta>)}</div>
-          <p className="fonte">Avaliações anônimas, moderadas. Sem comentários sobre pessoas.</p>
-          <p className="nota-sutil">Você avalia no fim do semestre. Eu te lembro.</p>
-        </section>
+        <NotaGalera alvo="disciplina" id={codigo} titulo="O que a turma diz" de="anônimas" vazio="Ninguém avaliou ainda. Anônimo e moderado."
+          acao={{rotulo: 'Avaliar a disciplina', onClick: () => irPara(`avaliar/disciplina/${codigo}`)}} />
       )}
 
       <section className="cartao cartao--grande qa">

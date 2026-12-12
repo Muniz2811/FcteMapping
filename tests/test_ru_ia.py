@@ -40,3 +40,11 @@ def test_rota_da_bandeja(tmp_path):
         assert r.status_code == 200 and r.json()['itens'] == ['Frango grelhado'] and r.json()['marcas_sugeridas'] == ['Porção boa']
         assert c.get('/api/ru/fila').json()['nivel'] == 'sem_dados'      # sem Supabase: não inventa fila
     assert 'Frango grelhado; Arroz; Farofa' in recebidos[0]['sistema']
+
+
+def test_marca_fila_grande_da_folha_rapida_conta_como_longa():
+    from datetime import datetime, timezone
+    from backend.ru_ia import estimar_fila
+    agora = datetime(2026, 12, 11, 15, 0, tzinfo=timezone.utc)
+    linhas = [{'marcas': ['Fila grande'], 'criado_em': '2026-12-11T14:55:00+00:00'}] * 3
+    assert estimar_fila(linhas, agora)['nivel'] == 'longa'

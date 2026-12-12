@@ -76,12 +76,13 @@ export function useTela(): string {
 
 export function abaDe(tela: string): Aba {
   const raiz = tela.split('/')[0];
-  if (tela === 'avaliar/almoco') return 'ru';
+  if (/^avaliar\/(almoco|jantar|cafe)$/.test(tela)) return 'ru';
   if (raiz === 'grade') return 'mapa';
   if (raiz === 'ru' || raiz === 'milton' || raiz === 'eventos' || raiz === 'perfil') return raiz;
   // Disciplina e sala são do mapa no Figma (12 · Sala/disciplina, ação azul).
   if (raiz === 'disciplina') return 'mapa';
-  if (raiz === 'contribuicoes' || raiz === 'avisos' || raiz === 'fluxo') return 'perfil';
+  if (raiz === 'contribuicoes' || raiz === 'avisos' || raiz === 'fluxo' || raiz === 'equipe') return 'perfil';
+  if (/^avaliar\/evento\//.test(tela)) return 'eventos';
   if (raiz === 'avaliar' || raiz === 'local' || raiz === 'sala') return 'mapa';
   return 'mapa';
 }

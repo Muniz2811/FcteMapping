@@ -3,7 +3,7 @@
    o arquivo ao RAG do Grupo 09, que devolve as turmas em JSON (app/grade.ts). O arquivo não fica
    guardado; a grade fica no aparelho e, com conta, na tabela `grades`. */
 import {useEffect, useRef, useState} from 'react';
-import {Botao, BotaoRedondo, Chip, Contador, Folha, Interruptor, Milton, Opcao, Progresso} from '../../ui/componentes.tsx';
+import {Botao, BotaoRedondo, Chip, Contador, Folha, Interruptor, Opcao, Progresso} from '../../ui/componentes.tsx';
 import {Icone} from '../../ui/Icone.tsx';
 import {CURSOS} from '../dados.ts';
 import {irDepoisDaIntro, irPara, voltar} from '../navegacao.ts';

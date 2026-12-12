@@ -46,7 +46,7 @@ from .sigaa.rota import registrar as registrar_importacao_sigaa
 from .transporte import registrar as registrar_transporte
 from .propostas import get_proposta_store, registrar as registrar_propostas
 from .web import cache_control, mount_frontend
-from . import sessao
+from . import demo, sessao
 
 log = logging.getLogger('coleta')
 STATUS_PATTERN = '^(|' + '|'.join(STATUSES) + ')$'
@@ -669,7 +669,8 @@ def create_app(settings: Settings | None = None, *, tile_transport=None, chat_tr
     @app.get('/api/ia/estado')
     async def estado_ia(request: Request):
         """Painel da equipe: chamadas, falhas, latência e tokens de cada função de IA (sem conteúdo)."""
-        await identidade.exigir_admin(request)
+        if not demo.eh_demo(request):   # na demonstração mostra a telemetria real deste servidor (sem conteúdo)
+            await identidade.exigir_admin(request)
         return ia.estado()
 
     @app.post('/api/client-errors', status_code=204)

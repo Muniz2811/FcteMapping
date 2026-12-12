@@ -17,13 +17,15 @@ A porta única é `src/ui/index.ts`. Tela importa só de lá: `import {Botao, Te
 | texto corrido, legenda, número | `Texto` (`tipo`, `tom`) |
 | título de tela, seção ou cartão | `Titulo` (`nivel` 1 a 3, `como`) |
 | ação | `Botao` (`tipo`, `tamanho`, `icone`); só ícone: `BotaoIcone` (com `rotulo`, vira `aria-label`) |
-| filtro clicável, escolha | `Chip`/`Chips`, `Segmentado`, `Opcao`, `Interruptor` |
+| filtro clicável, escolha | `Chip`/`Chips` (`ia`: pergunta pronta ao guia, em amarelo), `Segmentado`, `Opcao`, `Interruptor` |
 | estado curto ("Aberto", "IA") | `Etiqueta` (não é clicável); data e hora: `DataHora` |
 | campo | `Campo`, `Seletor`, `AreaDeTexto`, `Busca`; com rótulo: `CampoRotulado`; formulário: `Formulario` |
 | bloco | `Cartao` (`variante`), `CabecalhoDeCartao`, `Secao`, `Expansivel`/`Gaveta`, `Folha` |
-| lista | `Lista` + `Linha` (`titulo`, `texto`, `inicio`, `valor`, `direita`, `seta`, `progresso`); `variante`: `agrupada` (um cartão), `simples` (soltas), `embutida` (dentro de um `Cartao`); `escolha` com `Linha marcado` |
+| lista | `Lista` + `Linha` (`titulo`, `texto`, `inicio`, `valor`, `direita`, `seta`, `progresso`); `variante`: `agrupada` (um cartão), `simples` (soltas), `embutida` (dentro de um `Cartao`), `trilha` (passos ligados por uma linha, com `Linha atual` no passo de agora); `escolha` com `Linha marcado` |
 | tela de ajustes | início curto com uma `Linha seta` por grupo (com o resumo do que vale) e cada grupo na sua subtela; nada de 20 linhas numa tela só |
-| aviso | `Aviso` (no fluxo), `AvisoFlutuante` (por cima), `Estado` (vazio, erro, sem rede), `Carregando`, `Esqueleto` |
+| aviso | `Aviso` (no fluxo; `tom` sutil, info, sucesso, alerta, perigo, `ia` = sugestão da IA em amarelo; o ícone é pintado na cor do tom), `AvisoFlutuante` (por cima), `Estado` (vazio, erro, sem rede), `Carregando`, `Esqueleto` (todo conteúdo assíncrono) |
+| ícone | `Icone` (`nome`, `tamanho`); `tinta` pinta o desenho na cor do texto onde está (aviso, aba, chip da IA) |
+| agenda | `CartaoDeAgenda` (`tom` = o módulo: aula/estudo roxo, ru, evento, trajeto verde); o selo dentro dele já sai na cor do cartão |
 | Milton | `Milton`, `CaixaMilton`, `Balao`, `Citacao` |
 | peças de domínio | `CartaoDeNota`, `CartaoDeLugar`, `Movimento`, `FaixaDeFotos`, `Avaliar`, `Estrelas`, `Rosto`, `Metrica` |
 | a tela inteira | `Tela` + `Topo`; ou um molde: `TelaDePassos`, `TelaDeLista`, `TelaDeDetalhe`, `TelaDeConclusao` |

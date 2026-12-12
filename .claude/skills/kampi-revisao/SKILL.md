@@ -44,6 +44,12 @@ python -m pytest -q
 Para mudança visível: `npm run dev` em `frontend/` + backend na 8000, abra `/?tela=<rota>` no Chrome,
 nos temas claro e escuro (Perfil → Tema), largura de celular (~420 px) e de computador.
 O mapa 3D só no Chrome do Windows; print de WebGL dentro do WSL derruba a máquina.
+Sem navegador: Chromium headless com `--disable-webgl --disable-3d-apis` (playwright-core), semeando o
+`localStorage` e tirando o `#abertura`; para conferir um painel do mapa, publique na loja dele
+(`await import('/src/shared/tempo-agora.ts')`) e clique no gatilho. Meça o que o pedido fala (distância até a
+barra, borda de cima, cor de fundo) em todas as abas, não só na que mudou.
+Mexeu em cor: `node scripts/contraste_kit.mjs` não pode piorar; o que piorar por decisão do dono (ex.: campo sem
+borda), diga no fim.
 
 ## 6. Commit
 Na `main`, mensagem no estilo do histórico (`tipo(escopo): o que mudou`, em português). Push só se pedirem.

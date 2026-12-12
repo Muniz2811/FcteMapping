@@ -112,6 +112,21 @@ misturada no preto (claro) ou no branco (escuro), com `color-mix(in srgb, var(--
   peça para pintar texto ou fundo. Se faltar um tom, crie o semântico derivado da aba em `semanticos.css`.
 - A porcentagem da mistura é a menor que ainda passa no AAA: confira com `scripts/contraste_kit.mjs`.
 
+## Cor do módulo, um azul no mapa, IA em amarelo, sem bordas (12/12)
+
+- **Tudo deriva do módulo a que pertence.** Cartão da agenda: aula e estudo roxo (`--modulo-aula`), trajeto verde
+  (`--modulo-transporte`), RU terracota, evento turquesa. Selo e ícone dentro de um cartão ou aviso saem da cor
+  dele (o kit já faz: `Icone tinta`, `--aviso-icone`, `.k-agenda-topo > .k-etiqueta`).
+- **Mapa: um azul só**, `--acao-mapa` (#1B4F86 no claro, que passa no contraste; azul-250 no escuro): botão,
+  link (`--link-mapa`), ícone (`--aba-mapa`, `--cor-marca`), a aba da barra e a tinta dos fundos (`--tema-mapa`).
+  No claro a base do mapa é neutra (azul sobre o creme dá cinza).
+- **Sugestão da IA**: `--cor-ia-fundo` e `--cor-ia-icone` (o amarelo da faísca), via `Aviso tom="ia"` e `Chip ia`.
+- **Sem bordas**: nem nos campos (nem no foco: o campo clareia e ganha sombra). Contorno só no erro.
+  Errado: `border:var(--borda-fina) solid var(--cor-borda-controle)` num cartão ou campo novo.
+- **Bordas da tela iguais em todo módulo**: `--tela-borda-v` em cima (até a busca) e embaixo (até a barra),
+  `--tela-padding` dos lados, `--abas-h` (barra + `--abas-respiro`) reservado acima da barra. Pé fixo de tela,
+  folha do mapa e conversa param no mesmo respiro.
+
 ## Criar um token novo
 
 1. Procure antes: diferença pequena não justifica outro token (a paleta já tem ~130 cores).

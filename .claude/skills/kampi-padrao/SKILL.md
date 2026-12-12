@@ -20,6 +20,7 @@ Antes de escrever qualquer coisa nova, procure se já existe:
 | falar com o backend | `src/shared/api.ts` (skill `kampi-servicos`) |
 | guardar preferência no aparelho | `src/shared/armazem.ts` (no React, `app/useGuardado.ts`) |
 | avisar outro módulo (mapa, Milton, telas) | `src/shared/eventos.ts` |
+| dado que o motor do mapa produz e o React desenha | uma loja em `src/shared/` com `criarLoja` (`kampi-servicos` 3b) |
 | lugares fixos do campus (centro do RU etc.) | `src/shared/lugares.ts` |
 
 Achou parecido mas não igual? **Estenda** (prop nova, variante, parâmetro). Só crie algo novo quando não
@@ -56,8 +57,8 @@ frontend/src/
   shared/          serviços e utilitários sem tela: api, armazem, eventos, texto, tempo, geo, lugares, tipos…
   app/             o app React: main.tsx, navegação, BarraAbas, estado do dia
   app/telas/       uma tela por arquivo (ou pasta, se tiver seções); só composição
-  mapa3d/          motor 3D (Three.js) e a navegação no mapa
-  campus/          regras do campus sem tela (rotas, clima, movimento, chat do Milton)
+  mapa3d/          motor 3D (Three.js); navegar/ (busca, ficha, rota, gps… cada um instalarX(nav)); cena/ (pincel, peças)
+  campus/          regras do campus sem tela (rotas/ com tipos e utilidades do motor, clima, movimento, chat do Milton)
   ru/, coleta/, planta/, entrar/, apresentacao/   outras páginas do site
 ```
 

@@ -51,6 +51,27 @@ Aviso novo: uma linha na interface `Avisos`, com o tipo do dado e um comentário
 ou dado errado não compila. Use para quem **não pode importar** o outro (mapa ↔ telas, chat, ilha, pet);
 entre módulos que já se importam, chame a função.
 
+## 3b. Motor fora do React publica, o React desenha: `shared/loja.ts`
+
+O mapa 3D (`mapa3d/`) e o clima (`campus/clima.ts`) não montam HTML de lista, ficha ou painel: publicam o dado
+numa loja e uma tela React desenha com o kit.
+
+```ts
+// shared/passos-rota.ts
+export const passosDaRota = criarLoja<{passos: Passo[]; atual: number}>({passos: [], atual: 0});
+// motor (mapa3d/navegar/rota.ts)
+passosDaRota.publicar({passos, atual: 0});
+// tela (telas/mapa/PassosDaRota.tsx)
+const {passos, atual} = useSyncExternalStore(passosDaRota.ouvir, passosDaRota.ler);
+```
+
+Lojas de hoje: `lista-mapa.ts` (resultados da busca), `passos-rota.ts`, `ficha-predio.ts`, `tempo-agora.ts`
+(o tempo e a previsão). Errado: o motor escrever `innerHTML` com string, ou o React ler o DOM do motor
+(`document.querySelector('.cl-chip')`) para descobrir o dado. Loja é estado contínuo; aviso pontual é `eventos.ts`.
+
+O `mapa3d/navegar/` é dividido por assunto (`busca`, `detalhe`, `rota`, `seguir`, `gps`, `folha`…), cada parte
+`instalarX(nav)` recebendo o contexto `Nav` (`estado.ts`) e publicando suas funções nele.
+
 ## 4. Nada em `window`
 
 Em vez de `window.milton.abrir()`: `shared/milton.ts`. Tema: `shared/tema.ts`. Clima: `shared/clima-controle.ts`.

@@ -3,7 +3,7 @@
    Toda peça nova do kit entra aqui no mesmo commit. */
 import {useState, type ReactNode} from 'react';
 import {
-  BotaoDeLoja, CartaoDeAgenda, SeletorDeDia, Toque, Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoDeFoto, BotaoGoogle, BotaoIcone, Busca, CabecalhoDeCartao, Camera,
+  BotaoDeLoja, CartaoDeAgenda, SeletorDeDia, Toque, Acoes, AreaDeTexto, Avaliar, Avatar, Aviso, AvisoFlutuante, Balao, BarraDeProgresso, Botao, BotaoDeFoto, BotaoGoogle, BotaoIcone, GrupoDeBotoes, Busca, CabecalhoDeCartao, Camera,
   CaixaMilton, Campo, CampoRotulado, CamposLadoALado, Cartao, CartaoDeLugar, CartaoDeNota, Chip, Chips, Citacao, Colunas, Contador, DataHora, Esqueleto, Estado,
   Estrelas, Etiqueta, Expansivel, Faixa, FaixaDeFotos, Folha, Formulario, Icone, Imagem, Indicador, Interruptor, Linha, Lista, Marcador, Metrica, Metricas,
   Milton, Movimento, Opcao, Passos, Pontos, Rosto, Secao, Segmentado, Seletor, Separador, Tela, TelaDeConclusao, TelaDeDetalhe, TelaDeLista,
@@ -125,7 +125,23 @@ export function Vitrine() {
       </Peca>
       <Peca nome="BotaoIcone" nivel="átomo" origem={"o BotaoRedondo (.redondo)"} novas={"contorno, limpo, principal"}>
         <Fila>{(['neutro', 'contorno', 'limpo', 'principal'] as const).map((t) => <BotaoIcone key={t} tipo={t} icone="acoes/compartilhar" rotulo={t} />)}
-          <BotaoIcone icone="acoes/estrela" rotulo="Pressionado" pressionado /><BotaoIcone icone="acoes/fechar" rotulo="Pequeno" tamanho={32} /></Fila>
+          <BotaoIcone icone="acoes/estrela" rotulo="Pressionado" pressionado /><BotaoIcone icone="acoes/fechar" rotulo="Pequeno" tamanho={32} />
+          <BotaoIcone icone="acoes/mapa-agulha" rotulo="Destaque" tipo="limpo" destaque /></Fila>
+      </Peca>
+      <Peca nome="GrupoDeBotoes" nivel="molécula" origem={"os controles do mapa (.cp-ferramentas, .cp-ferr no index.html)"}>
+        <Fila>
+          <GrupoDeBotoes rotulo="Zoom">
+            <BotaoIcone tipo="limpo" tamanho={48} tamanhoIcone={22} destaque icone="acoes/aproximar" rotulo="Aproximar" />
+            <BotaoIcone tipo="limpo" tamanho={48} tamanhoIcone={22} destaque icone="acoes/afastar" rotulo="Afastar" />
+          </GrupoDeBotoes>
+          <GrupoDeBotoes rotulo="Vista">
+            <BotaoIcone tipo="limpo" tamanho={48} tamanhoIcone={26} destaque icone="acoes/mapa-agulha" rotulo="Bússola" />
+            <BotaoIcone tipo="limpo" tamanho={48} tamanhoIcone={26} destaque icone="acoes/mapa-cubo" rotulo="3D" />
+          </GrupoDeBotoes>
+          <GrupoDeBotoes rotulo="Localização">
+            <BotaoIcone tipo="limpo" tamanho={48} tamanhoIcone={26} destaque pressionado icone="acoes/mapa-onde-estou" rotulo="Onde estou" />
+          </GrupoDeBotoes>
+        </Fila>
       </Peca>
       <Peca nome="Etiqueta" nivel="átomo" origem={"a Etiqueta (.etiqueta): sutil, sucesso, alerta, ação"} novas={"perigo, ia, contorno, tamanho p"}>
         <Fila>{(['sutil', 'acao', 'sucesso', 'alerta', 'perigo', 'ia', 'contorno'] as const).map((t) => <Etiqueta key={t} tom={t}>{t}</Etiqueta>)}</Fila>

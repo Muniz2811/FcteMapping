@@ -35,3 +35,6 @@
   .nav-rodape { inset-inline:var(--e-3) auto; bottom:var(--e-3); width:var(--coluna-pc); border-radius:var(--raio-folha); }
 }
 @media (prefers-reduced-motion:reduce) { .recado-do-guia, .nav-centralizar, .busca-menu { animation:none; } }
+
+/* ---------- controles do mapa: a agulha da bússola gira com a câmera ---------- */
+.cp-bussola .icone { transform:rotate(var(--giro, 0deg)); transition:transform var(--medio) var(--curva); }

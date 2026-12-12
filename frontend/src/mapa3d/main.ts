@@ -79,9 +79,6 @@ async function iniciar() {
   progresso(.85, 'Pintando…');
   const container = document.getElementById('mapa')!;
   const mapa = criarMapa(container, geo);
-  for (const [id, passo] of [['zoom-mais', 1], ['zoom-menos', -1]] as const) {
-    document.getElementById(id)?.addEventListener('click', () => mapa.irPara({zoom: mapa.zoom() + passo, duracao: 300}));
-  }
   const nav = instalarNavegacao(mapa, (predio, codigo) => mapa.focarSala(predio, codigo));
   instalarClima3D(mapa);
   instalarMaquete(mapa);

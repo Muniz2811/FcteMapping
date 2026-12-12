@@ -43,10 +43,6 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
 .cp-inside { background:var(--aba-mapa); color:var(--cor-acao-texto); align-self:flex-start; }
 
 /* ---------------------------------------------------------------- controles do mapa */
-.cp-ferramentas { border-radius:var(--r-xl); background:var(--cor-fundo-superficie); border:var(--cartao-borda); box-shadow:var(--sombra-2); backdrop-filter:none; -webkit-backdrop-filter:none; }
-.cp-ferr { color:var(--cor-texto-primario); font-family:var(--fonte-titulo); }
-.cp-ferr:hover { background:var(--cor-fundo-sutil); }
-#localizar[aria-pressed=true] { color:var(--aba-mapa); }
 
 /* ---------------------------------------------------------------- folha */
 @media (max-width:899px) {
@@ -251,10 +247,9 @@ body.app-tela-aberta .cl-chip, body.navegando .cl-chip { visibility:hidden; }
 @media (min-width:900px) {
   .app-tela:is([data-tela="sala"], [data-tela^="sala/"]) { background:var(--cor-fundo-superficie); }
 }
-/* Celular (Figma 11:454): no mapa ficam bússola, 3D e localização. Tema, interiores e ajustes
-   estão no Perfil (Configurações e "Mais ajustes do mapa"); os botões seguem no DOM. */
+/* Celular (Figma 11:454): no mapa ficam zoom, bússola, 3D e localização; os ajustes estão no Perfil. */
 @media (max-width:899px) {
-  .cp-fabs #tema, .cp-fabs #interiores, .cp-fabs .cp-ferramentas:has(#config) { display:none; }
+  .cp-fabs .cp-so-largo { display:none; }
 }
 /* Alça da folha: área de toque maior (44px de altura útil) e indica que dá para arrastar. */
 @media (max-width:899px) {
@@ -271,9 +266,7 @@ body.app-tela-aberta .cl-chip, body.navegando .cl-chip { visibility:hidden; }
 
 /* ---------------------------------------------------------------- fora da vista do aluno (28/11)
    Tema fica no Perfil; interior abre pelo "Ver por dentro"; ajustes e Coleta só no modo dev (?dev=1). */
-#tema, #interiores, .cp-collect { display:none !important; }
-html:not([data-dev]) #config { display:none !important; }
-html:not([data-dev]) .cp-ferramentas:has(> #config:only-child) { display:none !important; }
+.cp-collect { display:none !important; }
 
 /* Interior aberto ("Ver por dentro"): os atalhos e o chip do tempo saem para os nomes das salas
    e o seletor de andar ficarem livres. */
@@ -560,8 +553,6 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 
 /* (11/12) Ícones dos controles do mapa em linha, todos no mesmo traço: bússola com agulha, cubo
    (3D) que vira quadrado com grade na vista de cima, e a seta de "onde estou" (cheia quando ativa). */
-#perspectiva .ic-plano, #perspectiva[aria-pressed=false] .ic-cubo { display:none; }
-#perspectiva[aria-pressed=false] .ic-plano { display:block; }
 /* (11/12) Uma barra do Milton só: a busca do mapa e a caixa do RU, Eventos, Sala e Disciplina têm o
    mesmo desenho (52px, cantos 20px, rosto do pet de 32px, texto 15px, microfone redondo de 40px).
    Só a cor principal muda, a do módulo (--cor-acao-fundo segue o data-aba); no mapa é o azul da
@@ -630,20 +621,10 @@ html:root :is(.cp-search-milton, .k-caixa-milton .milton) :is(img, svg) { width:
 .cp-search .cp-search-mic svg, .k-caixa-milton .k-botao-icone :is(svg, img) { width:22px; height:22px; }
 .hoje-cartao { height:54px; min-height:54px; border-radius:var(--r-2xl); }
 .hoje-cartao .inicio-dia { padding:0 16px 0 10px; gap:8px; border-radius:var(--r-2xl); }
-/* botões do mapa à direita no mesmo passo da busca (48 px, ícone 24) */
-#mapa-app .cp-ferr, .cp-ferramentas .cp-ferr, #bussola, #perspectiva, #localizar { width:48px; height:48px; }
-:is(#bussola, #perspectiva, #localizar, #interiores) svg { width:24px; height:24px; }
 
 /* (11/12) Busca em uso: os atalhos em chip saem do topo (a lista da busca já tem tudo). */
 body.buscando .cp-quick, body:has(.cp-search:focus-within) .cp-quick, body:has(#v-lista:not([hidden])) .cp-quick { display:none !important; }
 
-/* (11/12) Controles do mapa com ícones estufados no azul da aba Mapa (proposta 1): bússola é a agulha
-   (norte forte, sul claro), 3D é o cubo com frestas (vista de cima: quatro quadradinhos), e a
-   localização é a seta. Ligado: fundo azul clarinho, como a aba ativa. */
-:is(#bussola, #perspectiva, #localizar) { color:var(--aba-mapa, var(--pal-azul-450)); }
-:is(#bussola, #perspectiva, #localizar) .ic-estufado { width:26px; height:26px; }
-#bussola .ic-estufado { transition:transform .3s var(--curva); }
-#localizar[aria-pressed=true] { color:var(--aba-mapa, var(--pal-azul-450)); background:color-mix(in srgb, var(--aba-mapa, var(--pal-azul-450)) 16%, var(--cor-fundo-superficie)); }
 
 #v-detalhe[data-tipo=sala] > #detalhe-extra { margin-top:0 !important; display:grid; gap:10px; }
 

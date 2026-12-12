@@ -12,7 +12,7 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
 | 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; a `FonteDeDados` veio com a tela 3) |
 | 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | **feita** (15 de 15 telas, 12/12) ✅ |
-| 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
+| 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | **em andamento** (4.1: controles do mapa) |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
 
 ---
@@ -93,6 +93,8 @@ Regras:
 - **Exceções da trava:** 4.534 ao ligar as 17 regras.
 
 **Fase 3, feita** (15 de 15 telas; detalhe de cada uma na tabela da fase 3). Próxima: fase 4, pelo passo 4.1 (painéis do mapa).
+
+**Fase 4, começada (12/12):** controles do mapa em React (passo 4.1, primeira parte). Exceções: 1.465 → 1.450.
 - **1 · Perfil, Faltas, Equipe e Ajustes do mapa (`07ce432`, `0db9cb6`):** pasta `telas/perfil/`, peças `Faixa` e `Linha` com valor.
 - **2 · RU (`acd92b4`):** pasta `telas/ru/`. O cartão do RU no mapa (`ru_cartao.ts`) fica para a fase 4.
 - **3 · Eventos (`f951e64`):** pasta `telas/eventos/`, uma tela só para dado real e de exemplo, peça `Camera`.
@@ -421,7 +423,7 @@ Tamanho: cerca de meio dia por tela grande, 7 a 9 dias no total.
 
 | Passo | O que |
 |---|---|
-| 4.1 | `index.html`: botões, busca, destino, filtros e andares com as classes do kit e os montadores |
+| 4.1 | `index.html`: botões, busca, destino, filtros e andares com as classes do kit e os montadores. **Em andamento (12/12):** os controles da direita (zoom, bússola, 3D, onde estou, engrenagem) já são React (`telas/mapa/Controles.tsx`) com a peça nova `GrupoDeBotoes`; o mapa publica as ações em `shared/controle-mapa.ts`. Os ícones estufados de antes viraram ícones do kit (`acoes/mapa-*`), todos no azul do mapa; o zoom continua só no computador. Saíram os botões escondidos de tema e interior e o CSS deles. **Falta:** busca, painéis de lista, destino, rota e andares |
 | 4.2 | `navegar.ts` (1.566) dividido em `busca`, `detalhe`, `rota`, `gps`, `hash`, `controles`, e os painéis em React (portais) com `CartaoDeLugar`, `Lista`, `Segmentado`; os montadores de HTML saem |
 | 4.3 | `cena.ts` (1.610) nas três seções que já tem: pincel, peças, montagem |
 | 4.4 | `rotas.ts` (1.619), `construir.worker.ts` (604), `interiores.ts` (6 eventos por texto) |

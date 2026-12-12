@@ -16,7 +16,6 @@ import {imgFigma} from '../ui/figma-urls.ts';
 import {miltonSvg} from '../ui/milton.ts';
 import type {Colecao, Feicao, LngLat, Planta} from '../shared/tipos.ts';
 import {alturaDoConteudo, alturaFolhaInicio} from '../shared/folha-inicio.ts';
-import {trocarTemaDe} from '../app/tema-transicao.ts';
 import {carregarTurmas, movimentoDaFila, movimentoDoPredio, temMovimento, type Movimento} from '../campus/movimento.ts';
 import {lerGrade} from '../app/grade.ts';
 import {marcarSalaAberta} from '../shared/sala-aberta.ts';
@@ -28,7 +27,7 @@ import {PARADAS} from '../app/dia.ts';
 import {registrarNavDia} from './maquete.ts';
 import {emitir, ouvir} from '../shared/eventos.ts';
 import {fecharConversa, perguntarNaConversa} from '../shared/milton.ts';
-import {alternarTema, ouvirTema} from '../shared/tema.ts';
+import {registrarControleMapa} from '../shared/controle-mapa.ts';
 import {gravarLigado, ligado} from '../shared/armazem.ts';
 import {dados, filaDoRu, planta, plantas as plantasDoServidor, talvez} from '../shared/api.ts';
 import {semAcento} from '../shared/texto.ts';
@@ -832,9 +831,9 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
     vigia = navigator.geolocation.watchPosition((p) => gps.registrar(p), () => {}, {enableHighAccuracy: true, maximumAge: 4000});
   }
   async function localizar() {
-    $('localizar').setAttribute('aria-pressed', 'true');
+    emitir('mapa-gps', true);
     const l = await gps.obter();
-    if (!l) { aviso('Não consegui sua localização. Confira a permissão do navegador.'); $('localizar').setAttribute('aria-pressed', 'false'); return null; }
+    if (!l) { aviso('Não consegui sua localização. Confira a permissão do navegador.'); emitir('mapa-gps', false); return null; }
     vigiar();
     mapa.irPara({centro: l.ponto, zoom: Math.max(mapa.zoom(), 18), duracao: 800});
     return l.ponto;
@@ -1317,46 +1316,27 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   });
   $('r-parar').addEventListener('click', pararNavegacao);
 
-  /* ---------------------------------------------------------------- botões do mapa */
-  $('bussola').addEventListener('click', () => mapa.vistaInicial());
-  const bussolaIco = $('bussola').querySelector<HTMLElement>('img, svg');
-  // Só escreve quando o rumo muda e o mapa está à vista (antes: 4 escritas de estilo por segundo sempre).
-  let rumoMostrado = NaN;
-  setInterval(() => {
-    if (!bussolaIco || document.hidden || document.body.hasAttribute('data-mapa-encoberto')) return;
-    const rumo = Math.round(mapa.rumo() * 2) / 2;
-    if (rumo === rumoMostrado) return;
-    rumoMostrado = rumo;
-    bussolaIco.style.transform = `rotate(${-rumo}deg)`;
-  }, 250);
-  const tresD = $('perspectiva');
-  tresD.addEventListener('click', () => {
-    const plano = mapa.inclinacao() > 12;
-    mapa.irPara({inclinacao: plano ? 1 : 50, duracao: 700});
-    tresD.setAttribute('aria-pressed', String(!plano));
-  });
-  const interiorBtn = $('interiores');
+  /* ---------------------------------------------------------------- botões do mapa (o React desenha: telas/mapa/Controles) */
   let comInterior = ligado('mapa-interiores');
-  interiorBtn.setAttribute('aria-pressed', String(comInterior));
   mapa.interior(comInterior);
-  interiorBtn.addEventListener('click', () => {
-    comInterior = !comInterior;
-    interiorBtn.setAttribute('aria-pressed', String(comInterior));
-    mapa.interior(comInterior);
-    gravarLigado('mapa-interiores', comInterior);
-    aviso(comInterior ? 'Interior dos prédios ligado ao aproximar.' : 'Interior dos prédios desligado.', 2200);
+  registrarControleMapa({
+    zoom: (passo) => mapa.irPara({zoom: mapa.zoom() + passo, duracao: 300}),
+    vistaInicial: () => mapa.vistaInicial(),
+    rumo: () => mapa.rumo(),
+    alternarTresD: () => {
+      const plano = mapa.inclinacao() > 12;
+      mapa.irPara({inclinacao: plano ? 1 : 50, duracao: 700});
+      return !plano;
+    },
+    interior: () => comInterior,
+    definirInterior: (ligar) => {
+      comInterior = ligar;
+      mapa.interior(ligar);
+      gravarLigado('mapa-interiores', ligar);
+      aviso(ligar ? 'Interior dos prédios ligado ao aproximar.' : 'Interior dos prédios desligado.', 2200);
+    },
+    localizar: () => { void localizar(); },
   });
-  const temaBtn = $('tema');
-  const marcarTema = () => {
-    const escuro = document.documentElement.dataset.theme === 'dark';
-    temaBtn.setAttribute('aria-pressed', String(escuro));
-    temaBtn.setAttribute('aria-label', escuro ? 'Modo claro' : 'Modo escuro');
-    temaBtn.title = escuro ? 'Modo claro' : 'Modo escuro';
-  };
-  marcarTema();
-  ouvirTema(marcarTema);
-  temaBtn.addEventListener('click', () => { trocarTemaDe(temaBtn, () => { alternarTema(); }); });
-  $('localizar').addEventListener('click', () => { void localizar(); });
   $('compartilhar-local').addEventListener('click', async () => {
     const p = meuPonto || (await gps.obter())?.ponto;
     if (!p) { aviso('Não consegui sua localização.'); return; }

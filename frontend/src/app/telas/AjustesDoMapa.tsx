@@ -9,6 +9,7 @@ import {ouvir} from '../../shared/eventos.ts';
 import {gravarLigado, lerTexto, ligado} from '../../shared/armazem.ts';
 import {definirTema, ouvirTema, preferenciaDeTema} from '../../shared/tema.ts';
 import {climaDoMapa} from '../../shared/clima-controle.ts';
+import {controleDoMapa} from '../../shared/controle-mapa.ts';
 import {MODO_LEVE, definirModoLeve} from '../../shared/modo.ts';
 import {ELEMENTOS_DO_MAPA, mostrarElemento} from '../../shared/elementos-do-mapa.ts';
 import {Folha, Interruptor, Linha, Lista, Secao, Segmentado, Texto} from '../../ui/index.ts';
@@ -16,9 +17,6 @@ import {SimularTempo} from './SimularTempo.tsx';
 
 type Tema = 'auto' | 'claro' | 'escuro';
 const TEMAS: {id: Tema; rotulo: string}[] = [{id: 'auto', rotulo: 'Automático'}, {id: 'claro', rotulo: 'Claro'}, {id: 'escuro', rotulo: 'Escuro'}];
-
-/** O botão do mapa que liga o interior dos prédios (mapa3d); o estado dele é o aria-pressed. */
-const botaoInteriores = () => document.getElementById('interiores');
 
 function Chave({titulo, texto, ligado: sim, aoMudar}: {titulo: string; texto?: string; ligado: boolean; aoMudar: (v: boolean) => void}) {
   return <Linha rotulo titulo={titulo} texto={texto} direita={<Interruptor ligado={sim} aoMudar={aoMudar} />} />;
@@ -32,8 +30,6 @@ export function AjustesDoMapa() {
     const parar = [ouvir('mapa-ajustes', () => setAberta(true)), ouvir('clima-pronto', redesenhar), ouvirTema(setTema)];
     return () => parar.forEach((p) => p());
   }, []);
-  // O botão de engrenagem do mapa diz se o painel está aberto.
-  useEffect(() => { document.getElementById('config')?.setAttribute('aria-expanded', String(aberta)); }, [aberta]);
   const clima = climaDoMapa();
   const feito = (f: () => void) => { f(); redesenhar(); };
 
@@ -65,8 +61,7 @@ export function AjustesDoMapa() {
         <Lista variante="agrupada">
           {ELEMENTOS_DO_MAPA.map((e) => <Chave key={e.chave} titulo={e.rotulo} texto={e.dica} ligado={ligado(e.chave)} aoMudar={(v) => feito(() => mostrarElemento(e, v))} />)}
           <Chave titulo="Interior dos prédios ao aproximar" texto="Desligado, aproximar mostra só o prédio por fora (mais leve)"
-            ligado={botaoInteriores()?.getAttribute('aria-pressed') !== 'false'}
-            aoMudar={(v) => feito(() => { if ((botaoInteriores()?.getAttribute('aria-pressed') !== 'false') !== v) botaoInteriores()?.click(); })} />
+            ligado={controleDoMapa()?.interior() ?? true} aoMudar={(v) => feito(() => controleDoMapa()?.definirInterior(v))} />
         </Lista>
       </Secao>
     </Folha>

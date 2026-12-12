@@ -9,7 +9,6 @@ export function definirTema(pref: string): void {
   gravarTexto(CHAVES.tema, pref);
   window.temaFcte?.aplicar(pref);
 }
-export const alternarTema = (): void => { window.temaFcte?.trocar(); };
 
 export function ouvirTema(f: (preferencia: string) => void): () => void {
   const g = (e: Event) => f((e as CustomEvent<{preferencia: string}>).detail.preferencia);

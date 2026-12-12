@@ -12,6 +12,7 @@ export {BotaoDeLoja} from './BotaoDeLoja/BotaoDeLoja.tsx';
 export {Toque} from './Toque/Toque.tsx';
 export {BotaoGoogle} from './BotaoGoogle/BotaoGoogle.tsx';
 export {BotaoIcone, classesDoBotaoIcone, type BotaoIconeProps, type TipoBotaoIcone} from './BotaoIcone/BotaoIcone.tsx';
+export {GrupoDeBotoes, type GrupoDeBotoesProps} from './GrupoDeBotoes/GrupoDeBotoes.tsx';
 export {Etiqueta, classesDaEtiqueta, type EtiquetaProps, type TomEtiqueta} from './Etiqueta/Etiqueta.tsx';
 export {Separador} from './Separador/Separador.tsx';
 export {Milton} from './Milton/Milton.tsx';

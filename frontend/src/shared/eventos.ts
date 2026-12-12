@@ -45,6 +45,10 @@ export interface Avisos {
   /** Voa até o prédio. */
   'mapa-mostrar': string;
   'mapa-centrar': LngLat;
+  /** Os botões do mapa já respondem (shared/controle-mapa.ts). */
+  'mapa-controle-pronto': void;
+  /** O botão "Onde estou" acendeu (true) ou o GPS falhou (false). */
+  'mapa-gps': boolean;
   /** Abre os Ajustes do mapa (a engrenagem do mapa, ou o Perfil no modo de desenvolvimento). */
   'mapa-ajustes': void;
   /** Prédio com a ficha aberta: só o nome dele fica no mapa. */

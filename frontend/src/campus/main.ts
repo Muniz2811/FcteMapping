@@ -7,7 +7,7 @@ import '../styles/clima.css';
 import '../app/main.tsx';
 import {preencherGuia} from '../pets/guia.ts';
 import {registrarServiceWorker} from '../shared/sw-registro.ts';
-import {emitir, ouvir} from '../shared/eventos.ts';
+import {ouvir} from '../shared/eventos.ts';
 import {aplicarElementos} from '../shared/elementos-do-mapa.ts';
 
 preencherGuia();
@@ -57,4 +57,3 @@ if (perguntaDireta) void import('./chat/index.tsx');
 
 // A engrenagem do mapa abre os Ajustes do mapa (app/telas/AjustesDoMapa.tsx); os elementos escondidos valem já.
 aplicarElementos();
-document.getElementById('config')?.addEventListener('click', () => emitir('mapa-ajustes'));

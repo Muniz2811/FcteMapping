@@ -1,0 +1,10 @@
+.k-grupo-botoes {
+  display:flex; flex-direction:column; overflow:hidden; border-radius:var(--r-xl);
+  background:var(--cor-fundo-superficie); border:var(--cartao-borda); box-shadow:var(--sombra-2);
+}
+.k-grupo-botoes > .k-botao-icone { border-radius:0; border:0; }
+.k-grupo-botoes > .k-botao-icone:hover:not(:disabled) { background:var(--cor-fundo-sutil); }
+/* risco fino entre um botão e o outro, sem encostar nas bordas */
+.k-grupo-botoes > .k-botao-icone + .k-botao-icone::after {
+  content:""; position:absolute; top:0; inset-inline:var(--e-2-5); height:var(--borda-fina); background:var(--cor-borda-suave);
+}

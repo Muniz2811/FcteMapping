@@ -33,29 +33,8 @@ button, input, a { font:inherit; color:inherit; }
   bottom:calc(var(--folha, 172px) + var(--e-3)); display:flex; flex-direction:column; align-items:flex-end; gap:var(--e-2);
   transition:bottom var(--medio) var(--curva), opacity var(--rapido);
 }
-.cp-ferramentas {
-  display:flex; flex-direction:column; border-radius:var(--r-lg); overflow:hidden;
-  background:var(--cor-fundo-vidro); box-shadow:var(--sombra-2); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-}
-.cp-ferr {
-  position:relative; display:grid; place-items:center; width:var(--toque); height:var(--toque); border:0; padding:0;
-  background:transparent; color:var(--cor-acao-fundo); cursor:pointer; font:var(--peso-forte) var(--t-md)/1 var(--fonte);
-  transition:background var(--rapido), color var(--rapido);
-}
-.cp-ferr + .cp-ferr::before { content:""; position:absolute; top:0; left:10px; right:10px; height:1px; background:var(--cor-borda-suave); }
-.cp-ferr:hover { background:var(--cor-fundo-sutil); }
-.cp-ferr:active { background:var(--cor-acao-suave); }
-.cp-ferr svg { width:22px; height:22px; transition:transform var(--medio) var(--curva); }
-
-#localizar[aria-pressed=true] { color:var(--cor-marca); }
-#interiores .risco { opacity:0; transition:opacity var(--rapido); }
-#interiores[aria-pressed=false] { color:var(--cor-texto-suave); }
-#interiores[aria-pressed=false] .risco { opacity:1; }
-#tema .sol { display:none; }
-#tema[aria-pressed=true] .sol { display:block; }
-#tema[aria-pressed=true] .lua { display:none; }
 /* No celular o zoom é de pinça: o grupo de zoom só aparece no computador. */
-.cp-zoom { display:none; }
+.cp-fabs .cp-zoom { display:none; }
 
 .cp-collect {
   position:fixed; z-index:4; left:max(var(--e-3), env(safe-area-inset-left, 0px)); bottom:calc(var(--folha, 172px) + var(--e-3));
@@ -170,7 +149,7 @@ button, input, a { font:inherit; color:inherit; }
   .cp-sheet-body { padding-bottom:84px; }
   .cp-quick { flex-wrap:wrap; overflow:visible; margin:0 0 var(--e-1); padding:0; }
   .cp-fabs { top:calc(var(--e-4) + var(--toque) + var(--e-3)); bottom:auto; right:var(--e-4); }
-  .cp-zoom { display:flex; }
+  .cp-fabs .cp-zoom { display:flex; }
   .cp-collect {
     left:calc(var(--e-3) + var(--e-4)); right:auto; bottom:calc(var(--e-3) + var(--e-4)); width:calc(376px - 2 * var(--e-4));
     height:var(--toque-lg); justify-content:center; z-index:7; box-shadow:var(--sombra-2);

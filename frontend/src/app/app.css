@@ -189,6 +189,40 @@ p.aviso-privacidade { display:block; }
 .prato-conteudo { display:grid; gap:6px; padding:10px 14px 12px; }
 .prato-conteudo .chips { gap:6px; }
 .tiles-info { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+/* (11/12) RU: status numa linha, duas ações lado a lado, o resumo da IA e perguntas do cardápio */
+.ru-status { display:flex; align-items:center; gap:12px; padding:10px 10px 10px 14px; border-radius:20px;
+  background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
+.ru-status-ponto { flex:none; width:10px; height:10px; border-radius:50%; }
+.ru-status-ponto--aberto { background:#5f9a3f; box-shadow:0 0 0 4px rgb(95 154 63 / .2); }
+.ru-status-ponto--fechado { background:var(--cor-texto-secundario); opacity:.6; }
+.ru-status-txt { display:grid; flex:1; min-width:0; }
+.ru-status-txt strong { font:600 15px/20px var(--fonte); color:var(--cor-texto-primario); }
+.ru-status-txt small { font:400 13px/18px var(--fonte); color:var(--cor-texto-secundario); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ru-status-rota { flex:none; display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 14px 0 10px; border-radius:999px;
+  border:0; background:var(--aba-ru); color:#fff; font:600 14px/1 var(--fonte); cursor:pointer; }
+.ru-status-rota .icone-figma, .ru-status-rota svg { width:18px; height:18px; }
+:root[data-theme=dark] .ru-status-rota { color:#1b1e27; }
+.ru-acoes { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ru-acoes .botao { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:0; padding-inline:10px; white-space:nowrap; }
+.ru-ia { display:grid; gap:8px; padding:14px 16px; border-radius:20px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
+.ru-ia > * { margin:0; }
+.ru-ia-selo { display:inline-flex; align-items:center; gap:5px; font:700 11px/14px var(--fonte); letter-spacing:.04em; text-transform:uppercase; color:#b8860b; }
+:root[data-theme=dark] .ru-ia-selo { color:#f2c14e; }
+.ru-ia-titulo { font:500 18px/24px var(--fonte-titulo); color:var(--cor-texto-primario); }
+.ru-ia-frase { font:400 15px/22px var(--fonte); color:var(--cor-texto-primario); }
+.ru-ia-pontos { display:flex; flex-wrap:wrap; gap:6px; list-style:none; padding:0; }
+.ru-ia-ponto { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:999px; font:600 13px/18px var(--fonte); }
+.ru-ia-ponto::before { font-weight:700; }
+.ru-ia-ponto--bom { background:color-mix(in srgb, #5f9a3f 16%, transparent); color:#3f6e27; }
+.ru-ia-ponto--bom::before { content:'+'; }
+.ru-ia-ponto--ruim { background:color-mix(in srgb, #d9663a 16%, transparent); color:#a4441f; }
+.ru-ia-ponto--ruim::before { content:'−'; }
+.ru-ia-ponto--meio { background:var(--cor-fundo-sutil); color:var(--cor-texto-secundario); }
+.ru-ia-ponto--meio::before { content:'~'; }
+:root[data-theme=dark] .ru-ia-ponto--bom { color:#9fd07f; } :root[data-theme=dark] .ru-ia-ponto--ruim { color:#f0a080; }
+.ru-ia-base { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
+.ru-perguntas { display:grid; gap:8px; }
+.ru-perguntas-titulo { margin:0; font:700 13px/18px var(--fonte); letter-spacing:.06em; text-transform:uppercase; color:var(--cor-texto-secundario); }
 .tile-info { display:grid; gap:0; padding:9px 11px; border-radius:20px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); color:var(--cor-texto-primario); text-align:left; font:inherit; cursor:default; }
 button.tile-info { cursor:pointer; }
 .tile-info small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }

@@ -1,8 +1,9 @@
 /* 05 · RU (Figma 19:1307): Seu RU hoje · Cardápio completo; 04 · Entrevista (18:1270).
    Dados reais: GET /api/ru/cardapio (backend/ru.py, RUmo). A entrevista fica guardada neste
    aparelho e monta o prato: tira o que tem alergênico marcado e troca a proteína pela opção
-   vegetariana quando a pessoa não come carne. Fila e tempo a pé ainda não têm fonte: só no
-   protótipo. */
+   vegetariana quando a pessoa não come carne. (11/12) Com as funções de IA à vista: a fila que a
+   galera contou (/api/ru/fila), o resumo da IA das avaliações (/api/avaliacoes/resumo), a avaliação
+   com foto da bandeja (avaliar/almoco, /api/ru/bandeja) e perguntas ao guia montadas do cardápio. */
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {Botao, BotaoRedondo, CaixaMilton, Chip, Etiqueta, Folha, Milton, Progresso} from '../../ui/componentes.tsx';
 import {Icone, urlIcone} from '../../ui/Icone.tsx';
@@ -11,7 +12,9 @@ import {abrirNoMapa, irPara, voltar} from '../navegacao.ts';
 import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
 import {GOSTOS} from '../gostos.ts';
+import {useGuia} from '../../pets/usarGuia.ts';
 import type {Prato3D} from '../../ru/prato3d.ts';
+import {resumoIA, type ResumoIA} from '../conta.ts';
 
 /* Prato em 3D (o mesmo do /ru): gira com o dedo; tocar numa porção abre o "Montar do meu jeito".
    Sem WebGL, avisa e a tela volta para o desenho 2D. */
@@ -230,6 +233,7 @@ const diaCurto = (d: Cardapio) => {
 };
 
 function RuHoje() {
+  const g = useGuia();
   const [perfil] = useGuardado<PerfilRu>(CHAVES.ru, PERFIL_PADRAO);
   // Cardápio primeiro (28/11): a entrevista de comida vira um convite do Milton, nunca uma
   // tela cheia ao tocar na aba.
@@ -244,13 +248,23 @@ function RuHoje() {
   const [montando, setMontando] = useState(false);
   const [modoPrato, setModoPrato] = usePratoModo();
   // Fila pelas marcas "Fila rápida/longa" de quem avaliou nos últimos 40 min (/api/ru/fila).
-  const [fila, setFila] = useState<{nivel: string; texto: string} | null>(null);
+  const [fila, setFila] = useState<{nivel: string; texto: string; votos?: number; minutos?: number} | null>(null);
   useEffect(() => {
     if (dados?.situacao.estado !== 'aberto') return;
     let vivo = true;
     fetch('/api/ru/fila').then((r) => (r.ok ? r.json() : null)).then((d) => { if (vivo && d && d.nivel !== 'sem_dados') setFila(d); }).catch(() => {});
     return () => { vivo = false; };
   }, [dados?.situacao.estado]);
+  // "O que a galera diz": resumo da IA das avaliações desta refeição (backend/moderacao.py)
+  const [falam, setFalam] = useState<ResumoIA | null>(null);
+  const alvoAval = dados ? `${dados.refeicao.id}-${dados.data}` : '';
+  useEffect(() => {
+    setFalam(null);
+    if (!alvoAval) return;
+    let vivo = true;
+    void resumoIA('ru', alvoAval).then((r) => { if (vivo && r && (r.frase || r.pontos.length)) setFalam(r); });
+    return () => { vivo = false; };
+  }, [alvoAval]);
   const descricao = descreverPrato(prato.grupos, prato.escolha, prato.extras);
   const nomes = ['proteina', 'feijao', 'legume', 'salada', 'arroz', 'pao', 'complemento', 'fruta']
     .map((g) => prato.escolha[g]?.nome).filter(Boolean).slice(0, 3) as string[];
@@ -261,6 +275,24 @@ function RuHoje() {
     ? `Tirei ${prato.tirados.map((i) => `${i.nome.split(' ')[0].toLowerCase()} (${(i.tags || []).find((t) => perfil.alergias.some((a) => (ALERGENO[a] || a) === t)) || 'você marcou'})`).join(', ')} do seu prato.`
     : prato.manual ? 'Prato montado por você.'
     : perfil.feito ? 'Montei o prato com o que você me contou.' : 'Me conta como você come que eu monto o prato pra você.';
+
+  const status = !dados ? '' : dados.situacao.estado === 'aberto'
+    ? (fila ? `Aberto até ${dados.refeicao.fim} · ${({curta: 'fila curta', longa: 'fila grande', dividida: 'fila média'} as Record<string, string>)[fila.nivel] || 'fila'}` : `Aberto até ${dados.refeicao.fim}`)
+    : dados.situacao.estado === 'fechado' ? 'Fechado agora'
+    : dados.situacao.texto.split(/[.(]/)[0].trim();
+  // perguntas montadas do cardápio de hoje (e do perfil), não as mesmas três de sempre
+  const perguntas = useMemo(() => {
+    const ref = (ROTULO_REFEICAO[dados?.refeicao.id || ''] || 'refeição').toLowerCase();
+    const lista: [string, string][] = [];
+    if (perfil.feito) lista.push(['O que combina comigo?', `O que do RU de hoje combina comigo no ${ref}?`]);
+    const veg = itens.find((i) => i.categoria === 'vegetariano');
+    if (veg && perfil.dieta === 'tudo') lista.push(['Opção vegetariana', `Qual é a opção vegetariana do RU no ${ref} de hoje?`]);
+    if (perfil.alergias.length) lista.push([`Tem ${perfil.alergias[0].toLowerCase()}?`, `O ${ref} do RU hoje tem ${perfil.alergias[0].toLowerCase()}?`]);
+    lista.push(['Algo mais leve', `Tem algo mais leve no RU no ${ref} de hoje?`]);
+    if (dados?.situacao.estado === 'aberto') lista.push(['Como está a fila?', 'Como está a fila do RU agora?']);
+    lista.push(['Quanto custa?', 'Quanto custa o RU?']);
+    return lista.slice(0, 4);
+  }, [itens, perfil, dados?.refeicao.id, dados?.situacao.estado]);
 
   return (
     <div className="pagina">
@@ -273,6 +305,21 @@ function RuHoje() {
         <Milton tamanho={48} humor={carregando ? 'pensando' : erro ? 'erro' : 'neutro'} />
       </header>
       <Abas refeicoes={dados?.refeicoes || []} atual={dados?.refeicao.id || refeicao || 'almoco'} aoEscolher={setRefeicao} />
+
+      {/* (11/12) uma linha só no lugar dos três quadrados: aberto/fechado, a fila que a galera
+          contou (estimativa, não medição) e a rota a pé */}
+      {dados && (
+        <div className="ru-status">
+          <span className={`ru-status-ponto ru-status-ponto--${dados.situacao.estado === 'aberto' ? 'aberto' : 'fechado'}`} aria-hidden="true" />
+          <span className="ru-status-txt">
+            <strong>{status}</strong>
+            <small>{fila ? fila.texto : `${ROTULO_REFEICAO[dados.refeicao.id] || dados.refeicao.nome}: ${dados.refeicao.inicio} às ${dados.refeicao.fim}`}</small>
+          </span>
+          <button type="button" className="ru-status-rota" onClick={() => abrirNoMapa(dados.links?.rota || '#rota=|ru')}>
+            <Icone nome="acoes/chegada" tamanho={18} />Rota
+          </button>
+        </div>
+      )}
 
       {erro ? (
         <div className="cartao cartao--grande vazio-pequeno"><p className="t-pequeno">{erro}</p><Botao tipo="secundario" onClick={() => setRefeicao(refeicao === null ? '' : null)}>Tentar de novo</Botao></div>
@@ -315,7 +362,11 @@ function RuHoje() {
 
       {itens.length > 0 && !erro && (
         <>
-          <Botao tipo="secundario" onClick={() => setMontando(true)}>Montar do meu jeito</Botao>
+          <div className="ru-acoes">
+            <Botao tipo="secundario" onClick={() => setMontando(true)}>Montar do meu jeito</Botao>
+            {/* a IA confere a foto com o cardápio de hoje e já marca o que você comeu (Avaliacoes.tsx) */}
+            <Botao tipo="secundario" onClick={() => irPara('avaliar/almoco')}><Icone nome="acoes/camera" tamanho={18} />Avaliar com foto</Botao>
+          </div>
           <MontarPrato aberta={montando} aoFechar={() => setMontando(false)} grupos={prato.grupos} itens={itens}
             escolha={prato.escolha} extras={prato.extras} perfil={perfil}
             aoSalvar={(escolha, extras) => setManual({chave: chaveManual, escolha, extras})} aoRestaurar={() => setManual(null)} />
@@ -330,20 +381,27 @@ function RuHoje() {
         </button>
       )}
 
-      {dados && (
-        <div className="tiles-info">
-          <div className="tile-info"><small>ABRE</small><strong>{dados.refeicao.inicio}–{dados.refeicao.fim}</strong></div>
-          <div className="tile-info"><small>AGORA</small><strong>{dados.situacao.estado === 'aberto' ? 'Aberto' : dados.situacao.estado === 'fechado' ? 'Fechado' : dados.situacao.texto.split(/[.,·(]/)[0].trim().replace(/(\d+) h (\d+)/, '$1h$2')}</strong></div>
-          <button type="button" className="tile-info" onClick={() => abrirNoMapa(dados.links?.rota || '#rota=|ru')}><small>A PÉ</small><strong>Ver rota</strong></button>
-        </div>
+      {falam && (
+        <section className="ru-ia" aria-label="O que a galera diz">
+          <p className="ru-ia-selo"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5zM19 15c.25 2 1.25 3 3.25 3.25-2 .25-3 1.25-3.25 3.25-.25-2-1.25-3-3.25-3.25 2-.25 3-1.25 3.25-3.25z" /></svg>{falam.ia ? 'Resumo da IA' : 'O que mais marcaram'}</p>
+          <h2 className="ru-ia-titulo">O que a galera diz</h2>
+          {falam.frase && <p className="ru-ia-frase">{falam.frase}</p>}
+          {falam.pontos.length > 0 && (
+            <ul className="ru-ia-pontos">
+              {falam.pontos.slice(0, 4).map((pt) => <li key={pt.texto} className={`ru-ia-ponto ru-ia-ponto--${pt.sinal === '+' ? 'bom' : pt.sinal === '-' ? 'ruim' : 'meio'}`}>{pt.texto}</li>)}
+            </ul>
+          )}
+          <p className="ru-ia-base">De {falam.base.comentarios} {falam.base.comentarios === 1 ? 'comentário' : 'comentários'} de hoje. Quem avaliou não aparece.</p>
+        </section>
       )}
-      {fila && <p className="t-legenda" role="status" title="Estimativa de quem avaliou o RU agora há pouco">{fila.texto}</p>}
 
-      <div className="chips chips--rolar">
-        {/* O rótulo é curto; a pergunta enviada diz que é do RU (o roteador por regras precisa da pista). */}
-        {([['Algo mais leve', 'Tem algo mais leve no RU hoje?'], ['Tem opção vegana?', 'Tem opção vegana no RU hoje?'], ['Quanto custa o RU?', 'Quanto custa o RU?']] as const)
-          .map(([rotulo, pergunta]) => <Chip key={rotulo} onClick={() => perguntarAoMilton(pergunta)}>{rotulo}</Chip>)}
-      </div>
+      <section className="ru-perguntas" aria-label={`Pergunte ${g.ao}`}>
+        <p className="ru-perguntas-titulo">Pergunte {g.ao}</p>
+        <div className="chips chips--rolar">
+          {/* O rótulo é curto; a pergunta enviada diz que é do RU (o roteador por regras precisa da pista). */}
+          {perguntas.map(([rotulo, pergunta]) => <Chip key={rotulo} onClick={() => perguntarAoMilton(pergunta)}>{rotulo}</Chip>)}
+        </div>
+      </section>
     </div>
   );
 }

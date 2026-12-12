@@ -156,7 +156,6 @@ p.aviso-privacidade { display:block; }
 /* ---------------------------------------------------------------- RU */
 
 /* (11/12) RU: status numa linha, duas ações lado a lado, o resumo da IA e perguntas do cardápio */
-.k-botao) { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:0; padding-inline:10px; white-space:nowrap; }
 /* (11/12, Figma "Seu RU hoje · proposta"): nota no canto do prato, três quadrados, cartão da galera */
 
 /* (11/12) cartões do RU no mesmo ritmo: padding 16, vão 12, título de cartão 16/22 DynaPuff,

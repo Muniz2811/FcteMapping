@@ -1374,7 +1374,9 @@ p.aviso-privacidade--curto { display:flex; align-items:center; justify-content:c
 .ag-cartao--aceita { background:var(--ag-fundo); border-style:solid; border-color:transparent; }
 .ag-acoes { display:flex; align-items:center; gap:10px; margin-top:6px; flex-wrap:wrap; }
 .ag-botao { min-height:40px; padding:0 18px; border-radius:999px; border:0; background:#2878c8; color:#fff; font:700 14px/1 var(--fonte); cursor:pointer; }
-.ag-botao--leve { background:transparent; color:var(--cor-texto-primario); box-shadow:inset 0 0 0 1.5px var(--cor-borda-suave); }
+/* (11/12) botão leve na cor do cartão (azul na aula, laranja no RU...): contorno e texto derivados de --ag-cor */
+.ag-botao--leve { background:color-mix(in srgb, var(--ag-cor, #2878c8) 6%, var(--cor-fundo-superficie)); color:var(--ag-cor, #2878c8);
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--ag-cor, #2878c8) 45%, transparent); }
 :root[data-theme=dark] .ag-botao:not(.ag-botao--leve) { background:#8fc1f2; color:#1b1e27; }
 .ag-cartao--recusada { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; background:transparent; border-style:dashed; border-color:var(--cor-borda-suave);
   font:600 14px/20px var(--fonte); color:var(--cor-texto-secundario); }

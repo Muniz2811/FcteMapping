@@ -25,8 +25,6 @@ button, input, a { font:inherit; color:inherit; }
 .cp-inside-back svg { width:20px; height:20px; }
 .cp-inside-name { padding:0 var(--e-3) 0 var(--e-2); font-size:var(--t-sm); font-weight:var(--peso-forte); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 /* .cp-floors: ver src/app/mapa.css (pilha de lajes, 28/11) */
-/* No celular a marca dá lugar ao prédio aberto. */
-
 /* ---------------------------------------------------------------- controles flutuantes
    Uma coluna à direita com grupos (zoom · vista · localização), todos do mesmo tamanho,
    mesma cor e mesmo traço de ícone, como os controles do Waze. */
@@ -48,7 +46,7 @@ button, input, a { font:inherit; color:inherit; }
 .cp-ferr:hover { background:var(--azul-50); }
 .cp-ferr:active { background:var(--azul-100); }
 .cp-ferr svg { width:22px; height:22px; transition:transform var(--medio) var(--curva); }
-.cp-ferr-txt { letter-spacing:.02em; }
+
 #localizar[aria-pressed=true] { color:var(--azul-500); }
 #interiores .risco { opacity:0; transition:opacity var(--rapido); }
 #interiores[aria-pressed=false] { color:var(--suave); }
@@ -96,7 +94,7 @@ button, input, a { font:inherit; color:inherit; }
 .cp-search input::placeholder { color:var(--suave); font-weight:400; }
 .cp-search input:focus { outline:none; border-color:var(--azul-500); background:var(--superficie); }
 .cp-search input::-webkit-search-cancel-button { display:none; }
-.cp-search-ico { position:absolute; left:16px; top:15px; width:22px; height:22px; color:var(--azul-700); pointer-events:none; }
+
 .cp-search-clear {
   position:absolute; right:6px; top:6px; width:40px; height:40px; border-radius:50%; border:0; background:none;
   color:var(--suave); display:grid; place-items:center; cursor:pointer;
@@ -146,85 +144,11 @@ button, input, a { font:inherit; color:inherit; }
 .cp-facts li { display:flex; align-items:center; gap:6px; }
 .cp-facts svg { width:16px; height:16px; color:var(--azul-500); }
 .cp-actions { display:flex; flex-direction:column; gap:var(--e-2); }
-.cp-foot { margin:var(--e-4) 0 0; color:var(--suave); font-size:var(--t-sm); line-height:1.45; }
-
-/* ---------------------------------------------------------------- rótulos sobre o mapa */
-/* Badge de prédio: ícone do tipo num círculo da cor do tipo + nome, como um POI de app de mapa.
-   Os que têm planta são maiores; passar o mouse levanta a badge. */
-.cp-pin {
-  --pin-cor:var(--azul-700);
-  display:flex; align-items:center; gap:6px; padding:3px 12px 3px 3px; border:0; border-radius:var(--r-pill);
-  background:var(--superficie); color:var(--tinta); font:var(--peso-forte) var(--t-sm)/1 var(--fonte);
-  white-space:nowrap; box-shadow:0 3px 10px rgb(0 0 0 / .28); cursor:pointer;
-  transition:transform var(--rapido) var(--curva), box-shadow var(--rapido), opacity var(--medio);
-  animation:pin-entra .35s var(--curva) both;
-}
-@keyframes pin-entra { from { opacity:0; } }
-/* Não mexa em position: o MapLibre posiciona o marcador com position:absolute. */
-.cp-pin::after {
-  content:""; position:absolute; left:50%; bottom:-5px; width:10px; height:10px; background:inherit;
-  transform:translateX(-50%) rotate(45deg); border-radius:0 0 2px 0;
-}
-.cp-pin .ico { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--pin-cor); color:#fff; position:relative; z-index:1; flex:none; }
-.cp-pin .ico svg { width:16px; height:16px; }
-.cp-pin .nome { position:relative; z-index:1; }
-.cp-pin:hover { box-shadow:0 8px 18px rgb(0 0 0 / .32); z-index:3; }
-.cp-pin:focus-visible { box-shadow:var(--foco); }
-.cp-pin.simples { padding:2px 10px 2px 2px; font-weight:var(--peso-forte); color:var(--tinta-2); font-size:var(--t-xs); }
-.cp-pin.simples .ico { width:22px; height:22px; }
-.cp-pin.simples .ico svg { width:13px; height:13px; }
-.cp-pin.ativo { background:var(--pin-cor); color:#fff; z-index:4; }
-.cp-pin.ativo .ico { background:#fff; color:var(--pin-cor); }
-@media (prefers-reduced-motion: reduce) { .cp-pin { animation:none; transition:none; } }
-/* Tamanho dos badges pelo zoom. Nunca "scale"/"translate" no badge: o MapLibre posiciona o
-   marcador pelo transform, e scale/translate se somam a ele e tiram o badge do lugar. */
-.cp-pin { --pin-ico:28px; --pin-svg:16px; --pin-fonte:var(--t-sm); --pin-pad:3px 12px 3px 3px; padding:var(--pin-pad); font-size:var(--pin-fonte); }
-.cp-pin .ico { width:var(--pin-ico); height:var(--pin-ico); }
-.cp-pin .ico svg { width:var(--pin-svg); height:var(--pin-svg); }
-.cp-pin.simples { --pin-ico:22px; --pin-svg:13px; --pin-fonte:var(--t-xs); --pin-pad:2px 10px 2px 2px; }
-[data-rotulos=perto] .cp-pin.simples { --pin-ico:20px; --pin-svg:12px; }
-[data-rotulos=medio] .cp-pin { --pin-ico:22px; --pin-svg:13px; --pin-fonte:var(--t-xs); --pin-pad:2px 9px 2px 2px; }
-[data-rotulos=medio] .cp-pin.simples, [data-rotulos=longe] .cp-pin { --pin-ico:20px; --pin-svg:12px; --pin-pad:2px; gap:0; }
-[data-rotulos=medio] .cp-pin.simples .nome, [data-rotulos=longe] .cp-pin .nome { display:none; }
-[data-rotulos=medio] .cp-pin.simples:hover .nome, [data-rotulos=medio] .cp-pin.simples:focus-visible .nome, [data-rotulos=medio] .cp-pin.simples.ativo .nome,
-[data-rotulos=longe] .cp-pin:hover .nome, [data-rotulos=longe] .cp-pin:focus-visible .nome, [data-rotulos=longe] .cp-pin.ativo .nome { display:inline; padding:0 8px 0 6px; }
-/* Enquanto o mapa anda, os badges ficam translúcidos: dá para ver a modelagem por trás. */
-.movendo-mapa .cp-pin { opacity:.35; transition:opacity .25s; }
-
-.cp-room {
-  display:flex; flex-direction:column; align-items:center; gap:2px; max-width:132px; text-align:center; cursor:pointer;
-  font-size:var(--t-xs); font-weight:var(--peso-forte); color:var(--tinta); line-height:1.15;
-  text-shadow:0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff;
-}
-.cp-room .ico { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; color:#fff; border:2px solid #fff; box-shadow:var(--sombra-1); }
-.cp-room .ico svg { width:15px; height:15px; }
-.cp-room.discreto { font-weight:var(--peso-medio); color:var(--suave); }
-.cp-room.ativo .nome { background:var(--azul-700); color:#fff; text-shadow:none; padding:2px 8px; border-radius:var(--r-pill); }
-.cp-room.realce .ico { box-shadow:0 0 0 4px var(--destaque), var(--sombra-2); }
-
-.cp-eu { width:18px; height:18px; border-radius:50%; background:var(--azul-500); border:3px solid #fff; box-shadow:0 0 0 8px rgb(23 103 179 / .22), var(--sombra-2); }
-.cp-eu-previa { background:var(--verde-500, #0a7d4f); animation:cp-pulso 1.4s ease-in-out infinite; }
-@keyframes cp-pulso { 50% { box-shadow:0 0 0 14px rgb(10 125 79 / .12), var(--sombra-2); } }
-@media (prefers-reduced-motion: reduce) { .cp-eu-previa { animation:none; } }
-
-/* Créditos do mapa: um "i" discreto que abre ao tocar (OSM e Esri pedem o crédito visível). */
-.maplibregl-ctrl-attrib { font-size:11px; }
-.maplibregl-ctrl-attrib.maplibregl-compact { background:var(--vidro); color:var(--tinta-2); box-shadow:var(--sombra-1); border-radius:16px; min-height:24px; margin:0 0 6px 6px; }
-.maplibregl-ctrl-attrib:not(.cp-aberto) .maplibregl-ctrl-attrib-inner { display:none; }
-.maplibregl-ctrl-attrib:not(.cp-aberto) { padding:0 !important; width:24px; min-height:24px; }
-.maplibregl-ctrl-attrib.cp-aberto { padding:2px 28px 2px 8px; }
-.maplibregl-ctrl-attrib a { color:inherit; }
-:root[data-theme=dark] .maplibregl-ctrl-attrib-button { filter:invert(1); }
 
 /* ---------------------------------------------------------------- tema escuro: ajustes do mapa */
 :root[data-theme=dark] body { background:#1b1e27; }
 :root[data-theme=dark] .cp-toast { background:#f3eee4; color:#1b1e27; }
 :root[data-theme=dark] .cp-toast a { color:var(--azul-700); }
-:root[data-theme=dark] .cp-room { text-shadow:0 0 3px #1b1e27, 0 0 3px #1b1e27, 0 0 5px #1b1e27; }
-:root[data-theme=dark] .cp-room .ico, :root[data-theme=dark] .cp-eu, :root[data-theme=dark] .cp-rota-a, :root[data-theme=dark] .cp-rota-b { border-color:#f3eee4; }
-:root[data-theme=dark] .cp-pin { box-shadow:0 2px 10px rgb(0 0 0 / .55); }
-
-.maplibregl-ctrl-bottom-right { bottom:var(--folha, 172px); transition:bottom var(--medio) var(--curva); }
 
 /* ---------------------------------------------------------------- celular estreito */
 @media (max-width:420px) {
@@ -251,7 +175,7 @@ button, input, a { font:inherit; color:inherit; }
     left:calc(var(--e-3) + var(--e-4)); right:auto; bottom:calc(var(--e-3) + var(--e-4)); width:calc(376px - 2 * var(--e-4));
     height:var(--toque-lg); justify-content:center; z-index:7; box-shadow:var(--sombra-2);
   }
-  .maplibregl-ctrl-bottom-right { bottom:var(--e-2); right:var(--e-2); }
+
   .cp-toast { left:calc(50% + 194px); }
 }
 
@@ -267,17 +191,6 @@ button, input, a { font:inherit; color:inherit; }
 /* Com texto: o "x" de limpar fica na ponta e o microfone sai do caminho. */
 .cp-search:has(.cp-search-clear:not([hidden])) .cp-search-mic { display:none; }
 
-.cp-share-me {
-  display:flex; align-items:center; gap:var(--e-3); width:100%; margin-top:var(--e-3); padding:var(--e-3); border-radius:var(--r-lg);
-  border:1px dashed var(--azul-300); background:var(--azul-50); color:var(--tinta); text-align:left; cursor:pointer;
-}
-.cp-share-me .ico { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:50%; background:var(--azul-700); color:#fff; }
-.cp-share-me .ico svg { width:20px; height:20px; }
-.cp-share-me .txt { display:flex; flex-direction:column; }
-.cp-share-me strong { font-size:var(--t-md); font-weight:var(--peso-forte); }
-.cp-share-me small { color:var(--suave); font-size:var(--t-sm); }
-
-.cp-nota { list-style:none; padding:var(--e-2) var(--e-2) var(--e-1); margin:0; color:var(--suave); font-size:var(--t-sm); }
 .cp-erro { margin:var(--e-3) 0 0; padding:var(--e-3); border-radius:var(--r-md); background:var(--erro-100); color:var(--erro-600); font-size:var(--t-sm); }
 
 /* ---------------------------------------------------------------- detalhe: ações */
@@ -300,7 +213,7 @@ button, input, a { font:inherit; color:inherit; }
 .cp-route-field small { font-size:var(--t-xs); color:var(--suave); font-weight:var(--peso-forte); text-transform:uppercase; letter-spacing:.06em; }
 .cp-route-field .rotulo { font-size:var(--t-md); font-weight:var(--peso-forte); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .cp-route-field.vazio .rotulo { color:var(--azul-500); font-weight:var(--peso-medio); }
-.cp-route-a11y { margin-bottom:var(--e-3); }
+
 .cp-route-sum { display:flex; align-items:baseline; gap:var(--e-3); margin:var(--e-1) 0 var(--e-3); }
 .cp-route-sum strong { font-size:28px; font-weight:var(--peso-titulo); color:var(--verde-700); letter-spacing:-.02em; }
 .cp-route-sum span { color:var(--tinta-2); font-size:var(--t-md); }
@@ -330,15 +243,6 @@ button, input, a { font:inherit; color:inherit; }
 #r-acoes .u-btn { min-width:7.5em; white-space:nowrap; }
 #r-acoes .u-btn svg { width:18px; height:18px; flex:none; }
 .cp-step small { color:var(--suave); font-size:var(--t-sm); font-weight:400; margin-top:2px; }
-
-/* Pontas da rota no mapa. */
-.cp-rota-a { width:18px; height:18px; border-radius:50%; background:var(--verde-500); border:3px solid #fff; box-shadow:var(--sombra-2); }
-.cp-rota-b {
-  display:grid; place-items:center; width:34px; height:34px; border-radius:50% 50% 50% 4px; transform:rotate(-45deg);
-  background:var(--azul-700); border:3px solid #fff; box-shadow:var(--sombra-2); margin-bottom:6px;
-}
-.cp-rota-b svg { width:16px; height:16px; color:#fff; transform:rotate(45deg); }
-.cp-rota-b.compartilhado { background:var(--verde-700); }
 
 /* Folha aberta no celular: some o que flutua sobre o mapa, menos o "onde estou". */
 @media (max-width:899px) {
@@ -373,20 +277,15 @@ button, input, a { font:inherit; color:inherit; }
 @keyframes cp-brilho { from { background-position:100% 0; } to { background-position:-100% 0; } }
 @media (prefers-reduced-motion: reduce) { .cp-gira, .cp-esqueleto i { animation:none; } }
 
-
 /* ---------------------------------------------------------------- toque animado (Waze)
    Todo botão afunda ao apertar e volta com mola; uma onda sai do ponto do toque.
-   Usa a propriedade "scale" (não "transform"): os marcadores do MapLibre se posicionam
-   pelo transform e não podem perder a posição. */
+   Usa a propriedade "scale" (não "transform"), para não brigar com transforms de posição. */
 :root { --mola:cubic-bezier(.34,1.56,.64,1); }
-button:not(.maplibregl-marker), .u-btn, .u-chip, [role=button] { transition:scale .18s var(--mola), background var(--rapido), box-shadow var(--rapido), color var(--rapido); }
-.aperta:not(.maplibregl-marker) { scale:.93; transition-duration:.08s; }
-.solta:not(.maplibregl-marker) { animation:cp-solta .38s var(--mola); }
+button, .u-btn, .u-chip, [role=button] { transition:scale .18s var(--mola), background var(--rapido), box-shadow var(--rapido), color var(--rapido); }
+.aperta { scale:.93; transition-duration:.08s; }
+.solta { animation:cp-solta .38s var(--mola); }
 @keyframes cp-solta { 0% { scale:.93; } 55% { scale:1.04; } 100% { scale:1; } }
 .u-btn, .u-chip, .cp-item, .cp-route-field, .cp-back, .cp-step[role=button] { position:relative; overflow:hidden; isolation:isolate; }
-.cp-onda { position:absolute; border-radius:50%; pointer-events:none; z-index:-1; background:currentColor; opacity:.18;
-  translate:-50% -50%; animation:cp-onda .55s ease-out forwards; }
-@keyframes cp-onda { from { width:0; height:0; opacity:.22; } to { width:var(--d); height:var(--d); opacity:0; } }
 
 /* Itens de lista e passos da rota entram em cascata. */
 .cp-view:not([hidden]) .cp-item, #r-passos .cp-step { animation:cp-sobe .34s var(--curva) both; }
@@ -406,10 +305,6 @@ button:not(.maplibregl-marker), .u-btn, .u-chip, [role=button] { transition:scal
 .cp-toast:not([hidden]) { animation:cp-aviso .38s var(--mola); }
 @keyframes cp-aviso { from { opacity:0; translate:0 -14px; scale:.9; } to { opacity:1; translate:0 0; scale:1; } }
 
-/* Atalhos de um toque no painel da rota. */
-.cp-rapidos { display:flex; gap:var(--e-2); flex-wrap:wrap; margin:var(--e-2) 0 0; }
-.cp-rapidos .u-chip[hidden] { display:none; }
-
 /* Pino fixo do "escolher no mapa". */
 .cp-mira { position:fixed; z-index:6; width:0; height:0; pointer-events:none; color:var(--verde-700); }
 .cp-mira.destino { color:var(--vermelho-600, #c62828); }
@@ -427,15 +322,23 @@ button:not(.maplibregl-marker), .u-btn, .u-chip, [role=button] { transition:scal
   background:var(--superficie); color:var(--tinta); box-shadow:var(--sombra-2); white-space:nowrap; max-width:70vw;
   overflow:hidden; text-overflow:ellipsis; font:var(--peso-forte) var(--t-sm)/1.2 var(--fonte); }
 .cp-mira-balao.troca { animation:cp-pop .3s var(--mola); }
-.mirando .cp-pin, .mirando .cp-room { opacity:.45; pointer-events:none; }
+
 .cp-mira-card .cp-mira-dica { margin:0 0 var(--e-3); font:var(--peso-forte) var(--t-md)/1.3 var(--fonte); color:var(--tinta); text-align:center; }
 .cp-mira-acoes { display:flex; gap:var(--e-2); }
 .cp-mira-acoes #mira-confirmar { flex:1; min-height:var(--toque-lg); }
 .cp-mira-acoes #mira-gps { padding:0; width:var(--toque-lg); min-height:var(--toque-lg); flex:none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .aperta, .solta, .cp-onda, .cp-view .cp-item, #r-passos .cp-step, #r-resumo, #r-acoes, .cp-route-field.mudou,
-  .cp-toast, .cp-mira *, .cp-mira-balao { animation:none !important; transition:none !important; scale:none; translate:none; }
+  .aperta,
+.solta,
+.cp-view .cp-item,
+#r-passos .cp-step,
+#r-resumo,
+#r-acoes,
+.cp-route-field.mudou,
+.cp-toast,
+.cp-mira *,
+.cp-mira-balao { animation:none !important; transition:none !important; scale:none; translate:none; }
 }
 
 .cp-partida.chama .cp-opcao { animation:cp-chama 1.4s ease-in-out 3; }
@@ -449,12 +352,14 @@ button:not(.maplibregl-marker), .u-btn, .u-chip, [role=button] { transition:scal
 .cp-item + .cp-item, li + li > .cp-item { border-top:0; box-shadow:inset 0 1px 0 var(--linha); box-shadow:none; position:relative; }
 .cp-item + .cp-item::before, li + li > .cp-item::before { content:""; position:absolute; top:0; left:56px; right:0; height:1px; background:var(--linha); }
 .cp-item .seta { width:14px; height:14px; opacity:.7; }
-h1, h2, h3, .cp-titulo, .cp-detalhe h2 { letter-spacing:var(--entreletra-titulo); }
+h1,
+h2,
+h3 { letter-spacing:var(--entreletra-titulo); }
 
 /* Partida da rota: duas opções grandes e explicadas quando ainda não há ponto de saída. */
 .cp-partida { margin:var(--e-3) 0 0; display:flex; flex-direction:column; gap:var(--e-2); }
 .cp-partida[hidden] { display:none; }
-.cp-partida-titulo { margin:0 0 2px; font-size:var(--t-md); font-weight:var(--peso-forte); color:var(--tinta); }
+
 .cp-opcao { display:flex; align-items:center; gap:var(--e-3); width:100%; min-height:56px; padding:var(--e-2) var(--e-3);
   border:1px solid var(--linha); border-radius:var(--r-lg); background:var(--superficie); color:var(--tinta); text-align:left; cursor:pointer; }
 .cp-opcao:hover { background:var(--superficie-2); }
@@ -483,11 +388,7 @@ h1, h2, h3, .cp-titulo, .cp-detalhe h2 { letter-spacing:var(--entreletra-titulo)
    Textos em azul da marca e glifos coloridos ficavam escuros sobre o fundo escuro. */
 :root[data-theme=dark] .cp-item .ico { color:#cfe2f7; color:color-mix(in srgb, var(--ico-cor, #fff) 45%, #fff); }
 :root[data-theme=dark] .cp-step.escada .ico, :root[data-theme=dark] .cp-step.rampa .ico, :root[data-theme=dark] .cp-step.elevador .ico { background:#3a2a1a; color:#ffb27a; }
-:root[data-theme=dark] .cp-pin { background:#252935; color:#f3eee4; }
-:root[data-theme=dark] .cp-pin.simples { color:#c8d4e2; }
-:root[data-theme=dark] .cp-pin.ativo { background:var(--pin-cor); color:#fff; }
-:root[data-theme=dark] .cp-room { color:#f3eee4; }
-:root[data-theme=dark] .cp-room.discreto { color:#b7b2a8; }
+
 :root[data-theme=dark] .cp-mira-balao { background:#252935; color:#f3eee4; }
 :root[data-theme=dark] .cp-opcao .ico.azul { background:#2f3442; color:#3089dc; }
 :root[data-theme=dark] .cp-route-field.vazio .rotulo { color:#b7b2a8; }
@@ -500,35 +401,6 @@ h1, h2, h3, .cp-titulo, .cp-detalhe h2 { letter-spacing:var(--entreletra-titulo)
 .cp-step small { font-size:var(--t-sm); color:var(--suave); }
 .cp-facts li { font-size:var(--t-md); color:var(--tinta-2); }
 .u-btn { font-weight:var(--peso-forte); }
-
-/* ---------------------------------------------------------------- rótulos como POI de mapa
-   Sem caixa branca: só o ícone num círculo pequeno com aro branco e o nome com halo, como nos
-   apps de mapa. Tampa bem menos a modelagem. A badge (pílula) volta só no selecionado e ao
-   passar o mouse. Nunca scale/translate (o MapLibre posiciona o marcador pelo transform). */
-.cp-pin { gap:5px; background:none; box-shadow:none; color:#3a4256; padding:0 !important;
-  text-shadow:0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px rgb(255 255 255 / .9); }
-.cp-pin::after { display:none; }
-.cp-pin .ico { box-shadow:0 0 0 2px #fff, 0 1px 4px rgb(0 0 0 / .35); }
-.cp-pin .nome { max-width:150px; overflow:hidden; text-overflow:ellipsis; font-weight:700; letter-spacing:-.005em; }
-.cp-pin.simples { color:#33404d; }
-.cp-pin { --pin-ico:24px; --pin-svg:14px; }
-.cp-pin.simples, [data-rotulos=perto] .cp-pin.simples { --pin-ico:18px; --pin-svg:11px; }
-[data-rotulos=medio] .cp-pin, [data-rotulos=medio] .cp-pin.simples, [data-rotulos=longe] .cp-pin { --pin-ico:18px; --pin-svg:11px; }
-.cp-pin:hover, .cp-pin:focus-visible { box-shadow:none; }
-.cp-pin:hover .nome, .cp-pin:focus-visible .nome, .cp-pin.ativo .nome {
-  display:inline; padding:3px 8px; border-radius:var(--r-pill); background:var(--superficie); text-shadow:none;
-  box-shadow:0 2px 8px rgb(0 0 0 / .25); }
-.cp-pin.ativo { background:none; color:#fff; }
-.cp-pin.ativo .ico { background:var(--pin-cor); color:#fff; box-shadow:0 0 0 2.5px #fff, 0 0 0 5px var(--pin-cor); }
-.cp-pin.ativo .nome { background:var(--pin-cor); color:#fff; }
-.movendo-mapa .cp-pin { opacity:.5; }
-:root[data-theme=dark] .cp-pin { background:none; box-shadow:none; color:#f3eee4;
-  text-shadow:0 0 2px #1b1e27, 0 0 2px #1b1e27, 0 0 3px #1b1e27, 0 0 4px rgb(27 30 39 / .9); }
-:root[data-theme=dark] .cp-pin.simples { color:#d3dde8; }
-:root[data-theme=dark] .cp-pin .ico { box-shadow:0 0 0 2px #1b1e27, 0 1px 4px rgb(0 0 0 / .5); }
-:root[data-theme=dark] .cp-pin:hover .nome, :root[data-theme=dark] .cp-pin:focus-visible .nome { background:#252935; }
-:root[data-theme=dark] .cp-pin.ativo { background:none; }
-:root[data-theme=dark] .cp-pin.ativo .ico { box-shadow:0 0 0 2.5px #1b1e27, 0 0 0 5px var(--pin-cor); }
 
 /* Card "RU agora" na folha inicial (src/campus/ru_cartao.ts). */
 .ru-cartao {
@@ -556,6 +428,3 @@ h1, h2, h3, .cp-titulo, .cp-detalhe h2 { letter-spacing:var(--entreletra-titulo)
 .ru-cartao-itens { color:var(--tinta-2); font-size:var(--t-sm); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ru-cartao-seta { width:20px; height:20px; flex:none; color:var(--suave); }
 
-/* Interior no MapLibre: lugares com badge do Figma; áreas abertas só com o nome (como no Three.js). */
-.cp-room .ico:has(> .icone-figma) { width:22px; height:22px; }
-.cp-room.discreto { background:none !important; box-shadow:none !important; border:0 !important; text-shadow:0 0 3px var(--cor-fundo-superficie), 0 0 3px var(--cor-fundo-superficie); }

@@ -856,14 +856,6 @@ label.mode-switch strong { display:block; color:var(--tinta); font-size:14px; }
   border-radius:12px;
   background:#fff;
 }
-.photo-caption {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  font-size:12px;
-  color:var(--muted);
-}
 
 /* ---------- cabeçalho ---------- */
 .header-tools { display:flex; align-items:center; gap:8px; }

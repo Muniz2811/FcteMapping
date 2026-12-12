@@ -32,7 +32,6 @@ export interface MovimentoAulas {
 }
 export interface MovimentoFila {tipo: 'fila'; nivel: Nivel; texto: string}
 export type Movimento = MovimentoAulas | MovimentoFila;
-export interface MovimentoSala {agora: AulaAgora | null; proxima: AulaAgora | null}
 
 export const HORA_INI = 7, HORA_FIM = 23;
 /** Semestre 2026.2 da UnB (o mesmo da oferta: 10/08 a 14/12). */
@@ -113,17 +112,6 @@ export function movimentoDoPredio(dados: TurmasSigaa, predio: string, data: stri
   const h = Math.floor(minuto / 60);
   return {tipo: 'aulas', nivel: nivelDe(comAula / salas.size), pessoas: aulas.reduce((n, a) => n + a.turma.ocupadas, 0), aulas, comAula,
     total: salas.size, porHora, salasPorHora, horaAgora: h >= HORA_INI && h < HORA_FIM ? h : null};
-}
-
-/** Aula agora e a próxima do dia numa sala da planta (prédio + código da sala). null: sala sem turma no SIGAA. */
-export function movimentoDaSala(dados: TurmasSigaa, predio: string, sala: string, data: string, minuto: number): MovimentoSala | null {
-  const dia = diaDaSemana(data);
-  const nesta = (s: string) => { const l = lugarDaSala(s); return l?.predio === predio && l.sala === sala; };
-  if (!noPeriodo(data) || dia === 0 || !dados.turmas.some((t) => t.salas.some(nesta))) return null;
-  const agora = aulasEm(dados.turmas, dia, minuto, minuto + 1, nesta)[0] || null;
-  const desde = agora ? agora.fim : minuto;
-  const proxima = aulasEm(dados.turmas, dia, desde, 24 * 60, nesta).filter((a) => a.ini >= desde).sort((a, b) => a.ini - b.ini)[0] || null;
-  return {agora, proxima};
 }
 
 /** (11/12) Grade da semana de uma sala: para cada dia (1 = segunda … 6 = sábado), as aulas em

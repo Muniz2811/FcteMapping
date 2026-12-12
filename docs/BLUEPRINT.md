@@ -24,7 +24,7 @@
 ## 2. O que já existe (ponto de partida real)
 
 - **Orquestrador do Milton** ([backend/assistente.py](../backend/assistente.py)): roteia entre o mapa, o G09, o RUmo e o ônibus. Divide perguntas compostas, mantém o histórico e devolve `acoes` estruturadas ("Me leva lá", "Ver no prato"). Já é o embrião das respostas visuais, mas ainda é **roteamento com LLM e regras, não tool-calling**.
-- **Mapa** ([frontend/src/campus/campus.ts](../frontend/src/campus/campus.ts)): MapLibre GL com `fill-extrusion`, névoa fora do campus ([nevoa.ts](../frontend/src/campus/nevoa.ts)), sol e clima, rotas a pé num Web Worker e GPS compartilhado com o chat. Three.js só aparece no prato do RU.
+- **Mapa** ([frontend/src/mapa3d/](../frontend/src/mapa3d/)): Three.js (o motor MapLibre 2D saiu em 12/2026), sol e clima, rotas a pé num Web Worker e GPS compartilhado com o chat. MapLibre segue só na página `/planta`.
 - **Dados**: plantas internas auditadas (UED, UAC), malha de caminhos com andares, cardápio do RU estruturado e inventário de ambientes.
 - **Infra**: FastAPI + Vite/React/TS, PWA offline, Supabase (armazenamento), Render Free e testes pytest extensos (incluindo fuzz da API e rotas).
 - **Sem login** em todo o app (removido de propósito). O login novo é opcional e não pode quebrar isso.

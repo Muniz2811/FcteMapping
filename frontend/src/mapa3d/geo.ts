@@ -10,7 +10,7 @@ const KX = 111320 * Math.cos((ORIGEM[1] * Math.PI) / 180);
 export const paraLocal = ([lon, lat]: LngLat): [number, number] => [(lon - ORIGEM[0]) * KX, -(lat - ORIGEM[1]) * KY];
 export const paraLngLat = (x: number, z: number): LngLat => [ORIGEM[0] + x / KX, ORIGEM[1] - z / KY];
 
-/* "Zoom" no sentido do MapLibre, para os limites que o campus.ts já usa (ZOOM_ENTRA etc.):
+/* "Zoom" no sentido do MapLibre, para os limites herdados do antigo mapa 2D (ZOOM_ENTRA etc.):
    distância da câmera ao alvo <-> nível de zoom, calibrado para tela de ~800 px de altura e
    campo de visão de 40°. */
 const FOV = 40;

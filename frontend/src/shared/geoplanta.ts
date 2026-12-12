@@ -1,6 +1,6 @@
 /* Contas de geometria do mapa interno, usadas pelo visualizador e pelo editor.
    Em escala de prédio a Terra é plana: metros viram graus por um fator fixo. */
-import type {Anel, Caixa, LngLat} from './tipos.ts';
+import type {Caixa, LngLat} from './tipos.ts';
 
 export const CENTRO_FGA: LngLat = [-48.0444, -15.9892];
 
@@ -62,13 +62,4 @@ export function caixaDe(pontos: Iterable<LngLat>): Caixa | null {
     w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y);
   }
   return w <= e ? [[w, s], [e, n]] : null;
-}
-
-/* Área em m² de um anel [lon, lat] (fórmula do laço no plano local). */
-export function areaAnel(anel: Anel): number {
-  const p = plano(anel[0]);
-  const pts = anel.map((c) => p.paraLocal(c));
-  let soma = 0;
-  for (let i = 0; i < pts.length - 1; i++) soma += pts[i][0] * pts[i + 1][1] - pts[i + 1][0] * pts[i][1];
-  return Math.abs(soma) / 2;
 }

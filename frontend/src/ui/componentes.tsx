@@ -80,17 +80,6 @@ export function DicaMilton({children, humor = 'neutro', tamanho = 32, className 
 
 /* ---------- Card de resposta (Milton + título + texto + fonte + botão) ---------- */
 
-export function CardResposta({titulo, children, fonte, acao, humor = 'neutro'}: {titulo: string; children?: ReactNode; fonte?: string; acao?: ReactNode; humor?: string}) {
-  return (
-    <article className="card-resposta">
-      <header><Milton tamanho={40} humor={humor} ia /><h3>{titulo}</h3></header>
-      {children && <div className="card-resposta-texto">{children}</div>}
-      {fonte && <p className="fonte tecnico">Fonte: {fonte}</p>}
-      {acao}
-    </article>
-  );
-}
-
 /* ---------- Topo das telas cheias ---------- */
 
 export function Topo({titulo, subtitulo, aoVoltar, direita, milton}: {titulo: string; subtitulo?: string; aoVoltar?: () => void; direita?: ReactNode; milton?: boolean}) {

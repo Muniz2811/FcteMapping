@@ -1,5 +1,5 @@
 /* 03 · Mapa dia a dia (Figma 39:1012) e 12 · Sala / sugestão do Milton (73:7741).
-   O mapa é o de sempre (campus.ts, DOM com ids); aqui o React só encaixa as partes novas em
+   O mapa é o de sempre (mapa3d/navegar.ts, DOM com ids); aqui o React só encaixa as partes novas em
    lugares marcados no index.html:
    - #inicio-extra: o cartão do Milton (próxima aula ou convite da grade);
    - #detalhe-extra: nota real da sala (resumo público) e Avaliações · Avaliar · Tirar foto, com a

@@ -63,7 +63,6 @@ body {
 .ru-ref[aria-selected=true] { background:#fff; color:var(--ru-noite); box-shadow:0 4px 12px rgb(0 0 0 / .2); }
 .ru-ref[aria-selected=true] .ru-ref-icone { color:#f0a000; }
 
-
 /* ---------- conteúdo ---------- */
 .ru { max-width:620px; margin:-52px auto 0; padding:0 var(--e-4); position:relative; display:flex; flex-direction:column; gap:var(--e-4); }
 

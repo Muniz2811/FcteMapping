@@ -1,6 +1,3 @@
-/* Tempo no mapa do campus (clima.js): chip no topo, painel de previsão e efeitos
-   (chuva, neblina, relâmpago) por cima do mapa. Tokens em tokens.css. */
-
 /* ---------------------------------------------------------------- efeitos sobre o mapa */
 .cl-chuva, .cl-neblina, .cl-clarao { position:fixed; inset:0; z-index:1; pointer-events:none; }
 .cl-chuva { width:100%; height:100%;

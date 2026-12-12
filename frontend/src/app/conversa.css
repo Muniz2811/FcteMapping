@@ -3,7 +3,7 @@
    legenda e a barra de abas embaixo (a aba do Milton fica ativa). */
 .as-painel { z-index:35 !important; background:var(--cor-fundo-pagina); color:var(--cor-texto-primario); }
 .as-topo { background:var(--cor-fundo-pagina); border-bottom:0; color:var(--cor-texto-primario); padding:calc(16px + env(safe-area-inset-top, 0px)) 16px 8px; }
-.as-topo-av { width:40px !important; height:40px !important; padding:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; }
+
 .as-titulo h2 { margin:0; font:600 18px/24px var(--fonte-titulo); color:var(--cor-texto-primario); }
 .as-titulo small { font:400 12px/16px var(--fonte); color:var(--cor-texto-secundario); }
 .as-icone { width:36px; height:36px; border-radius:50%; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); border:1px solid var(--cor-borda-suave); }
@@ -17,7 +17,8 @@
   max-width:78%; padding:9px 13px; border-radius:20px 20px 4px 20px;
   background:var(--aba-milton); color:var(--cor-acao-texto); font:400 14px/20px var(--fonte);
 }
-.as-bolha-bot, .as-parte, .as-pensando {
+.as-bolha-bot,
+.as-parte {
   background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); border:1px solid var(--cor-borda-suave);
   border-radius:24px; box-shadow:none; font:400 14px/20px var(--fonte);
 }
@@ -33,11 +34,7 @@
 .as-erro { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); border-radius:24px; }
 
 .as-rodape { background:var(--cor-fundo-pagina); border-top:0; padding:8px 16px 12px; }
-.as-sugestoes button {
-  background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); border:1px solid transparent;
-  border-radius:var(--raio-pill); font:400 14px/20px var(--fonte);
-}
-.as-sugestoes button:hover { border-color:var(--cor-borda-suave); }
+
 .as-form { background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); border-radius:24px; box-shadow:0 4px 14px rgb(74 51 38 / .1); }
 .as-form:focus-within { border-color:var(--aba-milton); box-shadow:0 0 0 3px color-mix(in srgb, var(--aba-milton) 22%, transparent); }
 .as-form textarea { color:var(--cor-texto-primario); font:400 16px/22px var(--fonte); }
@@ -56,14 +53,13 @@
 }
 
 /* sem o fundo amarelo da gravata do mascote antigo */
-.mi-avatar, .mi-avatar::after, .as-topo-av { background:none !important; background-image:none !important; }
+.mi-avatar,
+.mi-avatar::after { background:none !important; background-image:none !important; }
 
 /* Milton sem IA (Figma 52:2967) */
 .as-sem-ia { display:grid; gap:10px; padding:13px; border-radius:24px; background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); }
 .as-sem-ia > p { margin:0; font:400 14px/20px var(--fonte); color:var(--cor-texto-primario); }
-.as-ainda { display:grid; gap:4px; padding:10px 12px; border-radius:20px; background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
-.as-ainda strong { font:600 13px/18px var(--fonte); }
-.as-ainda span { font:400 13px/18px var(--fonte); }
+
 .as-sem-ia-acoes { display:flex; flex-wrap:wrap; gap:8px; }
 .as-sem-ia-acoes > * { padding:8px 14px; border-radius:999px; border:0; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:400 14px/20px var(--fonte); text-decoration:none; cursor:pointer; }
 

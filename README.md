@@ -28,7 +28,7 @@ Vite + TypeScript (estrito) + React, em `frontend/`:
 
 | Página | Entrada | Como é feita |
 |---|---|---|
-| `/` mapa do campus | `src/campus/main.ts` | Mapa 3D (MapLibre) em `campus.ts`, imperativo; o painel do Milton é React (`chat.tsx`) |
+| `/` mapa do campus | `src/campus/main.ts` | Mapa 3D (Three.js) em `src/mapa3d/`; telas e painel do Milton em React (`src/app/`, `chat.tsx`) |
 | `/entrar` | redirecionamento | Link antigo: segue para `/coleta` |
 | `/coleta` | `src/coleta/main.ts` | Coleta, fila offline e registros (Leaflet do npm) |
 | `/planta`, `/planta/editar` | `src/planta/main-planta.ts`, `main-editor.ts` | Mapa interno e editor; o pdf.js só baixa ao escolher um PDF |
@@ -255,7 +255,7 @@ Um prédio só é sugerido se o ponto estiver inequivocamente dentro da área e 
 - `frontend/src/coleta/records.ts`: coletas salvas, revisão, edição, cobertura e censura manual.
 - `frontend/src/coleta/db.ts`, `sync.ts`: fila no IndexedDB, cópia de segurança e envio.
 - `frontend/src/coleta/exif.ts`, `geo.ts`, `tools.ts`, `frontend/src/shared/errors.ts`: GPS da foto, prédio offline, ditado/leitor de código, erros do celular.
-- `frontend/index.html`, `frontend/src/campus/campus.ts`: mapa 3D do campus (página inicial); `rotas.ts`, `rotas_worker.ts` e `rotavista.ts` (rotas a pé e como aparecem), `clima.ts` e `sol.ts` (tempo e luz), `chao3d.ts` (chão modelado).
+- `frontend/index.html`, `frontend/src/mapa3d/`: mapa 3D do campus (página inicial); `campus/rotas.ts`, `rotas_worker.ts` e `rota_link.ts` (rotas a pé, link e frase de rota), `clima.ts` e `sol.ts` (tempo e luz), `chao3d.ts` (chão modelado).
 - `frontend/planta.html`, `editor.html`, `frontend/src/planta/`: mapa interno e editor; `src/shared/ambientes.ts` (tipos de sala, cores e ícones, usados também pelo campus), `geoplanta.ts`, `src/campus/rotulos3d.ts`.
 - `backend/plantas.py`, `backend/propostas.py`: mapas internos editáveis e propostas por sala.
 - `frontend/src/sw.ts`, `frontend/public/manifest.webmanifest`: app instalável, cache offline e envio em segundo plano.
@@ -290,7 +290,7 @@ Mapa, coleta, fotos, registros, propostas, exportação, revisão e edição abr
 
 **Tempo e luz** (`frontend/src/campus/clima.ts`, contas em `sol.ts`): sol e lua na posição real da hora (sombra dos blocos, cor do céu e do chão), luzes acesas à noite, e tempo atual e previsão de 7 dias do [Open-Meteo](https://open-meteo.com/) (sem chave), renovados a cada 10 minutos e guardados no aparelho. Chuva, garoa, neblina e trovoada viram efeito no mapa. O navegador busca a previsão direto no Open-Meteo (liberado no `connect-src` da CSP); o service worker nunca guarda essa resposta. Para ver um efeito sem esperar o tempo: `/?clima=chuva&hora=19:30`.
 
-**Rota no mapa** (`frontend/src/campus/rotavista.ts`): a câmera enquadra a rota inteira já inclinada, o andar aberto fica em destaque e os outros apagados, trechos no andar de cima e escadas/rampas aparecem como faixas 3D, e a rota vai no link (`#rota=...`) para compartilhar.
+**Rota no mapa** (`frontend/src/mapa3d/navegar.ts`, link em `frontend/src/campus/rota_link.ts`): a câmera enquadra a rota inteira, e a rota vai no link (`#rota=...`) para compartilhar.
 
 Rotas a pé (`frontend/src/campus/rotas.ts`, num Web Worker): grade de 50 cm sobre o lote inteiro com o chão modelado. Calçada e caminho custam menos, brita e estacionamento um pouco mais, rua mais ainda (a rota usa a calçada e atravessa quando compensa), grama, barro e mata mais caro; canteiro, quadra e prédio sem planta bloqueiam. As instruções dizem quando atravessar a rua ou o estacionamento, seguir pela calçada, entrar e sair dos prédios, e quantos degraus tem a escada. No modo acessível só rampa e elevador.
 
@@ -306,7 +306,7 @@ Rotas a pé (`frontend/src/campus/rotas.ts`, num Web Worker): grade de 50 cm sob
 
 **Milton + RAG + rotas.** Perguntas como “qual o banheiro mais perto?”, “quantos banheiros existem na UED?”, “como chego no Lab. de Hardware?” e “onde fica a I10?” enviam uma intenção estruturada em `contexto.navegacao` à API do Grupo 09. O inventário curado retorna todos os candidatos e suas fontes (não só o top-5 de chunks). Contagens são exatas para o inventário; a proximidade é comparada pelos percursos calculados no motor A* já existente, em vez de distância em linha reta. Ambientes ambíguos pedem escolha de destino. O chat, o botão GPS do mapa e o Como chegar compartilham a mesma leitura de localização: o cache dura até 30 segundos, e leituras antigas são renovadas mesmo com a pessoa parada. Precisão acima de 35 m gera um aviso, sem rejeitar o ponto aceito pelo mapa. Dentro de prédios é necessário confirmar um ambiente/andar. Sem GPS ou fora do campus, há seleção manual. Coordenadas pessoais permanecem no aparelho, sem envio ao RAG/Gemini e sem gravação no histórico do chat. O resultado mostra distância e tempo aproximados e desenha a rota no mapa. Erros de caminho não são tratados como prova de maior distância; a resposta informa quando a comparação ficou incompleta.
 
-Arquivos dessa integração: `backend/navegacao.py` reconhece a intenção; `backend/consultas_rag.py` valida os destinos citados; `frontend/src/campus/navegacao_chat.ts` coordena origem, escolhas e rotas; `campus.ts` fornece o motor/GPS; `chat.tsx` mostra o resultado. Atualize primeiro o FCTE-Campus e depois esta coleta, usando os mesmos `G09_API_URL` e `G09_API_TOKEN`. Não precisa de serviço de rotas pago ou SQL novo. A cobertura inicial do inventário do RAG é UAC/UED; mapas estimados e disponibilidade real de elevadores não equivalem a acessibilidade confirmada.
+Arquivos dessa integração: `backend/navegacao.py` reconhece a intenção; `backend/consultas_rag.py` valida os destinos citados; `frontend/src/campus/navegacao_chat.ts` coordena origem, escolhas e rotas; `mapa3d/navegar.ts` fornece o motor/GPS; `chat.tsx` mostra o resultado. Atualize primeiro o FCTE-Campus e depois esta coleta, usando os mesmos `G09_API_URL` e `G09_API_TOKEN`. Não precisa de serviço de rotas pago ou SQL novo. A cobertura inicial do inventário do RAG é UAC/UED; mapas estimados e disponibilidade real de elevadores não equivalem a acessibilidade confirmada.
 
 **Rotas:** a linha não atravessa parede (grade fina de 5 cm com as paredes de cada andar, conferida a cada trecho esticado), corre pelo meio do corredor, escolhe a escada/rampa/elevador de menor custo total e só entra no prédio pelos acessos reais: `entradas` em `config/plantas/ued.json`/`uac.json` (`python -m scripts.marcar_entradas`; a UED só abre nos acessos marcados, `entradas_somente`) e portas de fachada. As portas de todas as salas da UED e da UAC vêm do desenho de porta do PDF (arcos e folhas das camadas AR-POR/AR-ESQ: `python -m scripts.portas_do_pdf`) e aparecem em 3D. Teste de força bruta: `node tests/rotas_forca_bruta.mjs --n 400` (e `tests/test_rotas_forca_bruta.py`).
 

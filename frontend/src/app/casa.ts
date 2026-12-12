@@ -65,16 +65,8 @@ export const horaDeSair = (c: Casa, inicioAula: number, aPe: number | null, dia?
 /** "de ônibus", "de carona", "a pé". */
 export const comoVem = (c: Casa) => (c.modo === 'a-pe' ? 'a pé' : `de ${modoDe(c).rotulo.toLowerCase()}`);
 
-const minDoDia = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return (h || 0) * 60 + (m || 0); };
-
 /** Fim da última aula do dia na grade ("17:50"), ou null. */
 export function fimDasAulas(grade: {dias: number[]; fim: string}[], dia: number): string | null {
   const fins = grade.filter((a) => a.dias.includes(dia)).map((a) => a.fim).sort();
   return fins.length ? fins[fins.length - 1] : null;
-}
-
-/** Minuto do dia em que a pessoa costuma ir embora: o fim da última aula do dia, pela grade. */
-export function horaDeVolta(grade: {dias: number[]; fim: string}[], dia: number): number | null {
-  const fim = fimDasAulas(grade, dia);
-  return fim ? minDoDia(fim) : null;
 }

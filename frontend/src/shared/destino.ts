@@ -86,15 +86,3 @@ export function preencherDestino(d: Destino): void {
   clearTimeout(Number(v.dataset.tHumor));
   v.dataset.tHumor = String(setTimeout(() => dispatchEvent(new CustomEvent('milton-humor', {detail: 'neutro'})), 2600));
 }
-
-/** Dica do Milton para um prédio, a partir do que a planta tem de verdade. */
-export function dicaDoPredio(nome: string, categorias: Set<string>, andares: number): string {
-  const tem: string[] = [];
-  if (categorias.has('banheiro')) tem.push('banheiro');
-  if (categorias.has('convivencia')) tem.push('cantina ou copa');
-  if (categorias.has('elevador')) tem.push('elevador');
-  else if (categorias.has('rampa')) tem.push('rampa');
-  if (!tem.length) return andares > 1 ? `${nome} tem ${andares} andares. Toque em Ver por dentro para escolher a sala.` : '';
-  const lista = tem.length > 1 ? `${tem.slice(0, -1).join(', ')} e ${tem.at(-1)}` : tem[0];
-  return `Tem ${lista} aqui dentro.${andares > 1 ? ` São ${andares} andares.` : ''}`;
-}

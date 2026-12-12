@@ -1,7 +1,7 @@
 /* Assistente do campus (Milton), em painel sobre o mapa 3D (página inicial).
    Manda a pergunta ao orquestrador (/api/chat) e mostra cada parte da resposta com o selo
    do sistema que respondeu (Grupo 09: serviços/infraestrutura e mapa; Grupo 04: RUmo).
-   "Ver no mapa" troca só o # da URL: o campus.ts abre o prédio e a sala sem recarregar.
+   "Ver no mapa" troca só o # da URL: o mapa (mapa3d/navegar.ts) abre o prédio e a sala sem recarregar.
 
    O painel é um componente React (montado no lugar de #assistente-raiz). O que fica fora
    dele (botão flutuante e cartão do Milton, balão de boas-vindas, window.milton) continua

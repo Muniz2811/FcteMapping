@@ -116,8 +116,9 @@ html[data-vt=voltar]::view-transition-new(tela) { animation-name:vt-vem-esq; ani
   background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:0 4px 14px rgb(74 51 38 / .08);
 }
 .pilula-pronta::before { transition:transform .42s var(--mola), width .42s var(--mola), height .3s var(--curva), background-color .25s; }
-.pagina--folha .segmentado.com-pilula::before, .disc-tabs.com-pilula::before,
-.segmentado--pilula.com-pilula::before, .prato-modo.com-pilula::before { background:var(--cor-acao-fundo); border-color:transparent; box-shadow:none; }
+.pagina--folha .segmentado.com-pilula::before,
+.segmentado--pilula.com-pilula::before,
+.prato-modo.com-pilula::before { background:var(--cor-acao-fundo); border-color:transparent; box-shadow:none; }
 .com-pilula > button.ativo, .com-pilula > button[aria-checked="true"], .com-pilula > button[aria-selected="true"] {
   background:transparent !important; border-color:transparent !important; box-shadow:none !important;
 }

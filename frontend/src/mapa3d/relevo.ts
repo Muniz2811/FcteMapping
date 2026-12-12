@@ -7,7 +7,7 @@
    Quem posiciona algo no chão soma alturaEm(x, z); a geometria fixa do worker é levantada de
    uma vez por relevarGeometria (com triângulos do chão subdivididos para seguir o terreno). */
 import * as THREE from 'three';
-import {paraLngLat, paraLocal, type LngLat} from './geo.ts';
+import {paraLngLat, type LngLat} from './geo.ts';
 import {CENTRO} from './borda.ts';
 
 const Z = 15;
@@ -82,8 +82,6 @@ export async function carregarRelevo(): Promise<void> {
     console.warn('relevo indisponível; mapa plano', e);
   }
 }
-
-export const temRelevo = () => grade !== null;
 
 /** Divide triângulos com lado maior que `maximo` (m) para o chão acompanhar o relevo. */
 function subdividir(g: THREE.BufferGeometry, maximo: number): THREE.BufferGeometry {
@@ -176,22 +174,6 @@ export function relevarLinhas(pos: Float32Array, maximo = 6): {pos: Float32Array
   return {pos: new Float32Array(saida), indice};
 }
 
-/** Instâncias (árvores, postes, poços de luz): sobe cada uma pela altura do chão no seu pé. */
-export function relevarInstancias(im: THREE.InstancedMesh): void {
-  if (!grade) return;
-  const m = new THREE.Matrix4();
-  for (let i = 0; i < im.count; i++) {
-    im.getMatrixAt(i, m);
-    m.elements[13] += alturaEm(m.elements[12], m.elements[14]);
-    im.setMatrixAt(i, m);
-  }
-  im.instanceMatrix.needsUpdate = true;
-  im.computeBoundingSphere();
-}
-
-/** Ponto local [x, z] -> altura do chão; atalho para LngLat. */
-export const alturaNoLngLat = (p: LngLat): number => { const [x, z] = paraLocal(p); return alturaEm(x, z); };
-
 /** Andar aberto do mapa interno: sobe inteiro, plano, até a maior altura do terreno sob o prédio
     (vértices e uma grade de 3 m na área dele). Subir vértice a vértice deixava o piso abaixo da grama
     onde o terreno ondula entre os cantos dos polígonos, e uma faixa de grama cruzava as salas. */
@@ -206,14 +188,6 @@ export function relevarAndar(pos: Float32Array): Float32Array {
   for (let x = x0; x <= x1; x += 3) for (let z = z0; z <= z1; z += 3) topo = Math.max(topo, alturaEm(x, z));
   topo += .03;
   for (let i = 1; i < r.length; i += 3) r[i] += topo;
-  return r;
-}
-
-/** Mesmo que relevarGeometria, direto num Float32Array de posições (x, y, z): devolve uma cópia. */
-export function relevarPosicoes(pos: Float32Array): Float32Array {
-  const r = pos.slice();
-  if (!grade) return r;
-  for (let i = 0; i < r.length; i += 3) r[i + 1] += alturaEm(r[i], r[i + 2]);
   return r;
 }
 

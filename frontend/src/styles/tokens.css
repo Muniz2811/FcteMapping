@@ -221,16 +221,6 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
 
 /* ---------- componentes base (usados em todas as páginas) ---------- */
 
-/* Botão redondo flutuante sobre o mapa (bússola, 3D, localização). */
-.u-fab {
-  display:grid; place-items:center; width:var(--toque); height:var(--toque); border-radius:50%; border:0;
-  background:var(--superficie); color:var(--azul-700); box-shadow:var(--sombra-2); cursor:pointer;
-  font:var(--peso-titulo) var(--t-sm)/1 var(--fonte); transition:transform var(--rapido) var(--curva);
-}
-.u-fab:active { transform:scale(.94); }
-.u-fab svg { width:22px; height:22px; }
-.u-fab[aria-pressed=true] { background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
-
 /* Botões de ação: principal (azul cheio), secundário (contorno), fantasma. */
 .u-btn {
   display:inline-flex; align-items:center; justify-content:center; gap:var(--e-2);
@@ -242,7 +232,7 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
 .u-btn svg { width:20px; height:20px; flex:none; }
 .u-btn--principal { background:var(--cor-acao-fundo); border-color:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
 .u-btn--principal:hover { filter:brightness(1.06); }
-.u-btn--verde { background:var(--verde-700); border-color:var(--verde-700); color:#fff; }
+
 .u-btn--fantasma { border-color:transparent; background:transparent; }
 .u-btn--bloco { display:flex; width:100%; min-height:var(--toque-lg); }
 

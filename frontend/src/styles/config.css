@@ -45,7 +45,7 @@
 /* Elementos da tela escondidos pelas configurações. */
 body.sem-milton .mi-fab-area { display:none !important; }
 body.sem-clima-chip .cl-chip { display:none !important; }
-body.sem-rotulos .cp-pin { display:none !important; }
+
 body.sem-coletar .cp-collect { display:none !important; }
 /* Sem o Coletar no painel do computador, o corpo do painel usa a altura toda. */
 @media (min-width:900px) { body.sem-coletar .cp-sheet-body { padding-bottom:var(--e-4); } }

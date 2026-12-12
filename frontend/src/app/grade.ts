@@ -64,8 +64,6 @@ export function textoFalta(min: number): string {
   return `em ${Math.round(min / 1440)} ${Math.round(min / 1440) === 1 ? 'dia' : 'dias'}`;
 }
 
-export const horaDe = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
-
 /* ---------- comprovante do SIGAA (POST /api/grade/importar) ---------- */
 
 type Dia = 'seg' | 'ter' | 'qua' | 'qui' | 'sex' | 'sab';

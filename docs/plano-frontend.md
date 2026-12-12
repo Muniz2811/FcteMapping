@@ -11,7 +11,7 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 1 | Tokens em camadas | ✅ `9b339d5` |
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
 | 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; a `FonteDeDados` veio com a tela 3) |
-| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 a 6 ✅, próxima 7 (Disciplina e Fluxo) |
+| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 a 7 ✅, próxima 8 (Sala, ComoChega e salas livres) |
 | 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
 
@@ -92,15 +92,16 @@ Regras:
 - **2.8:** skills `kampi-componentes` e `kampi-servicos`.
 - **Exceções da trava:** 4.534 ao ligar as 17 regras.
 
-**Fase 3, em andamento** (6 de 15 telas; detalhe de cada uma na tabela da fase 3; próxima: 7, Disciplina e Fluxo).
+**Fase 3, em andamento** (7 de 15 telas; detalhe de cada uma na tabela da fase 3; próxima: 8, Sala, ComoChega e salas livres).
 - **1 · Perfil, Faltas, Equipe e Ajustes do mapa (`07ce432`, `0db9cb6`):** pasta `telas/perfil/`, peças `Faixa` e `Linha` com valor.
 - **2 · RU (`acd92b4`):** pasta `telas/ru/`. O cartão do RU no mapa (`ru_cartao.ts`) fica para a fase 4.
 - **3 · Eventos (`f951e64`):** pasta `telas/eventos/`, uma tela só para dado real e de exemplo, peça `Camera`.
 - **4 · Avaliações:** pasta `telas/avaliacoes/`, um jeito só de dar nota (a folha por cima do mapa), peças `BotaoGoogle` e `BotaoDeFoto`.
 - **5 · Agenda do dia:** pasta `telas/agenda/`, peças `CartaoDeAgenda` e `SeletorDeDia`; a ficha da sala no mapa (aulas e movimento) deixou de ser HTML montado à mão e usa as mesmas peças.
 - **6 · Grade:** pasta `telas/grade/` (5 arquivos de tela + `leitura.ts`), tudo no molde `TelaDePassos`.
+- **7 · Disciplina e Fluxo:** pastas `telas/disciplina/` e `telas/fluxo/`; a disciplina fora da grade não mostra mais conteúdo inventado.
 - **Conferido no código (12/12):** as telas feitas têm zero exceções, zero `<button>` e `header.topo` à mão e zero `PROTOTIPO`.
-- **Exceções da trava:** 3.440. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
+- **Exceções da trava:** 3.358. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
 
 ---
 
@@ -396,7 +397,7 @@ Em cada tela, numa visita só:
 | 4 ✅ | **Avaliações** + AvaliarAgora + AvaliarLugar + `avaliar.tsx` | 8 / 1 / 0 / 2 | **Feita (12/12).** Pasta `telas/avaliacoes/`; toda nota passa pela mesma folha (`AvaliarAgora`, com a lista do que se avalia em `pedidos.ts`). O login virou `app/EntrarGoogle.tsx` e o envio, `app/useEnviarAvaliacao.tsx`. Peças novas: `BotaoGoogle`, `BotaoDeFoto`; `Folha semVeu` (o mapa atrás continua tocável); `TelaDeConclusao selo`. A foto da bandeja voltou a ser lida pela IA (`/api/ru/bandeja`), também quando vem da câmera do mapa: antes era descartada sem avisar. **Falta decidir:** a foto da sala não é enviada, e a tela agora diz isso; ligar o envio pede login e termo de consentimento (`/api/records`), ou o botão sai |
 | 5 | **AgendaDia** + `dia.ts`/`agenda.ts` | 12 / 1 / 0 / 0 | |
 | 6 ✅ | **Grade** + `grade.ts` | 2 / 4 / 0 / 0 | **Feita (12/12).** Pasta `telas/grade/`: ComoTrazer, Curso, EntrarSigaa, Semana, EditarAula, `leitura.ts` (do documento ou do SIGAA para a grade) e `useTurnstile.ts`. Molde `TelaDePassos`. `BotaoDeFoto` ganhou `aceita`, `camera` e `icone`; `Formulario` ganhou `id` (botão de enviar no pé da tela). A chave do fluxo agora é só `CHAVES.fluxo` |
-| 7 | **Disciplina** + **Fluxo** | 3 / 0 / 0 / 0 | `TelaDeDetalhe`, `Segmentado` |
+| 7 ✅ | **Disciplina** + **Fluxo** | 3 / 0 / 0 / 0 | **Feita (12/12).** Pastas `telas/disciplina/` (o conteúdo de exemplo vem de `fonte.disciplina`) e `telas/fluxo/` (`useFluxo.ts` com os dados do RUmo). Disciplina real mostra só o que existe: nota da turma e pergunta ao Milton. Fluxograma que falha ao abrir ganhou "Tentar de novo" |
 | 8 | **Sala** + **ComoChega** + `salas_livres.ts` | 4 / 3 / 0 / 0 | `Busca` |
 | 9 | **MiltonTela** | 2 / 1 / 0 / 0 | `Cartao variante="ia"`, `Balao` |
 | 10 | **Abertura** + **Começo** + **Pacotinho** | 18 / 0 / 4 / 3 | `TelaDePassos`; ilustrações SVG declaradas |

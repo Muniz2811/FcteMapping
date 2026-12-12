@@ -3,7 +3,6 @@
 /* tipografia */
 
 .t-h1 { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); margin:0; color:var(--cor-texto-primario); }
-.t-h2 { font:600 var(--t-xl)/var(--a-xl) var(--fonte-titulo); margin:0; color:var(--cor-texto-primario); }
 .t-pequeno { font:600 var(--t-sm)/var(--a-sm) var(--fonte); margin:0; color:var(--cor-texto-secundario); }
 .t-legenda { font:600 var(--t-xs)/var(--a-xs) var(--fonte); margin:0; color:var(--cor-texto-secundario); }
 .t-rotulo { font:700 var(--t-xs)/var(--a-xs) var(--fonte); margin:0; color:var(--cor-texto-secundario); text-transform:uppercase; letter-spacing:.02em; }

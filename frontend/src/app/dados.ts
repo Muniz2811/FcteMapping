@@ -44,18 +44,13 @@ export const SALA_EXEMPLO = {
 };
 
 export const DISCIPLINA = {
-  nome: 'Estruturas de Dados', linha: 'Seg e qua 10h, UAC LAB 3', semana: 9, semanas: 16,
-  turma: {total: 38, periodos: '2026/1 e 2026/2',
-    resumo: 'Carga alta, com listas toda semana. A monitoria de quinta 14h ajuda muito. Provas parecidas com as listas.',
-    barras: [{nome: 'Didática', valor: .8}, {nome: 'Carga de trabalho', valor: .9}, {nome: 'Material', valor: .6}],
-    pros: ['monitoria boa', 'listas ajudam'], contras: ['projetor da LAB 3']},
+  codigo: 'FGA0030', nome: 'Estruturas de Dados 2', linha: 'Seg e qua 10h, UAC LAB 3', semana: 9, semanas: 16,
   topicos: [
     {semana: 9, titulo: 'Árvores AVL', estado: 'agora'}, {semana: 8, titulo: 'Árvores binárias de busca', estado: 'feito'},
     {semana: 7, titulo: 'Heaps e filas de prioridade', estado: 'feito'}, {semana: 10, titulo: 'Tabelas hash', estado: 'depois'},
   ],
   materiais: [{nome: 'Lista 7, AVL', tipo: 'PDF'}, {nome: 'Slides, aula 17', tipo: 'PDF'}, {nome: 'Gabarito da P1', tipo: 'PDF'}],
   avaliacoes: [{nome: 'P1', quando: 'feita, 7,5'}, {nome: 'P2', quando: '11/12'}, {nome: 'Trabalho final', quando: '18/12'}],
-  perguntas: ['O que cai na P2?', 'Me explica rotação dupla', 'Tem monitoria hoje?'],
 };
 
 export const CONTRIBUICOES = {

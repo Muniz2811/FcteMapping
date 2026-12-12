@@ -1,36 +1,65 @@
-/* (11/12) Ficha da sala no mapa, pela consulta pública de turmas do SIGAA (campus/movimento.ts), no
-   mesmo jeito da ficha do prédio (navegar.ts, mostrarMovimento):
-   - uma linha com o movimento agora (com aula ou livre, e a próxima aula), que abre o painel;
-   - o painel: os dias da semana, o gráfico de alunos por hora do dia escolhido (toca numa barra e
-     diz a aula daquela hora, o professor e os alunos matriculados) e a grade do dia, aula a aula.
-   Alunos = vagas ocupadas no SIGAA (é a matrícula, não quem foi). Turma em duas salas diz
-   "entre S2 e I9" (o SIGAA não diz qual sala vale em qual dia). Sala sem turma no SIGAA: a caixa some. */
+/* (11/12) Ficha da sala no mapa, simples (pedido): os dias da semana, o movimento do dia escolhido
+   (alunos por hora, pelas turmas do SIGAA em campus/movimento.ts) e o que tem na sala nesse dia,
+   nos mesmos cartões da "Minha semana" (AgendaDia.tsx): as aulas, com professor e matriculados, e
+   os eventos marcados nesta sala. Alunos = vagas ocupadas no SIGAA (é a matrícula, não quem foi).
+   Sala sem turma e sem evento: a caixa some. */
 import {HORA_INI, alunosPorHora, carregarTurmas, gradeDaSala, hhmm, noSemestre, nomeCurto, nomeDaDisciplina, type AulaAgora} from './movimento.ts';
+import {urlFigma} from '../ui/figma-urls.ts';
 
 const ZONA = 'America/Sao_Paulo';
 const CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const LONGO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-const SETA = '<svg class="mov-seta" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+interface EventoNaSala {titulo: string; ini: number; fim: number | null; data: string}
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, classe = '', texto = '') => {
   const e = document.createElement(tag); if (classe) e.className = classe; if (texto) e.textContent = texto; return e;
 };
-const professor = (a: AulaAgora) => (a.turma.docentes.length ? `Prof. ${a.turma.docentes.map(nomeCurto).join(', ')}` : '');
+const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const minutoEm = (iso: string) => {
+  const [h, m] = new Date(iso).toLocaleTimeString('pt-BR', {timeZone: ZONA, hour: '2-digit', minute: '2-digit', hour12: false}).split(':').map(Number);
+  return h * 60 + m;
+};
 
-/** Uma aula da grade: horário, disciplina, e professor · alunos · outra sala. */
-function itemAula(a: AulaAgora, agora: boolean): HTMLLIElement {
-  const li = el('li', `sala-aula${agora ? ' sala-aula--agora' : ''}`);
-  const juntas = [...a.salas, ...a.outras];
-  li.append(
-    el('span', 'sala-aula-hora', `${hhmm(a.ini)} – ${hhmm(a.fim)}${agora ? ' · agora' : ''}`),
-    el('strong', '', nomeDaDisciplina(a.turma.nome)),
-    el('small', '', [professor(a), `${a.turma.ocupadas} alunos matriculados`, juntas.length > 1 ? `entre ${juntas.join(' e ')}` : '']
-      .filter(Boolean).join(' · ')),
-  );
+/** Um cartão no jeito da "Minha semana": horário e etiqueta em cima, título e uma linha embaixo. */
+function cartao(tipo: 'aula' | 'evento', quando: string, titulo: string, sub: string, agora = false): HTMLLIElement {
+  const li = el('li', 'ag-item');
+  const c = el('div', `ag-cartao ag-c--${tipo}${agora ? ' sala-agora' : ''}`);
+  const ico = el('span', 'ag-ico ag-ico--cor');
+  ico.setAttribute('aria-hidden', 'true');
+  ico.style.setProperty('--ic', `url("${urlFigma(tipo === 'aula' ? 'glifos/aula' : 'glifos/evento')}")`);
+  const corpo = el('span', 'ag-corpo');
+  const topo = el('span', 'ag-topo');
+  topo.append(el('span', 'ag-hora', quando), el('span', 'ag-etiqueta', agora ? 'Agora' : tipo === 'aula' ? 'Aula' : 'Evento'));
+  corpo.append(topo, el('strong', '', titulo));
+  if (sub) corpo.append(el('small', '', sub));
+  c.append(ico, corpo);
+  li.append(c);
   return li;
 }
 
-export function mostrarAulaNaSala(predio: string, sala: string): void {
+/** Eventos desta sala nos próximos 7 dias, pelo local ("UAC, Auditório"). */
+async function eventosDaSala(nomes: string[], predio: string): Promise<EventoNaSala[]> {
+  try {
+    const {listarEventos} = await import('../app/conta.ts');
+    const chaves = nomes.map(norm).filter((n) => n.length >= 2);
+    const hoje = new Date().toLocaleDateString('sv-SE', {timeZone: ZONA});
+    const limite = new Date(Date.now() + 7 * 864e5).toLocaleDateString('sv-SE', {timeZone: ZONA});
+    return (await listarEventos())
+      .filter((e) => {
+        const local = norm(e.local || '');
+        const partes = local.split(/[,·–-]/).map((p) => p.trim());
+        return local.includes(norm(predio)) && partes.some((p) => chaves.includes(p));
+      })
+      .map((e) => ({titulo: e.titulo, ini: minutoEm(e.inicio), fim: e.fim ? minutoEm(e.fim) : null,
+        data: new Date(e.inicio).toLocaleDateString('sv-SE', {timeZone: ZONA})}))
+      .filter((e) => e.data >= hoje && e.data <= limite);
+  } catch {
+    return [];
+  }
+}
+
+export function mostrarAulaNaSala(predio: string, sala: string, nomeSala = ''): void {
   const caixa = document.getElementById('d-lugar');
   if (!caixa) return;
   caixa.hidden = true;
@@ -43,119 +72,68 @@ export function mostrarAulaNaSala(predio: string, sala: string): void {
   const minuto = h * 60 + m;
   const hoje = new Date(`${data}T12:00:00`).getDay();
 
-  void carregarTurmas().then((d) => {
+  void carregarTurmas().then(async (d) => {
     if (!d || caixa.dataset.sala !== chave) return;
     const grade = gradeDaSala(d, predio, sala);
-    if (!grade.size) return;
+    const nomes = [...new Set([sala, nomeSala, ...[...grade.values()].flat().flatMap((a) => a.salas)].filter(Boolean))];
+    const eventos = await eventosDaSala(nomes, predio);
+    if (caixa.dataset.sala !== chave || (!grade.size && !eventos.length)) return;
     const emAula = noSemestre(data);
-    const doDia = emAula ? grade.get(hoje) || [] : [];
-    const atual = doDia.find((a) => a.ini <= minuto && a.fim > minuto) || null;
+    const atual = emAula ? (grade.get(hoje) || []).find((a) => a.ini <= minuto && a.fim > minuto) || null : null;
+    // data de cada dia da semana nos próximos 7 dias (hoje conta), para casar os eventos
+    const dataDoDia = (dia: number) => new Date(Date.now() + ((dia - hoje + 7) % 7) * 864e5).toLocaleDateString('sv-SE', {timeZone: ZONA});
+    const eventosDoDia = (dia: number) => eventos.filter((e) => e.data === dataDoDia(dia)).sort((a, b) => a.ini - b.ini);
 
-    // próxima aula: ainda hoje, ou o próximo dia da semana com aula
-    let proxima: {a: AulaAgora; dia: number} | null = null;
-    for (let i = 0; i < 7 && !proxima; i++) {
-      const dia = (hoje + i) % 7;
-      const a = (grade.get(dia) || []).find((x) => i > 0 || x.ini >= (atual ? atual.fim : minuto));
-      if (a) proxima = {a, dia};
-    }
-    const quando = (dia: number) => (dia === hoje ? 'hoje' : dia === (hoje + 1) % 7 ? 'amanhã' : LONGO[dia]);
+    const card = el('section', 'sala-card');
+    card.setAttribute('aria-label', 'Movimento e aulas nesta sala');
 
-    // 1) a linha do movimento agora (abre o painel)
-    const mov = el('section', `mov mov--${atual ? 'cheio' : 'calmo'}`);
-    mov.setAttribute('aria-label', 'Movimento nesta sala');
-    const linha = el('button', 'mov-linha');
-    linha.type = 'button';
-    linha.setAttribute('aria-controls', 'd-sala-painel');
-    const txt = el('span', 'mov-txt');
-    txt.append(
-      el('strong', '', atual ? `Com aula agora · ${atual.turma.ocupadas} alunos` : 'Livre agora'),
-      el('small', '', atual
-        ? `${nomeDaDisciplina(atual.turma.nome)} até ${hhmm(atual.fim)}`
-        : proxima ? `Próxima: ${quando(proxima.dia)} às ${hhmm(proxima.a.ini)}, ${nomeDaDisciplina(proxima.a.turma.nome)}` : 'Sem aulas marcadas nesta sala'),
-    );
-    const ponto = el('span', 'mov-ponto');
-    ponto.setAttribute('aria-hidden', 'true');
-    linha.append(ponto, txt);
-    linha.insertAdjacentHTML('beforeend', SETA);
-    mov.append(linha);
+    // uma linha só: livre ou com aula agora
+    const status = el('p', `sala-status sala-status--${atual ? 'cheio' : 'calmo'}`);
+    status.append(el('span', 'mov-ponto'), el('strong', '', atual ? `Com aula agora, até ${hhmm(atual.fim)}` : 'Livre agora'));
+    status.firstElementChild!.setAttribute('aria-hidden', 'true');
 
-    // 2) o painel: dias, gráfico do dia e a grade do dia
-    const painel = el('div', 'mov-painel sala-painel');
-    painel.id = 'd-sala-painel';
     const dias = el('div', 'sala-dias');
     dias.setAttribute('role', 'tablist');
     dias.setAttribute('aria-label', 'Dia da semana');
-    const titulo = el('p', 'sala-grafico-tit');
-    const barras = el('div', 'lugar-mov-barras mov-barras');
-    barras.setAttribute('role', 'group');
+    const barras = el('div', 'lugar-mov-barras sala-barras');
+    barras.setAttribute('role', 'img');
     const horas = el('div', 'lugar-mov-horas');
     horas.setAttribute('aria-hidden', 'true');
     horas.innerHTML = '<span>7h</span><span>12h</span><span>17h</span><span>22h</span>';
-    const estimativa = el('p', 'mov-estimativa');
-    estimativa.setAttribute('aria-live', 'polite');
-    const tituloLista = el('h3', 'sala-semana-tit');
-    const lista = el('ul', 'sala-aulas');
-    painel.append(dias, titulo, barras, horas, estimativa, tituloLista, lista,
-      el('p', 'sala-fonte', `Turmas ${d.ano}.${d.periodo} da consulta pública do SIGAA. Alunos = matriculados, não quem foi.`));
-    mov.append(painel);
+    const lista = el('ul', 'ag-linha sala-lista');
+    card.append(status, dias, barras, horas, lista);
 
-    let escolhido = grade.has(hoje) ? hoje : proxima?.dia ?? [...grade.keys()].sort()[0];
-    const ehHoje = (dia: number) => dia === hoje && emAula;
-
-    const escolherHora = (aulas: AulaAgora[], porHora: number[], i: number) => {
-      barras.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-      const hora = HORA_INI + i, meio = hora * 60 + 20;
-      const naHora = aulas.filter((a) => a.ini <= meio && a.fim > meio);
-      const rotulo = ehHoje(escolhido) && hora === h ? `Agora (${hora}h)` : `Às ${hora}h`;
-      estimativa.replaceChildren();
-      if (!naHora.length) { estimativa.append(`${rotulo}: sala livre.`); return; }
-      const a = naHora[0];
-      const forte = el('strong', '', `${porHora[i]} alunos matriculados`);
-      estimativa.append(`${rotulo}: ${nomeDaDisciplina(a.turma.nome)}, ${hhmm(a.ini)} – ${hhmm(a.fim)}. `, forte,
-        professor(a) ? ` · ${professor(a)}` : '');
-    };
-
+    let escolhido = grade.has(hoje) || eventosDoDia(hoje).length ? hoje : [1, 2, 3, 4, 5, 6].find((x) => grade.has(x) || eventosDoDia(x).length) ?? 1;
     const pintar = () => {
       for (const b of dias.children) b.setAttribute('aria-selected', String(Number((b as HTMLElement).dataset.dia) === escolhido));
       const aulas = grade.get(escolhido) || [];
       const porHora = alunosPorHora(aulas), max = Math.max(1, ...porHora);
-      const nome = escolhido === hoje ? 'hoje' : `na ${LONGO[escolhido]}`;
-      titulo.textContent = `Alunos na sala por hora, ${nome}`;
-      barras.setAttribute('aria-label', `Alunos nesta sala por hora, ${nome}`);
-      barras.replaceChildren(...porHora.map((n, i) => {
-        const b = el('button');
-        b.type = 'button';
-        if (ehHoje(escolhido) && HORA_INI + i === h) b.classList.add('agora');
-        if (!n) b.classList.add('vazio');
-        b.style.height = `${n ? Math.max(12, Math.round((n / max) * 100)) : 6}%`;
-        b.setAttribute('aria-label', `${HORA_INI + i}h: ${n ? `${n} alunos` : 'livre'}`);
-        b.addEventListener('click', () => escolherHora(aulas, porHora, i));
-        return b;
-      }));
-      // começa na hora de agora (hoje) ou na primeira aula do dia
-      const primeira = porHora.findIndex((n) => n > 0);
-      escolherHora(aulas, porHora, ehHoje(escolhido) && h >= HORA_INI && porHora[h - HORA_INI] !== undefined ? h - HORA_INI : Math.max(0, primeira));
-      tituloLista.textContent = `Aulas ${escolhido === hoje ? 'de hoje' : `de ${LONGO[escolhido]}`}`;
-      lista.replaceChildren(...aulas.map((a) => itemAula(a, a === atual)));
-      if (!aulas.length) lista.append(el('li', 'sala-aulas-vazio', 'Sem aula nesse dia.'));
+      const ehHoje = escolhido === hoje && emAula;
+      barras.setAttribute('aria-label', `Alunos nesta sala por hora, ${escolhido === hoje ? 'hoje' : `na ${LONGO[escolhido]}`}; no máximo ${max}`);
+      barras.innerHTML = porHora.map((n, i) => `<i class="${ehHoje && HORA_INI + i === h ? 'agora' : ''}${n ? '' : ' vazio'}" style="height:${n ? Math.max(12, Math.round((n / max) * 100)) : 6}%"></i>`).join('');
+      const itens = [
+        ...aulas.map((a: AulaAgora) => ({ini: a.ini, li: cartao('aula', `${hhmm(a.ini)} – ${hhmm(a.fim)}`, nomeDaDisciplina(a.turma.nome),
+          [a.turma.docentes.length ? `Prof. ${a.turma.docentes.map(nomeCurto).join(', ')}` : '', `${a.turma.ocupadas} matriculados`].filter(Boolean).join(' · '),
+          ehHoje && a === atual)})),
+        ...eventosDoDia(escolhido).map((e) => ({ini: e.ini, li: cartao('evento', `${hhmm(e.ini)}${e.fim ? ` – ${hhmm(e.fim)}` : ''}`, e.titulo, '')})),
+      ].sort((a, b) => a.ini - b.ini);
+      lista.replaceChildren(...itens.map((x) => x.li));
+      if (!itens.length) lista.append(el('li', 'sala-aulas-vazio', 'Sala livre o dia todo.'));
       dispatchEvent(new Event('folha-conteudo-mudou'));
     };
     for (const dia of [1, 2, 3, 4, 5, 6]) {
-      const b = el('button', `sala-dia${grade.has(dia) ? '' : ' sala-dia--livre'}${dia === hoje ? ' sala-dia--hoje' : ''}`);
+      const n = (grade.get(dia)?.length || 0) + eventosDoDia(dia).length;
+      const b = el('button', `sala-dia${n ? '' : ' sala-dia--livre'}${dia === hoje ? ' sala-dia--hoje' : ''}`);
       b.type = 'button';
       b.dataset.dia = String(dia);
       b.setAttribute('role', 'tab');
-      b.append(el('span', '', CURTO[dia]), el('b', '', String(grade.get(dia)?.length || 0)));
-      b.setAttribute('aria-label', `${LONGO[dia]}: ${grade.get(dia)?.length || 0} aulas`);
+      b.append(el('span', '', CURTO[dia]), el('b', '', String(n)));
+      b.setAttribute('aria-label', `${LONGO[dia]}: ${n} ${n === 1 ? 'item' : 'itens'}`);
       b.addEventListener('click', () => { escolhido = dia; pintar(); });
       dias.append(b);
     }
-
-    const abrir = (v: boolean) => { linha.setAttribute('aria-expanded', String(v)); painel.hidden = !v; dispatchEvent(new Event('folha-conteudo-mudou')); };
-    linha.addEventListener('click', () => abrir(painel.hidden));
-    caixa.append(mov);
+    caixa.append(card);
     pintar();
-    abrir(true);   // na sala, a grade é o assunto: o painel já vem aberto
     caixa.hidden = false;
   });
 }

@@ -1023,3 +1023,12 @@ body.buscando .cp-quick, body:has(.cp-search:focus-within) .cp-quick, body:has(#
 :is(#bussola, #perspectiva, #localizar) .ic-estufado { width:26px; height:26px; }
 #bussola .ic-estufado { transition:transform .3s var(--curva); }
 #localizar[aria-pressed=true] { color:var(--aba-mapa, #3089DC); background:color-mix(in srgb, var(--aba-mapa, #3089DC) 16%, var(--cor-fundo-superficie)); }
+
+/* (11/12, pedido) ficha da sala simples: linha de livre/com aula, dias, gráfico do dia e os cartões da Minha semana */
+.sala-card { display:grid; gap:10px; padding:12px 14px 14px; border-radius:16px; background:var(--cor-fundo-sutil); }
+.sala-status { display:flex; align-items:center; gap:8px; margin:0; font:600 14px/20px var(--fonte); color:var(--cor-texto-primario); }
+.sala-status { --mov-cor:#5f9a3f; } .sala-status--cheio { --mov-cor:#d9663a; }
+.sala-barras { height:44px; }
+.sala-lista { gap:8px; margin-top:4px; }
+.sala-lista .ag-cartao { padding:12px 14px; }
+.sala-agora { border-color:var(--ag-cor); }

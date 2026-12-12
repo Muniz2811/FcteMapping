@@ -80,7 +80,7 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
       }},
     });
     // (11/12) a aula de agora e a próxima nesta sala (SIGAA), com professor e alunos
-    mostrarAulaNaSala(ativo, sala.codigo);
+    mostrarAulaNaSala(ativo, sala.codigo, sala.nome);
     for (const v of ['v-inicio', 'v-lista', 'v-rota', 'v-mira']) elId(v).hidden = true;
     elId('v-detalhe').hidden = false;
     elId('painel').dataset.altura = 'meio';

@@ -64,7 +64,7 @@ export function CartaoDoPrato({prato, carregando, titulo, nota, etiquetas, combi
   const [modo, setModo] = usePratoModo();
   const temPrato = vazio === null;
   return (
-    <Cartao variante="grande" className="prato-do-dia" aoTocar={aoAbrir} ocupado={carregando}
+    <Cartao className="prato-do-dia" aoTocar={aoAbrir} ocupado={carregando}
       rotulo={temPrato ? `Seu prato. ${descricao}. Abrir o cardápio completo` : 'Ver o cardápio completo'}>
       {temPrato
         ? <div className={`prato-imagem prato-imagem--${modo}`}>

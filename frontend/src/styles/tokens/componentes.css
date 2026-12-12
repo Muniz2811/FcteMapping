@@ -64,7 +64,7 @@
   /* ---------- cartão ---------- */
   --cartao-raio:var(--raio-cartao);
   --cartao-raio-grande:var(--raio-cartao-grande);
-  --cartao-padding:var(--e-4);
+  --cartao-padding:var(--e-3);   /* o .cartao de hoje */
   --cartao-padding-compacto:var(--e-3);
   --cartao-gap:var(--e-3);
   --cartao-fundo:var(--cor-fundo-superficie);
@@ -76,14 +76,32 @@
   --linha-gap:var(--e-3);
   --linha-altura:56px;
   /* ---------- folha (bottom sheet) ---------- */
-  --folha-raio:var(--raio-folha);
+  --folha-raio:var(--r-xl);
+  --folha-largura:480px;
+  --folha-alca-largura:40px; --folha-alca-altura:4px;
   /* ---------- topo de tela ---------- */
-  --topo-gap:var(--e-3);
-  /* ---------- tela ---------- */
+  --topo-gap:var(--e-2-5);
+  --topo-altura:40px;
+  /* ---------- caixa do Milton (a mesma barra da busca do mapa) ---------- */
+  --caixa-milton-raio:var(--r-xl);
+  /* ---------- balão de conversa ---------- */
+  --balao-largura:78%;
+  --balao-padding-voce:9px 13px;
+  --balao-padding-guia:var(--e-3) 14px;
+  /* ---------- estado (vazio, erro, offline) ---------- */
+  --estado-figura:72px;
+  /* ---------- aviso flutuante ---------- */
+  --aviso-flutuante-topo:68px;   /* abaixo da busca do mapa */
+  /* ---------- esqueleto (carregando) ---------- */
+  --esqueleto-linha:12px;
+  /* ---------- tela (os valores do .pagina de hoje) ---------- */
   --tela-padding:var(--e-4);
-  --tela-gap:var(--e-5);
-  --tela-largura:560px;
+  --tela-topo:var(--e-5);
+  --tela-fim:var(--e-6);
+  --tela-gap:var(--e-3);
+  --tela-largura:520px;
   --secao-gap:var(--e-3);
+  --vt-molde-altura:560px;   /* vitrine: a janela de celular dos moldes */
 }
 
 /* Os papéis que apontam para uma cor são declarados de novo onde a aba tinge a tela: uma variável que

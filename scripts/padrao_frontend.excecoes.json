@@ -18,7 +18,7 @@
     "src/styles/config.css": 10,
     "src/styles/milton-amigavel.css": 50,
     "src/ui/milton.css": 1,
-    "src/ui/ui.css": 30
+    "src/ui/ui.css": 23
   },
   "borda-solta": {
     "src/app/app.css": 85,
@@ -27,7 +27,6 @@
     "src/app/mapa.css": 44,
     "src/app/movimento.css": 1,
     "src/app/origem.css": 2,
-    "src/app/telas/vitrine.css": 2,
     "src/mapa3d/interiores.css": 5,
     "src/styles/apresentacao.css": 9,
     "src/styles/base.css": 8,
@@ -36,7 +35,7 @@
     "src/styles/clima.css": 3,
     "src/styles/config.css": 1,
     "src/styles/milton-amigavel.css": 7,
-    "src/ui/ui.css": 9
+    "src/ui/ui.css": 7
   },
   "peso-solto": {
     "src/app/app.css": 225,
@@ -52,7 +51,7 @@
     "src/styles/campus.css": 3,
     "src/styles/chat.css": 11,
     "src/styles/milton-amigavel.css": 17,
-    "src/ui/ui.css": 22
+    "src/ui/ui.css": 19
   },
   "sombra-solta": {
     "src/app/app.css": 27,
@@ -70,7 +69,7 @@
     "src/styles/chat.css": 28,
     "src/styles/clima.css": 4,
     "src/styles/milton-amigavel.css": 3,
-    "src/ui/ui.css": 3
+    "src/ui/ui.css": 2
   },
   "camada-solta": {
     "src/app/app.css": 16,
@@ -90,7 +89,7 @@
     "src/styles/clima.css": 5,
     "src/styles/config.css": 1,
     "src/ui/milton.css": 1,
-    "src/ui/ui.css": 2
+    "src/ui/ui.css": 1
   },
   "opacidade-solta": {
     "src/app/app.css": 27,
@@ -107,7 +106,7 @@
     "src/styles/chat.css": 7,
     "src/styles/clima.css": 5,
     "src/styles/milton-amigavel.css": 1,
-    "src/ui/ui.css": 2
+    "src/ui/ui.css": 1
   },
   "tamanho-solto": {
     "src/app/app.css": 205,
@@ -128,7 +127,7 @@
     "src/styles/config.css": 12,
     "src/styles/milton-amigavel.css": 22,
     "src/ui/milton.css": 2,
-    "src/ui/ui.css": 8
+    "src/ui/ui.css": 4
   },
   "duracao-solta": {
     "src/app/app.css": 57,
@@ -146,7 +145,7 @@
     "src/styles/clima.css": 4,
     "src/styles/config.css": 1,
     "src/styles/milton-amigavel.css": 18,
-    "src/ui/ui.css": 3
+    "src/ui/ui.css": 1
   },
   "botao-cru": {
     "src/app/avaliar.tsx": 1,

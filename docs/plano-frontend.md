@@ -336,7 +336,7 @@ conferida no Chrome (`?tela=…`) nos temas claro, escuro e alto contraste. Ver 
 | 2.1 Fundamentos | Tokens de texto, papéis de raio, toque, sombra de foco, tamanhos de ícone, movimento (4.0) | Tokens nos temas claro, escuro e alto contraste |
 | 2.2 Átomos | Os átomos da 4.1, cada um em `ui/<Nome>/`; `componentes.tsx` desmontado (os que já existem mudam de pasta, mantendo o visual) | `tsc` e grafo verdes |
 | 2.3 Moléculas | As 15 da 4.2 (`Citacao` já feita) | idem |
-| 2.4 Organismos e moldes | Os 13 da 4.3, os 5 da 4.4 e os montadores de HTML (seção 6) | idem |
+| 2.4 Organismos e moldes | Os 13 da 4.3, os 5 da 4.4 e os montadores de HTML (seção 6). **Feito (12/12):** Topo, Folha, CaixaMilton e Carregando em pastas (DicaMilton virou Aviso), Cartao, Secao, Lista, Estado, Esqueleto, AvisoFlutuante, Formulario, Balao e os 5 moldes, na vitrine; o CSS do kit carrega antes do das telas. **Falta:** CartaoDeNota, CartaoDeLugar e os montadores de HTML (vão juntos, por causa do navegar.ts) | idem |
 | 2.5 Vitrine | `?tela=dev/componentes` (com `?prototipo=1`), todas as variantes | Conferida no Chrome nos 3 temas, sem erro no console |
 | 2.6 Serviços | `api.ts`, `armazem` com todas as chaves, `eventos.ts`, `shared/texto|tempo|geo|andares|lugares`, `telas.ts`, `FonteDeDados` (seção 5.1). Só criados, e os usos fora de tela já trocados (`shared/`, `app/*.ts`, `campus/movimento.ts`…) | `fetch`/`storage`/`evento` fora de tela zerados |
 | 2.7 Travas novas | Regras da seção 7 ligadas, com as exceções de hoje. **Parte feita (12/12):** espaço, borda, peso, sombra, camada, opacidade, tamanho e duração soltos; kit em zero, telas com 3.639 exceções | `pytest` verde; a lista mostra o trabalho por tela |

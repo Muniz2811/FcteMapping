@@ -15,7 +15,7 @@ import {MODO_DEMO} from '../demo.ts';
 import {CapaTema, ConfereReal, DetalheReal, FotoCartazReal, InteressesReal, ListaReal, PublicadoReal} from './EventosReais.tsx';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {Botao, BotaoIcone, Chip, Icone, Milton, Rostos, type Nota3} from '../../ui/index.ts';
-import {CaixaMilton, DicaMilton, Folha} from '../../ui/componentes.tsx';
+import {CaixaMilton, Aviso, Folha} from '../../ui/index.ts';
 
 /* cartaz desenhado (o do Figma): formas, sem texto */
 export function Cartaz({className = ''}: {className?: string}) {
@@ -34,7 +34,7 @@ function Interesses() {
       <Milton tamanho={48} />
       <h1 className="t-h1 fluxo-titulo">Do que você curte?</h1>
       <div className="fluxo-intro">
-        <DicaMilton className="dica--legenda" tamanho={28}>Quem é de Software costuma curtir Tecnologia e Robótica. Já sugeri.</DicaMilton>
+        <Aviso milton compacto>Quem é de Software costuma curtir Tecnologia e Robótica. Já sugeri.</Aviso>
         <p className="t-pequeno">Assim eu só te mostro o que importa. Marque quantos quiser.</p>
       </div>
       <div className="chips chips-grandes fluxo-corpo">
@@ -125,7 +125,7 @@ function Detalhe({e}: {e: Evento}) {
           <div><dt>Onde</dt><dd>{e.onde}</dd></div>
           <div><dt>Quem vai</dt><dd>{e.quem}</dd></div>
         </dl>
-        <DicaMilton className="dica--legenda" tamanho={28}>{e.motivo}</DicaMilton>
+        <Aviso milton compacto>{e.motivo}</Aviso>
         <div className="botoes-dupla">
           <Botao onClick={() => setVou(!vou)} aria-pressed={vou}>{vou ? 'Vou ✓' : 'Quero ir'}</Botao>
           <Botao tipo="secundario" onClick={() => irPara('')}>Ver no mapa</Botao>

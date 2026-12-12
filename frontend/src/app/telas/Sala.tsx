@@ -10,7 +10,7 @@ import {MODO_DEMO} from '../demo.ts';
 import {idDaSala, lembrarSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
 import {Botao, Icone, Milton} from '../../ui/index.ts';
-import {CaixaMilton} from '../../ui/componentes.tsx';
+import {CaixaMilton} from '../../ui/index.ts';
 
 /* Alça da folha da sala: toque fecha; arrastar para baixo leva a folha junto e, passando de
    90 px, fecha e volta ao mapa. Área de toque de 44 px (a barrinha sozinha era pequena demais). */

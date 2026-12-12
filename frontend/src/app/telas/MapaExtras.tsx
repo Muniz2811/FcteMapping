@@ -26,7 +26,7 @@ import {cartaoProativo, dispensarCartao, semCitacoes, telaDaAcao} from '../proat
 const abrirConversa = () => { void import('../../campus/chat.tsx').then(() => window.milton?.abrir()); };
 import {FolhaInicial, FolhaMais} from './FolhaInicial.tsx';
 import {Botao, Icone, Milton} from '../../ui/index.ts';
-import {Folha} from '../../ui/componentes.tsx';
+import {Folha} from '../../ui/index.ts';
 
 const el = (id: string) => document.getElementById(id);
 

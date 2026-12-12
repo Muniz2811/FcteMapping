@@ -276,7 +276,7 @@ p.aviso-privacidade { display:block; }
 :root[data-theme=dark] .sugestao-milton :is(.botao--secundario, .k-botao--secundario) { background:none; color:var(--cor-texto-primario); }
 .perguntas-prontas { display:grid; gap:8px; }
 .sem-ia { display:grid; gap:10px; padding:13px; }
-.sem-ia .topo p { margin:0; }
+.sem-ia :is(.topo, .k-topo) p { margin:0; }
 .ainda-funciona { padding:10px 12px; border-radius:var(--r-lg); background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
 .ainda-funciona strong { font:600 var(--t-sm)/var(--a-sm) var(--fonte); }
 .ainda-funciona p { margin:4px 0 0; font:400 var(--t-xs)/var(--a-xs) var(--fonte); }
@@ -407,7 +407,7 @@ p.aviso-privacidade { display:block; }
 .cartao-foto em { font:400 var(--t-xs)/var(--a-xs) var(--fonte); font-style:normal; color:var(--pal-terracota-400); }
 .app-tela:is([data-tela="avaliar/aula"], [data-tela^="avaliar/aula/"], [data-tela^="avaliar/lugar/"], [data-tela="avaliar/almoco"], [data-tela^="avaliar/evento/"]) { background:transparent; pointer-events:none; }
 .app-tela:is([data-tela^="avaliar/lugar/"], [data-tela="avaliar/almoco"], [data-tela^="avaliar/evento/"]) .folha-mapa { pointer-events:none; }
-.app-tela:is([data-tela="avaliar/aula"], [data-tela^="avaliar/aula/"]) .folha-fundo { pointer-events:auto; }
+.app-tela:is([data-tela="avaliar/aula"], [data-tela^="avaliar/aula/"]) .k-folha-fundo { pointer-events:auto; }
 
 /* ---------------------------------------------------------------- Perfil */
 .contribuicoes { display:grid; gap:12px; }
@@ -520,12 +520,12 @@ p.aviso-privacidade { display:block; }
 .avaliacao-cab b { flex:1; font:700 var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
 .avaliacao-cartao p { margin:0; font:400 var(--t-sm)/var(--a-sm) var(--fonte); color:var(--cor-texto-primario); }
 .sala-pergunte { position:sticky; bottom:0; margin:0 calc(-1 * var(--margem)) -16px; padding:14px var(--margem) 16px; background:var(--cor-fundo-superficie); box-shadow:0 -6px 12px color-mix(in srgb, var(--pal-grafite-950) 8%, transparent); }
-.sala-pergunte .caixa-milton { border-radius:var(--r-pill); box-shadow:0 2px 10px color-mix(in srgb, var(--pal-grafite-950) 12%, transparent); }
+.sala-pergunte .k-caixa-milton { border-radius:var(--r-pill); box-shadow:0 2px 10px color-mix(in srgb, var(--pal-grafite-950) 12%, transparent); }
 .app-tela:is([data-tela="sala"], [data-tela^="sala/"]) { background:transparent; }
 .app-tela[data-tela="sala"] .sala-folha { pointer-events:auto; }
 .disc-abas button { font-size:var(--t-sm); }
 .disc-pergunte { position:sticky; bottom:0; margin:0 calc(-1 * var(--margem)) calc(-1 * var(--secao)); padding:12px var(--margem) calc(16px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(transparent, var(--cor-fundo-pagina) 30%); }
-.disc-pergunte .caixa-milton { border-radius:var(--r-pill); }
+.disc-pergunte .k-caixa-milton { border-radius:var(--r-pill); }
 
 /* entrevistas: chips grandes (alergias, Figma 18:1417) e tela final (18:1511) */
 .chips-grandes { gap:10px; }
@@ -558,8 +558,8 @@ p.aviso-privacidade { display:block; }
 
 /* 07 · Avaliações (Figma 41:1608) */
 .topo--local h1 { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.folha .centro-flex + .chips { justify-content:center; }
-.folha > h2.t-h1 { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); }
+.k-folha .centro-flex + .chips { justify-content:center; }
+.k-folha > h2.t-h1 { font:600 var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); }
 .etiqueta--grande { padding:8px 14px; font:400 var(--t-md)/var(--a-md) var(--fonte); border-radius:var(--r-pill); }
 
 /* ---------------------------------------------------------------- 09 · Perfil (Figma 60:7429, 44:2458) */
@@ -733,8 +733,8 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
   box-shadow:0 -10px 30px color-mix(in srgb, var(--pal-grafite-950) 22%, transparent); animation:folha-mapa-sobe .32s cubic-bezier(.2,1.2,.4,1); max-height:82dvh; overflow-y:auto;
 }
 @keyframes folha-mapa-sobe { from { translate:0 100%; } }
-.folha-mapa .topo { align-items:center; }
-.folha-mapa .topo :is(.redondo, .k-botao-icone) { margin-left:auto; }
+.folha-mapa :is(.topo, .k-topo) { align-items:center; }
+.folha-mapa :is(.topo, .k-topo) :is(.redondo, .k-botao-icone) { margin-left:auto; }
 .avaliar-valeu { display:grid; justify-items:center; gap:8px; padding:14px 0 8px; animation:valeu-pula .5s cubic-bezier(.3,1.6,.5,1); }
 @keyframes valeu-pula { from { scale:.85; opacity:0; } }
 .cartao-foto { display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:var(--r-lg); border:1px solid color-mix(in srgb, var(--aba-ru) 50%, var(--cor-borda-suave)); background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); text-align:left; cursor:pointer; }
@@ -767,7 +767,7 @@ body.sem-internet .cp-fabs, body.sem-internet .cl-chip { display:none !important
 
 /* (29/11) Tela que termina na caixa do Milton (RU, Milton): 16 px da caixa até a barra de abas,
    o mesmo do cartão do mapa (12 aqui + 4 entre o fim da tela e o topo da barra). */
-.app-tela:not(.sem-barra) .pagina:has(> .caixa-milton:last-child) { padding-bottom:12px; }
+.app-tela:not(.sem-barra) .pagina:has(> .k-caixa-milton:last-child) { padding-bottom:12px; }
 
 /* Eventos do SIGAA (app/eventos-sigaa.ts): selo com prazo e vagas, resumo e links. */
 .evento-linha .selo-sigaa { font-style:normal; font:600 var(--t-2xs)/var(--a-2xs) var(--fonte); color:var(--cor-acao-fundo); }
@@ -808,14 +808,14 @@ body:has(.barra-abas--cinco) .mi-fab-area { display:none !important; }
 
 /* Caixa do Milton no topo (07/12): no RU e no Eventos ela fica onde a busca fica no mapa,
    com o mesmo desenho (52px, cantos 18px, sombra flutuante), e acompanha a rolagem. */
-.caixa-milton--topo {
+.k-caixa-milton--topo {
   position:sticky; top:calc(10px + env(safe-area-inset-top, 0px)); z-index:5; flex:none;
   height:52px; min-height:52px; padding:6px 6px 6px 8px; gap:10px; border-radius:var(--r-lg);
   background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-2);
   animation:topo-entra .4s var(--mola) both;
 }
-.caixa-milton--topo input { height:40px; }
-.caixa-milton--topo :is(.redondo, .k-botao-icone) { background:var(--cor-fundo-sutil); border:1px solid var(--cor-borda-suave); }
+.k-caixa-milton--topo input { height:40px; }
+.k-caixa-milton--topo :is(.redondo, .k-botao-icone) { background:var(--cor-fundo-sutil); border:1px solid var(--cor-borda-suave); }
 
 /* prato: 2D (desenho) ou 3D (gira com o dedo) */
 .prato-imagem--2d, .prato-imagem--3d { position:relative; }

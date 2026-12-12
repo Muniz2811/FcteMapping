@@ -1,0 +1,5 @@
+/* :is(.topo, …): 13 telas ainda escrevem header.topo à mão; somem na limpeza de cada tela (fase 3). */
+:is(.topo, .k-topo) { display:flex; align-items:center; gap:var(--topo-gap); min-height:var(--topo-altura); }
+:is(.topo-texto, .k-topo-texto) { flex:1; min-width:0; }
+:is(.topo, .k-topo) h1 { margin:0; font:var(--texto-titulo-1); color:var(--cor-texto-primario); }
+:is(.topo, .k-topo) p { margin:var(--e-meio) 0 0; font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); color:var(--cor-texto-secundario); }

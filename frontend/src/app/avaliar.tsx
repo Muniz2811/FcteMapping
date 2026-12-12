@@ -7,7 +7,7 @@ import {gravar, ler} from './armazem.ts';
 import {MODO_DEMO, moderarDemo} from './demo.ts';
 import {irPara} from './navegacao.ts';
 import {Botao, Milton} from '../ui/index.ts';
-import {Folha} from '../ui/componentes.tsx';
+import {Folha} from '../ui/index.ts';
 
 export const NOTA_DO_ROSTO = {ruim: 1, ok: 3, bom: 5} as const;
 export const CHAVE_ULTIMA = 'fcte-ultima-avaliacao';

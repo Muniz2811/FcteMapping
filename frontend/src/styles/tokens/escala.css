@@ -53,6 +53,7 @@
   --opacidade-apagado:.35;     /* ícone ou estrela apagados */
   --opacidade-carregando:.6;   /* texto do botão enquanto carrega */
   --opacidade-pulso:.55;       /* meio do pulso de um indicador */
+  --opacidade-entrada:.4;      /* de onde uma peça parte ao entrar */
 
   /* ---------- foco ---------- */
   --foco-espessura:3px; --foco-afastamento:3px;
@@ -70,6 +71,7 @@
   --medio:.24s;
   --lento:.36s;    /* gaveta abrindo, seta girando */
   --pulso:1.6s;    /* indicador ao vivo */
+  --brilho:1.2s;   /* brilho correndo no esqueleto */
   --curva:cubic-bezier(.2,.8,.2,1);
   --mola:cubic-bezier(.34,1.56,.64,1);
 

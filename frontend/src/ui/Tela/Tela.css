@@ -1,0 +1,21 @@
+/* o .pagina de hoje (app/app.css) */
+.k-tela {
+  display:flex; flex-direction:column; gap:var(--tela-gap); min-height:100%; width:100%; max-width:var(--tela-largura); margin:0 auto;
+  padding:calc(var(--tela-topo) + env(safe-area-inset-top, 0px)) var(--tela-padding) var(--tela-fim);
+}
+.app-tela:not(.sem-barra) .k-tela { min-height:calc(100dvh - var(--abas-h)); }
+.app-tela.sem-barra .k-tela { min-height:100dvh; }
+.k-tela-rodape { margin-top:auto; padding-top:var(--e-3); }
+.k-tela-cabeca { display:grid; gap:var(--e-1); }
+.k-tela-titulo { margin:0; font:var(--texto-titulo-1); color:var(--cor-texto-primario); }
+.k-tela-subtitulo { margin:0; font:var(--texto-corpo); color:var(--cor-texto-secundario); }
+
+/* passos: o .fluxo de hoje */
+.k-tela--passos { padding-bottom:calc(var(--tela-fim) + env(safe-area-inset-bottom, 0px)); }
+.k-tela-passos-topo { display:flex; align-items:center; gap:var(--e-3); min-height:var(--topo-altura); }
+.k-tela-passos-topo > .k-passos { flex:1; }
+
+/* conclusão: tudo no meio, botões no pé */
+.k-tela--conclusao { text-align:center; }
+.k-tela-centro { flex:1; display:grid; place-content:center; justify-items:center; gap:var(--e-3); }
+.k-tela--conclusao .k-tela-subtitulo { max-width:32ch; }

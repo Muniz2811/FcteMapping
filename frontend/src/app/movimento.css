@@ -87,9 +87,9 @@ html[data-vt=voltar]::view-transition-new(tela) { animation-name:vt-vem-esq; ani
 .cp-fabs { transition:bottom .42s cubic-bezier(.25,1.15,.4,1), opacity .25s; }
 
 /* ---------------------------------------------------------------- folhas, menus e avisos */
-.folha-fundo.fechando { animation:folha-fundo-sai var(--sai-dur) var(--saida) both; }
-.folha-fundo.fechando .folha { animation:folha-desce var(--sai-dur) var(--saida) both; }
-.folha { animation:folha-sobe-mola .42s cubic-bezier(.2,1.15,.35,1) both; }
+.k-folha-fundo.fechando { animation:folha-fundo-sai var(--sai-dur) var(--saida) both; }
+.k-folha-fundo.fechando .k-folha { animation:folha-desce var(--sai-dur) var(--saida) both; }
+.k-folha { animation:folha-sobe-mola .42s cubic-bezier(.2,1.15,.35,1) both; }
 @keyframes folha-sobe-mola { from { transform:translateY(60%); opacity:.3; } }
 @keyframes folha-desce { to { transform:translateY(70%); opacity:0; } }
 @keyframes folha-fundo-sai { to { opacity:0; } }

@@ -1,0 +1,6 @@
+/* o .vazio das telas de hoje */
+.k-estado { flex:1; display:grid; place-content:center; justify-items:center; gap:var(--e-2-5); padding:var(--e-6) var(--e-3); text-align:center; }
+.k-estado > .milton, .k-estado > :first-child:is(img, svg) { width:var(--estado-figura); height:var(--estado-figura); }
+.k-estado-titulo { margin:0; font:var(--texto-titulo-2); color:var(--cor-texto-primario); }
+.k-estado-texto { margin:0; max-width:32ch; font:var(--texto-corpo); color:var(--cor-texto-secundario); }
+.k-estado > .k-botao { margin-top:var(--e-2); }

@@ -263,8 +263,8 @@ body.navegando .cp-toast { top:calc(104px + env(safe-area-inset-top, 0px)) !impo
   .nav-rodape { left:12px; right:auto; width:400px; bottom:12px; border-radius:var(--r-xl); }
   .nav-falar { left:428px; bottom:12px; }
   .aviso-offline { left:428px; right:auto; width:420px; margin:0; }
-  .folha-fundo { justify-content:flex-start; padding-left:12px; }
-  .folha { width:400px; }
+  .k-folha-fundo { justify-content:flex-start; padding-left:12px; }
+  .k-folha { width:400px; }
 }
 
 /* o cartão antigo do Milton (moldura de madeira) vira a "dica" do Figma */
@@ -549,7 +549,7 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 }
 @keyframes brilho-milton { 50% { transform:scale(1.12); opacity:.65; } }
 /* a caixa do Milton (a mesma do RU) na largura toda do cartão da recomendação */
-.milton-cartao--recomenda .caixa-milton { grid-column:1 / -1; margin-top:10px; animation:recado-linha .45s .3s cubic-bezier(.2,1.2,.4,1) both; }
+.milton-cartao--recomenda .k-caixa-milton { grid-column:1 / -1; margin-top:10px; animation:recado-linha .45s .3s cubic-bezier(.2,1.2,.4,1) both; }
 
 /* "Ver por dentro" ao lado do "Me leva lá" (29/11): mesmo tamanho, na cor do mapa, com ícone */
 .cp-destino-acoes #d-entrar {
@@ -764,15 +764,15 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
    mesmo desenho (52px, cantos 20px, rosto do pet de 32px, texto 15px, microfone redondo de 40px).
    Só a cor principal muda, a do módulo (--cor-acao-fundo segue o data-aba); no mapa é o azul da
    marca, não mais o lilás. */
-.cp-search, .caixa-milton { height:52px; min-height:52px; padding:6px 6px 6px 10px; gap:10px; border-radius:var(--r-lg);
+.cp-search, .k-caixa-milton { height:52px; min-height:52px; padding:6px 6px 6px 10px; gap:10px; border-radius:var(--r-lg);
   background:var(--cor-fundo-superficie); border:1px solid var(--cor-borda-suave); box-shadow:var(--sombra-2); }
-.caixa-milton { border-radius:var(--r-lg); }
-.cp-search:focus-within, .caixa-milton:focus-within { border-color:var(--cor-acao-fundo); }
-.cp-search-milton, .caixa-milton .milton { flex:none; width:32px !important; height:32px !important; }
-.cp-search input, .caixa-milton input { font:400 var(--t-lg)/var(--a-md) var(--fonte); }
-.cp-search .cp-search-mic, .caixa-milton :is(.redondo, .k-botao-icone) { width:40px !important; height:40px !important; border:0; border-radius:50%;
+.k-caixa-milton { border-radius:var(--r-lg); }
+.cp-search:focus-within, .k-caixa-milton:focus-within { border-color:var(--cor-acao-fundo); }
+.cp-search-milton, .k-caixa-milton .milton { flex:none; width:32px !important; height:32px !important; }
+.cp-search input, .k-caixa-milton input { font:400 var(--t-lg)/var(--a-md) var(--fonte); }
+.cp-search .cp-search-mic, .k-caixa-milton :is(.redondo, .k-botao-icone) { width:40px !important; height:40px !important; border:0; border-radius:50%;
   background:color-mix(in srgb, var(--cor-acao-fundo) 14%, var(--cor-fundo-superficie)); color:var(--cor-acao-fundo); }
-.cp-search .cp-search-mic svg, .caixa-milton :is(.redondo, .k-botao-icone) :is(svg, img) { width:20px; height:20px; }
+.cp-search .cp-search-mic svg, .k-caixa-milton :is(.redondo, .k-botao-icone) :is(svg, img) { width:20px; height:20px; }
 
 /* (11/12) Linha de cima equilibrada: o tempo e a ilha do dia na mesma altura (48 px), pílulas
    iguais, ícone menor e temperatura na fonte do texto. Antes o tempo tinha ícone de 34 px e
@@ -798,8 +798,8 @@ body.app-tela-aberta .hoje-cartao, .cp-top:has(#dentro:not([hidden])) .hoje-cart
 
 /* (11/12) Capelo da busca: sem o contorno branco, o desenho ficou menor dentro do quadrado.
    Um pouco maior (36 px e o desenho ocupando o quadro), no mesmo peso do microfone ao lado. */
-html:root :is(.cp-search-milton, .caixa-milton .milton) { width:30px !important; height:30px !important; display:grid; place-items:center; }
-html:root :is(.cp-search-milton, .caixa-milton .milton) :is(img, svg) { width:100% !important; height:100% !important; transform:none; }
+html:root :is(.cp-search-milton, .k-caixa-milton .milton) { width:30px !important; height:30px !important; display:grid; place-items:center; }
+html:root :is(.cp-search-milton, .k-caixa-milton .milton) :is(img, svg) { width:100% !important; height:100% !important; transform:none; }
 
 /* (11/12) Ações redondas da ficha: ícones da mesma família (index.html, traço 2) em círculos de
    44 px. A principal ("Como chegar") cheia; as outras em tinta clara da cor do mapa, com o ícone
@@ -921,11 +921,11 @@ html:root :is(.cp-search-milton, .caixa-milton .milton) :is(img, svg) { width:10
 
 /* (11/12, pedido) proporção entre o topo e a folha: a folha ficou com letras maiores, então a busca
    e o tempo sobem junto (busca 58 px e texto 17 px; tempo 54 px, 17/13 px; botões do mapa 48 px). */
-.cp-search, .caixa-milton { height:58px; min-height:58px; padding:7px 7px 7px 12px; gap:12px; border-radius:var(--r-xl); }
-.cp-search-milton, .caixa-milton .milton { width:38px !important; height:38px !important; }
-.cp-search input, .caixa-milton input { font:400 var(--t-xl)/var(--a-xl) var(--fonte); }
-.cp-search .cp-search-mic, .caixa-milton :is(.redondo, .k-botao-icone) { width:44px !important; height:44px !important; }
-.cp-search .cp-search-mic svg, .caixa-milton :is(.redondo, .k-botao-icone) :is(svg, img) { width:22px; height:22px; }
+.cp-search, .k-caixa-milton { height:58px; min-height:58px; padding:7px 7px 7px 12px; gap:12px; border-radius:var(--r-xl); }
+.cp-search-milton, .k-caixa-milton .milton { width:38px !important; height:38px !important; }
+.cp-search input, .k-caixa-milton input { font:400 var(--t-xl)/var(--a-xl) var(--fonte); }
+.cp-search .cp-search-mic, .k-caixa-milton :is(.redondo, .k-botao-icone) { width:44px !important; height:44px !important; }
+.cp-search .cp-search-mic svg, .k-caixa-milton :is(.redondo, .k-botao-icone) :is(svg, img) { width:22px; height:22px; }
 .hoje-cartao { height:54px; min-height:54px; border-radius:var(--r-2xl); }
 .hoje-cartao .inicio-dia { padding:0 16px 0 10px; gap:8px; border-radius:var(--r-2xl); }
 .inicio-dia-ico, .inicio-dia-ico svg, .inicio-dia-ico img { width:30px; height:30px; }

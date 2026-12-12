@@ -11,7 +11,7 @@ import {perguntarAoMilton} from './MiltonTela.tsx';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {ErroRumo, rumoGet, rumoPost, type CurriculoResumo, type GrafoCompleto, type NoGrafo, type Progresso, type TurmaOferta} from '../../shared/rumo.ts';
 import {Botao, BotaoIcone, Etiqueta, Icone, Milton} from '../../ui/index.ts';
-import {Folha} from '../../ui/componentes.tsx';
+import {Folha} from '../../ui/index.ts';
 
 export const CHAVE_FLUXO = 'fcte-fluxo';
 interface Guardado {curriculo_id: string; aprovadas: string[]}

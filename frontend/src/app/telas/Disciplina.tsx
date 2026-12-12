@@ -11,7 +11,7 @@ import {DISCIPLINA as D} from '../dados.ts';
 import {irPara, voltar} from '../navegacao.ts';
 import {perguntarAoMilton} from './MiltonTela.tsx';
 import {BotaoIcone, Chip, Icone, Milton} from '../../ui/index.ts';
-import {CaixaMilton} from '../../ui/componentes.tsx';
+import {CaixaMilton} from '../../ui/index.ts';
 
 const ABAS = ['Conteúdo', 'Materiais', 'Avaliações'];
 

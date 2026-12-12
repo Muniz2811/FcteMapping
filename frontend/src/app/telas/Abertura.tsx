@@ -3,7 +3,7 @@
    pet) com o mapa carregando por trás. Aqui, já com o mapa: o pet se apresenta e quem é você; no
    fim, a grade só para aluno e professor (visitante vai direto pro mapa). */
 import {Fragment, useEffect, useState, type CSSProperties} from 'react';
-import {Carregando} from '../../ui/Carregando.tsx';
+import {Carregando} from '../../ui/index.ts';
 import {Comeco} from './Comeco.tsx';
 import {irDepoisDaIntro, irPara} from '../navegacao.ts';
 import {CHAVES, gravar, ler, useGuardado} from '../armazem.ts';

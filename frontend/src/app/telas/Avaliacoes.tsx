@@ -14,7 +14,7 @@ import {idDaSala, salaDaRota, type SalaAberta} from '../../shared/sala-aberta.ts
 import {Ru} from './Ru.tsx';
 import {AvaliarLugar} from './AvaliarLugar.tsx';
 import {Botao, BotaoIcone, Chip, Estrelas, Etiqueta, Icone, Milton, Rostos, type Nota3} from '../../ui/index.ts';
-import {Folha} from '../../ui/componentes.tsx';
+import {Folha} from '../../ui/index.ts';
 
 function Marcas({opcoes, sel, setSel}: {opcoes: string[]; sel: string[]; setSel: (v: string[]) => void}) {
   return (

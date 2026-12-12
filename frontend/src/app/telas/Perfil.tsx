@@ -29,7 +29,7 @@ import {useGuia} from '../../pets/usarGuia.ts';
 import {CHAVE_PERSONA, PERSONAS, aplicarPersona, limparPersona} from '../personas.ts';
 import {rumoGet} from '../../shared/rumo.ts';
 import {Botao, BotaoIcone, Icone, Milton} from '../../ui/index.ts';
-import {Folha} from '../../ui/componentes.tsx';
+import {Folha} from '../../ui/index.ts';
 
 declare global {
   interface Window {temaFcte?: {atual(): string; preferencia(): string; trocar(): string; aplicar(p?: string): string}}

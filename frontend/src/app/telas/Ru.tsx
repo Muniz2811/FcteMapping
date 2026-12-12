@@ -15,7 +15,7 @@ import type {Prato3D} from '../../ru/prato3d.ts';
 import {resumoDe, resumoIA, type Resumo, type ResumoIA} from '../conta.ts';
 import {CHAVE_PRESENCA, avisarPresenca, lerEspera, pararDeAvisar, type Espera} from '../ruEspera.ts';
 import {Botao, BotaoIcone, Chip, Contador, Etiqueta, Icone, Milton, Pontos, urlIcone} from '../../ui/index.ts';
-import {CaixaMilton, Folha} from '../../ui/componentes.tsx';
+import {CaixaMilton, Folha} from '../../ui/index.ts';
 
 /* Prato em 3D (o mesmo do /ru): gira com o dedo; tocar numa porção abre o "Montar do meu jeito".
    Sem WebGL, avisa e a tela volta para o desenho 2D. */

@@ -3,6 +3,8 @@
    Rotas por ?tela= (navegacao.ts). Telas com dados de exemplo só no modo protótipo. */
 import {lazy, Suspense, useEffect, useState, type ComponentType} from 'react';
 import {createRoot} from 'react-dom/client';
+/* Ordem do CSS: o kit primeiro, depois o CSS antigo e o das telas, que ajustam o kit e vencem os empates. */
+import '../ui/index.ts';
 import '../ui/ui.css';
 import './app.css';
 import './mapa.css';
@@ -22,7 +24,7 @@ import {ehAvaliarAgora} from './telas/AvaliarAgora.tsx';
 import {Ilha} from './ilha/Ilha.tsx';
 // (11/12) sem faixa no topo: o modo demonstração se desliga pela chave no Perfil
 import {ligarDemo, atualizarDemo} from './demo.ts';
-import {Carregando} from '../ui/Carregando.tsx';
+import {Carregando} from '../ui/index.ts';
 import {Pacotinho} from './telas/preguica.ts';
 import {PROTOTIPO} from './prototipo.ts';
 

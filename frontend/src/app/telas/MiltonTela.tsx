@@ -16,7 +16,7 @@ import {cartaoProativo, dispensarCartao, fonteCurta, semCitacoes, telaDaAcao} fr
 import type {CartaoProativo} from '../../shared/rumo.ts';
 import '../../shared/modo.ts';
 import {Botao, BotaoIcone, Chip, Icone, Milton} from '../../ui/index.ts';
-import {CaixaMilton} from '../../ui/componentes.tsx';
+import {CaixaMilton} from '../../ui/index.ts';
 
 /** Manda a pergunta ao chat do Milton (carrega o painel se ainda não carregou). */
 export function perguntarAoMilton(texto: string): void {

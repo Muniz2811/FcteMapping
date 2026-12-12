@@ -14,7 +14,7 @@ import {carregarOferta} from '../salas_livres.ts';
 import {AgendaDia} from './AgendaDia.tsx';
 import {deduzirCurso} from '../curso_do_documento.ts';
 import {Botao, BotaoIcone, Chip, Contador, Icone, Interruptor, Linha, Opcao, Pontos} from '../../ui/index.ts';
-import {Folha} from '../../ui/componentes.tsx';
+import {Folha} from '../../ui/index.ts';
 
 /* Alertas da semana pelo RUmo (Grupo 04, #64, POST /minha-semana): feriado e recesso do calendário
    oficial, intervalo apertado entre aulas e janela para o RU. Vai só código e turma de cada

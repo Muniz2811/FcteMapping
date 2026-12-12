@@ -15,7 +15,7 @@ import type {EventoComSigaa} from '../eventos-sigaa.ts';
 import {EntrarGoogle} from '../avaliar.tsx';
 import {Cartaz} from './Eventos.tsx';
 import {Botao, BotaoIcone, Chip, Icone, Milton} from '../../ui/index.ts';
-import {CaixaMilton, Folha} from '../../ui/componentes.tsx';
+import {CaixaMilton, Folha} from '../../ui/index.ts';
 
 const ZONA = 'America/Sao_Paulo';
 const dataLocal = (iso: string) => new Date(iso).toLocaleDateString('sv-SE', {timeZone: ZONA});

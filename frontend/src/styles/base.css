@@ -63,7 +63,7 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:600; letter-s
 
 /* ---------- (08/12) Alto contraste (Perfil > Acessibilidade, shared/modo.ts) ----------
    Texto secundário vira primário, bordas fortes, foco grosso, sem transparência nos cartões. */
-:root[data-contraste] :is(.cartao, .grupo-lista, .item-perfil, .barra-abas, .cp-search, .hoje-cartao, .cp-sheet, .gibi, .folha, button:is(.botao, .k-botao), .chip, .k-chip, .k-opcao, .k-linha) {
+:root[data-contraste] :is(.cartao, .grupo-lista, .item-perfil, .barra-abas, .cp-search, .hoje-cartao, .cp-sheet, .gibi, .k-folha, button:is(.botao, .k-botao), .chip, .k-chip, .k-opcao, .k-linha) {
   border-color:var(--cor-borda-suave) !important; border-width:2px !important; border-style:solid;
 }
 :root[data-contraste] :is(small, .t-legenda, .t-pequeno, .aba) { color:var(--cor-texto-secundario) !important; opacity:1 !important; }

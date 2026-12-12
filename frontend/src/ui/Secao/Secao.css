@@ -1,0 +1,7 @@
+.k-secao { display:grid; gap:var(--secao-gap); min-width:0; }
+.k-secao-cab { display:flex; align-items:center; justify-content:space-between; gap:var(--e-2); }
+.k-secao-cab:has(> .k-botao) { min-height:var(--toque-sm); margin-block:calc(-1 * var(--e-2)); }
+.k-secao-cab .k-botao--discreto { margin-right:calc(-1 * var(--e-3)); }
+/* o .rotulo-secao de hoje */
+.k-secao-rotulo { margin:0; font:var(--texto-rotulo); letter-spacing:var(--entreletra-rotulo); text-transform:uppercase; color:var(--cor-texto-secundario); }
+.k-secao-titulo { margin:0; font:var(--texto-titulo-2); color:var(--cor-texto-primario); }

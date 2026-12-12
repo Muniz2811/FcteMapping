@@ -86,6 +86,9 @@
   --acao-milton:var(--pal-marrom-750); --acao-perfil:var(--pal-lilas-750);
   --link-mapa:var(--pal-azul-800); --link-ru:var(--pal-terracota-800); --link-eventos:var(--pal-turquesa-800);
   --link-milton:var(--pal-marrom-750); --link-perfil:var(--pal-lilas-750);
+  /* módulos que não são aba (cartões da agenda): transporte é verde, matéria é roxo */
+  --modulo-transporte:var(--pal-verde-400); --modulo-transporte-texto:var(--pal-verde-800);
+  --modulo-aula:var(--pal-lilas-450); --modulo-aula-texto:var(--pal-lilas-750);
   --acao-texto:var(--pal-papel-25); --acao-texto-mapa:var(--pal-branco);
   /* (12/12) RU: a ação é o próprio laranja do ícone da barra; texto escuro em cima (AAA) */
   --acao-texto-ru:color-mix(in srgb, var(--aba-ru) 6%, var(--pal-preto));   /* 7,2:1 sobre o laranja */
@@ -140,6 +143,8 @@
   --aba-ru:var(--pal-terracota-300); --aba-eventos:var(--pal-turquesa-350); --aba-milton:var(--pal-ipe-350); --aba-perfil:var(--pal-lilas-350);
   --acao-mapa:var(--pal-azul-250); --acao-ru:var(--pal-terracota-290); --acao-eventos:var(--pal-turquesa-250); --acao-milton:var(--pal-ipe-275); --acao-perfil:var(--pal-lilas-250);
   --link-mapa:var(--pal-azul-160); --link-ru:var(--pal-terracota-160); --link-eventos:var(--pal-turquesa-150); --link-milton:var(--pal-ipe-75); --link-perfil:var(--pal-lilas-150);
+  --modulo-transporte:var(--pal-verde-375); --modulo-transporte-texto:var(--pal-verde-100);
+  --modulo-aula:var(--pal-lilas-350); --modulo-aula-texto:var(--pal-lilas-150);
   --acao-texto:var(--pal-grafite-900); --acao-texto-mapa:var(--pal-grafite-900); --acao-texto-ru:var(--pal-grafite-900); --controle-ru:var(--acao-ru);
   --base-pagina:var(--pal-grafite-900); --base-superficie:var(--pal-grafite-875); --base-sutil:var(--pal-grafite-800);
   --base-selecionado:var(--pal-grafite-775); --base-borda:var(--pal-grafite-775); --base-borda-forte:var(--pal-grafite-700);

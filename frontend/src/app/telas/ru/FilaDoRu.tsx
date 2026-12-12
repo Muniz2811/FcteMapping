@@ -6,7 +6,7 @@ import {useEffect, useState} from 'react';
 import {abrirNoMapa} from '../../navegacao.ts';
 import {CHAVES, gravar} from '../../../shared/armazem.ts';
 import {useGuardado} from '../../useGuardado.ts';
-import {CHAVE_PRESENCA, avisarPresenca, lerEspera, pararDeAvisar, type Espera} from '../../ruEspera.ts';
+import {avisarPresenca, lerEspera, pararDeAvisar, type Espera} from '../../ruEspera.ts';
 import {filaDoRu, talvez} from '../../../shared/api.ts';
 import {Botao, CabecalhoDeCartao, Cartao, Colunas, Expansivel, Interruptor, Linha, Lista, Secao} from '../../../ui/index.ts';
 import type {Cardapio} from './useCardapio.ts';
@@ -48,7 +48,7 @@ function useVotosDeFila(aberto: boolean): Fila | null {
 }
 
 export function FilaDoRu({dados}: {dados: Cardapio}) {
-  const [avisando, setAvisando] = useGuardado<boolean>(CHAVE_PRESENCA, false);
+  const [avisando, setAvisando] = useGuardado<boolean>(CHAVES.presencaNoRu, false);
   const [localizacao] = useGuardado<boolean | null>(CHAVES.localizacao, null);
   const [detalhes, setDetalhes] = useGuardado<boolean>(CHAVES.ruFilaAberta, false);
   const temLocal = localizacao === true;

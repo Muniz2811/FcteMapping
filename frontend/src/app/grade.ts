@@ -1,7 +1,7 @@
 /* A grade da pessoa (02 · Grade): digitada no app ou lida do comprovante do SIGAA (print ou PDF,
    pelo RAG do Grupo 09). Fica no aparelho e, com conta, na tabela `grades` (app/conta.ts). Serve
    para a próxima aula no mapa, a rota antes da aula e o pedido de avaliação depois dela. */
-import {ler, gravar} from '../shared/armazem.ts';
+import {CHAVES, ler, gravar} from '../shared/armazem.ts';
 import {carregarSalas, type SalaIndice} from '../shared/salas.ts';
 import {ErroDeApi, estadoDoSigaa, importarComprovante, pedirAoSigaa, talvez} from '../shared/api.ts';
 import {semAcento} from '../shared/texto.ts';
@@ -19,13 +19,10 @@ export interface AulaGrade {
   turma?: string;        // "Turma 01"
 }
 
-export const CHAVE_GRADE = 'fcte-grade';
-export const CHAVE_SEMESTRE_GRADE = 'fcte-grade-semestre';   // "2025.1", do último comprovante lido
 /** 'sigaa' quando a última grade veio do login no SIGAA; senão, comprovante ou digitada. */
-export const CHAVE_ORIGEM_GRADE = 'fcte-grade-origem';
 
-export const lerGrade = (): AulaGrade[] => ler<AulaGrade[]>(CHAVE_GRADE, []);
-export const gravarGrade = (g: AulaGrade[]) => gravar(CHAVE_GRADE, g);
+export const lerGrade = (): AulaGrade[] => ler<AulaGrade[]>(CHAVES.grade, []);
+export const gravarGrade = (g: AulaGrade[]) => gravar(CHAVES.grade, g);
 
 const minutos = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 const agoraEmMin = (d: Date) => d.getHours() * 60 + d.getMinutes();

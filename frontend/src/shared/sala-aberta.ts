@@ -2,7 +2,7 @@
    marcam aqui ao abrir a ficha de uma sala; o React (app/telas/mapa) lê para levar
    essa sala às telas Sala (12 · 73:7863) e Avaliar (11 · 59:5900). Sem isso, as telas
    caíam na sala de exemplo (I-9) para qualquer sala clicada. */
-import {sessao} from './armazem.ts';
+import {CHAVES, sessao} from './armazem.ts';
 
 export interface SalaAberta {
   predio: string;        // id do prédio (ex.: "ued")
@@ -14,7 +14,6 @@ export interface SalaAberta {
   categoria: string;     // "Sala de aula", "Laboratório"...
 }
 
-const CHAVE = 'fcte-sala-aberta';
 
 export function marcarSalaAberta(sala: SalaAberta | null): void {
   const v = document.getElementById('v-detalhe');
@@ -31,13 +30,13 @@ export function salaDoDetalhe(): SalaAberta | null {
 
 /** Guarda a sala para a tela que abrir em seguida (sobrevive ao recarregar a página). */
 export function lembrarSala(sala: SalaAberta): void {
-  sessao.gravar(CHAVE, sala);
+  sessao.gravar(CHAVES.salaAberta, sala);
 }
 
 /** A sala da rota `sala/<predio>/<codigo>` (ou `avaliar/aula/<predio>/<codigo>`), se for a lembrada. */
 export function salaDaRota(predio?: string, codigo?: string): SalaAberta | null {
   if (!predio || !codigo) return null;
-  const s = sessao.ler<SalaAberta | null>(CHAVE, null);
+  const s = sessao.ler<SalaAberta | null>(CHAVES.salaAberta, null);
   if (s && s.predio === predio && s.codigo === codigo) return s;
   return {predio, codigo, nome: codigo, predioNome: predio.toUpperCase(), andar: '', area: null, categoria: 'Sala'};
 }

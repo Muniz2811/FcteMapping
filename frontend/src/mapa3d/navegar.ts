@@ -16,7 +16,6 @@ import {imgFigma} from '../ui/figma-urls.ts';
 import {miltonSvg} from '../ui/milton.ts';
 import type {Colecao, Feicao, LngLat, Planta} from '../shared/tipos.ts';
 import {alturaDoConteudo, alturaFolhaInicio} from '../shared/folha-inicio.ts';
-import {PROTOTIPO} from '../app/prototipo.ts';
 import {trocarTemaDe} from '../app/tema-transicao.ts';
 import {carregarTurmas, movimentoDaFila, movimentoDoPredio, temMovimento, type Movimento} from '../campus/movimento.ts';
 import {lerGrade} from '../app/grade.ts';
@@ -355,15 +354,8 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
   /* Eventos da semana com local num prédio do campus: vão para o cartão do topo (revezando com
      o RU); tocar abre o evento. */
   async function marcarEventos() {
-    const eventos: {id: string; titulo: string; local: string; inicio?: string; sigaa?: {semHora?: boolean; turno?: string | null}}[] = [];
-    try {
-      const conta = await import('../app/conta.ts');
-      eventos.push(...(await conta.listarEventos()));   // alunos (se houver Supabase) + SIGAA
-    } catch { /* sem eventos publicados */ }
-    if (PROTOTIPO) {
-      const {EVENTOS} = await import('../app/dados.ts');
-      eventos.push(...EVENTOS.filter((e) => /UED|UAC|Ginásio|RU/i.test(e.onde)).map((e) => ({id: e.id, titulo: e.titulo.split(', ')[0], local: e.onde})));
-    }
+    const {fonte} = await import('../app/FonteDeDados.ts');
+    const eventos = await fonte.eventos.listar().catch(() => []);   // alunos (se houver Supabase) + SIGAA
     const semana = Date.now() + 7 * 864e5;
     // Um pino por prédio: com vários eventos no mesmo lugar (ex.: auditório da UAC), o primeiro
     // e "+N"; tocar abre a lista de Eventos. Antes os pinos ficavam empilhados no mesmo ponto.
@@ -522,18 +514,6 @@ export function instalarNavegacao(mapa: Mapa3D, focarSala: (predio: string, codi
       lis.push(li);
     }
     $('resultados').replaceChildren(...lis);
-    // Filtros do Figma (Acessível · Aberto agora · Mais bem avaliado): sem horário nem notas
-    // reais ainda, só no modo protótipo.
-    const filtros = $('busca-filtros');
-    filtros.hidden = !(PROTOTIPO && titulo === 'Resultados' && itens.length > 0);
-    if (!filtros.hidden && !filtros.childElementCount) {
-      for (const nome of ['Acessível', 'Aberto agora', 'Mais bem avaliado']) {
-        const f = document.createElement('button');
-        f.type = 'button'; f.textContent = nome; f.setAttribute('aria-pressed', 'false');
-        f.addEventListener('click', () => f.setAttribute('aria-pressed', String(f.getAttribute('aria-pressed') !== 'true')));
-        filtros.append(f);
-      }
-    }
     mostrar('v-lista', 'alto');
   }
 

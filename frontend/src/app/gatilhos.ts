@@ -10,19 +10,18 @@ import {ler, gravar, CHAVES} from '../shared/armazem.ts';
 import {aulaQueAcabou} from './grade.ts';
 import {irPara, telaAtual} from './navegacao.ts';
 import {lembrarSala} from '../shared/sala-aberta.ts';
-import {CHAVE_PRESENCA, avisarPresenca} from './ruEspera.ts';
+import {avisarPresenca} from './ruEspera.ts';
 import {metros} from '../shared/geo.ts';
 import {CENTRO_DO_RU} from '../shared/lugares.ts';
 
-const CHAVE_PULOS = 'fcte-pulos';
 
 export function registrarPulo(chave: string): void {
-  const pulos = ler<Record<string, number>>(CHAVE_PULOS, {});
+  const pulos = ler<Record<string, number>>(CHAVES.pulos, {});
   pulos[chave] = (pulos[chave] || 0) + 1;
-  gravar(CHAVE_PULOS, pulos);
+  gravar(CHAVES.pulos, pulos);
   gravar(CHAVES.ultimoPedido, new Date().toDateString());
 }
-const desistiu = (chave: string) => (ler<Record<string, number>>(CHAVE_PULOS, {})[chave] || 0) >= 3;
+const desistiu = (chave: string) => (ler<Record<string, number>>(CHAVES.pulos, {})[chave] || 0) >= 3;
 
 async function posicaoRecente(): Promise<[number, number] | null> {
   try {
@@ -74,7 +73,7 @@ async function conferir() {
 /* (11/12) aviso "tô chegando / no RU" fora da tela do RU, só para quem ligou o aviso e só nos
    horários de refeição (app/ruEspera.ts decide o estado; a posição não sai do celular) */
 async function avisarRu() {
-  if (document.hidden || !ler<boolean>(CHAVE_PRESENCA, false) || telaAtual().startsWith('ru')) return;
+  if (document.hidden || !ler<boolean>(CHAVES.presencaNoRu, false) || telaAtual().startsWith('ru')) return;
   const h = new Date().getHours();
   if (h < 6 || h >= 21) return;
   await avisarPresenca(true);

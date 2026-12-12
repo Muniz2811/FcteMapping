@@ -124,10 +124,6 @@ body.folha-aberta .cp-quick, body.teclado-aberto .cp-quick { opacity:0; pointer-
   body.buscando #v-lista .cp-view-head { margin:0 0 8px; }
 }
 #lista-titulo { margin:0; font:700 var(--t-xs)/var(--a-xs) var(--fonte); letter-spacing:.06em; text-transform:uppercase; color:var(--cor-texto-secundario); }
-.cp-filtros { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 0 12px; }
-.cp-filtros[hidden] { display:none; }
-.cp-filtros button { flex:none; padding:9px 14px; border-radius:var(--r-pill); border:1px solid var(--cor-borda-suave); background:var(--cor-fundo-superficie); color:var(--cor-texto-primario); font:700 var(--t-sm)/var(--a-sm) var(--fonte); cursor:pointer; }
-.cp-filtros button[aria-pressed=true] { background:var(--cor-acao-fundo); border-color:transparent; color:var(--cor-acao-texto); }
 .cp-item + .cp-item, li + li > .cp-item { border-top:0; }
 .cp-list { display:grid; gap:8px; }
 #resultados .cp-item { background:var(--cor-fundo-superficie); border:var(--cartao-borda); }

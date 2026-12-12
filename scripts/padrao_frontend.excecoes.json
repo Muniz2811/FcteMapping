@@ -1,7 +1,7 @@
 {
   "espaco-solto": {
     "src/app/app.css": 55,
-    "src/app/mapa.css": 118,
+    "src/app/mapa.css": 115,
     "src/app/movimento.css": 3,
     "src/mapa3d/interiores.css": 16,
     "src/mapa3d/maquete.css": 6,
@@ -15,7 +15,7 @@
   },
   "borda-solta": {
     "src/app/app.css": 1,
-    "src/app/mapa.css": 19,
+    "src/app/mapa.css": 18,
     "src/mapa3d/interiores.css": 4,
     "src/styles/apresentacao.css": 9,
     "src/styles/base.css": 8,
@@ -25,7 +25,7 @@
   },
   "peso-solto": {
     "src/app/app.css": 20,
-    "src/app/mapa.css": 38,
+    "src/app/mapa.css": 37,
     "src/mapa3d/interiores.css": 5,
     "src/mapa3d/maquete.css": 3,
     "src/styles/apresentacao.css": 26,
@@ -96,32 +96,18 @@
     "src/styles/clima.css": 4,
     "src/ui/ui.css": 1
   },
-  "texto-solto": {
-    "src/campus/Origem.tsx": 7
-  },
   "classe-do-kit": {
     "src/app/app.css": 20,
     "src/app/ilha/ilha.css": 12,
     "src/app/mapa.css": 104,
     "src/app/movimento.css": 9,
-    "src/app/origem.css": 5,
+    "src/app/origem.css": 4,
     "src/app/telas/vitrine.css": 2,
     "src/styles/apresentacao.css": 25,
     "src/styles/base.css": 18,
     "src/styles/campus.css": 29,
     "src/styles/clima.css": 10,
     "src/ui/ui.css": 21
-  },
-  "svg-inline": {
-    "src/campus/Origem.tsx": 3
-  },
-  "funcao-copiada": {
-    "src/campus/clima.ts": 1,
-    "src/campus/rotas.ts": 1
-  },
-  "prototipo-espalhado": {
-    "src/app/telas.ts": 1,
-    "src/mapa3d/navegar.ts": 2
   },
   "arquivo-grande": {
     "src/apresentacao/cenas.ts": 1,

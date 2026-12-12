@@ -21,6 +21,7 @@
    Troca de andar passa por escada, rampa ou elevador da planta (só rampa e elevador no modo
    acessível); quando há mais de uma, vence a de menor custo total (origem -> conector ->
    destino). Tudo roda no aparelho, sem servidor (num Web Worker, ver rotas_worker.ts). */
+import {nomeDoAndar} from '../shared/andares.ts';
 import type {Anel, Colecao, Feicao, Geometria, LngLat, Planta} from '../shared/tipos.ts';
 
 type Ponto = [number, number];       // metros no plano local, ou pixel/célula
@@ -1265,7 +1266,7 @@ export function criarMotor(campus: Colecao, plantas: Map<string, Planta>, chao: 
         const artigo = /^(escada|rampa|plataforma)/i.test(v.nome) ? 'a' : 'o';
         const meio = v.categoria === 'elevador' ? `Pegue ${artigo} ${v.nome}` : `${verbo} pel${artigo} ${v.nome}`;
         const predioDaTroca = p.troca.para === 0 ? a.predio : b.predio;
-        passos.push({icone: v.categoria, texto: `${meio} até o ${nomeAndar(predioDaTroca, p.troca.para)}${detalheTroca(predioDaTroca, v)}`,
+        passos.push({icone: v.categoria, texto: `${meio} até o ${andarDe(predioDaTroca, p.troca.para)}${detalheTroca(predioDaTroca, v)}`,
           andar: p.troca.para, predio: predioDaTroca?.id});
         continue;
       }
@@ -1406,9 +1407,7 @@ export function criarMotor(campus: Colecao, plantas: Map<string, Planta>, chao: 
     return f ? f.properties.nome : null;
   }
 
-  function nomeAndar(p: Planta | null, andar: number): string {
-    return (p?.andares || []).find((a) => a.nivel === andar)?.nome || `andar ${andar}`;
-  }
+  const andarDe = (p: Planta | null, andar: number): string => nomeDoAndar(p?.andares || [], andar);
 
   const centroDe = (f: Feicao): LngLat => (typeof f.properties.rotulo === 'string' ? JSON.parse(f.properties.rotulo) : f.properties.rotulo);
 

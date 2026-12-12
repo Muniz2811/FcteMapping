@@ -85,6 +85,8 @@ export type DisciplinaCompleta = typeof DISCIPLINA;
 const atalhosDeExemplo = [{id: 'onibus', icone: 'badges/onibus', titulo: `${ONIBUS.linha} ${ONIBUS.falta}`, texto: ONIBUS.texto, tela: ''}];
 
 export const fonte = {
+  /** A vitrine do kit (?tela=dev/componentes) abre junto com o modo de exemplo. */
+  vitrine: PROTOTIPO,
   atalhosDoMilton: PROTOTIPO ? atalhosDeExemplo : [],
   perfil: PROTOTIPO ? perfilDeExemplo : perfilReal,
   disciplina: PROTOTIPO ? DISCIPLINA as DisciplinaCompleta : null,

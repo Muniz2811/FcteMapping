@@ -7,31 +7,28 @@
      registro da consulta). Desligado, o Milton fica leve e amigável (docs/MILTON_PERSONA.md).
      Liga no Perfil ou junto com o modo dev. Muda na hora (data-avancado no <html>); a
      conversa pergunta a modoAvancado(). */
-import {gravarTexto as gravar, lerTexto as ler} from './armazem.ts';
+import {CHAVES, gravarTexto as gravar, lerTexto as ler} from './armazem.ts';
 
-export const CHAVE_LEVE = 'mapa-leve';
-export const MODO_LEVE = ler(CHAVE_LEVE) === 'sim';
+export const MODO_LEVE = ler(CHAVES.mapaLeve) === 'sim';
 
-export function definirModoLeve(sim: boolean): void { gravar(CHAVE_LEVE, sim ? 'sim' : 'nao'); }
+export function definirModoLeve(sim: boolean): void { gravar(CHAVES.mapaLeve, sim ? 'sim' : 'nao'); }
 
-const CHAVE_DEV = 'fcte-dev';
 export const MODO_DEV = (() => {
   const q = new URLSearchParams(location.search).get('dev');
-  if (q === '1') gravar(CHAVE_DEV, '1');
-  if (q === '0') { gravar(CHAVE_DEV, null); return false; }
-  return ler(CHAVE_DEV) === '1';
+  if (q === '1') gravar(CHAVES.modoDev, '1');
+  if (q === '0') { gravar(CHAVES.modoDev, null); return false; }
+  return ler(CHAVES.modoDev) === '1';
 })();
 
 if (typeof document !== 'undefined') document.documentElement.toggleAttribute('data-dev', MODO_DEV);
 
-const CHAVE_AVANCADO = 'fcte-avancado';
 
 export function modoAvancado(): boolean {
-  return MODO_DEV || ler(CHAVE_AVANCADO) === '1';
+  return MODO_DEV || ler(CHAVES.modoAvancado) === '1';
 }
 
 export function definirModoAvancado(sim: boolean): void {
-  gravar(CHAVE_AVANCADO, sim ? '1' : null);
+  gravar(CHAVES.modoAvancado, sim ? '1' : null);
   aplicarAvancado();
 }
 
@@ -43,14 +40,13 @@ aplicarAvancado();
 /* (08/12) Acessibilidade, no Perfil: alto contraste (texto e bordas fortes, sem cinza claro, foco
    bem visível) e texto maior. Os dois mudam na hora: tokens.css lê data-contraste e data-texto
    no <html>. O alto contraste também liga sozinho se o celular pede (prefers-contrast: more). */
-const CHAVE_CONTRASTE = 'fcte-contraste', CHAVE_TEXTO = 'fcte-texto-maior';
-export const altoContraste = (): boolean => ler(CHAVE_CONTRASTE) === '1';
-export const textoMaior = (): boolean => ler(CHAVE_TEXTO) === '1';
+export const altoContraste = (): boolean => ler(CHAVES.altoContraste) === '1';
+export const textoMaior = (): boolean => ler(CHAVES.textoMaior) === '1';
 function aplicarAcessibilidade(): void {
   if (typeof document === 'undefined') return;
   document.documentElement.toggleAttribute('data-contraste', altoContraste());
   document.documentElement.toggleAttribute('data-texto-maior', textoMaior());
 }
-export function definirAltoContraste(sim: boolean): void { gravar(CHAVE_CONTRASTE, sim ? '1' : null); aplicarAcessibilidade(); }
-export function definirTextoMaior(sim: boolean): void { gravar(CHAVE_TEXTO, sim ? '1' : null); aplicarAcessibilidade(); }
+export function definirAltoContraste(sim: boolean): void { gravar(CHAVES.altoContraste, sim ? '1' : null); aplicarAcessibilidade(); }
+export function definirTextoMaior(sim: boolean): void { gravar(CHAVES.textoMaior, sim ? '1' : null); aplicarAcessibilidade(); }
 aplicarAcessibilidade();

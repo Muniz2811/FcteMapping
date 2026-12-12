@@ -5,7 +5,7 @@ import {semAcento} from '../../../shared/texto.ts';
 import {deduzirCurso} from '../../curso_do_documento.ts';
 import {CURSOS} from '../../dados.ts';
 import {juntarFrequenciaSigaa, type RegistroFaltas} from '../../faltas.ts';
-import {CHAVE_ORIGEM_GRADE, CHAVE_SEMESTRE_GRADE, aulasDoComprovante, gravarGrade, juntarGrade, lerComprovante, lerGrade, turmasSemHorario, type AulaGrade, type ImportacaoSigaa} from '../../grade.ts';
+import {aulasDoComprovante, gravarGrade, juntarGrade, lerComprovante, lerGrade, turmasSemHorario, type AulaGrade, type ImportacaoSigaa} from '../../grade.ts';
 
 /** O que a última leitura achou: o curso (para conferir no passo 2) e os avisos (na "Sua semana"). */
 export const leitura: {curso: {nome: string; semestre: number; disciplinas: number} | null; avisos: string[]} = {curso: null, avisos: []};
@@ -41,7 +41,7 @@ export async function lerDocumento(arquivo: File, jaLida: boolean, sinal: AbortS
   const agora = grade.turmas.filter((t) => t.encontros.length || /matric|cursando/i.test(t.situacaoOriginal || '')).map((t) => t.codigoComponente);
   leitura.curso = await deduzirCurso(codigos, agora).catch(() => null);
   if (leitura.curso) gravar(CHAVES.curso, {nome: leitura.curso.nome, semestre: leitura.curso.semestre});
-  if (grade.semestre) gravar(CHAVE_SEMESTRE_GRADE, grade.semestre);
+  if (grade.semestre) gravar(CHAVES.semestreDaGrade, grade.semestre);
   if (aulas.length) gravarGrade(juntarGrade(lerGrade(), aulas));
   const semHora = turmasSemHorario(grade);
   leitura.avisos = aulas.length ? [
@@ -66,8 +66,8 @@ export async function aplicarImportacao(r: ImportacaoSigaa): Promise<string | nu
   const pct = r.perfil.integralizacao;
   if (curso) gravar(CHAVES.curso, {nome: curso, semestre: semestre || 1, ...(typeof pct === 'number' ? {integralizacao: pct} : {}), ...(formado ? {formado} : {})});
   leitura.curso = curso ? {nome: curso, semestre, disciplinas: r.grade.turmas.length} : null;
-  if (r.grade.semestre) gravar(CHAVE_SEMESTRE_GRADE, r.grade.semestre);
-  gravar(CHAVE_ORIGEM_GRADE, 'sigaa');
+  if (r.grade.semestre) gravar(CHAVES.semestreDaGrade, r.grade.semestre);
+  gravar(CHAVES.origemDaGrade, 'sigaa');
   if (aulas.length) gravarGrade(juntarGrade(lerGrade(), aulas));
   const freq = r.grade.turmas.filter((t) => t.frequencia).map((t) => ({codigo: t.codigoComponente, faltas: t.frequencia!.faltas, presencas: t.frequencia!.presencas}));
   if (freq.length) gravar(CHAVES.faltas, juntarFrequenciaSigaa(ler<RegistroFaltas>(CHAVES.faltas, {}), freq));

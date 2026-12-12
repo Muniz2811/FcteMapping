@@ -8,7 +8,7 @@
 import {useSyncExternalStore} from 'react';
 import type {Session, SupabaseClient} from '@supabase/supabase-js';
 import {CHAVES, gravar, ler, lerTexto, sessao} from '../shared/armazem.ts';
-import {CHAVE_GRADE, CHAVE_ORIGEM_GRADE, CHAVE_SEMESTRE_GRADE, lerGrade, type AulaGrade} from './grade.ts';
+import {lerGrade, type AulaGrade} from './grade.ts';
 import {eventosDoSigaa, type EventoComSigaa} from './eventos-sigaa.ts';
 import {MODO_DEMO, detalhesDemo, eventosDemo, resumoDemo} from './demo.ts';
 import {emitir, ouvir} from '../shared/eventos.ts';
@@ -17,7 +17,6 @@ import {definirTema} from '../shared/tema.ts';
 
 const URL_BRUTA = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
 const CHAVE_PUBLICA = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() || '';
-const CHAVE_SESSAO = 'fcte-conta';
 
 // Só a origem do projeto (a URL pode ter vindo com /rest/v1/ copiado do painel).
 function origemDoProjeto(): string {
@@ -61,7 +60,7 @@ function obterCliente(): Promise<SupabaseClient> {
   if (!contaDisponivel) return Promise.reject(new Error('Conta indisponível neste site.'));
   cliente ??= import('@supabase/supabase-js').then(({createClient}) => {
     const c = createClient(ORIGEM, CHAVE_PUBLICA, {
-      auth: {flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: CHAVE_SESSAO},
+      auth: {flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: CHAVES.sessaoDaConta},
     });
     c.auth.onAuthStateChange((evento, sessao) => {
       const antes = usuario?.id;
@@ -76,7 +75,7 @@ function obterCliente(): Promise<SupabaseClient> {
   return cliente;
 }
 
-const temSessaoSalva = () => Boolean(lerTexto(CHAVE_SESSAO));
+const temSessaoSalva = () => Boolean(lerTexto(CHAVES.sessaoDaConta));
 const voltandoDoGoogle = () => new URLSearchParams(location.search).has('code');
 
 /** Chamado uma vez no início do app: retoma a sessão salva ou termina a volta do Google. */
@@ -100,7 +99,7 @@ export function iniciarConta(): void {
 
 /** Vai para o Google e volta para a mesma tela. `pendente` é refeito ao voltar (ex.: enviar a avaliação). */
 export async function entrarComGoogle(pendente?: Pendente): Promise<void> {
-  if (pendente) sessao.gravar(CHAVE_PENDENTE, pendente);
+  if (pendente) sessao.gravar(CHAVES.avaliacaoPendente, pendente);
   const c = await obterCliente();
   const volta = new URL(location.href);
   volta.searchParams.delete('code');
@@ -196,8 +195,8 @@ async function subirGrade(): Promise<void> {
   const c = await cliente;
   const aulas = (lerGrade() || []).slice(0, 60).map(aulaLimpa);
   if (!aulas.length) { await c.from('grades').delete().eq('user_id', usuario.id); return; }
-  const semestre = ler<string | null>(CHAVE_SEMESTRE_GRADE, null);
-  const origem = !aulas.some((a) => a.codigo) ? 'digitada' : ler<string | null>(CHAVE_ORIGEM_GRADE, null) === 'sigaa' ? 'sigaa' : 'comprovante';
+  const semestre = ler<string | null>(CHAVES.semestreDaGrade, null);
+  const origem = !aulas.some((a) => a.codigo) ? 'digitada' : ler<string | null>(CHAVES.origemDaGrade, null) === 'sigaa' ? 'sigaa' : 'comprovante';
   const linha = {user_id: usuario.id, aulas, origem, semestre: semestre && /^\d{4}\.[1-3]$/.test(semestre) ? semestre : null, atualizado_em: new Date().toISOString()};
   const {error} = await c.from('grades').upsert(linha);
   // Banco sem a migration 20261209 (check de origem sem 'sigaa'): guarda como comprovante.
@@ -210,13 +209,13 @@ async function trazerOuSubirGrade(c: SupabaseClient, id: string): Promise<void> 
   const {data} = await c.from('grades').select('aulas, semestre').eq('user_id', id).maybeSingle();
   const aulas = Array.isArray(data?.aulas) ? (data.aulas as AulaGrade[]).map(aulaLimpa) : [];
   if (!aulas.length) return;
-  if (data?.semestre) gravar(CHAVE_SEMESTRE_GRADE, data.semestre);
-  gravar(CHAVE_GRADE, aulas);
+  if (data?.semestre) gravar(CHAVES.semestreDaGrade, data.semestre);
+  gravar(CHAVES.grade, aulas);
 }
 
 let esperaGrade: ReturnType<typeof setTimeout> | undefined;
 ouvir('fcte-preferencia', (chave) => {
-  if (!usuario || chave !== CHAVE_GRADE) return;
+  if (!usuario || chave !== CHAVES.grade) return;
   clearTimeout(esperaGrade);
   esperaGrade = setTimeout(() => { void subirGrade(); }, 1200);
 });
@@ -241,7 +240,6 @@ export type Pendente =
   | {tipo: 'avaliacao'; avaliacao: NovaAvaliacao; depois: string}
   | {tipo: 'evento'; evento: NovoEvento; depois: string}
   | {tipo: 'denuncia'; evento_id: string; motivo: string; depois: string};
-const CHAVE_PENDENTE = 'fcte-pendente';
 
 /* api.ts põe o token nas rotas que gastam IA, gravam ou são da equipe. Sem Supabase configurado não há
    sessão e o pedido segue sem token (o backend da demonstração aceita). */
@@ -273,8 +271,8 @@ export async function enviarAvaliacao(a: NovaAvaliacao): Promise<'ok' | 'repetid
 
 /** Ao voltar do Google: faz o que ficou esperando o login (avaliar, publicar, denunciar). */
 async function refazerPendente(): Promise<void> {
-  const p = sessao.ler<Pendente | null>(CHAVE_PENDENTE, null);
-  sessao.apagar(CHAVE_PENDENTE);
+  const p = sessao.ler<Pendente | null>(CHAVES.avaliacaoPendente, null);
+  sessao.apagar(CHAVES.avaliacaoPendente);
   if (!p) return;
   if (p.tipo === 'avaliacao') {
     const a = p.avaliacao;
@@ -282,8 +280,8 @@ async function refazerPendente(): Promise<void> {
     try { resultado = await enviarAvaliacao(a); } catch { /* fica 'erro' */ }
     gravar(CHAVES.ultimaAvaliacao, {resultado, alvo_tipo: a.alvo_tipo, alvo_id: a.alvo_id});
   } else if (p.tipo === 'evento') {
-    try { gravar(CHAVE_ULTIMO_EVENTO, {ok: true, ...p.evento, id: await publicarEvento(p.evento)}); }
-    catch { gravar(CHAVE_ULTIMO_EVENTO, {ok: false, ...p.evento}); }
+    try { gravar(CHAVES.ultimoEvento, {ok: true, ...p.evento, id: await publicarEvento(p.evento)}); }
+    catch { gravar(CHAVES.ultimoEvento, {ok: false, ...p.evento}); }
   } else if (p.tipo === 'denuncia') {
     try { await denunciarEvento(p.evento_id, p.motivo); } catch { /* ok */ }
   }
@@ -294,7 +292,6 @@ async function refazerPendente(): Promise<void> {
 
 export interface NovoEvento {titulo: string; inicio: string; fim: string | null; local: string; inscricao_url: string | null; temas: string[]}
 export interface EventoPublico extends NovoEvento {id: string; cartaz: string | null}
-export const CHAVE_ULTIMO_EVENTO = 'fcte-ultimo-evento';
 
 /** Lista pública (view eventos_publicos, sem autor). Não precisa de conta. Ao abrir o app, o
     pino no mapa e a recomendação pediam a mesma lista juntos: fica guardada por 1 minuto

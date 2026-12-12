@@ -1,9 +1,10 @@
 /* Perfil > Como você chega: endereço, meio de transporte e tempo de casa até a FCTE. Com isso a folha do mapa
    diz a hora de sair de casa e o tempo da volta (app/casa.ts). Fica só neste aparelho. */
+import {CHAVES} from '../../../../shared/armazem.ts';
 import {useMemo, useState} from 'react';
 import {DIAS_LONGOS, hhmm, minutosDe} from '../../../../shared/tempo.ts';
 import {maiuscula} from '../../../../shared/texto.ts';
-import {CHAVE_CASA, MODOS, fimDasAulas, linkMaps, minutosIda, minutosVolta, type Casa} from '../../../casa.ts';
+import {MODOS, fimDasAulas, linkMaps, minutosIda, minutosVolta, type Casa} from '../../../casa.ts';
 import {lerGrade, type AulaGrade} from '../../../grade.ts';
 import {voltar} from '../../../navegacao.ts';
 import {useGuardado} from '../../../useGuardado.ts';
@@ -36,7 +37,7 @@ function deOnde(c: Casa): string {
 }
 
 export function ComoChega() {
-  const [salva, salvar] = useGuardado<Casa | null>(CHAVE_CASA, null);
+  const [salva, salvar] = useGuardado<Casa | null>(CHAVES.casa, null);
   const [c, setC] = useState<Casa>(salva || VAZIA);
   const [ok, setOk] = useState(false);
   const grade = useMemo(() => lerGrade(), []);

@@ -3,7 +3,7 @@
    `aba` e `semBarra` aceitam função quando dependem da sub-rota ("avaliar/almoco" é do RU). */
 import {lazy, type ComponentType} from 'react';
 import type {Aba} from './navegacao.ts';
-import {PROTOTIPO} from './prototipo.ts';
+import {fonte} from './FonteDeDados.ts';
 import {Pacotinho} from './telas/preguica.ts';
 
 export type Componente = ComponentType<{tela: string}>;
@@ -38,7 +38,7 @@ const TELAS: Record<string, Tela> = {
   'boas-vindas': {aba: 'mapa', componente: sobDemanda(() => import('./telas/comeco/index.tsx'), 'Abertura'), semBarra: true},
   pacotinho: {aba: 'mapa', componente: Pacotinho, semBarra: true},
   // a vitrine do kit (?tela=dev/componentes)
-  ...(PROTOTIPO ? {dev: {aba: 'mapa', componente: sobDemanda(() => import('./telas/Vitrine.tsx'), 'Vitrine'), semBarra: true} satisfies Tela} : {}),
+  ...(fonte.vitrine ? {dev: {aba: 'mapa', componente: sobDemanda(() => import('./telas/Vitrine.tsx'), 'Vitrine'), semBarra: true} satisfies Tela} : {}),
 };
 
 /** O que mostrar em `?tela=`. Sem tela (ou rota desconhecida) é o mapa. */

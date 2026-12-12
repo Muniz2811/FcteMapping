@@ -30,49 +30,39 @@ import {fecharConversa, perguntarNaConversa} from '../shared/milton.ts';
 
 const primeiraVisita = () => !ler(CHAVES.boasVindas, false);
 
-function App() {
-  const tela = useTela();
-  const {aba, componente: Componente, semBarra, folha} = telaDe(tela);
-  const [humor, setHumor] = useState('neutro');
-  const [chat, setChat] = useState(false);
-
+/** No celular a tela cobre o mapa, que para de desenhar; no computador ela fica ao lado dele. */
+function useMapaEncoberto(aba: string, temTela: boolean, deixaVerOMapa: boolean) {
   useEffect(() => {
-    document.body.dataset.aba = aba;
-    document.body.classList.toggle('app-tela-aberta', Boolean(Componente));
-    const painelLateral = matchMedia('(min-width:900px)');
-    const three = true;   // motor único: Three.js
+    const aoLado = matchMedia('(min-width:900px)');
     const atualizar = () => {
-      // Folhas por cima do mapa (Figma 59:5900 Depois da aula, 73:7863 Sala).
-      const sobreOMapa = folha || /^boas-vindas(\/|$)/.test(tela);
-      const cobreMapa = Boolean(Componente) && !sobreOMapa && !(three && painelLateral.matches);
-      document.body.toggleAttribute('data-mapa-encoberto', cobreMapa);
+      document.body.dataset.aba = aba;
+      document.body.classList.toggle('app-tela-aberta', temTela);
+      document.body.toggleAttribute('data-mapa-encoberto', temTela && !deixaVerOMapa && !aoLado.matches);
       emitir('mapa-visibilidade');
     };
     atualizar();
-    painelLateral.addEventListener('change', atualizar);
-    return () => painelLateral.removeEventListener('change', atualizar);
-  }, [aba, Componente, folha, tela]);
+    aoLado.addEventListener('change', atualizar);
+    return () => aoLado.removeEventListener('change', atualizar);
+  }, [aba, temTela, deixaVerOMapa]);
+}
 
-  // O Milton da barra acompanha o humor do chat (pensando, feliz...); com a conversa aberta,
-  // a aba ativa é a do Milton.
-  useEffect(() => {
-    const parar = [ouvir('milton-humor', (h) => setHumor(h || 'neutro')), ouvir('milton-chat', setChat)];
-    return () => { for (const p of parar) p(); };
-  }, []);
-
+function App() {
+  const tela = useTela();
+  const {aba, componente: Componente, semBarra, folha} = telaDe(tela);
+  const [conversa, setConversa] = useState(false);
+  useMapaEncoberto(aba, Boolean(Componente), folha || /^boas-vindas(\/|$)/.test(tela));
+  useEffect(() => ouvir('milton-chat', setConversa), []);
   return (
     <>
       <MapaExtras />
       <AjustesDoMapa />
       {Componente && (
         <main className={`app-tela ${semBarra ? 'sem-barra' : ''} ${folha ? 'app-tela--folha' : ''}`} data-aba={aba} data-tela={tela}>
-          <Suspense fallback={<Carregando />}>
-            <Componente tela={tela} />
-          </Suspense>
+          <Suspense fallback={<Carregando />}><Componente tela={tela} /></Suspense>
         </main>
       )}
       {!semBarra && <Ilha />}
-      {!semBarra && <BarraAbas aba={chat ? 'milton' : aba} humor={humor} conversa={chat} />}
+      {!semBarra && <BarraAbas aba={conversa ? 'milton' : aba} conversa={conversa} />}
       <SemInternet />
     </>
   );

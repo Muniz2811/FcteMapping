@@ -11,7 +11,6 @@ import {situacao, type RegistroFaltas} from '../../faltas.ts';
 import {proximaAula, type AulaGrade} from '../../grade.ts';
 import {salasVazias} from '../../ilha/lugares.ts';
 import {progresso, VAZIO, type EstadoMissoes} from '../../missoes.ts';
-import {CHAVE_MISSOES} from '../../missoes_uso.ts';
 import {abrirNoMapa, irPara} from '../../navegacao.ts';
 import {cartaoProativo, fonteCurta, semCitacoes} from '../../proativo.ts';
 import {carregarOferta} from '../../salas_livres.ts';
@@ -149,7 +148,7 @@ export async function montarSemestre(grade: AulaGrade[], nomePet: string, agora:
     sub: f.s.restam > 0 ? `Cabem ${f.s.restam} ${f.s.restam === 1 ? 'falta' : 'faltas'}` : 'Sem faltas sobrando'} : null;
   const NOME: Record<string, [string, string]> = {avaliar: ['avaliação', 'avaliações'], ru: ['relato do RU', 'relatos do RU'], presenca: ['presença', 'presenças'],
     foto: ['foto', 'fotos'], evento: ['evento', 'eventos'], rota: ['rota a pé', 'rotas a pé'], placa: ['placa', 'placas']};
-  const lista = progresso(ler<EstadoMissoes>(CHAVE_MISSOES, VAZIO), dataISO(agora)).filter((p) => !p.cumprida && p.feito > 0 && p.feito < p.meta)
+  const lista = progresso(ler<EstadoMissoes>(CHAVES.missoes, VAZIO), dataISO(agora)).filter((p) => !p.cumprida && p.feito > 0 && p.feito < p.meta)
     .sort((x, y) => (x.meta - x.feito) - (y.meta - y.feito));
   const mi = lista[0];
   const pet: Ladrilho | null = mi ? {id: 'pet', icone: 'sistema/interesses', titulo: nomePet, fazer: () => irPara('perfil'),

@@ -3,7 +3,7 @@
      1. quem respondeu e as fontes, cada uma com a linha exata marcada e o link que abre a página nela;
      2. o trecho inteiro e o caminho da pergunta até a resposta (e, quando não achou, o que foi lido). */
 import {useEffect, useRef, useState, type ReactNode} from 'react';
-import {Botao, Expansivel} from '../ui/index.ts';
+import {Aviso, Botao, Expansivel, Icone, Texto} from '../ui/index.ts';
 import {acharProva, afirmacaoDaFonte, dataCurta, documentosQueConcordam, juntarFontes, linkNoPonto, site, type Afirmacao, type Fonte} from './origem.ts';
 import {plural} from '../shared/texto.ts';
 
@@ -29,8 +29,7 @@ function quemRespondeu(p: ParteComOrigem) {
   return {nome: p.rotulo || 'Kampi', sub: '', cor: 'mapa'};
 }
 
-const Seta = () => <svg className="or-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" /></svg>;
-const Fora = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v10M19 5 6 18" /></svg>;
+const Seta = () => <Icone nome="acoes/avancar" tamanho="m" className="or-seta" />;
 
 /** A folhinha: ao abrir, o marca-texto passa numa linha. Sem fonte, as linhas ficam em branco. */
 const Folha = ({achou}: {achou: boolean}) => (
@@ -78,7 +77,7 @@ function CartaoFonte({f, p, foco, numerar}: {f: Fonte & {ns: number[]}; p: Parte
     <li ref={el} className="or-fonte">
       <div className="or-fonte-topo">
         <div>
-          <strong>{f.titulo || f.doc_id || 'Fonte'}{numerar ? <span className="or-ns">{f.ns.map((n) => <i key={n}>{n}</i>)}</span> : null}</strong>
+          <strong>{f.titulo || f.doc_id || 'Fonte'}{numerar ? <b className="or-ns">{f.ns.map((n) => <i key={n}>{n}</i>)}</b> : null}</strong>
           {detalhes.length ? <small>{detalhes.map((x) => <span key={x}>{x}</span>)}</small> : null}
         </div>
       </div>
@@ -87,9 +86,9 @@ function CartaoFonte({f, p, foco, numerar}: {f: Fonte & {ns: number[]}; p: Parte
           {linhas.map(({t, i}) => <p key={i}>{prova!.marcadas.has(i) ? <mark>{t}</mark> : t}</p>)}
         </blockquote>
       ) : null}
-      {data?.antiga ? <p className="or-aviso">Essa página foi conferida há mais de 6 meses. Vale abrir e confirmar.</p> : null}
+      {data?.antiga ? <Aviso tom="alerta" compacto>Essa página foi conferida há mais de 6 meses. Vale abrir e confirmar.</Aviso> : null}
       <div className="or-fonte-acoes">
-        {url ? <a href={url} target={interno ? undefined : '_blank'} rel={interno ? undefined : 'noopener noreferrer'}>{rotulo}{interno ? null : <Fora />}</a> : null}
+        {url ? <a href={url} target={interno ? undefined : '_blank'} rel={interno ? undefined : 'noopener noreferrer'}>{rotulo}</a> : null}
         {prova && prova.linhas.length > prova.ate - prova.de + 1 ? (
           <Botao tipo="secundario" tamanho="sm" aria-expanded={inteiro} onClick={() => setInteiro(!inteiro)}>{inteiro ? 'Só a parte que usei' : 'Trecho inteiro'}</Botao>
         ) : null}
@@ -138,21 +137,21 @@ export function Origem({p, pergunta, roteamento, foco}: {p: ParteComOrigem; perg
     <Expansivel className={`origem origem--${quem.cor} ${aberta ? 'aberta' : ''}`} classeChave="or-chave" classeGaveta="or-gaveta" seta={false}
       aberto={aberta} aoAlternar={setAberta} chave={<>
         <Folha achou={fontes.length > 0} />
-        <span className="or-resumo">
+        <div className="or-resumo">
           <strong>{fontes.length ? 'De onde veio' : 'Onde procurei'}</strong>
           {/* fechada, o documento; aberta, quem respondeu (o documento já está no cartão) */}
-          <span className="or-troca">
+          <div className="or-troca">
             <small aria-hidden={aberta}>{fontes.length ? `${nomes[0]}${nomes.length > 1 ? ` e mais ${nomes.length - 1}` : ''}` : lidos.length ? plural(contarDocs(lidos), 'documento lido', 'documentos lidos') : quem.nome}</small>
             <small aria-hidden={!aberta}><i />{quem.nome}{quem.sub ? `, ${quem.sub}` : ''}</small>
-          </span>
-        </span>
+          </div>
+        </div>
         <Seta />
       </>}>
         <div className="or-dentro">
-          {concordam > 1 && !alertas.length ? <p className="or-acordo">{`${concordam} documentos dizem a mesma coisa`}</p> : null}
-          {alertas.length ? <p className="or-aviso">{`Confira na fonte: ${alertas.join(', ')} não aparece nos trechos que usei.`}</p> : null}
+          {concordam > 1 && !alertas.length ? <Texto tipo="apoio" tom="sucesso">{`${concordam} documentos dizem a mesma coisa`}</Texto> : null}
+          {alertas.length ? <Aviso tom="alerta" compacto>{`Confira na fonte: ${alertas.join(', ')} não aparece nos trechos que usei.`}</Aviso> : null}
           {fontes.length ? <ul className="or-fontes">{cartoes.map((f) => <CartaoFonte key={f.ns[0]} f={f} p={p} foco={foco} numerar={cartoes.length > 1} />)}</ul>
-            : <p className="or-nada">Não quer dizer que não existe, só que nenhum documento que eu leio fala disso.</p>}
+            : <Texto tipo="apoio">Não quer dizer que não existe, só que nenhum documento que eu leio fala disso.</Texto>}
           <div>
             <Camada titulo="Como cheguei nisso" resumo={p.tempo_ms ? seg(p.tempo_ms) : undefined}><Caminho p={p} pergunta={pergunta} roteamento={roteamento} /></Camada>
             {!fontes.length && lidos.length ? (

@@ -8,8 +8,6 @@ import {avisarPresencaNoRu, esperaDoRu, talvez} from '../shared/api.ts';
 import {metros} from '../shared/geo.ts';
 import {CENTRO_DO_RU} from '../shared/lugares.ts';
 
-export const CHAVE_PRESENCA = 'fcte-ru-presenca';
-const CHAVE_CODIGO = 'fcte-ru-codigo';
 const PASSO_M_MIN = 75;            // caminhada (m/min)
 const DESVIO = 1.3;                // caminho de verdade é mais longo que a linha reta
 const NO_RU_M = 60, LONGE_M = 2000;
@@ -36,10 +34,10 @@ export async function posicao(): Promise<[number, number] | null> {
 
 function codigo(): string {
   const hoje = new Date().toDateString();
-  const salvo = ler<{dia: string; c: string} | null>(CHAVE_CODIGO, null);
+  const salvo = ler<{dia: string; c: string} | null>(CHAVES.codigoDoRu, null);
   if (salvo?.dia === hoje) return salvo.c;
   const c = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
-  gravar(CHAVE_CODIGO, {dia: hoje, c});
+  gravar(CHAVES.codigoDoRu, {dia: hoje, c});
   return c;
 }
 
@@ -60,7 +58,7 @@ export async function avisarPresenca(fundo = false): Promise<number | null> {
   if (!p) return null;
   const d = metros(p, CENTRO_DO_RU);
   const min = minutosAPe(d);
-  if (!ler<boolean>(CHAVE_PRESENCA, false)) return min;
+  if (!ler<boolean>(CHAVES.presencaNoRu, false)) return min;
   const indo = !fundo || rotaParaORu() != null;
   const estado = d <= NO_RU_M ? 'no_ru' : d <= LONGE_M && indo ? 'chegando' : ultimo && ultimo !== 'saiu' ? 'saiu' : null;
   if (estado) {
@@ -71,7 +69,7 @@ export async function avisarPresenca(fundo = false): Promise<number | null> {
 }
 
 export async function pararDeAvisar(): Promise<void> {
-  gravar(CHAVE_PRESENCA, false);
+  gravar(CHAVES.presencaNoRu, false);
   if (ultimo && ultimo !== 'saiu') {
     ultimo = 'saiu';
     await talvez(avisarPresencaNoRu({codigo: codigo(), estado: 'saiu', em_min: 0}));

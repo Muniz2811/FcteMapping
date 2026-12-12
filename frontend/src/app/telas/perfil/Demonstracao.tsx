@@ -1,6 +1,7 @@
 /* Demonstração (modo avançado): perfis de exemplo e estado do RUmo (Grupo 04, #125 e #132). */
+import {CHAVES} from '../../../shared/armazem.ts';
 import {useEffect, useState} from 'react';
-import {CHAVE_PERSONA, PERSONAS, aplicarPersona, limparPersona} from '../../personas.ts';
+import {PERSONAS, aplicarPersona, limparPersona} from '../../personas.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {rumoGet} from '../../../shared/rumo.ts';
 import {Aviso, Folha, Linha, Lista, Secao, Texto, Titulo} from '../../../ui/index.ts';
@@ -27,7 +28,7 @@ function textoDoRumo(saude: SaudeRumo | null, fora: boolean): string {
 }
 
 export function Demonstracao() {
-  const [persona] = useGuardado<string | null>(CHAVE_PERSONA, null);
+  const [persona] = useGuardado<string | null>(CHAVES.persona, null);
   const [aberta, setAberta] = useState(false);
   const [aplicando, setAplicando] = useState('');
   const [erro, setErro] = useState('');

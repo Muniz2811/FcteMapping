@@ -494,7 +494,7 @@ const ICONES: Record<string, string> = {
 const ICONE = (nome: string) => imgFigma(FIGMA_DE[nome] || 'clima/nuvem', 30) || ICONES[nome] || ICONES.nuvem;
 
 const graus = (t: number | null | undefined) => (t == null || Number.isNaN(t) ? '–' : `${Math.round(t)}°`);
-const hhmm = (iso: string | null | undefined) => (iso || '').slice(11, 16);
+const horaDe = (iso: string | null | undefined) => (iso || '').slice(11, 16);
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 function diaSemana(iso: string, i: number): string {
   if (i === 0) return 'Hoje';
@@ -611,7 +611,7 @@ function criarPainel(topo: Element | null, acoes: AcoesPainel = {}) {
           <span class="cl-min">${graus(dd.temperature_2m_min[i])}</span>
           <span class="cl-barra" aria-hidden="true"><i style="left:${ini.toFixed(1)}%;right:${(100 - fim).toFixed(1)}%"></i></span>
           <strong class="cl-max">${graus(dd.temperature_2m_max[i])}</strong>
-          <small class="cl-solar" aria-label="Nascer do sol ${hhmm(dd.sunrise[i])}, pôr do sol ${hhmm(dd.sunset[i])}">☀ ${hhmm(dd.sunrise[i])}<span class="sep"> </span>${hhmm(dd.sunset[i])}</small></li>`;
+          <small class="cl-solar" aria-label="Nascer do sol ${horaDe(dd.sunrise[i])}, pôr do sol ${horaDe(dd.sunset[i])}">☀ ${horaDe(dd.sunrise[i])}<span class="sep"> </span>${horaDe(dd.sunset[i])}</small></li>`;
       }).join('');
       partes.push(`<section class="cl-bloco"><h3 class="cl-sub">Próximos 7 dias</h3><ol class="cl-dias" aria-label="Previsão para 7 dias">${dias}</ol></section>`);
       rodape = `<p class="cl-fonte">Atualizado às ${new Date(dados!.quando).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', timeZone: ZONA})}, Dados <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>`;

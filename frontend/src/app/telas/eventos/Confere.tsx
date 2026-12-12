@@ -7,7 +7,7 @@ import {irPara, voltar} from '../../navegacao.ts';
 import {CHAVES, gravar, ler} from '../../../shared/armazem.ts';
 import {emitir} from '../../../shared/eventos.ts';
 import {fotoLocal, lerCartaz, textoDoErro} from '../../../shared/api.ts';
-import {CHAVE_ULTIMO_EVENTO, entrarEFazer, publicarEvento, useConta, type NovoEvento} from '../../conta.ts';
+import {entrarEFazer, publicarEvento, useConta, type NovoEvento} from '../../conta.ts';
 import {publicarEventoDemo} from '../../demo.ts';
 import {EntrarGoogle} from '../../EntrarGoogle.tsx';
 import {fonte} from '../../FonteDeDados.ts';
@@ -69,7 +69,7 @@ export function Confere() {
     try {
       const id = deExemplo ? await publicarEventoDemo(evento) : await publicarEvento(evento);
       emitir('fcte-acao', 'evento');
-      gravar(CHAVE_ULTIMO_EVENTO, {ok: true, ...evento, id});
+      gravar(CHAVES.ultimoEvento, {ok: true, ...evento, id});
       gravar(CHAVES.rascunhoEvento, null);
       esquecerEventos();
       irPara('eventos/publicado', {substituir: true});

@@ -7,7 +7,7 @@ import {useGuardado} from '../../useGuardado.ts';
 import {lerGrade} from '../../grade.ts';
 import {projecao, situacao, type RegistroFaltas} from '../../faltas.ts';
 import {fase, reacaoDoPet, VAZIO, type EstadoMissoes} from '../../missoes.ts';
-import {CHAVE_CONQUISTA, CHAVE_MISSOES, type Conquista} from '../../missoes_uso.ts';
+import {type Conquista} from '../../missoes_uso.ts';
 import {carregarOferta} from '../../salas_livres.ts';
 import {petPorId, type PetId} from '../../../pets/index.ts';
 import {PetVivo} from '../../../pets/PetVivo.tsx';
@@ -44,8 +44,8 @@ function useFaltasEmRisco(): number {
 export function SeuPet() {
   const [id] = useGuardado<PetId | null>(CHAVES.pet, null);
   const pet = petPorId(id);
-  const [missoes] = useGuardado<EstadoMissoes>(CHAVE_MISSOES, VAZIO);
-  const [conquista, setConquista] = useGuardado<Conquista | null>(CHAVE_CONQUISTA, null);
+  const [missoes] = useGuardado<EstadoMissoes>(CHAVES.missoes, VAZIO);
+  const [conquista, setConquista] = useGuardado<Conquista | null>(CHAVES.conquista, null);
   const faltasEmRisco = useFaltasEmRisco();
   const f = fase(missoes.xp);
   const nova = conquista && Date.now() - conquista.quando < 24 * 3600_000 ? conquista : null;

@@ -1,18 +1,6 @@
 /* Dados de exemplo das telas do Figma que ainda não têm backend. Só aparecem no modo
    protótipo (prototipo.ts). Quando cada parte ganhar API, a tela troca a fonte daqui. */
 
-export interface Aula {hora: string; nome: string; local: string; ape: string; salaId?: string}
-export const PROXIMA_AULA: Aula & {falta: string; dica: string} = {
-  hora: '10:00', falta: 'em 22 min', nome: 'Estruturas de Dados', local: 'UAC, LAB 3', ape: '6 min a pé',
-  dica: 'Saindo às 9h50 você chega com folga. Tem banheiro no caminho.',
-};
-
-export const GRADE_QUINTA: Aula[] = [
-  {hora: '08:00', nome: 'Cálculo 2', local: 'UED, sala 12', ape: '4 min a pé'},
-  {hora: '10:00', nome: 'Estruturas de Dados', local: 'UAC, LAB 3', ape: '6 min a pé'},
-  {hora: '14:00', nome: 'Eng. de Requisitos', local: 'UED, sala 21', ape: '4 min a pé'},
-];
-
 export const CURSOS = ['Engenharia de Software', 'Engenharia Eletrônica', 'Engenharia de Energia', 'Engenharia Automotiva', 'Engenharia Aeroespacial'];
 
 export interface Evento {
@@ -36,13 +24,6 @@ export const EVENTOS: Evento[] = [
 
 export const INTERESSES = ['Tecnologia', 'Robótica', 'Bolsas e editais', 'Empreender', 'Cultura', 'Esporte', 'Monitoria', 'Festas'];
 
-export const SALA_EXEMPLO = {
-  nome: 'Sala 12, UED', linha: 'Bloco de salas, térreo, 3 min a pé', nota: 4.1, total: 31,
-  dica: 'Projetor voltou a funcionar ontem. Tomadas só no fundo, perto da janela.',
-  metricas: [{nome: 'Ar-condicionado', valor: .8}, {nome: 'Projetor', valor: .7}, {nome: 'Tomadas', valor: .35}, {nome: 'Silêncio', valor: .6}],
-  aulas: [{hora: '08:00', nome: 'Cálculo 2', prof: 'Seg e qua'}, {hora: '10:00', nome: 'Física 1', prof: 'Ter e qui'}, {hora: '14:00', nome: 'Eng. de Requisitos', prof: 'Qui'}],
-};
-
 export const DISCIPLINA = {
   codigo: 'FGA0030', nome: 'Estruturas de Dados 2', linha: 'Seg e qua 10h, UAC LAB 3', semana: 9, semanas: 16,
   topicos: [
@@ -61,11 +42,5 @@ export const CONTRIBUICOES = {
     {titulo: 'Banheiro UED térreo', texto: 'Sua avaliação ajudou a nota subir pra 4,2.'},
   ],
 };
-
-export const NOTIFICACOES = [
-  {titulo: 'Estruturas de Dados em 15 min', texto: 'UAC, LAB 3, 6 min a pé. Toque pra rota.', tela: ''},
-  {titulo: 'Fila do RU curta agora', texto: 'Seu prato de hoje combina com você.', tela: 'ru'},
-  {titulo: 'Hackathon FCTE hoje 18h', texto: 'Na UED. Quer lembrete às 17h30?', tela: 'eventos/detalhe'},
-];
 
 export const ONIBUS = {linha: '0.110, Gama', texto: 'Passa no ponto da FCTE às 12:40', falta: 'em 18 min'};

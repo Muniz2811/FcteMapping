@@ -10,7 +10,6 @@ import type {PerfilRu} from '../ru/perfil.ts';
 import {MODO_DEMO} from './demo.ts';
 import {ZONA} from '../shared/tempo.ts';
 
-const CHAVE_DISPENSADOS = 'fcte-proativo-dispensados';
 
 // Dieta da entrevista do RU -> trilha do cardápio da DRU.
 const TRILHA: Record<string, string> = {tudo: 'padrao', vegetariano: 'ovolacto', 'sem-carne': 'ovolacto', vegano: 'vegano'};
@@ -24,11 +23,11 @@ export function turmasDoPerfil(): {codigo: string; turma: string}[] {
 
 function dispensados(): string[] {
   const hoje = new Date().toLocaleDateString('sv-SE', {timeZone: ZONA});
-  return (ler<string[]>(CHAVE_DISPENSADOS, []) || []).filter((c) => c.endsWith(hoje));
+  return (ler<string[]>(CHAVES.recadosDispensados, []) || []).filter((c) => c.endsWith(hoje));
 }
 
 export function dispensarCartao(chave: string): void {
-  gravar(CHAVE_DISPENSADOS, [...dispensados(), chave].slice(-20));
+  gravar(CHAVES.recadosDispensados, [...dispensados(), chave].slice(-20));
 }
 
 export async function cartaoProativo(): Promise<CartaoProativo | null> {

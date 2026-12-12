@@ -7,7 +7,7 @@ import {CHAVES} from '../../../shared/armazem.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {perguntarNaConversa} from '../../../shared/milton.ts';
 import {legendaDaNota, useNota} from '../../useNota.ts';
-import {CHAVE_MANUAL, PERFIL_PADRAO, ROTULO_REFEICAO, alergenoDe, aplicarManual, descreverPrato, montarPrato, resumoPerfil, type Manual, type PerfilRu} from '../../../ru/perfil.ts';
+import {PERFIL_PADRAO, ROTULO_REFEICAO, alergenoDe, aplicarManual, descreverPrato, montarPrato, resumoPerfil, type Manual, type PerfilRu} from '../../../ru/perfil.ts';
 import {Botao, CaixaMilton, CartaoDeNota, Estado, Linha, Milton, Tela, Topo, textoNota} from '../../../ui/index.ts';
 import {diaCurto, itensDe, useCardapio} from './useCardapio.ts';
 import {Refeicoes} from './Refeicoes.tsx';
@@ -26,7 +26,7 @@ export function RuHoje({inicial = null}: {inicial?: string | null}) {
   const itens = useMemo(() => itensDe(dados), [dados]);
   const sugerido = useMemo(() => montarPrato(itens, dados?.refeicao.id === 'desjejum', perfil), [itens, dados?.refeicao.id, perfil]);
   const chaveManual = dados ? `${dados.data}|${dados.refeicao.id}` : '';
-  const [manual, setManual] = useGuardado<Manual | null>(CHAVE_MANUAL, null);
+  const [manual, setManual] = useGuardado<Manual | null>(CHAVES.pratoManual, null);
   const prato = useMemo(() => aplicarManual(sugerido, itens, manual, chaveManual), [sugerido, itens, manual, chaveManual]);
   const [montando, setMontando] = useState(false);
 

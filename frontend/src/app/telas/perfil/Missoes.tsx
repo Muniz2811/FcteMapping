@@ -4,13 +4,12 @@ import {CHAVES} from '../../../shared/armazem.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {irPara, voltar} from '../../navegacao.ts';
 import {progresso, VAZIO, type EstadoMissoes} from '../../missoes.ts';
-import {CHAVE_MISSOES} from '../../missoes_uso.ts';
 import {petPorId, type PetId} from '../../../pets/index.ts';
 import {Botao, CabecalhoDeCartao, Cartao, Etiqueta, Linha, Lista, Tela, Texto, Topo} from '../../../ui/index.ts';
 
 function useMissoes() {
   const [id] = useGuardado<PetId | null>(CHAVES.pet, null);
-  const [estado] = useGuardado<EstadoMissoes>(CHAVE_MISSOES, VAZIO);
+  const [estado] = useGuardado<EstadoMissoes>(CHAVES.missoes, VAZIO);
   const lista = progresso(estado, new Date().toLocaleDateString('sv-SE'));
   return {temPet: !!petPorId(id), lista, feitas: lista.filter((m) => m.cumprida).length};
 }

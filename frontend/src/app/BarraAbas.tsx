@@ -17,7 +17,7 @@ const ABAS: {id: Aba; rotulo: string; tela: string}[] = [
 
 const COR: Record<string, string> = {mapa: 'var(--aba-mapa)', ru: 'var(--aba-ru)', milton: 'var(--aba-milton)', eventos: 'var(--aba-eventos)', perfil: 'var(--aba-perfil)'};
 
-export function BarraAbas({aba, conversa}: {aba: Aba; humor?: string; conversa: boolean}) {
+export function BarraAbas({aba, conversa}: {aba: Aba; conversa: boolean}) {
   const i = ABAS.findIndex((a) => a.id === aba);
   const g = useGuia();   // a aba do chat é o pet escolhido (Milton, Capitu, Lobato...)
   return (

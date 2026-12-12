@@ -9,7 +9,6 @@ import {carregarSalas} from '../shared/salas.ts';
 import {rumoGet, type GrafoCompleto, type TurmaOferta} from '../shared/rumo.ts';
 import type {PerfilRu} from '../ru/perfil.ts';
 
-export const CHAVE_PERSONA = 'fcte-persona';
 
 interface Persona {
   id: string; rotulo: string; descricao: string;
@@ -76,7 +75,7 @@ export async function aplicarPersona(id: string): Promise<void> {
     aprovadas = (g?.nos || []).filter((n) => n.semestre && n.semestre <= p.cursadasAte).map((n) => n.codigo);
   }
   gravar(CHAVES.fluxo, {curriculo_id: p.curriculo, aprovadas});
-  gravar(CHAVE_PERSONA, p.id);
+  gravar(CHAVES.persona, p.id);
 }
 
 /** "Sem perfil": volta ao app genérico, sem nada guardado sobre a pessoa. */
@@ -85,5 +84,5 @@ export function limparPersona(): void {
   gravar(CHAVES.ru, null);
   gravarGrade([]);
   gravar(CHAVES.fluxo, {curriculo_id: '', aprovadas: []});
-  gravar(CHAVE_PERSONA, null);
+  gravar(CHAVES.persona, null);
 }

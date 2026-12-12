@@ -8,7 +8,7 @@ import {abrirConversa} from '../../../shared/milton.ts';
 import {Acoes, Botao, BotaoIcone, Milton, Pontos, Texto, Titulo, Toque} from '../../../ui/index.ts';
 import {contaDisponivel, entrarComGoogle, useConta} from '../../conta.ts';
 import {comoInstalar, ehIos, instalado, instalarPeloNavegador, LOJA_APPLE, LOJA_PLAY, usePodeInstalar} from '../../instalar.ts';
-import {CHAVE_GRADE, type AulaGrade} from '../../grade.ts';
+import {type AulaGrade} from '../../grade.ts';
 import {abrirNoMapa, irPara} from '../../navegacao.ts';
 import {dispensarCartao} from '../../proativo.ts';
 import {useGuardado} from '../../useGuardado.ts';
@@ -21,7 +21,7 @@ const visto = (id: string) => sessao.ler(`fcte-recado-${id}`, false);
 
 function useRecados(): Recado[] {
   const g = useGuia();
-  const [grade] = useGuardado<AulaGrade[]>(CHAVE_GRADE, []);
+  const [grade] = useGuardado<AulaGrade[]>(CHAVES.grade, []);
   const [interesses] = useGuardado<string[]>(CHAVES.interesses, []);
   const podeInstalar = usePodeInstalar();
   const {usuario, carregando} = useConta();

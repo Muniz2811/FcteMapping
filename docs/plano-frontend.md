@@ -11,7 +11,7 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 1 | Tokens em camadas | ✅ `9b339d5` |
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
 | 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; a `FonteDeDados` veio com a tela 3) |
-| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | em andamento: telas 1 a 14 ✅, próxima 15 (Casca do app) |
+| 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | **feita** (15 de 15 telas, 12/12) ✅ |
 | 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | a fazer |
 | 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
 
@@ -92,7 +92,7 @@ Regras:
 - **2.8:** skills `kampi-componentes` e `kampi-servicos`.
 - **Exceções da trava:** 4.534 ao ligar as 17 regras.
 
-**Fase 3, em andamento** (14 de 15 telas; detalhe de cada uma na tabela da fase 3; próxima: 15, Casca do app).
+**Fase 3, feita** (15 de 15 telas; detalhe de cada uma na tabela da fase 3). Próxima: fase 4, pelo passo 4.1 (painéis do mapa).
 - **1 · Perfil, Faltas, Equipe e Ajustes do mapa (`07ce432`, `0db9cb6`):** pasta `telas/perfil/`, peças `Faixa` e `Linha` com valor.
 - **2 · RU (`acd92b4`):** pasta `telas/ru/`. O cartão do RU no mapa (`ru_cartao.ts`) fica para a fase 4.
 - **3 · Eventos (`f951e64`):** pasta `telas/eventos/`, uma tela só para dado real e de exemplo, peça `Camera`.
@@ -107,8 +107,9 @@ Regras:
 - **12 · Extras do mapa:** o `MapaExtras` (550 linhas) virou a pasta `telas/mapa/`, um arquivo por parte, sem peça nova.
 - **13 · Ilha:** pasta `app/ilha/` dividida; os blocos do dia usam o `CartaoDeAgenda`, sem peça nova.
 - **14 · Chat:** pasta `campus/chat/` (um arquivo por papel) toda no kit; `chat.css`, `conversa.css` e `milton-amigavel.css` saíram.
+- **15 · Casca do app:** `main.tsx` enxuto, todas as chaves do aparelho em `CHAVES` e o modo de exemplo só na `FonteDeDados`.
 - **Conferido no código (12/12):** as telas feitas têm zero exceções, zero `<button>` e `header.topo` à mão e zero `PROTOTIPO`.
-- **Exceções da trava:** 1.486. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
+- **Exceções da trava:** 1.465. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
 
 ---
 
@@ -402,7 +403,7 @@ Em cada tela, numa visita só:
 | 2 ✅ | **RU** + `NotaGalera` + `ruEspera.ts` | 9 / 5 / 2 / 0 | **Feita (12/12).** Pasta `telas/ru/`; `ru_cartao.ts` (painel do mapa) ficou para a fase 4. Skill `kampi-nova-tela` escrita |
 | 3 ✅ | **Eventos** + EventosReais + `eventos-sigaa.ts` | 15 / 3 / 0 / 1 | **Feita (12/12).** Pasta `telas/eventos/` (index, ListaDeEventos, Detalhe, Interesses, FotoDoCartaz, Confere, Publicado, useEventos, cartaz): uma tela só, real ou de exemplo pela `FonteDeDados` (decisão 2). `Eventos.tsx`, `EventosReais.tsx` e o CSS deles saíram. Peça nova `Camera`. Kit corrigido: `Acoes fixa` no `rodape` da `Tela` agora prende acima da barra de abas. "Tentar de novo" não apaga mais o que a pessoa preencheu |
 | 4 ✅ | **Avaliações** + AvaliarAgora + AvaliarLugar + `avaliar.tsx` | 8 / 1 / 0 / 2 | **Feita (12/12).** Pasta `telas/avaliacoes/`; toda nota passa pela mesma folha (`AvaliarAgora`, com a lista do que se avalia em `pedidos.ts`). O login virou `app/EntrarGoogle.tsx` e o envio, `app/useEnviarAvaliacao.tsx`. Peças novas: `BotaoGoogle`, `BotaoDeFoto`; `Folha semVeu` (o mapa atrás continua tocável); `TelaDeConclusao selo`. A foto da bandeja voltou a ser lida pela IA (`/api/ru/bandeja`), também quando vem da câmera do mapa: antes era descartada sem avisar. **Falta decidir:** a foto da sala não é enviada, e a tela agora diz isso; ligar o envio pede login e termo de consentimento (`/api/records`), ou o botão sai |
-| 5 | **AgendaDia** + `dia.ts`/`agenda.ts` | 12 / 1 / 0 / 0 | |
+| 5 ✅ | **AgendaDia** + `dia.ts`/`agenda.ts` | 12 / 1 / 0 / 0 | **Feita (12/12).** Pasta `telas/agenda/` (AgendaDia, ItemDaAgenda, useAgendaDoDia, refeicoes). Peças novas: `CartaoDeAgenda` (uma cor por tipo, `estado`: sugerido, agora, recusado) e `SeletorDeDia`. `campus/aula_na_sala.ts` virou `telas/AulaNaSala.tsx` (React, as mesmas peças). Dias da semana, `somarDias` e `maiuscula` foram para `shared/` |
 | 6 ✅ | **Grade** + `grade.ts` | 2 / 4 / 0 / 0 | **Feita (12/12).** Pasta `telas/grade/`: ComoTrazer, Curso, EntrarSigaa, Semana, EditarAula, `leitura.ts` (do documento ou do SIGAA para a grade) e `useTurnstile.ts`. Molde `TelaDePassos`. `BotaoDeFoto` ganhou `aceita`, `camera` e `icone`; `Formulario` ganhou `id` (botão de enviar no pé da tela). A chave do fluxo agora é só `CHAVES.fluxo` |
 | 7 ✅ | **Disciplina** + **Fluxo** | 3 / 0 / 0 / 0 | **Feita (12/12).** Pastas `telas/disciplina/` (o conteúdo de exemplo vem de `fonte.disciplina`) e `telas/fluxo/` (`useFluxo.ts` com os dados do RUmo). Disciplina real mostra só o que existe: nota da turma e pergunta ao Milton. Fluxograma que falha ao abrir ganhou "Tentar de novo" |
 | 8 ✅ | **Sala** + **ComoChega** + `salas_livres.ts` | 4 / 3 / 0 / 0 | **Feita (12/12).** Pasta `telas/sala/`: uma página só para `sala/…` e `local/…` (nota, marcas, aulas da semana, recentes, pergunta ao Milton), mais `AulaNaSala` e `DetalheSala` do mapa. A sala de exemplo I-9 saiu. `ComoChega` foi para `telas/perfil/casa/` (`useEndereco`, `useTempos`) com a `Busca` do kit, com e sem Google. `salas_livres.ts` já estava no padrão. Corrigido: marca elogiosa aparecia com sinal de menos |
@@ -412,7 +413,7 @@ Em cada tela, numa visita só:
 | 12 ✅ | **MapaExtras** | 11 / 3 / 8 / 2 | **Feita (12/12).** Tudo em `telas/mapa/`: `RecadosDoGuia`, `recomendacoes.ts`, `RotaAndando`, `FotoDaBusca`, `Topo` (tempo e menu da busca) e `DetalhePredio`. Nenhuma peça nova. O CSS próprio (`mapa.css` da pasta) só posiciona |
 | 13 ✅ | **Ilha** | 9 / 0 / 0 / 3 | **Feita (12/12).** `app/ilha/` em arquivos pequenos: `Ilha`, `Regua`, `Blocos`, `usarIlha.ts`. Aulas e tempos livres são os mesmos `CartaoDeAgenda` da Sua semana; "Fui/Faltei" e lugares são `Chip`; o anel virou CSS (sem SVG). Nenhuma peça nova. As chaves de faltas foram para `CHAVES` |
 | 14 ✅ | **Chat** + `dia_chat.ts` | 12 / 6 / 5 / 4 | **Feita (12/12).** Pasta `campus/chat/`: `Painel`, `Mensagens`, `ParteDaResposta`, `Texto`, `Prato`, `Dia`, `Abertura`, `consultar.ts`, `conversa.ts`. Nenhuma peça nova: `Balao`, `Cartao`, `Botao`, `Chip`, `Lista`, `AreaDeTexto`. Saíram três CSS (quase 900 linhas) e o botão flutuante, o balão e o cartão antigo do Milton, que estavam escondidos. O desenho do prato tem um CSS só (`ru/prato.css`) |
-| 15 | **Casca do app**: `main.tsx`, `demo.ts`, `conta.ts`, `prototipo.ts`, `missoes_uso.ts` | 0 / 3 / 23 / 3 | `demo.ts` deixa de sobrescrever `window.fetch` |
+| 15 ✅ | **Casca do app**: `main.tsx`, `demo.ts`, `conta.ts`, `prototipo.ts`, `missoes_uso.ts` | 0 / 3 / 23 / 3 | **Feita (12/12).** `main.tsx` com um hook só para o mapa encoberto; as 26 chaves soltas (`CHAVE_*`) foram para `CHAVES` em `shared/armazem.ts`; `PROTOTIPO` só existe em `prototipo.ts` e na `FonteDeDados`; `Origem` no kit; filtros de busca que não faziam nada saíram do mapa; dados de exemplo sem uso apagados. O `fetch` sobrescrito já tinha saído na 2.6 |
 
 Tamanho: cerca de meio dia por tela grande, 7 a 9 dias no total.
 
@@ -463,7 +464,7 @@ Tamanho: 2 dias. **Total restante: 15 a 19 dias.**
 | 2 | Eventos de protótipo (`Eventos.tsx`) | Fica como dados de exemplo da `FonteDeDados`, numa tela só (os 7 pares viram 1) | tela 3 |
 | 3 | Painéis do mapa | Só classes do kit e montadores na fase 4.1; React no `navegar.ts` na 4.2 | fase 4 |
 | 4 | Chat | O chat usa o mesmo `Cartao`/`Botao`/`Texto` do app; só o `Balao` é próprio de conversa | tela 14 |
-| 5 ✅ | Assets de marca sem uso (`arco-iris.png`, `kampi-horizontal-negativo.svg`, `cena/noite|tarde.svg`) | Ficam em `docs/marca/` (fora do build) | **Feita (12/12).** Pasta `telas/agenda/` (AgendaDia, ItemDaAgenda, useAgendaDoDia, refeicoes). Peças novas: `CartaoDeAgenda` (uma cor por tipo, `estado`: sugerido, agora, recusado) e `SeletorDeDia`. `campus/aula_na_sala.ts` virou `telas/AulaNaSala.tsx` (React, as mesmas peças). Dias da semana, `somarDias` e `maiuscula` foram para `shared/` |
+| 5 | Assets de marca sem uso (`arco-iris.png`, `kampi-horizontal-negativo.svg`, `cena/noite|tarde.svg`) | Ficam em `docs/marca/` (fora do build) | 5.1 |
 | 6 | Apresentação do Grupo 09 (`/palco-g09-7q2m`) | Sai depois da entrega; até lá fica fora das travas de componente | 4.6 |
 
 ---

@@ -7,7 +7,7 @@ import {resumoPerfil, type PerfilRu} from '../../../ru/perfil.ts';
 import {MODO_DEMO} from '../../demo.ts';
 import {avaliacoesLocais} from '../../useEnviarAvaliacao.tsx';
 import {lerGrade} from '../../grade.ts';
-import {CHAVE_CASA, modoDe, type Casa} from '../../casa.ts';
+import {modoDe, type Casa} from '../../casa.ts';
 import {useConta} from '../../conta.ts';
 import {Linha, Lista, Tela, Topo} from '../../../ui/index.ts';
 import {ConexaoSigaa} from './ConexaoSigaa.tsx';
@@ -19,7 +19,7 @@ const maiuscula = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
 export function SobreVoce() {
   const {usuario} = useConta();
   const [ru] = useGuardado<PerfilRu | null>(CHAVES.ru, null);
-  const [casa] = useGuardado<Casa | null>(CHAVE_CASA, null);
+  const [casa] = useGuardado<Casa | null>(CHAVES.casa, null);
   const [interesses] = useGuardado<string[] | null>(CHAVES.interesses, null);
   const locais = avaliacoesLocais();
   const aulas = lerGrade().length;

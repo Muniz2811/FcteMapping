@@ -1,6 +1,7 @@
 /* Folha inicial do mapa, em duas partes: a meia folha (#inicio-extra) com a aula que vem, a dica do guia e o botão
    principal; e a folha puxada (#inicio-mais) com a semana, o caminho, perguntas e o semestre. Bloco sem dado não
    aparece. Sem grade, quem fala é o recado do guia (telas/mapa). */
+import {CHAVES} from '../../../shared/armazem.ts';
 import {useEffect, useState} from 'react';
 import {carregarObstaculos, type Obstaculo} from '../../../campus/obstaculos.ts';
 import {useGuia} from '../../../pets/usarGuia.ts';
@@ -8,7 +9,7 @@ import {perguntarNaConversa} from '../../../shared/milton.ts';
 import {DIAS, DIAS_LONGOS, dataISO} from '../../../shared/tempo.ts';
 import {plural} from '../../../shared/texto.ts';
 import {Aviso, Botao, CabecalhoDeCartao, Chip, Chips, DataHora, Linha, Lista, Secao, SeletorDeDia, Texto} from '../../../ui/index.ts';
-import {CHAVE_GRADE, type AulaGrade} from '../../grade.ts';
+import {type AulaGrade} from '../../grade.ts';
 import {irPara} from '../../navegacao.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {montarDica, montarHeroi, montarSemana, montarSemestre, textoCaminho, type Dica, type Heroi, type Ladrilho, type Semana} from './dadosDaFolha.ts';
@@ -33,9 +34,9 @@ function Recado({dica, alerta}: {dica: Dica; alerta?: boolean}) {
 
 /** Meia folha. `aoMudar`: a folha recolhida mede de novo; `aoTer`: se há aula para mostrar. */
 export function FolhaInicial({aoMudar, aoTer}: {aoMudar?: () => void; aoTer?: (tem: boolean) => void}) {
-  const [grade] = useGuardado<AulaGrade[]>(CHAVE_GRADE, []);
+  const [grade] = useGuardado<AulaGrade[]>(CHAVES.grade, []);
   const batida = useBatida(60000);
-  const [dia, setDia] = useState<{heroi: Heroi | null; dica: Dica | null}>({heroi: null, dica: null});
+  const [dia, setDia] = useState<{heroi: Heroi | null; dica: Dica | null} | null>(null);   // null: ainda fazendo a primeira conta
   useEffect(() => {
     let vivo = true;
     // espera o mapa montar (as rotas a pé vêm dele) antes da primeira conta
@@ -46,9 +47,9 @@ export function FolhaInicial({aoMudar, aoTer}: {aoMudar?: () => void; aoTer?: (t
     })(), 600);
     return () => { vivo = false; clearTimeout(t); };
   }, [grade, batida]);
-  useEffect(() => { aoTer?.(Boolean(dia.heroi)); aoMudar?.(); }, [dia]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (dia) { aoTer?.(Boolean(dia.heroi)); aoMudar?.(); } }, [dia]);   // eslint-disable-line react-hooks/exhaustive-deps
+  if (!dia?.heroi) return null;
   const {heroi, dica} = dia;
-  if (!heroi) return null;
   return (
     <section className="folha-do-dia" aria-label="Seu dia">
       <Texto tipo="rotulo" tom="secundario">{heroi.rotulo}</Texto>
@@ -65,7 +66,7 @@ interface Mais {semana: Semana | null; caminho: Dica | null; semestre: Ladrilho[
 /** Folha puxada pra cima: o que aparece rolando a folha. */
 export function FolhaMais() {
   const g = useGuia();
-  const [grade] = useGuardado<AulaGrade[]>(CHAVE_GRADE, []);
+  const [grade] = useGuardado<AulaGrade[]>(CHAVES.grade, []);
   const batida = useBatida(600000);
   const [mais, setMais] = useState<Mais>({semana: null, caminho: null, semestre: []});
   useEffect(() => {

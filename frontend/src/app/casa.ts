@@ -4,7 +4,7 @@
    trânsito previsto para a hora da aula (ida) e do fim da última aula (volta); sem ele, o tempo é o
    que a pessoa digita. Com isso a folha do mapa diz a hora de sair de casa para a primeira aula do
    dia, e à noite quanto tempo leva para voltar. */
-import {ler} from '../shared/armazem.ts';
+import {CHAVES, ler} from '../shared/armazem.ts';
 import {PARADAS} from './dia.ts';
 
 export type Modo = 'onibus' | 'carro' | 'carona' | 'moto' | 'bicicleta' | 'a-pe';
@@ -24,7 +24,6 @@ export interface Casa {
 export const minutosIda = (c: Casa, dia: number) => c.ida?.[dia] || c.minutos;
 export const minutosVolta = (c: Casa, dia: number) => c.volta?.[dia] || c.ida?.[dia] || c.minutos;
 
-export const CHAVE_CASA = 'fcte-casa';
 const CAMPUS = '-15.9893,-48.0445';
 
 export const MODOS: {id: Modo; rotulo: string; icone: string; maps: string}[] = [
@@ -41,7 +40,7 @@ export const BAIRROS = ['Gama', 'Santa Maria', 'Valparaíso de Goiás', 'Novo Ga
   'Park Way', 'Núcleo Bandeirante', 'Taguatinga', 'Ceilândia', 'Águas Claras', 'Guará', 'Plano Piloto', 'Cidade Ocidental', 'Luziânia'];
 
 export const lerCasa = (): Casa | null => {
-  const c = ler<Casa | null>(CHAVE_CASA, null);
+  const c = ler<Casa | null>(CHAVES.casa, null);
   return c && c.bairro && c.minutos > 0 ? c : null;
 };
 

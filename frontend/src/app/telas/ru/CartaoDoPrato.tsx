@@ -3,17 +3,16 @@
 import {useEffect, useRef, useState} from 'react';
 import {desenharPrato, type Item} from '../../../ru/prato.ts';
 import type {Prato3D} from '../../../ru/prato3d.ts';
-import {lerTexto, gravarTexto} from '../../../shared/armazem.ts';
+import {CHAVES, lerTexto, gravarTexto} from '../../../shared/armazem.ts';
 import {AvisoFlutuante, Botao, Cartao, Chips, Etiqueta, Milton, Segmentado, Texto, Titulo} from '../../../ui/index.ts';
 import './ru.css';
 import '../../../ru/prato.css';
 
-const CHAVE_PRATO_MODO = 'fcte-prato-modo';
 type Modo = '2d' | '3d';
 
 function usePratoModo(): [Modo, (m: Modo) => void] {
-  const [modo, setModo] = useState<Modo>(() => (lerTexto(CHAVE_PRATO_MODO) === '2d' ? '2d' : '3d'));
-  return [modo, (m) => { setModo(m); gravarTexto(CHAVE_PRATO_MODO, m); }];
+  const [modo, setModo] = useState<Modo>(() => (lerTexto(CHAVES.modoDoPrato) === '2d' ? '2d' : '3d'));
+  return [modo, (m) => { setModo(m); gravarTexto(CHAVES.modoDoPrato, m); }];
 }
 
 interface Prato {grupos: string[]; escolha: Record<string, Item | null>; extras: Item[]}

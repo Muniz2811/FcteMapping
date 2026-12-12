@@ -45,7 +45,6 @@ export function montarPrato(itens: Item[], desjejum: boolean, p: PerfilRu) {
 
 /** Um item por compartimento da bandeja e no máximo 2 extras: os limites da bandeja do RU. */
 export const MAX_EXTRAS = 2;
-export const CHAVE_MANUAL = 'fcte-ru-prato-manual';
 export interface Manual {chave: string; escolha: Record<string, string | null>; extras: string[] | null}
 
 /** Troca manual por cima do prato sugerido; só vale para a mesma refeição do mesmo dia. */

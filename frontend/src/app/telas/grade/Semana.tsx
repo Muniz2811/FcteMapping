@@ -4,7 +4,7 @@ import {CHAVES} from '../../../shared/armazem.ts';
 import {useEffect, useState} from 'react';
 import {irDepoisDaIntro, irPara, voltar} from '../../navegacao.ts';
 import {situacao, textoSituacao, type RegistroFaltas} from '../../faltas.ts';
-import {CHAVE_GRADE, atualizarDoSigaa, estadoImportacaoSigaa, type AulaGrade} from '../../grade.ts';
+import {atualizarDoSigaa, estadoImportacaoSigaa, type AulaGrade} from '../../grade.ts';
 import {carregarOferta} from '../../salas_livres.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {Acoes, Aviso, Botao, TelaDePassos, Texto} from '../../../ui/index.ts';
@@ -45,7 +45,7 @@ function useFaltas() {
 }
 
 export function Semana() {
-  const [guardada, setGrade] = useGuardado<AulaGrade[]>(CHAVE_GRADE, []);
+  const [guardada, setGrade] = useGuardado<AulaGrade[]>(CHAVES.grade, []);
   const grade = guardada || [];
   const [editando, setEditando] = useState<AulaGrade | null>(null);
   const faltasDe = useFaltas();

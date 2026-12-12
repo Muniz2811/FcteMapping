@@ -6,8 +6,8 @@ import {plural} from '../../../shared/texto.ts';
 import {fonte} from '../../FonteDeDados.ts';
 import {CHAVES, gravar, ler, apagarTudo} from '../../../shared/armazem.ts';
 import {resumoPerfil, type PerfilRu} from '../../../ru/perfil.ts';
-import {CHAVE_GRADE, lerGrade} from '../../grade.ts';
-import {CHAVE_CASA, comoVem, type Casa} from '../../casa.ts';
+import {lerGrade} from '../../grade.ts';
+import {comoVem, type Casa} from '../../casa.ts';
 import {type RegistroFaltas} from '../../faltas.ts';
 import {apagarPreferenciasDaConta, contaDisponivel} from '../../conta.ts';
 import {sairDoSigaa} from '../../../shared/api.ts';
@@ -43,8 +43,8 @@ export function OQueSei() {
   const faltas = ler<RegistroFaltas>(CHAVES.faltas, {});
   const nFaltas = Object.values(faltas).reduce((t, r) => t + (r?.faltas?.length || 0), 0);
   const nMarcadas = Object.values(faltas).reduce((t, r) => t + (r?.faltas?.length || 0) + (r?.presencas?.length || 0), 0);
-  const casa = ler<Casa | null>(CHAVE_CASA, null);
-  if (casa?.bairro) aprendidos.push({titulo: `Mora em ${casa.bairro}, vem ${comoVem(casa)} (${casa.minutos} min)`, onde: 'Folha do mapa, a hora de sair de casa', apagar: apagarChave(CHAVE_CASA)});
+  const casa = ler<Casa | null>(CHAVES.casa, null);
+  if (casa?.bairro) aprendidos.push({titulo: `Mora em ${casa.bairro}, vem ${comoVem(casa)} (${casa.minutos} min)`, onde: 'Folha do mapa, a hora de sair de casa', apagar: apagarChave(CHAVES.casa)});
   if (nMarcadas) aprendidos.push({titulo: `${plural(nFaltas, 'falta', 'faltas')} em ${nMarcadas} aulas marcadas`, onde: 'Faltas, conto o ritmo e aviso antes do limite', apagar: apagarChave(CHAVES.faltas)});
   const vou = ler<{id: string; fim: string; titulo?: string}[]>(CHAVES.eventosVouLista, []).filter((e) => new Date(e.fim).getTime() > Date.now());
   if (vou.length) aprendidos.push({titulo: `Vai a: ${vou.map((e) => e.titulo || 'evento').slice(0, 3).join(', ')}`, onde: 'Eventos, te lembro antes de começar', apagar: apagarChave(CHAVES.eventosVouLista)});
@@ -59,7 +59,7 @@ export function OQueSei() {
   const contou: Saber[] = [];
   if (curso) contou.push({titulo: `${curso.nome.replace('Engenharia', 'Eng.')}, ${curso.semestre}º semestre`, onde: 'No Mapa', apagar: apagarChave(CHAVES.curso)});
   if (ru?.feito) contou.push({titulo: (resumoPerfil(ru) || 'Perfil do RU').replace(/^./, (c) => c.toUpperCase()), onde: 'No RU', apagar: apagarChave(CHAVES.ru)});
-  if (grade.length) contou.push({titulo: `Grade: ${plural(grade.length, 'disciplina', 'disciplinas')}`, onde: 'No Mapa', apagar: apagarChave(CHAVE_GRADE)});
+  if (grade.length) contou.push({titulo: `Grade: ${plural(grade.length, 'disciplina', 'disciplinas')}`, onde: 'No Mapa', apagar: apagarChave(CHAVES.grade)});
   if (interesses?.length) contou.push({titulo: interesses.join(', '), onde: 'Em Eventos', apagar: apagarChave(CHAVES.interesses)});
 
   const recomecar = () => {

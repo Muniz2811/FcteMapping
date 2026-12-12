@@ -8,7 +8,7 @@ import {ZONA, dataISO, hhmm, minutoDoDia, minutosDe, somarDias} from '../../../s
 import {maiuscula} from '../../../shared/texto.ts';
 import {MODO_DEMO} from '../../demo.ts';
 import {fonte} from '../../FonteDeDados.ts';
-import {CHAVE_GRADE, type AulaGrade} from '../../grade.ts';
+import {type AulaGrade} from '../../grade.ts';
 import {cartaoProativo, semCitacoes, telaDaAcao} from '../../proativo.ts';
 
 export interface Recomendacao {titulo: string; texto: string; ir?: {rotulo: string; tela: string; mapa?: string}; chave?: string}
@@ -57,7 +57,7 @@ async function montar(): Promise<{opcoes: Recomendacao[]; temLivre: boolean}> {
   const livres: Recomendacao[] = [];
   {
     const m = minutoDoDia(agora);
-    const hojeAulas = ler<AulaGrade[]>(CHAVE_GRADE, []).filter((a) => a.dias.includes(agora.getDay())).sort((a, b) => a.inicio.localeCompare(b.inicio));
+    const hojeAulas = ler<AulaGrade[]>(CHAVES.grade, []).filter((a) => a.dias.includes(agora.getDay())).sort((a, b) => a.inicio.localeCompare(b.inicio));
     const emAula = hojeAulas.find((a) => minutosDe(a.inicio) <= m && minutosDe(a.fim) > m);
     const proxima = hojeAulas.find((a) => minutosDe(a.inicio) > m);
     const anterior = hojeAulas.filter((a) => minutosDe(a.fim) <= m).pop();

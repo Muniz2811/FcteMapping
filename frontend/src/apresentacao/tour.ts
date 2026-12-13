@@ -47,28 +47,36 @@ async function cartazDeExemplo(): Promise<Blob> {
   return new Promise((ok) => c.toBlob((b) => ok(b!), 'image/png'));
 }
 
+// Seletores conferidos no app de 13/12 (depois do refactor do frontend): folha do dia, busca, rota com
+// partida escolhida, chat do Milton, menu "Tirar foto", telas por rota (fcte-ir) e abas.
+const FECHAR_CHAT = 'button[aria-label="Fechar a conversa com o Milton"]';
 const PASSOS: PassoTour[] = [
   {legenda: 'Ao abrir o app, o Milton já traz o que importa agora: a próxima aula, com sala e horário, ou um evento do dia.',
-    async fazer(f) { await f.esperar(900); await f.focar(await f.achar('#hoje-cartao', 9000)); await f.esperar(300); }},
+    async fazer(f) { await f.achar('.folha-do-dia', 9000); await f.esperar(1500); await f.focar(await f.achar('.folha-do-dia .k-cab-cartao'), {margem: 6}); await f.esperar(300); }},
   {legenda: 'Busca de salas: toque na caixa e digite o código. Aqui, a sala I10.',
     async fazer(f) {
       const campo = await f.achar('#busca') as HTMLInputElement | null;
       await f.focar(campo); await f.clicar(campo); await f.digitar(campo, 'I10'); await f.esperar(1500);
-      await f.focar(await f.achar('#resultados li button', 5000), {margem: 4}); await f.esperar(1800);
+      await f.focar(await f.achar('#resultados li button', 5000), {margem: 4}); await f.esperar(300);
     }},
-  {legenda: 'Escolhendo o resultado, o mapa 3D voa até o prédio e mostra a sala.',
-    async fazer(f) { await f.clicar(await f.achar('#resultados li button', 2000)); await f.esperar(2600); await f.focar(await f.achar('#d-nome', 4000)); await f.esperar(2200); }},
-  {legenda: 'Rota a pé: um toque e o caminho aparece no mapa.',
+  {legenda: 'Escolhendo o resultado, o mapa 3D entra no prédio e mostra a sala, com avaliações e o resumo da IA.',
+    async fazer(f) { await f.clicar(await f.achar('#resultados li button', 2000)); await f.esperar(2600); await f.focar(await f.achar('#v-detalhe', 4000), {margem: 0}); await f.esperar(300); }},
+  {legenda: 'Como chegar: escolhe de onde sai (aqui, a UED) e a rota a pé aparece no mapa, por portas de verdade.',
     async fazer(f) {
-      const rota = await f.achar(() => { const b = f.d.getElementById('d-rota'); return b && !b.hidden ? b : null; }, 4000);
-      await f.focar(rota); await f.clicar(rota); await f.esperar(1500);
-      const iniciar = await f.achar(() => { const b = f.d.getElementById('r-iniciar'); return b && !(b as HTMLElement).hidden ? b : null; }, 5000);
-      if (iniciar) { await f.focar(iniciar); await f.esperar(2600); }
-      f.d.getElementById('busca-voltar')?.click(); (f.d.querySelector('.cp-sheet-fechar, #d-fechar, #r-fechar') as HTMLElement | null)?.click();
+      const rota = await f.achar('#d-rota', 4000);
+      await f.focar(rota); await f.clicar(rota); await f.esperar(1200);
+      const partida = await f.achar('#r-no-mapa', 3000);
+      if (partida) { await f.focar(partida, {margem: 2}); await f.clicar(partida); await f.esperar(700); }
+      const campo = await f.achar('#busca', 2000) as HTMLInputElement | null;
+      await f.focar(campo); await f.digitar(campo, 'UED'); await f.esperar(1300);
+      await f.clicar(await f.achar('#resultados li button', 4000)); await f.esperar(2600);
+      await f.focar(await f.achar('#v-rota', 4000), {margem: 0}); await f.esperar(300);
     }},
   {legenda: 'A busca entende frase: digite uma pergunta e o app oferece perguntar ao Milton.',
     async fazer(f) {
-      f.ir(''); await f.esperar(600);
+      (f.d.getElementById('rota-fechar') as HTMLElement | null)?.click(); await f.esperar(400);
+      (f.d.getElementById('sair') as HTMLElement | null)?.click();
+      f.ir(''); await f.esperar(900);
       const campo = await f.achar('#busca') as HTMLInputElement | null;
       await f.focar(campo); await f.clicar(campo); await f.digitar(campo, 'Onde fica o COSMOS e o LEMA?'); await f.esperar(800);
       const item = await f.porTexto('#resultados li button', /Perguntar/i, 4000);
@@ -82,17 +90,14 @@ const PASSOS: PassoTour[] = [
       if (ultima) { ultima.scrollIntoView({block: 'nearest'}); await f.focar(ultima, {margem: 6}); }
       await f.esperar(300);
     }},
-  {legenda: 'Pergunta sobre serviço: vai para o RAG do Grupo 09. Busca híbrida, reranker e Gemini, com a fonte citada.',
-    async fazer(f) { await perguntarNoChat(f, 'Onde fica a DASU e qual o horário?'); }},
-  {legenda: 'Pergunta sobre o RU: o mesmo chat chama o RUmo, o RAG do Grupo 04.', se: (f) => f.rumo,
+  {legenda: 'Pergunta sobre o RU: o mesmo chat chama o RUmo, a API e o RAG do Grupo 04.', se: (f) => f.rumo,
     async fazer(f) { await perguntarNoChat(f, 'O que tem no almoço do RU hoje?'); }},
   {legenda: 'IA com visão: em “Tirar foto” o app lê cartaz, placa de sala, foto de sala e prato do RU.',
     async fazer(f) {
-      f.avisar('milton-fechar'); (f.d.getElementById('fechar-assistente') as HTMLElement | null)?.click();
+      f.avisar('milton-fechar'); (f.d.querySelector(FECHAR_CHAT) as HTMLElement | null)?.click();
       f.ir(''); await f.esperar(900);
       const mais = await f.achar('#busca-mais', 3000); await f.focar(mais); await f.clicar(mais); await f.esperar(700);
       const tirar = await f.porTexto('.busca-menu button', /Tirar foto/, 3000); await f.focar(tirar, {margem: 4}); await f.esperar(1800);
-      (f.d.querySelector('.busca-menu') as HTMLElement | null)?.dispatchEvent(new (f.w as unknown as typeof globalThis).Event('keydown'));
       f.d.body.click();
       // Simula a foto: um cartaz de exemplo entra no mesmo campo de arquivo que a câmera usa.
       const entrada = f.d.querySelector('input[type="file"][capture="environment"]') as HTMLInputElement | null;
@@ -103,48 +108,46 @@ const PASSOS: PassoTour[] = [
         entrada.files = dt.files; entrada.dispatchEvent(new W.Event('change', {bubbles: true}));
       }
       await f.esperar(1200);
-      await f.focar(await f.achar('.lista-opcoes', 4000), {margem: 6}); await f.esperar(3200);
+      await f.focar(await f.achar('.k-folha .k-lista', 4000), {margem: 6}); await f.esperar(300);
     }},
   {legenda: 'Cartaz vira evento: o Gemini lê título, data, local e temas, e a pessoa confere antes de publicar.',
     async fazer(f) {
-      const cartaz = await f.porTexto('.lista-opcoes button', /Cartaz/, 2000); await f.focar(cartaz, {margem: 4}); await f.clicar(cartaz); await f.esperar(700);
-      const seguir = await f.porTexto('button', /^Continuar$/, 2000); await f.focar(seguir); await f.clicar(seguir); await f.esperar(1600);
-      const ler = await f.porTexto('button', /Ler com IA/, 5000); await f.focar(ler ? ler.closest('.ler-ia') ?? ler : await f.achar('.app-tela'), {margem: 8}); await f.esperar(300);
+      const cartaz = await f.porTexto('.k-folha button', /^Cartaz/, 2000); await f.focar(cartaz, {margem: 4}); await f.clicar(cartaz); await f.esperar(700);
+      const seguir = await f.porTexto('.k-folha button', /^Continuar$/, 2000); await f.focar(seguir); await f.clicar(seguir); await f.esperar(1600);
+      const ler = await f.porTexto('.app-tela button', /Ler com IA/, 5000); await f.focar(ler?.closest('.k-secao') ?? await f.achar('.app-tela'), {margem: 4}); await f.esperar(300);
     }},
-  {legenda: 'Grade por print ou PDF do SIGAA: o RAG do Grupo 09 faz OCR e o Gemini transcreve as turmas.',
+  {legenda: 'Grade por print ou PDF do SIGAA: a API do Grupo 09 faz o OCR e o Gemini transcreve as turmas.',
     async fazer(f) {
       f.ir('grade/como'); await f.esperar(1300);
-      const op = await f.porTexto('.app-tela button, .app-tela [role="radio"]', /Foto ou print/, 4000); await f.focar(op ?? await f.achar('.app-tela'), {margem: 6}); await f.esperar(300);
+      const op = await f.porTexto('.app-tela .k-opcao', /Foto ou print/, 4000); await f.focar(op ?? await f.achar('.app-tela'), {margem: 4}); await f.esperar(300);
     }},
   {legenda: 'Contagem de faltas, com projeção: avisa antes de chegar no limite de cada disciplina.',
     async fazer(f) { f.ir('perfil/faltas'); await f.esperar(1500); await f.focar(await f.achar('.app-tela', 2000), {sem: true}); await f.esperar(300); }},
   {legenda: 'Fluxograma do curso, com o que já foi feito e o que libera em seguida. Vem do RUmo, do Grupo 04.', se: (f) => f.rumo,
-    async fazer(f) {
-      f.ir('fluxo'); await f.esperar(1500);
-      await f.focar(await f.achar('.app-tela', 9000), {margem: 6}); await f.esperar(300);
-    }},
+    async fazer(f) { f.ir('fluxo'); await f.esperar(1500); await f.focar(await f.achar('.app-tela', 9000), {sem: true}); await f.esperar(300); }},
   {legenda: 'RU: o cardápio de hoje, montado no prato em 3D.',
-    async fazer(f) { const aba = await f.achar('.aba-ru', 3000); await f.focar(aba); await f.clicar(aba); if (!aba) f.ir('ru'); await f.esperar(1800); await f.focar(await f.achar('.app-tela'), {sem: true}); await f.esperar(300); }},
+    async fazer(f) { f.ir(''); await f.esperar(500); const aba = await f.achar('.aba-ru', 3000); await f.focar(aba); await f.clicar(aba); if (!aba) f.ir('ru'); await f.esperar(1800); await f.focar(await f.achar('.app-tela'), {sem: true}); await f.esperar(300); }},
   {legenda: 'Na avaliação do almoço, a foto da bandeja vira marcas: o Gemini diz o que veio do cardápio e o tamanho da porção.',
     async fazer(f) {
       f.ir('avaliar/almoco'); await f.esperar(1500);
-      const foto = await f.porTexto('.k-folha button', /bandeja/i, 4000); await f.focar(foto ?? await f.achar('.app-tela'), {margem: 6}); await f.esperar(300);
+      const foto = await f.porTexto('.k-folha button', /bandeja/i, 4000); await f.focar(foto?.closest('.k-cartao') ?? await f.achar('.k-folha'), {margem: 4}); await f.esperar(300);
     }},
   {legenda: 'Eventos do campus, filtrados pelos interesses do estudante.',
     async fazer(f) {
-      const aba = await f.achar('.aba-eventos', 3000); await f.focar(aba); await f.clicar(aba); if (!aba) f.ir('eventos');
-      await f.esperar(1500); await f.focar(await f.achar('.k-tela .k-lista', 5000), {margem: 6}); await f.esperar(300);
+      // A avaliação é uma folha por cima das abas: a navegação por rota fecha ela.
+      f.ir('eventos'); await f.esperar(1500);
+      await f.focar(await f.achar('.app-tela .k-lista', 5000), {margem: 6}); await f.esperar(300);
     }},
   {legenda: 'Perfil: o pet evolui com as missões da semana.',
     async fazer(f) {
       const aba = await f.achar('.aba-perfil', 3000); await f.focar(aba); await f.clicar(aba); if (!aba) f.ir('perfil');
-      await f.esperar(1400); await f.focar(await f.achar('.perfil-pet, .perfil-pet-vivo', 4000), {margem: 8}); await f.esperar(3000);
-      const m = await f.achar('.missoes', 2000); if (m) { await f.focar(m, {margem: 6}); await f.esperar(3000); }
+      await f.esperar(1400); await f.focar(await f.achar('.perfil-pet', 4000), {margem: 4}); await f.esperar(1500);
+      const m = await f.porTexto('.app-tela .k-cartao', /Missões da semana/, 1500); if (m) { await f.focar(m, {margem: 4}); }
+      await f.esperar(300);
     }},
   {legenda: '“O que o Milton sabe de você”: tudo o que foi aprendido, com onde é usado e um botão para apagar.',
     async fazer(f) {
       f.ir('perfil/sabe'); await f.esperar(1500); await f.focar(await f.achar('.app-tela', 2000), {sem: true}); await f.esperar(300);
-      const mapa = await f.achar('.aba-mapa', 2000); await f.focar(mapa); await f.clicar(mapa); await f.esperar(1800); await f.focar(null);
     }},
 ];
 
@@ -193,16 +196,25 @@ export function criarTour(raiz: HTMLElement, aoLegenda: (texto: string, i: numbe
     const porTexto: Ferramentas['porTexto'] = (sel, texto, ms) =>
       achar(() => [...d().querySelectorAll(sel)].find((e) => texto.test(e.textContent || '')), ms);
     let cx = 196, cy = 700;
+    // O destaque segue o elemento enquanto o passo dura: folhas sobem e listas crescem depois de medidas
+    // (a folha do dia sobe quando os dados de exemplo chegam), e um destaque fixo ficava torto.
+    let seguindo: number | undefined;
+    const pousar = (el: Element, margem: number) => {
+      const q = el.getBoundingClientRect();
+      const vw = iframe.clientWidth, vh = iframe.clientHeight;
+      const x = Math.max(4, q.left - margem), y = Math.max(4, q.top - margem);
+      const l = Math.min(vw - 8, q.width + margem * 2), a = Math.min(vh - 8 - y, q.height + margem * 2);
+      Object.assign(holofote.style, {left: `${x}px`, top: `${y}px`, width: `${l}px`, height: `${a}px`});
+      return q;
+    };
     const focar: Ferramentas['focar'] = async (el, {margem = 8, sem = false} = {}) => {
       vivo();
-      if (!el) { holofote.classList.remove('ligado'); return; }
+      clearInterval(seguindo);
+      if (!el) { holofote.classList.remove('ligado', 'moldura'); return; }
       const r = el.getBoundingClientRect();
-      const vw = iframe.clientWidth, vh = iframe.clientHeight;
-      if (r.bottom < 0 || r.top > vh) { el.scrollIntoView({block: 'center'}); await new Promise((ok) => setTimeout(ok, 350)); }
-      const q = el.getBoundingClientRect();
-      const x = Math.max(4, q.left - margem), y = Math.max(4, q.top - margem);
-      const l = Math.min(vw - 8, q.width + margem * 2), a = Math.min(vh - 8, q.height + margem * 2);
-      Object.assign(holofote.style, {left: `${x}px`, top: `${y}px`, width: `${l}px`, height: `${a}px`});
+      if (r.bottom < 0 || r.top > iframe.clientHeight) { el.scrollIntoView({block: 'center'}); await new Promise((ok) => setTimeout(ok, 350)); }
+      const q = pousar(el, margem);
+      seguindo = window.setInterval(() => { if (minha !== geracao || !el.isConnected) clearInterval(seguindo); else pousar(el, margem); }, 120);
       holofote.classList.toggle('ligado', !sem);
       holofote.classList.toggle('moldura', sem);
       cx = q.left + Math.min(q.width * .5, 60 + q.width * .2); cy = q.top + q.height * .55;
@@ -251,7 +263,8 @@ export function criarTour(raiz: HTMLElement, aoLegenda: (texto: string, i: numbe
     prepararDemo();
     // Conversa limpa a cada passeio (o chat guarda os turnos na sessão, que o iframe compartilha).
     sessao.apagar(CHAVES.conversa);
-    iframe.addEventListener('load', () => ok(), {once: true});
+    // O celular mostra o app no tema claro (o mesmo do cartaz), seja qual for o tema salvo no navegador.
+    iframe.addEventListener('load', () => { iframe.contentDocument!.documentElement.dataset.theme = 'light'; ok(); }, {once: true});
     iframe.src = '/?demo=1';
   });
 
@@ -276,7 +289,7 @@ export function criarTour(raiz: HTMLElement, aoLegenda: (texto: string, i: numbe
           aoLegenda(ativos[i].legenda, i + 1, ativos.length);
           try { await ativos[i].fazer(f); } catch (e) { if (e instanceof Parado) throw e; console.warn('passo do tour', i, e); }
           // Espera o → de quem apresenta para seguir.
-          if (i < ativos.length - 1) await new Promise<void>((ok) => { proximo = ok; });
+          await new Promise<void>((ok) => { proximo = ok; });
         }
         terminou = true;
         aoLegenda('Fim do passeio. Tudo isso é o app real, rodando com dados de exemplo.', ativos.length, ativos.length);

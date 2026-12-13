@@ -158,10 +158,11 @@ body:not(.pronto) * { transition:none !important; }
 #palco { transition:opacity var(--ap-troca); }
 .em-demo #palco { opacity:0; }
 .celular { width:calc(var(--ap-celular-largura) * var(--escala, 1)); height:calc(var(--ap-celular-altura) * var(--escala, 1)); position:relative; flex:none;
-  translate:0 var(--ap-celular-sobe); scale:.94; transition:translate var(--ap-troca) var(--ap-curva), scale var(--ap-troca) var(--ap-curva); rotate:calc(var(--ap-giro) * -.6); }
-.demo.visivel .celular { translate:0 0; scale:1; }
+  /* Sem giro nem escala: o app é desenhado com zoom, no tamanho final, e fica nítido (transform borrava). */
+  translate:0 var(--ap-celular-sobe); transition:translate var(--ap-troca) var(--ap-curva); }
+.demo.visivel .celular { translate:0 0; }
 /* Moldura grossa e sem entalhe por cima da tela: o topo do app (busca, título do chat) fica sempre à vista. */
-.celular-tela { position:absolute; left:0; top:0; width:var(--ap-celular-largura); height:var(--ap-celular-altura); transform:scale(var(--escala, 1)); transform-origin:top left; overflow:hidden;
+.celular-tela { position:absolute; left:0; top:0; width:var(--ap-celular-largura); height:var(--ap-celular-altura); zoom:var(--escala, 1); overflow:hidden;
   border-radius:var(--r-2xl); background:var(--pal-grafite-725); padding:var(--ap-celular-moldura); box-sizing:border-box; box-shadow:0 0 0 var(--ap-contorno) var(--pal-branco), var(--sombra-3); }
 .celular iframe { display:block; width:var(--ap-iframe-largura); height:var(--ap-iframe-altura); border:0; border-radius:var(--r-xl); background:var(--pal-papel-50); }
 .holofote { position:absolute; left:0; top:0; width:0; height:0; border-radius:var(--r-md); pointer-events:none; z-index:var(--z-acima); opacity:0; margin:var(--ap-celular-moldura) 0 0 var(--ap-celular-moldura);

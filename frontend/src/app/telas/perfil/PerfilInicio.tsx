@@ -86,6 +86,8 @@ export function PerfilInicio() {
         <Linha rotulo icone="sistema/demo" titulo="Modo demonstração"
           texto={MODO_DEMO ? 'Ligado: estudante fictício e dados de exemplo' : 'Enche o app com um estudante fictício'}
           direita={<Interruptor ligado={MODO_DEMO} aoMudar={(v) => (v ? ligarDemo('/?tela=perfil') : desligarDemo())} />} />
+        {/* (13/12) A apresentação do Grupo 04 (apresentacao.html), com o app ao vivo dentro do celular. */}
+        <Linha icone="acoes/passo-a-passo" titulo="Apresentação do projeto" texto="Os slides do Grupo 04, com o app ao vivo" seta href="/apresentacao.html" />
         {equipe && <Linha icone="sistema/grade" titulo="Equipe" texto="O que a IA segurou para revisar e o uso da IA" seta onClick={() => irPara('equipe')} />}
       </Lista>
 

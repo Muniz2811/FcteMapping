@@ -52,6 +52,27 @@ function aberturaNaHora(): Plugin {
   };
 }
 
+/* O CSS de cada tela é baixado quando ela abre, e o Vite o põe no <head>. Como a aberturaNaHora leva o
+   CSS principal (com o kit) para o <body>, o da tela ficava antes do kit e perdia os empates, só em
+   produção (o RU saía com o padding e o seletor 2D/3D errados). Aqui ele entra no fim do <body>, depois
+   do kit, na mesma ordem do `npm run dev`. */
+function cssDasTelasDepoisDoKit(): Plugin {
+  const NO_HEAD = 'document.head.appendChild(';
+  let trocou = false;
+  return {
+    name: 'css-das-telas-depois-do-kit',
+    apply: 'build',
+    transform(codigo, id) {
+      if (!id.includes('vite/preload-helper') || !codigo.includes(NO_HEAD)) return null;
+      trocou = true;
+      return {code: codigo.replace(NO_HEAD, 'document.body.appendChild('), map: null};
+    },
+    buildEnd(erro) {
+      if (!erro && !trocou) this.error('O Vite mudou o preload-helper: o CSS das telas voltaria a entrar antes do kit.');
+    },
+  };
+}
+
 const BACKEND = process.env.BACKEND_URL || 'http://127.0.0.1:8000';
 
 export default defineConfig({
@@ -59,6 +80,7 @@ export default defineConfig({
     react(),
     rotasDasPaginas(),
     aberturaNaHora(),
+    cssDasTelasDepoisDoKit(),
     // Só injeta a lista de arquivos do build no service worker (src/sw.ts); o resto é nosso.
     VitePWA({
       strategies: 'injectManifest',

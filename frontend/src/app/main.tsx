@@ -28,6 +28,9 @@ import {telaDe} from './telas.ts';
 import {emitir, ouvir} from '../shared/eventos.ts';
 import {fecharConversa, perguntarNaConversa} from '../shared/milton.ts';
 
+/** A introdução baixa atrás da logo, que já é a tela de carregamento: esqueleto por cima dela só piscava. */
+const NA_ABERTURA = /^boas-vindas(\/|$)/;
+
 const primeiraVisita = () => !ler(CHAVES.boasVindas, false);
 
 /** No celular a tela cobre o mapa, que para de desenhar; no computador ela fica ao lado dele. */
@@ -51,7 +54,7 @@ function App() {
   const {aba, componente: Componente, semBarra, folha} = telaDe(tela);
   const [conversa, setConversa] = useState(false);
   // com a conversa aberta, a barra (e o que mais segue o body) fica na cor da IA
-  useMapaEncoberto(conversa ? 'milton' : aba, Boolean(Componente), folha || /^boas-vindas(\/|$)/.test(tela));
+  useMapaEncoberto(conversa ? 'milton' : aba, Boolean(Componente), folha || NA_ABERTURA.test(tela));
   useEffect(() => ouvir('milton-chat', setConversa), []);
   return (
     <>
@@ -59,7 +62,7 @@ function App() {
       <AjustesDoMapa />
       {Componente && (
         <main className={`app-tela ${semBarra ? 'sem-barra' : ''} ${folha ? 'app-tela--folha' : ''}`} data-aba={aba} data-tela={tela}>
-          <Suspense fallback={<Esqueleto forma="tela" rotulo="Abrindo a tela…" />}><Componente tela={tela} /></Suspense>
+          <Suspense fallback={NA_ABERTURA.test(tela) ? null : <Esqueleto forma="tela" rotulo="Abrindo a tela…" />}><Componente tela={tela} /></Suspense>
         </main>
       )}
       {!semBarra && <Ilha />}

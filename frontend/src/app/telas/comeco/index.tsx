@@ -2,7 +2,6 @@
    tela, boas-vindas e boas-vindas/quem (BoasVindas.tsx). */
 import {useEffect, useState} from 'react';
 import {ouvir} from '../../../shared/eventos.ts';
-import {Esqueleto} from '../../../ui/index.ts';
 import {BoasVindas, QuemEVoce} from './BoasVindas.tsx';
 import {Comeco} from './Comeco.tsx';
 import './comeco.css';
@@ -23,6 +22,6 @@ function useMapaPronto(): boolean {
 export function Abertura({tela}: {tela: string}) {
   const pronto = useMapaPronto();
   if (tela === 'boas-vindas/campus') return <Comeco />;
-  if (!pronto) return <Esqueleto forma="tela" rotulo="Arrumando o campus" />;
+  if (!pronto) return null;   // a abertura (logo ou o pet) está à vista até o mapa desenhar
   return tela === 'boas-vindas/quem' ? <QuemEVoce /> : <BoasVindas />;
 }

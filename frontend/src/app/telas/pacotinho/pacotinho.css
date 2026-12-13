@@ -168,11 +168,14 @@
 .adesivo-y { display:block; animation:ad-y var(--pac-t380) both; animation-delay:inherit; }
 .adesivo-x img { display:block; width:var(--t); height:auto; translate:-50% -50%; rotate:var(--r);
   animation:ad-flutua calc(var(--pac-t600) + var(--n) * var(--ilus-entra)) ease-in-out infinite alternate; animation-delay:calc(var(--pac-t400) + var(--n) * var(--lento)); }
-@keyframes ad-x { from { transform:translateX(var(--dx)); } to { transform:none; } }
+.adesivo-x--desce { animation-name:ad-x-desce; }
+/* o começo é reto para cima, atrás do pacote: só abre para o lado depois de sair pela boca */
+@keyframes ad-x { 0%, 14% { transform:translateX(var(--dx)); } 100% { transform:none; } }
+@keyframes ad-x-desce { 0%, 14% { transform:translateX(var(--dx)); } 56%, 100% { transform:none; } }
 @keyframes ad-y {
   0% { transform:translateY(calc(var(--dy) + 40px)) scale(.25) rotate(-30deg); opacity:0; animation-timing-function:cubic-bezier(.2,.7,.3,1); }
   12% { opacity:1; }
-  42% { transform:translateY(calc(var(--dy) * .6 + var(--alto))) scale(1.06) rotate(12deg); animation-timing-function:cubic-bezier(.45,0,.3,1); }
+  42% { transform:translateY(var(--pico)) scale(1.06) rotate(12deg); animation-timing-function:cubic-bezier(.45,0,.3,1); }
   100% { transform:none; opacity:1; }
 }
 @keyframes ad-flutua { to { translate:calc(-50% + 5px) calc(-50% - 12px); rotate:calc(var(--r) + 9deg); } }

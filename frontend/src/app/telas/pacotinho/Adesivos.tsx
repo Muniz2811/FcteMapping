@@ -21,8 +21,10 @@ export function Adesivos({origem}: {origem: {x: number; y: number} | null}) {
     <div className="adesivos" aria-hidden="true">
       {LISTA.map(([nome, x, y, t, r], i) => {
         const dx = origem.x - innerWidth * x / 100, dy = origem.y - innerHeight * y / 100;
+        // sobe até passar da boca do pacote; quem pousa mais baixo que ela abre para o lado antes de descer
+        const pico = (dy < 0 ? dy - 90 : dy * .6 - 60) - (i % 3) * 34;
         return (
-          <div key={nome} className="adesivo-x" style={{left: `${x}%`, top: `${y}%`, '--n': i, '--dx': `${dx}px`, '--dy': `${dy}px`, '--alto': `${-60 - (i % 3) * 34}px`, '--t': `${t}px`, '--r': `${r}deg`} as CSSProperties}>
+          <div key={nome} className={`adesivo-x${dy < 0 ? ' adesivo-x--desce' : ''}`} style={{left: `${x}%`, top: `${y}%`, '--n': i, '--dx': `${dx}px`, '--dy': `${dy}px`, '--pico': `${pico}px`, '--t': `${t}px`, '--r': `${r}deg`} as CSSProperties}>
             <div className="adesivo-y"><img src={`/assets/marca/adesivos/${nome}.png`} alt="" draggable={false} /></div>
           </div>
         );

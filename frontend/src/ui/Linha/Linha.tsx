@@ -3,7 +3,7 @@
    (para o toque no texto ligar o Interruptor/Marcador da direita). Com `marcado` é uma opção de rádio
    (dentro de <Lista escolha>). Com `progresso`, uma barra fina sob o texto. Sozinha tem fundo de cartão; dentro de uma Lista a lista desenha a moldura. */
 import type {MouseEvent, ReactNode} from 'react';
-import {Etiqueta} from '../Etiqueta/Etiqueta.tsx';
+import {Etiqueta, type TomEtiqueta} from '../Etiqueta/Etiqueta.tsx';
 import {Icone} from '../Icone/Icone.tsx';
 import {Milton} from '../Milton/Milton.tsx';
 import {BarraDeProgresso, type TomBarra} from '../BarraDeProgresso/BarraDeProgresso.tsx';
@@ -14,6 +14,8 @@ export interface LinhaProps {
   texto?: ReactNode;
   /** Etiqueta embaixo do texto ("Combina com você"). */
   selo?: ReactNode;
+  /** Cor do selo (padrão: sucesso). */
+  tomSelo?: TomEtiqueta;
   /** Ícone de linha/figura à esquerda (32 px). */
   icone?: string;
   /** Ícone da IA (o pet de capelo) à esquerda: só em linhas que levam ao Milton. */
@@ -42,7 +44,7 @@ export interface LinhaProps {
   className?: string;
 }
 
-export function Linha({titulo, texto, selo, icone, milton, inicio, valor, direita, seta, onClick, href, novaAba, rotulo, marcado, desligado, atual, progresso, tomProgresso, className = ''}: LinhaProps) {
+export function Linha({titulo, texto, selo, tomSelo = 'sucesso', icone, milton, inicio, valor, direita, seta, onClick, href, novaAba, rotulo, marcado, desligado, atual, progresso, tomProgresso, className = ''}: LinhaProps) {
   const cls = `k-linha ${atual ? 'k-linha--atual' : ''} ${className}`.replace(/\s+/g, ' ').trim();
   const radio = marcado !== undefined;
   const miolo = (
@@ -50,7 +52,7 @@ export function Linha({titulo, texto, selo, icone, milton, inicio, valor, direit
       {icone && <Icone nome={icone} tamanho={32} />}
       {milton && <Milton tamanho={32} seguir={false} ia />}
       {inicio}
-      <span className="k-linha-texto"><strong>{titulo}</strong>{texto && <small>{texto}</small>}{selo && <span className="k-linha-selo"><Etiqueta tom="sucesso" tamanho="p">{selo}</Etiqueta></span>}
+      <span className="k-linha-texto"><strong>{titulo}</strong>{texto && <small>{texto}</small>}{selo && <span className="k-linha-selo"><Etiqueta tom={tomSelo} tamanho="p">{selo}</Etiqueta></span>}
         {progresso !== undefined && <BarraDeProgresso valor={progresso} tom={tomProgresso} rotulo={typeof titulo === 'string' ? titulo : 'Progresso'} />}</span>
       {valor !== undefined && <span className="k-linha-valor">{valor}</span>}
       {direita}

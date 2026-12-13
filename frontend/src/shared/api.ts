@@ -138,6 +138,8 @@ export const estadoDaIA = <T>(): Promise<T> => json('/api/ia/estado', {conta: tr
 
 export const conversar = <T>(corpo: unknown, sinal: AbortSignal): Promise<T> => json('/api/chat', {corpo, sinal, falha: 'Não consegui responder agora. Tente de novo.'});
 export const estadoDaConversa = (): Promise<{llm?: boolean; rumo?: boolean}> => json('/api/chat/estado');
+/** Sugestões do dia revisadas pela IA do app (backend/sugestoes_dia.py). Sem IA o servidor dá 204: null. */
+export const sugestoesDoDia = <T>(corpo: unknown): Promise<T | null> => talvez(json<T>('/api/agenda/sugestoes', {corpo}));
 export const falaDoDia = (corpo: {guia: string; dia: unknown}): Promise<{fala?: string}> => json('/api/dia/fala', {corpo});
 
 /* ---------- grade e SIGAA ---------- */

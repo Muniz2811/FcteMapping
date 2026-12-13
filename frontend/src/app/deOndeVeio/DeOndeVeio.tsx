@@ -9,7 +9,7 @@ import {DentroDaOrigem, FolhaDeOrigem} from '../../campus/Origem.tsx';
 import {CHAVES} from '../../shared/armazem.ts';
 import {ouvir} from '../../shared/eventos.ts';
 import {fecharConversa} from '../../shared/milton.ts';
-import {Avatar, Aviso, Botao, Etiqueta, Folha, Icone, Linha, Lista, Toque} from '../../ui/index.ts';
+import {Avatar, Aviso, Botao, Folha, Icone, Linha, Lista, Toque} from '../../ui/index.ts';
 import {irPara} from '../navegacao.ts';
 import {useGuardado} from '../useGuardado.ts';
 import {pedirDeOndeVeio, type ExplicacaoDaIa, type PedidoDeOrigem} from './explicacao.ts';
@@ -101,8 +101,8 @@ function ConteudoDaOrigem({e, aoAjustar}: {e: ExplicacaoDaIa; aoAjustar: () => v
       </Lista>
       {e.etapas && e.etapas.length > 0 && (
         <Lista variante="trilha" rotulo="Como foi feito">
-          {e.etapas.map((x, i) => <Linha key={i} inicio={<Avatar iniciais={String(i + 1)} tom={x.ia ? 'acao' : 'sutil'} />} titulo={x.etapa} texto={[x.como, x.detalhe].filter(Boolean).join('. ')}
-            selo={<Etiqueta tom={x.ia ? 'ia' : 'sutil'}>{x.ia ? 'IA' : 'Sem IA'}</Etiqueta>} />)}
+          {e.etapas.map((x, i) => <Linha key={i} inicio={<Avatar iniciais={String(i + 1)} tom={x.ia ? 'acao' : 'sutil'} />} titulo={x.etapa} texto={[x.como, x.detalhe].filter((d) => d && d !== 'Sem IA nesta etapa').join('. ')}
+            selo={x.ia ? 'IA' : 'Sem IA'} tomSelo={x.ia ? 'ia' : 'sutil'} />)}
         </Lista>
       )}
       {e.fontes && e.fontes.length > 0 && (

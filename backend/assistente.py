@@ -33,7 +33,7 @@ from .navegacao import pedido_navegacao, navegacao_pelo_mapa
 from .transporte import eh_transporte, iniciar_consulta
 from .conversa import conversa_prioritaria, FONTES_ACOLHIMENTO
 from .guia import GuiaId, com_guia, nome_do_guia
-from . import componentes, demo, estrategia, esclarecer, movimento, persona, redacao
+from . import componentes, demo, estrategia, sugestoes_dia, esclarecer, movimento, persona, redacao
 
 log = logging.getLogger('coleta.assistente')
 FUSO = ZoneInfo('America/Sao_Paulo')
@@ -861,6 +861,8 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
                                                          provedor_kampi=provedor_kampi, saude_rumo=saude)} for p in partes]
         return {'partes': partes, 'milton': fala_do_milton(partes), 'roteamento': roteamento, 'llm': llm.ativo, 'request_id': request_id,
                 'tempo_ms': int((time.monotonic() - inicio) * 1000)}
+
+    sugestoes_dia.registrar(app, ia, throttle)
 
     @app.post('/api/dia/fala')
     async def fala_do_dia(request: Request, entrada: FalaDiaInput):

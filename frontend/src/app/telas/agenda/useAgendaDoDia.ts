@@ -1,5 +1,5 @@
 /* Os itens de um dia da agenda: junta grade, casa, cardápio, salas vazias e eventos, e guarda o que a pessoa
-   respondeu a cada sugestão. A ordem e as sugestões são do app/agenda.ts. */
+   respondeu a cada sugestão. A ordem e os vãos são do app/agenda.ts; o porquê de cada sugestão, da IA (iaDaAgenda.ts). */
 import {useEffect, useMemo, useState} from 'react';
 import {CHAVES, ler} from '../../../shared/armazem.ts';
 import {dataISO, diaDaSemana, minutoDoDia, minutosDe} from '../../../shared/tempo.ts';
@@ -16,6 +16,7 @@ import type {AulaGrade} from '../../grade.ts';
 import {salasVazias} from '../../ilha/lugares.ts';
 import {responderSugestao} from '../../respostas_da_agenda.ts';
 import {useGuardado} from '../../useGuardado.ts';
+import {useIaDaAgenda} from './iaDaAgenda.ts';
 import {refeicoesDoDia} from './refeicoes.ts';
 
 export type Resposta = 'sim' | 'nao';
@@ -72,13 +73,19 @@ export function useAgendaDoDia(data: string, grade: AulaGrade[]) {
   const respostas = todas[data] || {};
   const casa = lerCasa();
   const perfil = ler<PerfilRu | null>(CHAVES.ru, null);
-  const itens: ItemAgenda[] | null = extra && extra.data === data ? montarAgenda({
-    aulas, faltas, refeicoes: extra.refeicoes, eventos: extra.eventos, respostas,
-    casa: casa ? {minutos: minutosIda(casa, dia), volta: minutosVolta(casa, dia), aPe: aPe?.data === data ? aPe.min : null, como: maiuscula(comoVem(casa))} : null,
+  const comoChega = casa ? {minutos: minutosIda(casa, dia), volta: minutosVolta(casa, dia), como: maiuscula(comoVem(casa))} : null;
+  const pronto = extra && extra.data === data ? extra : null;
+  const clima = tempo?.data === data ? tempo.clima : null;
+  const dasRegras: ItemAgenda[] | null = pronto ? montarAgenda({
+    aulas, faltas, refeicoes: pronto.refeicoes, eventos: pronto.eventos, respostas,
+    casa: comoChega ? {...comoChega, aPe: aPe?.data === data ? aPe.min : null} : null,
     querRefeicoes: perfil?.feito ? perfil.refeicoes : undefined,
-    livres: (a, b) => Object.entries(extra.livres).find(([k]) => { const [x, y] = k.split('-').map(Number); return x <= a && y >= b - 10; })?.[1] || [],
+    livres: (a, b) => Object.entries(pronto.livres).find(([k]) => { const [x, y] = k.split('-').map(Number); return x <= a && y >= b - 10; })?.[1] || [],
   }) : null;
 
+  // as sugestões passam pela IA do app, com os dados do dia (iaDaAgenda.ts)
+  const itens = useIaDaAgenda(data, dasRegras, pronto && {aulas: vao, casa: comoChega, refeicoes: pronto.refeicoes, eventos: pronto.eventos,
+    livres: [...new Map(Object.values(pronto.livres).flat().map((s) => [s.nome, s])).values()], clima});
   const responder = (it: ItemAgenda, r: Resposta | null) => responderSugestao(data, it.id, r);
-  return {itens, clima: tempo?.data === data ? tempo.clima : null, respostas, responder};
+  return {itens, clima, respostas, responder};
 }

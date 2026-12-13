@@ -20,6 +20,9 @@ import json
 import logging
 import time
 from typing import Callable, TypeVar
+from urllib.parse import urlsplit
+
+import httpx
 
 from pydantic import BaseModel, ValidationError
 
@@ -67,12 +70,31 @@ class IA:
         self.telemetria = Telemetria(settings)
 
     @property
+    def local(self) -> str | None:
+        """IA_LOCAL_URL de um modelo nesta máquina (Ollama): o dado da pessoa não sai do computador. Outro host, não."""
+        url = self.settings.ia_local_url.strip().rstrip('/')
+        return url if url and urlsplit(url).hostname in {'127.0.0.1', 'localhost', '::1'} else None
+
+    @property
     def modelo(self) -> str:
+        if self._gerador is None and self.local:
+            return f'{self.settings.ia_local_model} (local)'
         return self.settings.ia_model or self.settings.vision_model
 
     @property
     def ativa(self) -> bool:
-        return self._gerador is not None or bool(self.settings.gemini_api_key.get_secret_value().strip())
+        return self._gerador is not None or bool(self.local) or bool(self.settings.gemini_api_key.get_secret_value().strip())
+
+    def _local(self, sistema: str, texto: str, imagem: bytes | None, esquema: dict, max_tokens: int):
+        if imagem:
+            raise ValueError('O modelo local não lê imagem')
+        r = httpx.post(f'{self.local}/chat/completions', timeout=self.settings.ia_timeout_seconds, json={
+            'model': self.settings.ia_local_model, 'temperature': 0, 'max_tokens': max_tokens,
+            'messages': [{'role': 'system', 'content': sistema}, {'role': 'user', 'content': texto or '{}'}],
+            'response_format': {'type': 'json_schema', 'json_schema': {'name': 'saida', 'schema': esquema}}})
+        r.raise_for_status()
+        dados = r.json()
+        return dados['choices'][0]['message']['content'] or '', (dados.get('usage') or {}).get('total_tokens')
 
     def _gemini(self, sistema: str, texto: str, imagem: bytes | None, esquema: dict, max_tokens: int):
         from google import genai
@@ -101,7 +123,7 @@ class IA:
         if not self.ativa:
             raise IAError('IA desligada (sem GEMINI_API_KEY).')
         texto = dados if isinstance(dados, str) else json.dumps(dados, ensure_ascii=False)
-        gerar = self._gerador or self._gemini
+        gerar = self._gerador or (self._local if self.local else self._gemini)
         inicio = time.monotonic()
         tokens = None
         # O IAError atravessa o span de propósito: o trace sai como ERROR, com o tipo do erro.

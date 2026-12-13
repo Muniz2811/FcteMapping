@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     # Usa a mesma GEMINI_API_KEY (API paga, sem treino com os dados). Vazio: o mesmo modelo da visão.
     ia_model: str = Field(default='', pattern=r'^[a-zA-Z0-9.-]*$')
     ia_timeout_seconds: int = Field(default=20, ge=3, le=120)
+    # Modelo local no lugar do Gemini (ex.: Ollama em http://127.0.0.1:11434/v1), para rodar e testar sem chave.
+    # Só endereço desta máquina: o dado da pessoa não sai do computador (ia.py recusa outro host).
+    ia_local_url: str = ''
+    ia_local_model: str = Field(default='qwen2.5:7b', pattern=r'^[A-Za-z0-9._:/-]{1,120}$')
     rate_limit_ia: int = Field(default=20, ge=0, le=1000)
     # Traces das IAs no MLflow do Grupo 09 (telemetria_ia.py). Vazio: desligado.
     mlflow_tracking_uri: str = ''

@@ -5,7 +5,7 @@
 
    O modelo de cada item sai do nome do cardápio. Carrega uma vez por arquivo (cache) e cada
    porção usa um clone (geometria e textura compartilhadas). A porção nasce vazia e o modelo entra
-   quando chega: quem desenha só precisa chamar `pronto`. */
+   quando chega e avisa em `pronto` (prato3d.ts só serve quando todas avisaram). */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {tem} from './prato.ts';
@@ -128,7 +128,7 @@ function carregar(arquivo: string): Promise<THREE.Object3D | null> {
 export function porcaoModelo(m: Modelo, diametro: number, rnd: () => number, pronto: () => void): THREE.Group {
   const g = new THREE.Group();
   void carregar(m.arquivo).then((modelo) => {
-    if (!modelo) return;
+    if (!modelo) { pronto(); return; }   // sem o arquivo: a porção fica de fora, mas ninguém espera por ela
     const quantos = m.quantos || 1;
     const alvo = diametro * (m.tamanho ?? .85);
     const caixa = new THREE.Box3().setFromObject(modelo);

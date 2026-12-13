@@ -148,7 +148,7 @@
   --secao-gap:var(--e-3);
   --vt-molde-altura:560px;   /* vitrine: a janela de celular dos moldes */
   /* prato do RU (app/telas/ru): a área do desenho e o desenho 2D */
-  --prato-altura:140px; --prato-altura-vazio:120px; --prato-altura-3d:220px; --prato-desenho:136px;
+  --prato-altura:140px; --prato-altura-vazio:120px; --prato-altura-3d:220px; --prato-espera:218px; --prato-espera-topo:24px; --prato-desenho:136px;
   --prato-selo:var(--toque-sm);   /* nota e seletor 2D/3D no canto do prato */
   --ondas-altura:40px; --ondas-largura:5px; --ondas-tempo:.9s;   /* ondas da voz (telas/milton) */
   --recado-tempo:3px; --rota-pe:104px; --tempo-icone:30px; --busca-menu:280px;   /* telas/mapa */

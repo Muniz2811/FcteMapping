@@ -41,11 +41,9 @@ function aberturaNaHora(): Plugin {
           .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, ' ');
         // A paleta (só variáveis, ~3 kB) vem junto: a abertura pinta antes dos tokens semânticos.
         const css = ler('src/styles/tokens/paleta.css') + ler('src/styles/abertura.css');
-        // Sem os semânticos ainda: o tema escuro pela paleta (o tema.js já pôs data-theme).
-        const escuro = ':root[data-theme=dark] .ab{background:var(--pal-grafite-900);color:var(--pal-papel-100);--ab-azul:var(--pal-azul-450)}:root[data-theme=dark] .ab-texto{color:var(--pal-papel-300)}';
         const folhas: string[] = [];
         let saida = html.replace(/\s*<link rel="stylesheet"[^>]*>/g, (tag) => { folhas.push(tag.trim()); return ''; });
-        saida = saida.replace('</head>', `  <style id="abertura-css">${css}${escuro}</style>\n</head>`);
+        saida = saida.replace('</head>', `  <style id="abertura-css">${css}</style>\n</head>`);
         return saida.replace(MARCA, `${folhas.join('\n  ')}\n  ${MARCA}`);
       },
     },

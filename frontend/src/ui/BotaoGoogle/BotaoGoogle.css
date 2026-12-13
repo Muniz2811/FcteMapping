@@ -1,6 +1,6 @@
 .k-botao-google {
   display:flex; align-items:center; justify-content:center; gap:var(--e-2-5); width:100%; min-height:var(--botao-altura-lg); padding:var(--botao-padding);
-  border:var(--borda-fina) solid var(--pal-grafite-500); border-radius:var(--botao-raio); background:var(--pal-branco); color:var(--pal-grafite-900);
+  border:var(--borda-fina) solid var(--contorno); border-radius:var(--botao-raio); background:var(--pal-branco); box-shadow:var(--sombra-2);   /* sem borda, como o resto do app (volta no alto contraste) */ color:var(--pal-grafite-900);
   font:var(--texto-botao); cursor:pointer;
 }
 .k-botao-google:focus-visible { outline:none; box-shadow:var(--sombra-foco); }

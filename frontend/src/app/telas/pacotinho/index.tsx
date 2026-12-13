@@ -12,6 +12,7 @@ import {Adesivos, Motivo} from './Adesivos.tsx';
 import {corDaCarta} from './Carta.tsx';
 import {Fileira} from './Fileira.tsx';
 import {Pacote} from './Pacote.tsx';
+import {petNaAbertura} from './petNaAbertura.ts';
 import './pacotinho.css';
 
 type Fase = 'fechado' | 'abrindo' | 'cartas' | 'escolhido';
@@ -26,7 +27,10 @@ export function Pacotinho({tela}: {tela: string}) {
   const [meio, setMeio] = useState({x: 0, y: 0});                            // de onde saem as cartas
   // Do Perfil só chega quem ainda não escolheu ("Agora não"): volta pra lá no fim.
   const doPerfil = tela === 'pacotinho/perfil';
-  const sair = () => irPara(destino(tela), {substituir: true});
+  const sair = () => {
+    if (escolha && fase === 'escolhido' && !doPerfil) petNaAbertura(escolha);   // o mapa carrega atrás do pet, não da logo
+    irPara(destino(tela), {substituir: true});
+  };
 
   // Baixa os bichos enquanto a pessoa olha o pacote fechado.
   useEffect(() => { void carregarPlayer(); for (const p of PETS) void carregarPet(p.id); }, []);

@@ -5,13 +5,15 @@
    "Abertura · carregando"): só a faísca e os risquinhos piscam e a frase muda. */
 /* medidas e tempos da abertura: aqui mesmo, porque este arquivo entra no <head> antes dos tokens */
 :root { --ab-camada:100; --ab-troca:.5s; --ab-troca-2:.6s; --ab-centro-vao:22px; --ab-logo-largura:184px; --ab-k-capelo-anima:.7s; --ab-k-faisca-anima:.5s; --ab-k-faisca-anima-2:.45s; --ab-k-faisca-anima-3:1.8s; --ab-k-faisca-anima-4:1.4s; --ab-k-risco-path-anima:.35s; --ab-k-risco-path-anima-2:1.8s; --ab-k-risco-atraso:.7s; --ab-k-risco-atraso-2:.78s; --ab-k-risco-atraso-3:1.75s; --ab-k-letra-anima:.45s; --ab-k-letra-anima-2:.55s; --ab-k-letra-anima-3:.06s; --ab-risco-pisca-opacidade:.35; --ab-texto-largura:1px; --ab-texto-altura:1px; --ab-troca-anima:.4s; --ab-ad-largura:52px; --ab-ad-anima:.6s; --ab-ad-anima-2:3.2s; --ab-ad-atraso:0s; --ab-ad-atraso-2:.6s; --ab-ad-troca:1.8s; --ab-ad-anima-3:9s; }
+/* Cores fixas, só da paleta: a abertura pinta antes dos tokens, e o que vinha deles trocava de cor no meio do
+   carregamento. Azul da marca (o do ícone do app) e o mesmo fundo das telas do começo (--cor-fundo-pagina do mapa). */
 .ab {
-  --ab-azul:var(--aba-mapa, var(--pal-azul-450)); --ab-amarelo:var(--pal-ipe-250);
+  --ab-azul:var(--pal-azul-450); --ab-amarelo:var(--pal-ipe-250);
   position:fixed; inset:0; z-index:var(--ab-camada); display:grid; place-items:center;
-  background:var(--cor-fundo-pagina, var(--pal-papel-125)); color:var(--cor-texto-primario, var(--pal-tinta-650));
+  background:color-mix(in srgb, var(--pal-azul-650) 16%, var(--pal-papel-10)); color:var(--pal-tinta-850);
   transition:opacity var(--ab-troca) cubic-bezier(.2,.8,.2,1), transform var(--ab-troca-2) cubic-bezier(.2,.8,.2,1), visibility var(--ab-troca-2);
 }
-:root[data-theme=dark] .ab { --ab-azul:var(--aba-mapa, var(--pal-azul-450)); }
+:root[data-theme=dark] .ab { background:color-mix(in srgb, var(--pal-azul-250) 10%, var(--pal-grafite-900)); color:var(--pal-papel-100); }
 .ab.saindo { opacity:0; transform:scale(1.04); visibility:hidden; pointer-events:none; }
 .ab-centro { display:flex; flex-direction:column; align-items:center; gap:var(--ab-centro-vao); transform:translateY(-3vh); }
 

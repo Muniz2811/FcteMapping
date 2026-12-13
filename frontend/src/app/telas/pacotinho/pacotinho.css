@@ -182,3 +182,14 @@
 @media (prefers-reduced-motion: reduce) {
   .adesivo-x, .adesivo-y, .adesivo-x img, .pacote-sombra, .pacote-olhos, .pacote-faisca { animation:none; }
 }
+
+/* ---------- o pet arruma o campus (petNaAbertura.ts): na tela de carregamento, no lugar da logo ---------- */
+.ab--pet .ab-logo { display:none; }
+.ab-pet { display:grid; justify-items:center; animation:ab-pet-chega var(--ilus-entra) var(--mola) both; }
+.ab-pet-bicho { width:var(--pac-carrega); height:var(--pac-carrega); }
+.ab-pet-sombra { width:calc(var(--pac-carrega) * .5); height:var(--e-2-5); margin-top:calc(-1 * var(--e-2)); border-radius:50%; background:color-mix(in srgb, var(--pal-preto) 14%, transparent); }
+.ab--pet .ab-texto { position:static; width:auto; height:auto; overflow:visible; clip:auto; font:var(--texto-titulo-3); color:var(--cor-texto-primario); }
+/* os adesivos saem de trás dele */
+.ab--pet:not(.ab--pronta) .ab-ad { animation:ab-ad-pop var(--pac-t85) var(--mola) both, ab-ad-balanca var(--pac-t320) ease-in-out infinite alternate; animation-delay:calc(var(--d) * .4), var(--pac-t110); }
+@keyframes ab-pet-chega { from { opacity:0; translate:0 var(--e-8); scale:.8; } }
+@media (prefers-reduced-motion:reduce) { .ab-pet, .ab--pet .ab-ad { animation:none !important; } }

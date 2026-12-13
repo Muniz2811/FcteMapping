@@ -59,7 +59,7 @@ export function PassoCampus({Molde, seguir, escolha, mudar}: Props) {
   return (
     <Molde titulo="Seu campus" subtitulo="Onde você passa a maior parte do tempo." acoes={<Botao bloco disabled={!escolha.campus} onClick={seguir}>Avançar</Botao>}>
       <Lista escolha colunas={2} rotulo={`Campi da ${universidade.nome}`}>
-        {universidade.campi.map((c) => <Opcao key={c.id} radio vertical figura={c.pronto ? 'predios/predio-azul' : 'predios/predio'} titulo={c.nome} ativo={escolha.campus === c.id} desligado={!c.pronto}
+        {universidade.campi.map((c) => <Opcao key={c.id} radio vertical tinta={c.pronto} figura={c.pronto ? 'predios/predio-azul' : 'predios/predio'} titulo={c.nome} ativo={escolha.campus === c.id} desligado={!c.pronto}
           texto={[c.extenso, !c.pronto && 'em breve', escolha.onde && textoKm(km(escolha.onde, c))].filter(Boolean).join(', ')} onClick={() => mudar({campus: c.id})} />)}
       </Lista>
     </Molde>

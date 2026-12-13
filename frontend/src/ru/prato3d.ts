@@ -8,16 +8,23 @@
    O prato gira devagar sozinho e com o dedo, só na horizontal: o arrasto vertical continua
    rolando a página (touch-action: pan-y). Tocar numa porção chama onTocar(grupo). Sem WebGL,
    montarPrato3D devolve null e a tela fica com o desenho em SVG (prato.ts).
-   Partes: prato3d/base.ts (materiais e formas) e prato3d/comidas.ts (cada porção). */
+   O prato chega coberto (prato3d/tampa.ts) e a comida só aparece com tudo baixado: ver `servir`.
+   Partes: prato3d/base.ts (materiais e formas), comidas.ts (cada porção) e tampa.ts. */
 import * as THREE from 'three';
 import {pilhas, sorteio, type Item, type Pilha} from './prato.ts';
 import {modeloDe, porcaoModelo} from './comida3d.ts';
 import {semAcento} from '../shared/texto.ts';
 import {GEOMETRIAS_COMPARTILHADAS} from './prato3d/base.ts';
 import {extra3D, grupo3D} from './prato3d/comidas.ts';
+import {criarTampa} from './prato3d/tampa.ts';
 
 export interface Opcoes3D {grupos: string[]; escolha: Record<string, Item | null>; extras: Item[]}
-export interface Prato3D {atualizar(o: Opcoes3D): void; destacar(grupo: string | null): void; apresentar(atraso?: number): void; destruir(): void}
+export interface Prato3D {
+  atualizar(o: Opcoes3D): void;
+  /** O cardápio está sendo buscado: cobre o prato e só serve quando a espera acabar. */
+  esperar(sim: boolean): void;
+  destruir(): void;
+}
 
 const ESCALA = 1 / 150;           // 150 px do layout 2D (prato.ts) = 1 unidade
 const reduzir = matchMedia('(prefers-reduced-motion: reduce)');
@@ -40,6 +47,7 @@ function pratoBranco(): THREE.Mesh {
 // Copos e tigelinhas na mesa, encostados no prato, na frente (onde a câmera alcança em qualquer tela).
 const LUGARES_EXTRAS: [number, number][] = [[1.38, .92], [-1.38, .92], [1.45, -.62]];
 const MEIA_LARGURA = 1.72;   // metade da largura da cena (prato + copos), para caber na tela
+const MIN_COBERTO = 500, MAX_ESPERA = 6000;   // ms: a tampa não pisca, e um arquivo travado não a prende
 const assinatura = (o: Opcoes3D) => JSON.stringify([o.grupos, o.grupos.map((g) => o.escolha[g]?.nome ?? null), o.extras.map((e) => e.nome)]);
 
 export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => void): Prato3D | null {
@@ -59,7 +67,6 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
   tela.className = 'ru-3d-tela';
   tela.setAttribute('role', 'img');
   tela.setAttribute('aria-label', 'Prato montado em 3D com o cardápio');
-  caixa.append(tela);
 
   const cena = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, 1, .1, 50);
@@ -85,8 +92,10 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
   giro.add(comida);
   const mesaExtras = new THREE.Group();
   cena.add(mesaExtras);
+  const tampa = criarTampa(() => reduzir.matches);
+  cena.add(tampa.grupo);
 
-  let porcoes: {grupo: string; obj: THREE.Group; nasce: number; base: number; toque?: number}[] = [];
+  let porcoes: {grupo: string; chave: string; obj: THREE.Group; nasce: number; toque?: number; chegou?: Promise<void>}[] = [];
   /* (08/12) Vapor saindo da comida quente (arroz, feijão, proteína, legumes cozidos, café):
      fiapos claros que sobem, balançam e somem. Sprites leves, um punhado por porção. */
   const texVapor = (() => {
@@ -110,7 +119,7 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
       vapor.add(sp);
     }
   }
-  let ultima = '', destaque: string | null = null, sobre: string | null = null;
+  let ultima = '', sobre: string | null = null;
   let impulso = 0;
   let angulo = -.35, velocidade = reduzir.matches ? 0 : .12, arrastando = false, xAntes = 0, moveu = 0;
 
@@ -119,41 +128,104 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
     g.removeFromParent();
   }
 
+  /* ---------- servir ----------
+     1. coberto: a tampa espera o cardápio (`esperar`) e os modelos das porções;
+     2. tudo pronto: prepara os materiais na placa de vídeo (é o que engasgava o primeiro quadro) e levanta;
+     3. cada porção pula do prato, uma depois da outra.
+     Trocar um ou dois itens ("Montar do meu jeito") não cobre: só o que mudou sai e entra. Outra refeição cobre. */
+  let pedido: Opcoes3D | null = null, esperando = false, vez = 0, trocaMarcada = 0, cobertoDesde = performance.now();
+  const ordem = ['arroz', 'feijao', 'legume', 'guarnicao', 'salada', 'proteina', 'pao', 'complemento', 'fruta'];   // proteína por cima
+  const chaveDe = (o: Opcoes3D, p: Pilha) => JSON.stringify([o.grupos, p.grupo, o.escolha[p.grupo]?.nome]);
+
   function atualizar(o: Opcoes3D): void {
+    pedido = o;
     const ass = assinatura(o);
     if (ass === ultima) return;
     ultima = ass;
-    porcoes.forEach((p) => limpar(p.obj));
-    [...mesaExtras.children].forEach(limpar);
-    porcoes = [];
-    const lista: Pilha[] = pilhas(o.grupos);
-    // Proteína por último (por cima das outras), como no modelo.
-    const ordem = ['arroz', 'feijao', 'legume', 'guarnicao', 'salada', 'proteina', 'pao', 'complemento', 'fruta'];
-    const agora = performance.now();
-    lista.sort((a, b) => ordem.indexOf(a.grupo) - ordem.indexOf(b.grupo)).forEach((p, i) => {
-      const item = o.escolha[p.grupo];
-      if (!item) return;
-      const r = p.r * ESCALA * 1.05;
+    const novas = pilhas(o.grupos).filter((p) => o.escolha[p.grupo]);
+    const mudam = novas.filter((p) => !porcoes.some((x) => x.chave === chaveDe(o, p))).length;
+    clearTimeout(trocaMarcada);
+    trocaMarcada = 0;
+    if (porcoes.length && mudam > 2) { trocaMarcada = window.setTimeout(trocar, cobrir()); acordar(); } else trocar();
+  }
+
+  function cobrir(): number {
+    if (tampa.coberta()) return 0;
+    cobertoDesde = performance.now();
+    return tampa.fechar();
+  }
+
+  function trocar(): void {
+    trocaMarcada = 0;
+    if (!pedido) return;
+    const o = pedido, estaVez = ++vez, esperas: Promise<void>[] = [], entram: {nasce: number}[] = [];
+    const porcao = (modelo: ReturnType<typeof modeloDe>, diametro: number, semente: string, aMao: () => THREE.Group) => {
+      if (!modelo) return aMao();
+      let pronto = () => {};
+      esperas.push(new Promise<void>((ok) => { pronto = ok; }));
+      return porcaoModelo(modelo, diametro, sorteio(semente), pronto);
+    };
+    const lista = pilhas(o.grupos).filter((p) => o.escolha[p.grupo]).sort((a, b) => ordem.indexOf(a.grupo) - ordem.indexOf(b.grupo));
+    const ficam = porcoes.filter((x) => lista.some((p) => chaveDe(o, p) === x.chave));
+    porcoes.filter((x) => !ficam.includes(x)).forEach((p) => limpar(p.obj));
+    porcoes = lista.map((p) => {
+      const chave = chaveDe(o, p), ja = ficam.find((x) => x.chave === chave);
+      if (ja) {   // ainda não tinha sido servida: continua na fila desta vez
+        if (ja.nasce === Infinity) { entram.push(ja); if (ja.chegou) esperas.push(ja.chegou); }
+        return ja;
+      }
+      const item = o.escolha[p.grupo]!, r = p.r * ESCALA * 1.05;
       // (08/12) comida do Food Kit (Kenney) quando o item tem modelo; senão, o montinho feito aqui
-      const modelo = modeloDe(p.grupo, item.nome, item.categoria);
-      const obj = modelo ? porcaoModelo(modelo, r * 2, sorteio(`kit:${p.grupo}:${semAcento(item.nome)}`), acordar) : grupo3D(p.grupo, item, r);
-      obj.position.set((p.cx - 200) * ESCALA, .0, (p.cy - 200) * ESCALA);
+      const antes = esperas.length;
+      const obj = porcao(modeloDe(p.grupo, item.nome, item.categoria), r * 2, `kit:${p.grupo}:${semAcento(item.nome)}`, () => grupo3D(p.grupo, item, r));
+      obj.position.set((p.cx - 200) * ESCALA, 0, (p.cy - 200) * ESCALA);
       obj.userData.grupo = p.grupo;
       obj.traverse((x) => { x.userData.grupo = p.grupo; });
-      obj.scale.setScalar(.001);
+      obj.visible = false;
       comida.add(obj);
-      porcoes.push({grupo: p.grupo, obj, nasce: agora + i * 140, base: 0});
+      const nova = {grupo: p.grupo, chave, obj, nasce: Infinity, chegou: esperas[antes]};
+      entram.push(nova);
+      return nova;
     });
     soltarVapor();
+    [...mesaExtras.children].forEach(limpar);
     o.extras.slice(0, LUGARES_EXTRAS.length).forEach((item, i) => {
-      const modeloExtra = modeloDe('extra', item.nome, item.categoria);
-      const e = modeloExtra ? porcaoModelo(modeloExtra, 1, sorteio(`kit:extra:${semAcento(item.nome)}`), acordar) : extra3D(item);
+      const e = porcao(modeloDe('extra', item.nome, item.categoria), 1, `kit:extra:${semAcento(item.nome)}`, () => extra3D(item));
       e.position.set(LUGARES_EXTRAS[i][0], -.03, LUGARES_EXTRAS[i][1]);
-      e.scale.setScalar(.001);
-      e.userData.nasce = agora + (porcoes.length + i) * 90;
+      e.visible = false;
+      e.userData.nasce = Infinity;
+      entram.push(e.userData as {nasce: number});
       mesaExtras.add(e);
     });
     acordar();
+    void Promise.race([Promise.all(esperas), new Promise((ok) => setTimeout(ok, MAX_ESPERA))]).then(async () => {
+      await renderer.compileAsync(cena, camera).catch(() => undefined);
+      if (estaVez === vez) servir(entram);
+    });
+  }
+
+  /** As que esperam entram agora; com a tampa no lugar, ela levanta antes. */
+  let aEntrar: {nasce: number}[] = [];
+  function servir(entram: {nasce: number}[]): void {
+    aEntrar = entram;
+    if (esperando || !porcoes.length) return;   // ainda buscando o cardápio: continua coberto
+    let quando = performance.now();
+    if (tampa.coberta()) {
+      quando = Math.max(quando, cobertoDesde + MIN_COBERTO);
+      tampa.abrir(quando);
+      impulso = reduzir.matches ? 0 : 1.5;   // o prato gira um pouco ao ser servido
+      quando += 110;   // a comida já cresce debaixo da tampa: ela sobe e o prato está cheio
+      aEntrar = [...porcoes, ...mesaExtras.children.map((e) => e.userData as {nasce: number})];
+    }
+    aEntrar.forEach((x, i) => { x.nasce = reduzir.matches ? 0 : quando + i * 75; });
+    aEntrar = [];
+    acordar();
+  }
+
+  function esperar(sim: boolean): void {
+    if (sim === esperando) return;
+    esperando = sim;
+    if (sim) { cobrir(); acordar(); } else if (!trocaMarcada && (aEntrar.length || porcoes.every((p) => p.nasce !== Infinity))) servir(aEntrar);   // senão, a troca marcada ou quem está baixando serve ao chegar
   }
 
   /* ---------- toque, arrasto e destaque ---------- */
@@ -217,43 +289,40 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
 
   let rodando = false, visivel = true, antes = performance.now();
   const salto = (t: number) => { const s = 1.70158; return 1 + (s + 1) * (t - 1) ** 3 + s * (t - 1) ** 2; };  // easeOutBack
-  // Quique de comida caindo no prato (easeOutBounce).
-  const quique = (t: number) => { const n1 = 7.5625, d1 = 2.75;
-    if (t < 1 / d1) return n1 * t * t;
-    if (t < 2 / d1) return n1 * (t -= 1.5 / d1) * t + .75;
-    if (t < 2.5 / d1) return n1 * (t -= 2.25 / d1) * t + .9375;
-    return n1 * (t -= 2.625 / d1) * t + .984375; };
+
+  /** A tampa desceu: a comida encolhe embaixo dela (as da beirada sobrariam para fora). */
+  const recolher = (o: THREE.Object3D) => { o.scale.multiplyScalar(.72); o.position.y *= .7; if (o.scale.x < .03) o.visible = false; };
 
   function quadro(agora: number): void {
     const dt = Math.min(.05, (agora - antes) / 1000);
     antes = agora;
+    const tampaMexe = tampa.quadro(agora);
     if (!arrastando) angulo += (velocidade + impulso) * dt;
     impulso *= Math.pow(.18, dt);
     if (impulso < .01) impulso = 0;
     giro.rotation.y = angulo;
-    let animando = velocidade > 0 || arrastando || impulso > 0;
+    let animando = tampaMexe || velocidade > 0 || arrastando || impulso > 0;
     for (const p of porcoes) {
-      // Servindo: cada porção cai do alto e quica no prato, uma depois da outra.
-      const t = Math.min(1, Math.max(0, (agora - p.nasce) / 760));
-      const alvo = p.grupo === destaque || p.grupo === sobre ? 1.08 : 1;
-      if (agora < p.nasce) { p.obj.visible = false; animando = true; continue; }
-      p.obj.visible = true;
-      const atual = t < 1 ? .55 + .45 * Math.min(1, t * 2.2) : p.obj.scale.x + (alvo - p.obj.scale.x) * .2;
-      // amassa ao bater no prato e volta (squash & stretch), e balança quando tocada
-      const bate = t > .36 && t < 1 && !reduzir.matches ? Math.sin((t - .36) * 15) * Math.exp(-(t - .36) * 4.5) * .22 : 0;
-      p.obj.scale.set(atual * (1 + bate * .5), atual * (1 - bate), atual * (1 + bate * .5));
-      const dtq = p.toque ? (agora - p.toque) / 1000 : 9;
+      // Servindo: cada porção pula do prato, assenta amassando um pouco e fica.
+      const t = Math.min(1, Math.max(0, (agora - p.nasce) / 560));
+      p.obj.visible = agora >= p.nasce;
+      if (!p.obj.visible) { if (p.nasce !== Infinity) animando = true; continue; }
+      if (tampa.encobre(agora) && agora > p.nasce + 560) { recolher(p.obj); animando = true; continue; }
+      const aceso = p.grupo === sobre, alvo = aceso ? 1.08 : 1;
+      const atual = t < 1 ? Math.max(.001, salto(Math.min(1, t / .72))) : p.obj.scale.x + (alvo - p.obj.scale.x) * .2;
+      const amassa = t > .68 && t < 1 ? Math.sin((t - .68) / .32 * Math.PI) * .13 : 0;
+      p.obj.scale.set(atual * (1 + amassa * .5), atual * (1 - amassa), atual * (1 + amassa * .5));
+      const dtq = p.toque ? (agora - p.toque) / 1000 : 9;   // balança quando tocada
       p.obj.rotation.z = dtq < .8 ? Math.sin(dtq * 22) * .09 * (1 - dtq / .8) : 0;
       if (dtq < .8) animando = true;
-      p.obj.position.y = t < 1 ? (1 - quique(t)) * 1.1
-        : p.grupo === destaque || p.grupo === sobre ? p.obj.position.y + (.06 - p.obj.position.y) * .2 : p.obj.position.y * .8;
-      if (t < 1 || Math.abs(atual - alvo) > .002 || Math.abs(p.obj.position.y) > .002 && p.grupo !== destaque && p.grupo !== sobre) animando = true;
+      p.obj.position.y = t < 1 ? Math.sin(Math.min(1, t / .72) * Math.PI) * .3 : aceso ? p.obj.position.y + (.06 - p.obj.position.y) * .2 : p.obj.position.y * .8;
+      if (t < 1 || Math.abs(atual - alvo) > .002 || (Math.abs(p.obj.position.y) > .002 && !aceso)) animando = true;
     }
     // vapor: sobe ~.5 de altura, abre e some; recomeça (só com o prato já servido)
     if (!reduzir.matches) for (const v of vapor.children as THREE.Sprite[]) {
       const u = v.userData as {x: number; z: number; fase: number; vel: number};
       const ciclo = ((agora / 1000) * u.vel + u.fase) % 1;
-      const servido = porcoes.every((p) => agora > p.nasce + 760);
+      const servido = porcoes.every((p) => agora > p.nasce + 560);
       v.position.set(u.x + Math.sin(ciclo * 6 + u.fase * 9) * .04, .18 + ciclo * .55, u.z);
       v.scale.setScalar(.12 + ciclo * .22);
       (v.material as THREE.SpriteMaterial).opacity = servido ? Math.sin(Math.PI * ciclo) * .32 : 0;
@@ -261,6 +330,7 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
     for (const e of mesaExtras.children) {
       const t = Math.min(1, Math.max(0, (agora - (e.userData.nasce as number)) / 520));
       e.visible = agora >= (e.userData.nasce as number);
+      if (e.visible && t === 1 && tampa.encobre(agora)) { recolher(e); animando = true; continue; }
       e.scale.setScalar(Math.max(.001, salto(t)));
       if (t < 1) animando = true;
     }
@@ -276,25 +346,20 @@ export function montarPrato3D(caixa: HTMLElement, onTocar: (grupo: string) => vo
   }
 
   const observaTela = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) acordar(); });
-  observaTela.observe(tela);
+  observaTela.observe(caixa);
   const aoVoltar = () => { if (!document.hidden) acordar(); };
   document.addEventListener('visibilitychange', aoVoltar);
   const aoMudarMovimento = () => { velocidade = reduzir.matches ? 0 : .12; acordar(); };
   reduzir.addEventListener('change', aoMudarMovimento);
   medir();
+  // a tela só entra com o primeiro desenho pronto: até lá fica o prato coberto do CSS (ru.css, .prato-3d:empty)
+  let vivo = true;
+  void renderer.compileAsync(cena, camera).catch(() => undefined).then(() => { if (!vivo) return; renderer.render(cena, camera); caixa.append(tela); acordar(); });
 
   return {
-    atualizar,
-    destacar(g) { destaque = g; acordar(); },
-    apresentar(atraso = 0) {
-      const agora = performance.now() + atraso;
-      porcoes.forEach((p, i) => { p.nasce = agora + i * 140; p.obj.scale.setScalar(.001); });
-      mesaExtras.children.forEach((e, i) => { e.userData.nasce = agora + (porcoes.length + i) * 140; e.scale.setScalar(.001); });
-      // O prato entra girando e desacelera até o giro lento de sempre.
-      impulso = reduzir.matches ? 0 : 2.6;
-      acordar();
-    },
+    atualizar, esperar,
     destruir() {
+      vivo = false; vez++; clearTimeout(trocaMarcada);
       renderer.setAnimationLoop(null);
       observaTamanho.disconnect();
       observaTela.disconnect();

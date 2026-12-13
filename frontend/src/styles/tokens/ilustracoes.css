@@ -19,7 +19,7 @@
   --radar:120px; --radar-ponto:20px; --radar-tempo:2.7s; --radar-onda:.9s;
   --amostra-tema:40px;
   /* pacotinho (telas/pacotinho): o pacote, as cartas e os tempos da animação (o nome é a duração em centésimos) */
-  --pac-largura:244px; --pac-largura-pc:280px; --pac-chao:170px; --pac-fileira:540px; --pac-carta-min:184px; --pac-carta:212px; --pac-carta-pc:228px; --pac-final:300px;
+  --pac-largura:244px; --pac-largura-pc:280px; --pac-chao:170px; --pac-fileira:540px; --pac-carta-min:184px; --pac-carta:212px; --pac-carta-pc:228px; --pac-final:300px; --pac-carrega:168px;
   --pac-contorno:3px; --pac-apagada:.62; --pac-frase:.85; --pac-brilho:.5; --pac-brilho-leve:.3;
   --pac-t100:1s; --pac-t105:1.05s; --pac-t110:1.1s; --pac-t115:1.15s; --pac-t160:1.6s; --pac-t270:2.7s; --pac-t280:2.8s; --pac-t320:3.2s; --pac-t380:3.8s; --pac-t390:3.9s; --pac-t400:4s; --pac-t440:4.4s; --pac-t600:6s; --pac-t85:.85s; --pac-t90:.9s;
 }

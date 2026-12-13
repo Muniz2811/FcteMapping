@@ -206,7 +206,8 @@ body.app-tela-aberta:not(:has(.app-tela[data-tela^="boas-vindas"])) #abertura { 
   .cp-grip span { width:var(--toque); height:5px; }
   .cp-grip:focus-visible { outline:none; }
   .cp-grip:focus-visible span { box-shadow:var(--foco); }
-  body.folha-recolhida .cp-sheet-body { visibility:hidden; }
+  /* recolhida esconde o conteúdo só depois de descer; com o dedo na alça ele já está à vista */
+  body.folha-recolhida .cp-sheet:not(.arrastando) .cp-sheet-body { visibility:hidden; transition:visibility var(--medio) step-end; }
   /* início sem nada a mostrar (shared/folha-inicio.ts): a folha some atrás das abas */
   body.folha-vazia .cp-sheet:has(#v-inicio:not([hidden])) { background:transparent; border-color:transparent; box-shadow:none; pointer-events:none; }
   body.folha-vazia .cp-sheet:has(#v-inicio:not([hidden])) > * { visibility:hidden; }

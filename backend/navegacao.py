@@ -24,11 +24,35 @@ class PlanoNavegacao(BaseModel):
     locais: list[LocalNavegacao] = Field(max_length=300)
     total: int = Field(ge=0, le=300)
     acessivel: bool = False
+    procura: str = Field(default='', max_length=40)
 
 
-# "Quero cagar", "tô apertado": é banheiro, e o que a pessoa quer é o mais perto dela.
-NECESSIDADE = (r'\b(cagar|mijar|xixi|fazer coco|fazer (?:o )?(?:numero|n) ?(?:1|2|um|dois)|'
-               r'(?:to|tou|estou|ta|t[aô]) apertad[oa]|banheiro\w*|sanitario\w*|wc)\b')
+# Tipos de lugar do campus. `categoria` filtra pela categoria da planta; `nome`, por uma palavra do nome do
+# ambiente ("Cantina", "Platéia"). `perto`: pedido sem prédio citado é o mais perto ("onde fica a cantina?"
+# quer a mais perto, não a lista); `vontade`: a frase sozinha já é o pedido ("quero cagar", "tô com fome de
+# salgado"). `procura` é como o Milton fala dele ("Pra eu achar a cantina mais perto…").
+TIPOS = [
+    # "Quero cagar", "tô apertado": é banheiro, e o que a pessoa quer é o mais perto dela.
+    {'padrao': r'\b(cagar|mijar|xixi|fazer coco|fazer (?:o )?(?:numero|n) ?(?:1|2|um|dois)|'
+               r'(?:to|tou|estou|ta|t[aô]) apertad[oa]|banheiro\w*|sanitario\w*|wc)\b',
+     'categoria': 'banheiro', 'procura': 'o banheiro', 'perto': True, 'vontade': True},
+    {'padrao': r'\b(cantinas?|lanchonetes?|lanchar|lanche|cafezinho|salgad[oa]s?)\b', 'nome': 'cantina',
+     'procura': 'a cantina', 'perto': True, 'vontade': True},
+    {'padrao': r'\b(refeitorio|bandejao|restaurante universitario|ru)\b', 'nome': 'refeitorio',
+     'procura': 'o RU', 'perto': True},
+    {'padrao': r'\b(bibliotecas?)\b', 'nome': 'biblioteca', 'procura': 'a biblioteca', 'perto': True},
+    {'padrao': r'\b(secretarias?)\b', 'nome': 'secretaria', 'procura': 'a secretaria', 'perto': True},
+    {'padrao': r'\b(auditorios?|plateia)\b', 'nome': 'plateia', 'procura': 'o auditório', 'perto': True},
+    {'padrao': r'\b(saa)\b', 'nome': 'saa', 'procura': 'o SAA', 'perto': True},
+    {'padrao': r'\b(sou)\b', 'nome': 'sou', 'procura': 'o SOU', 'perto': True},
+    {'padrao': r'\b(elevador\w*|plataforma elevatoria)\b', 'categoria': 'elevador', 'procura': 'o elevador', 'perto': True},
+    {'padrao': r'\b(escada\w*)\b', 'categoria': 'escada', 'procura': 'a escada', 'perto': True},
+    {'padrao': r'\b(rampa\w*)\b', 'categoria': 'rampa', 'procura': 'a rampa', 'perto': True},
+    # Laboratório e sala costumam vir com nome ("lab de hardware", "sala I10"): o nome decide, não a distância.
+    {'padrao': r'\b(laboratorio\w*|labs?)\b', 'categoria': 'laboratorio', 'procura': 'o laboratório'},
+    {'padrao': r'\b(salas?)\b', 'categoria': 'sala', 'procura': 'a sala'},
+]
+PREDIOS = r'\b(uac|ued|ldtea)\b'
 
 
 def pedido_navegacao(pergunta: str) -> dict | None:
@@ -36,25 +60,24 @@ def pedido_navegacao(pergunta: str) -> dict | None:
                 if not unicodedata.combining(c))
     perto = bool(re.search(r'\b(mais perto|mais proxim[oa]|perto de mim|aqui perto|proxim[oa] de mim)\b', t))
     contar = bool(re.search(r'\b(quantos|quantas|quantidade|numero de|total de)\b', t))
-    rota = bool(re.search(r'\b(como chego|como chegar|me lev[ae]|trac\w*|rota|caminho|ir ate)\b', t))
-    localizar = bool(re.search(r'\b(onde fica|onde ficam|onde tem|onde encontro|localiz\w*)\b', t))
-    destino = re.sub(r'\b(?:estou|saindo|partindo)\s+(?:no|na|da|do)\s+(?:sala\s+)?[a-z0-9-]+', '', t)
-    categoria = next((c for padrao, c in [
-        (NECESSIDADE, 'banheiro'),
-        (r'\b(laboratorio\w*|labs?)\b', 'laboratorio'),
-        (r'\b(escada\w*)\b', 'escada'), (r'\b(elevador\w*)\b', 'elevador'),
-        (r'\b(rampa\w*)\b', 'rampa'), (r'\b(salas?)\b', 'sala'),
-    ] if re.search(padrao, t)), None)
+    rota = bool(re.search(r'\b(como chego|como chegar|como (?:eu )?vou|me lev[ae]|trac\w*|rota|caminho|ir ate|ir pr[ao]|ir ao|ir na|ir no)\b', t))
+    localizar = bool(re.search(r'\b(onde fica|onde ficam|onde tem|onde encontro|onde e|onde acho|cade|localiz\w*)\b', t))
+    destino = re.sub(r'\b(?:estou|to|saindo|partindo)\s+(?:no|na|da|do)\s+(?:sala\s+)?[a-z0-9-]+', '', t)
+    tipo = next((x for x in TIPOS if re.search(x['padrao'], destino)), None)
+    categoria = tipo and tipo.get('categoria')
     codigo = re.search(r'\b(?:i\d{1,2}|s\d{1,2}|[ts]-\d{3})\b', destino)
-    # Banheiro sem prédio ("quero mijar", "onde fica o banheiro?") é o mais perto: ninguém quer a lista de todos.
-    if categoria == 'banheiro' and not contar and not re.search(r'\b(uac|ued|ldtea)\b', destino):
+    # Tipo de lugar sem prédio citado: o mais perto ("onde fica o banheiro?", "quero mijar", "como chego no RU").
+    if (tipo and tipo.get('perto') and not codigo and not contar and not re.search(PREDIOS, destino)
+            and (perto or rota or localizar or tipo.get('vontade'))):
         perto = True
-    if not (perto or contar or rota or localizar) or not (categoria or codigo or 'biblioteca' in t):
+    if not (perto or contar or rota or localizar) or not (tipo or codigo):
         return None
     pedido = {'operacao': 'proximidade' if perto else 'contar' if contar else 'rota' if rota else 'listar',
               'acessivel': bool(re.search(r'\b(sem escadas|cadeir\w*|acessivel)\b', t))}
+    if tipo and not codigo:
+        pedido['procura'] = tipo['procura']
     # "Estou na UAC" informa origem, não restringe os destinos a essa unidade.
-    predio = re.search(r'\b(uac|ued|ldtea)\b', destino)
+    predio = re.search(PREDIOS, destino)
     if predio:
         pedido['predio_id'] = predio.group(1)
     if re.search(r'\bterreo\b', destino):
@@ -63,6 +86,8 @@ def pedido_navegacao(pergunta: str) -> dict | None:
         pedido['andar'] = 1
     if codigo:
         pedido['nome'] = codigo.group().upper()
+    elif tipo and tipo.get('nome'):
+        pedido['nome'] = tipo['nome']
     elif categoria == 'banheiro':
         pedido['categoria'] = categoria
         genero = re.search(r'\b(feminin[oa]|masculin[oa])\b', t)
@@ -120,4 +145,4 @@ def navegacao_pelo_mapa(pedido: dict, ambientes: list[dict]) -> dict | None:
             'resposta': f'O mapa registra **{len(destinos)}** ambientes para esse pedido. {refs}',
             'backend': 'inventario_mapa_local',
             'navegacao': {'operacao': pedido['operacao'], 'total': len(destinos),
-                          'acessivel': pedido.get('acessivel', False), 'locais': destinos}}
+                          'acessivel': pedido.get('acessivel', False), 'procura': pedido.get('procura', ''), 'locais': destinos}}

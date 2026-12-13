@@ -166,6 +166,8 @@ Há três destinos:
 Uma pergunta que envolva os dois domínios deve gerar uma subpergunta para cada RAG. Não encaminhe ônibus aos RAGs.
 Rotas a pé, banheiro mais próximo e localização dentro do campus vão ao grupo09: ele fornece destinos
 e o frontend pede a origem e chama o motor de rotas. A LLM nunca decide qual banheiro é o mais próximo.
+Necessidade de lugar ("quero cagar", "tô com fome", "onde tem bebedouro", "preciso imprimir") também vai ao grupo09:
+nunca responda no campo conversa com palpite de lugar ("pode ser o da UAC ou do S10") nem pergunte de onde a pessoa sai.
 Se a pessoa disser "peça minha localização", "usar GPS" ou equivalente, retome o destino da última pergunta,
 preservando se era ônibus ou rota interna. Não consulte os dois RAGs só por faltar o nome do destino nessa frase.
 GPS dentro de um prédio não determina o andar; a interface pode pedir prédio, andar e ambiente de origem.
@@ -750,9 +752,14 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
             except LLMError as exc:
                 log.info('Roteador por regras (LLM falhou): %s', exc)
         pergunta_espacial = rotear_por_regras(pergunta).get('grupo09', pergunta)
-        if pedido_navegacao(pergunta_espacial) and 'transporte' not in rotas:
+        espacial = pedido_navegacao(pergunta_espacial)
+        if espacial and 'transporte' not in rotas:
             # O roteador LLM pode reescrever "mais perto"; preserve a intenção original.
             rotas['grupo09'] = pergunta_espacial
+            # "Como chego no RU?" é caminho, não cardápio nem preço: o RUmo não entra.
+            if (espacial.get('procura') == 'o RU' and espacial['operacao'] != 'listar'
+                    and not re.search(rf'{CARDAPIO}|{PRECO_RU}|{FUNCIONAMENTO_RU}', normalizar(pergunta))):
+                rotas.pop('grupo04', None)
         if not rotas and not conversa and demo.eh_demo(request):
             exemplo = demo.parte_sem_rota(pergunta)
             if exemplo:

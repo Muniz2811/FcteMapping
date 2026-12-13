@@ -10,6 +10,7 @@ import {ORIGEM_GPS, limparOrigemNavegacaoChat} from '../navegacao_chat.ts';
 import {prepararNavegacao} from './consultar.ts';
 import {ponte} from './conversa.ts';
 import {DiaNoChat} from './Dia.tsx';
+import {GradeSugerida} from './GradeSugerida.tsx';
 import {PratoNoChat} from './Prato.tsx';
 import {Opcoes} from './Opcoes.tsx';
 import {RespostaEmComponentes} from './Componentes.tsx';
@@ -108,6 +109,7 @@ export function ParteDaResposta({parte, pergunta, roteamento}: {parte: Parte; pe
       {texto && <TextoDoGuia texto={texto} />}
       {pecas && !soPrato && <RespostaEmComponentes c={pecas} />}
       {p.dia && <DiaNoChat plano={p.dia} />}
+      {p.proximo && <GradeSugerida proposta={p.proximo} aoMudar={(proximo) => setP({...p, proximo})} />}
       <Navegacao p={p} aoMudar={setP} />
       {acoes.length > 0 && (
         <Acoes>

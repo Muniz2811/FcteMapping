@@ -10,9 +10,17 @@ import {permissaoDaLocalizacao, type PermissaoDeLocalizacao} from '../shared/loc
 export interface LocalRag {
   predio_id: string; predio: string; ambiente_id: string; nome: string;
   andar: number; andar_nome: string; categoria: string; fonte_n: number;
+  /** Destino que não é ambiente de planta: um ponto [lng, lat] (tomada, bebedouro vistos nas fotos da coleta). */
+  ponto?: LngLat;
 }
 export interface PlanoNavegacao {
   operacao: 'listar' | 'contar' | 'proximidade' | 'rota'; locais: LocalRag[]; total: number; acessivel: boolean;
+  /** O tipo de lugar, como o Milton fala ("o banheiro", "a cantina"); vazio quando a pessoa citou um nome. */
+  procura?: string;
+  /** Ressalva que acompanha a resposta ("pode ter mudado desde a foto"). */
+  aviso?: string;
+  /** Frase que abre toda resposta do pedido ("Sua próxima aula é Cálculo 2, hoje às 10:00."). */
+  intro?: string;
 }
 /** `manual`: a pessoa pediu para dizer de onde sai, então nem a localização já liberada é usada. */
 export interface EscolhasNavegacao {origem?: string; destino?: string; andar?: string; manual?: boolean; genero?: string}
@@ -25,6 +33,8 @@ export interface ResolucaoNavegacao {
 }
 interface MapaNavegacao {
   existe(local: LocalRag): boolean;
+  /** A sala da planta como destino ("uac", "T-005"), para pedidos montados no aparelho (a próxima aula). */
+  local(predio: string, id: string): LocalRag | null;
   origens(): OpcaoOrigem[];
   andares(predio: string): {nivel: number; nome: string}[];
   gps(): Promise<{ponto: LngLat; precisao: number; instante: number} | null>;
@@ -57,22 +67,50 @@ export async function minutosAPe(origem: Alvo, destino: Alvo, limiteMs = 6000): 
     return r && !('erro' in r) && r.linhas.length ? Math.max(1, Math.round(r.minutos)) : null;
   } catch { return null; }
 }
-const chave = (l: LocalRag) => `${l.predio_id}/${l.ambiente_id}`;
-const alvo = (l: LocalRag): Alvo => ({tipo: 'sala', predio: l.predio_id, id: l.ambiente_id, nome: l.nome});
-const referencia = (l: LocalRag) => `**${l.nome}**, ${l.andar_nome} da ${l.predio} (${l.ambiente_id}) [${l.fonte_n}]`;
+const chave = (l: LocalRag) => (l.ponto ? `p:${l.ponto[0].toFixed(6)},${l.ponto[1].toFixed(6)}` : `${l.predio_id}/${l.ambiente_id}`);
+const alvo = (l: LocalRag): Alvo => (l.ponto ? {tipo: 'ponto', lngLat: l.ponto, nome: l.nome} : {tipo: 'sala', predio: l.predio_id, id: l.ambiente_id, nome: l.nome});
+/** "Térreo da UAC"; um ponto da coleta pode vir sem andar ou sem prédio. */
+const ondeEsta = (l: LocalRag) => [l.andar_nome, l.predio].filter(Boolean).join(' da ') || 'no campus';
+const referencia = (l: LocalRag) => `**${l.nome}**, ${ondeEsta(l)}${l.ponto ? '' : ` (${l.ambiente_id})`} [${l.fonte_n}]`;
 const ehBanheiro = (plano: PlanoNavegacao) => plano.locais.length > 0 && plano.locais.every((l) => l.categoria === 'banheiro');
 
+const maiuscula = (t: string) => t.replace(/^./, (c) => c.toUpperCase());
+
+/** Onde fica, antes de saber de onde a pessoa sai: já responde o "onde fica?" enquanto pede a origem. */
+function ondeFica(locais: LocalRag[], procura: string): string {
+  const lugares = [...new Set(locais.map((l) => (l.andar_nome ? `${l.predio} (${l.andar_nome})` : l.predio)).filter(Boolean))];
+  const predios = [...new Set(locais.map((l) => l.predio).filter(Boolean))];
+  const um = locais[0];
+  if (locais.length === 1) return `**${um.nome}** fica ${um.andar_nome ? `no ${ondeEsta(um)}` : um.predio ? `na ${um.predio}` : 'no campus'}. `;
+  if (!predios.length) return `Tem ${locais.length} no campus. `;
+  if (lugares.length <= 3) return `Tem ${procura ? procura.replace(/^(o|a)\s/, '') : 'esse lugar'} na ${lugares.join(', na ').replace(/, na ([^,]*)$/, ' e na $1')}. `;
+  return `Tem ${locais.length} no campus, na ${predios.join(', na ').replace(/, na ([^,]*)$/, ' e na $1')}. `;
+}
+
 /** O que falta para achar a origem, na voz do Milton, conforme a permissão de localização. */
-function pedirOrigem(plano: PlanoNavegacao, permissao: PermissaoDeLocalizacao | null): string {
-  const oQue = ehBanheiro(plano) ? 'o banheiro mais perto de você' : plano.operacao === 'proximidade' ? 'o mais perto de você' : 'o caminho';
+function pedirOrigem(plano: PlanoNavegacao, permissao: PermissaoDeLocalizacao | null, varios = true): string {
+  const procura = plano.procura || (ehBanheiro(plano) ? 'o banheiro' : '');
+  const oQue = plano.operacao !== 'proximidade' || !varios ? `o caminho${procura ? ` ${procura.replace(/^o /, 'até o ').replace(/^a /, 'até a ')}` : ''}`
+    : `${procura || 'o lugar'} mais perto de você`;
   if (permissao === 'negada') return `A localização está bloqueada para o Kampi neste navegador. Dá pra liberar nas configurações do site (no cadeado ao lado do endereço), ou me diz onde você está que eu acho ${oQue}.`;
   if (permissao === 'perguntar' || permissao === 'desconhecida') return `Pra eu achar ${oQue}, ativa a localização: ela fica só no seu celular. Se preferir não, me diz onde você está.`;
   return `Me diz onde você está que eu acho ${oQue}.`;
 }
 
+/** A sala como destino, depois que o mapa carrega (até `limiteMs`). */
+export async function localDaSala(predio: string, id: string, limiteMs = 6000): Promise<LocalRag | null> {
+  const tempo = new Promise<null>((ok) => setTimeout(() => ok(null), limiteMs));
+  return Promise.race([mapaPronto.then(() => mapa!.local(predio, id)), tempo]);
+}
+
 export async function resolverNavegacao(plano: PlanoNavegacao, escolhas: EscolhasNavegacao = {}): Promise<ResolucaoNavegacao> {
+  const r = await resolver(plano, escolhas);
+  return plano.intro ? {...r, texto: `${plano.intro}\n\n${r.texto}`} : r;
+}
+
+async function resolver(plano: PlanoNavegacao, escolhas: EscolhasNavegacao): Promise<ResolucaoNavegacao> {
   if (!mapa) return {texto: 'O mapa ainda está carregando. Aguarde e envie a pergunta novamente.'};
-  const locais = plano.locais.filter((l) => mapa!.existe(l));
+  const locais = plano.locais.filter((l) => (l.ponto ? mapa!.dentroDoCampus(l.ponto) : mapa!.existe(l)));
   if (!locais.length) return {texto: 'Não encontrei um destino compatível entre as fichas e o mapa atual. Informe o prédio e o nome do ambiente.'};
   // Uma versão diferente do mapa não pode produzir um "mais perto" incompleto.
   if (plano.operacao === 'proximidade' && locais.length !== plano.locais.length) {
@@ -111,7 +149,8 @@ export async function resolverNavegacao(plano: PlanoNavegacao, escolhas: Escolha
   // Sem origem: com a localização já liberada, lê o GPS calado; senão o texto pede, conforme a permissão.
   let permissao = origemEscolhida || escolhas.manual ? null : await permissaoDaLocalizacao();
   if (permissao === 'concedida') origemEscolhida = ORIGEM_GPS;
-  let motivo = pedirOrigem(plano, permissao);
+  const varios = candidatos.length > 1;
+  let motivo = pedirOrigem(plano, permissao, varios);
   if (origemEscolhida && origemEscolhida !== ORIGEM_GPS) {
     const o = origens.find((o) => o.chave === origemEscolhida);
     if (o) {
@@ -151,7 +190,7 @@ export async function resolverNavegacao(plano: PlanoNavegacao, escolhas: Escolha
       motivo = 'Pelo GPS você está fora do campus. Me diz de onde vai sair, aqui dentro.';
     } else {
       permissao = await permissaoDaLocalizacao();
-      motivo = permissao === 'negada' ? pedirOrigem(plano, permissao)
+      motivo = permissao === 'negada' ? pedirOrigem(plano, permissao, varios)
         : 'Não consegui ler sua localização agora. Tenta de novo, ou me diz onde você está.';
     }
   }
@@ -162,7 +201,7 @@ export async function resolverNavegacao(plano: PlanoNavegacao, escolhas: Escolha
     }
     origemDaConversa = undefined;
     andarDaConversa = undefined;
-    return {texto: motivo, pendencia: {tipo: 'origem', localizacao: permissao ?? undefined,
+    return {texto: (plano.operacao === 'proximidade' ? ondeFica(candidatos, plano.procura || '') : '') + motivo, pendencia: {tipo: 'origem', localizacao: permissao ?? undefined,
       opcoes: origens.filter((o) => !filtroPredio || o.predio === filtroPredio).map(({chave, rotulo}) => ({chave, rotulo}))}};
   }
   origemDaConversa = origemEscolhida;
@@ -175,12 +214,16 @@ export async function resolverNavegacao(plano: PlanoNavegacao, escolhas: Escolha
   const origemCodigo = origem.tipo === 'sala' ? `${origem.predio}/${origem.id}` : origem.tipo === 'predio' ? `b:${origem.feicao.properties.id}` : '';
   // Mais perto: a resposta fica no chat, com o botão da rota. Rota pedida: abre o mapa direto.
   if (plano.operacao !== 'proximidade') mapa.exibir(origem, alvo(melhor.local), melhor.rota, plano.acessivel);
-  const l = melhor.local, banheiro = ehBanheiro(plano);
+  const l = melhor.local, procura = plano.procura || (ehBanheiro(plano) ? 'o banheiro' : '');
+  const distancia = melhor.rota.metros < 15 ? '**pertinho**, menos de 1 min a pé'
+    : `**${melhor.rota.metros} m**, uns **${Math.max(1, Math.round(melhor.rota.minutos))} min** a pé`;
+  const lugar = `**${l.nome}**, ${ondeEsta(l)} [${l.fonte_n}]`;
   const texto = plano.operacao !== 'proximidade' ? `O caminho é até ${referencia(l)}.\n\nPercurso de aproximadamente **${melhor.rota.metros} m**, cerca de **${melhor.rota.minutos} min** a pé.`
-    : `${banheiro ? 'O banheiro mais perto é o' : 'O mais perto é'} **${l.nome}**, ${l.andar_nome} da ${l.predio} [${l.fonte_n}]: ${melhor.rota.metros < 15 ? '**pertinho**, menos de 1 min a pé'
-      : `**${melhor.rota.metros} m**, uns **${Math.max(1, Math.round(melhor.rota.minutos))} min** a pé`}.`;
+    : ordem.length > 1 && procura ? `${maiuscula(procura)} mais perto: ${lugar}. ${maiuscula(distancia)}.`
+    : `${lugar}: ${distancia}.`;
   return {texto: texto
       + (origem.tipo === 'ponto' ? '\nSaindo de onde você está agora.' : `\nSaindo de: **${origem.nome}**.`)
-      + (plano.acessivel ? ' Opção sem escadas conforme as plantas; não confirma o funcionamento do elevador.' : '') + avisoGps + ressalva,
+      + (plano.acessivel ? ' Opção sem escadas conforme as plantas; não confirma o funcionamento do elevador.' : '') + avisoGps + ressalva
+      + (plano.aviso ? `\n${plano.aviso}` : ''),
     acoes: [{rotulo: 'Ver rota no mapa', url: `/#${montarHashRota(origemCodigo, chave(melhor.local), plano.acessivel)}`} ]};
 }

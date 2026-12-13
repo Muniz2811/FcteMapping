@@ -14,7 +14,7 @@ import {progresso, VAZIO, type EstadoMissoes} from '../../missoes.ts';
 import {abrirNoMapa, irPara} from '../../navegacao.ts';
 import {explicacaoDoRecado, type ExplicacaoDaIa} from '../../deOndeVeio/explicacao.ts';
 import {cartaoProativo, fonteCurta, semCitacoes} from '../../proativo.ts';
-import {carregarOferta} from '../../salas_livres.ts';
+import {periodoLetivo} from '../../salas_livres.ts';
 
 const duracao = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60}` : ''}` : `${min} min`);
 const localCurto = (l: string) => l.replace(/,\s*/g, ', ');
@@ -154,7 +154,7 @@ export interface Semestre {faltas: Ladrilho | null; pet: Ladrilho | null}
 
 export async function montarSemestre(grade: AulaGrade[], nomePet: string, agora: Date): Promise<Semestre> {
   const reg = ler<RegistroFaltas>(CHAVES.faltas, {});
-  const periodo = (await carregarOferta().catch(() => null))?.periodo || ['2026-08-17', '2026-12-19'] as [string, string];
+  const periodo = await periodoLetivo();
   // a disciplina com menos faltas sobrando (as que já têm registro)
   const porNome = new Map<string, AulaGrade & {todos: number[]}>();
   for (const a of grade) { const j = porNome.get(a.nome); if (j) j.todos = [...new Set([...j.todos, ...a.dias])]; else porNome.set(a.nome, {...a, todos: [...a.dias]}); }

@@ -1,0 +1,1809 @@
+{
+ "sobre": "Perguntas que universitários da FCTE fariam ao Milton. intencao: o que o app tem de entender; precisa: regex (texto sem acento, minúsculo) que a resposta tem de conter; acao: regex nos botões; coberto_por: outra frente cuida (não conta na taxa desta).",
+ "perguntas": [
+  {
+   "id": "ru-01",
+   "area": "ru",
+   "pergunta": "o que tem no ru hoje?",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(almoco|jantar|cafe|cardapio|prato|nao serve|nao abre|fechado|segunda)"
+   ],
+   "acao": "(prato|tela=ru)"
+  },
+  {
+   "id": "ru-02",
+   "area": "ru",
+   "pergunta": "oq tem de almoço hj",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(almoco|jantar|cafe|cardapio|prato|nao serve|nao abre|fechado|segunda)"
+   ],
+   "acao": "(prato|tela=ru)"
+  },
+  {
+   "id": "ru-03",
+   "area": "ru",
+   "pergunta": "qual o cardapio de amanha do ru",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(almoco|jantar|cafe|cardapio|prato|nao serve|nao abre|fechado|segunda)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-04",
+   "area": "ru",
+   "pergunta": "o que vai ter na janta?",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(almoco|jantar|cafe|cardapio|prato|nao serve|nao abre|fechado|segunda)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-05",
+   "area": "ru",
+   "pergunta": "tem opção vegana no ru hoje?",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(vegan|vegetarian|nao serve|segunda|cardapio)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-06",
+   "area": "ru",
+   "pergunta": "tem prato vegetariano no bandejão?",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(vegan|vegetarian|nao serve|segunda|cardapio)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-07",
+   "area": "ru",
+   "pergunta": "tem algo sem lactose no ru?",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(lactose|nao (sei|tenho|informa)|cardapio|nutricion|nao serve|segunda)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-08",
+   "area": "ru",
+   "pergunta": "qual a sobremesa de hoje no ru",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(almoco|jantar|cafe|cardapio|prato|nao serve|nao abre|fechado|segunda)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-09",
+   "area": "ru",
+   "pergunta": "cardapio da semana do RU",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(semana|segunda|cardapio)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-10",
+   "area": "ru",
+   "pergunta": "o que tem no café da manhã do ru amanhã?",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(almoco|jantar|cafe|cardapio|prato|nao serve|nao abre|fechado|segunda)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-11",
+   "area": "ru",
+   "pergunta": "vai ter feijoada essa semana no ru?",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(cardapio|semana|segunda|nao)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-12",
+   "area": "ru",
+   "pergunta": "rango do ru hj ta bom?",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(almoco|jantar|cafe|cardapio|prato|nao serve|nao abre|fechado|segunda)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-13",
+   "area": "ru",
+   "pergunta": "quanto custa o almoço do ru?",
+   "intencao": "ru_preco",
+   "precisa": [
+    "r\\$ ?\\d"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-14",
+   "area": "ru",
+   "pergunta": "qto ta o bandejao",
+   "intencao": "ru_preco",
+   "precisa": [
+    "r\\$ ?\\d"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-15",
+   "area": "ru",
+   "pergunta": "preço do jantar no RU",
+   "intencao": "ru_preco",
+   "precisa": [
+    "r\\$ ?\\d"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-16",
+   "area": "ru",
+   "pergunta": "quem paga 5,20 no ru?",
+   "intencao": "ru_preco",
+   "precisa": [
+    "grupo"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-17",
+   "area": "ru",
+   "pergunta": "sou bolsista, como funciona a gratuidade do ru?",
+   "intencao": "ru_preco",
+   "precisa": [
+    "(grupo|gratu|dds|assistencia)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-18",
+   "area": "ru",
+   "pergunta": "que horas abre o ru",
+   "intencao": "ru_horario",
+   "precisa": [
+    "\\d{1,2}(h|:\\d\\d)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-19",
+   "area": "ru",
+   "pergunta": "o ru ta aberto agora?",
+   "intencao": "ru_horario",
+   "precisa": [
+    "(aberto|fechado|abre|fecha|nao serve|funciona)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-20",
+   "area": "ru",
+   "pergunta": "ate que horas tem almoço no RU?",
+   "intencao": "ru_horario",
+   "precisa": [
+    "\\d{1,2}(h|:\\d\\d)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-21",
+   "area": "ru",
+   "pergunta": "horario da janta do ru",
+   "intencao": "ru_horario",
+   "precisa": [
+    "\\d{1,2}(h|:\\d\\d)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-22",
+   "area": "ru",
+   "pergunta": "o ru abre sabado?",
+   "intencao": "ru_horario",
+   "precisa": [
+    "(segunda a sexta|sabado|nao)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-23",
+   "area": "ru",
+   "pergunta": "que horas fecha o bandejão",
+   "intencao": "ru_horario",
+   "precisa": [
+    "\\d{1,2}(h|:\\d\\d)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-24",
+   "area": "ru",
+   "pergunta": "o ru ta cheio agora?",
+   "intencao": "ru_fila",
+   "precisa": [
+    "(fila|cheio|vazio|movimento|espera|fechado|nao serve|minutos)"
+   ],
+   "acao": "tela=ru"
+  },
+  {
+   "id": "ru-25",
+   "area": "ru",
+   "pergunta": "fila do ru ta grande?",
+   "intencao": "ru_fila",
+   "precisa": [
+    "(fila|espera|minutos|fechado|nao serve)"
+   ],
+   "acao": "tela=ru"
+  },
+  {
+   "id": "ru-26",
+   "area": "ru",
+   "pergunta": "qual melhor horario pra ir no ru sem fila",
+   "intencao": "ru_fila",
+   "precisa": [
+    "(fila|espera|horario|\\d{1,2}(h|:\\d\\d))"
+   ],
+   "acao": "tela=ru"
+  },
+  {
+   "id": "ru-27",
+   "area": "ru",
+   "pergunta": "quanto tempo de fila no ru agora",
+   "intencao": "ru_fila",
+   "precisa": [
+    "(fila|espera|minutos|fechado|nao serve)"
+   ],
+   "acao": "tela=ru"
+  },
+  {
+   "id": "ru-28",
+   "area": "ru",
+   "pergunta": "onde fica o ru?",
+   "intencao": "ru_onde",
+   "precisa": [
+    "(restaurante|ru)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "ru-29",
+   "area": "ru",
+   "pergunta": "como chego no restaurante universitário",
+   "intencao": "ru_onde",
+   "precisa": [
+    "(restaurante|ru|caminho|rota)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "ru-30",
+   "area": "ru",
+   "pergunta": "posso levar marmita pro ru?",
+   "intencao": "ru_outro",
+   "precisa": [
+    "(ru|restaurante|nao encontrei|fonte)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-31",
+   "area": "ru",
+   "pergunta": "aceita pix no ru?",
+   "intencao": "ru_preco",
+   "precisa": [
+    "(pag|pix|cartao|dinheiro|nao encontrei|fonte|r\\$)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-32",
+   "area": "ru",
+   "pergunta": "visitante pode comer no ru?",
+   "intencao": "ru_preco",
+   "precisa": [
+    "(visitante|externo|grupo|r\\$)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-33",
+   "area": "ru",
+   "pergunta": "cardapio ru gama",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(almoco|jantar|cafe|cardapio|prato|nao serve|nao abre|fechado|segunda)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-34",
+   "area": "ru",
+   "pergunta": "ta tendo ru hoje?",
+   "intencao": "ru_horario",
+   "precisa": [
+    "(segunda|aberto|fechado|nao serve|funciona|\\d{1,2}(h|:\\d\\d))"
+   ],
+   "acao": null
+  },
+  {
+   "id": "ru-35",
+   "area": "ru",
+   "pergunta": "qual a proteína do almoço hoje",
+   "intencao": "ru_cardapio",
+   "precisa": [
+    "(almoco|jantar|cafe|cardapio|prato|nao serve|nao abre|fechado|segunda)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-01",
+   "area": "grade",
+   "pergunta": "que aula eu tenho agora?",
+   "intencao": "grade_agora",
+   "precisa": [
+    "(aula|livre|nenhuma|grade)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-02",
+   "area": "grade",
+   "pergunta": "qual minha proxima aula",
+   "intencao": "grade_agora",
+   "precisa": [
+    "(aula|livre|nenhuma|grade)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-03",
+   "area": "grade",
+   "pergunta": "onde é minha próxima aula?",
+   "intencao": "grade_agora",
+   "precisa": [
+    "(sala|aula|grade|nenhuma)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-04",
+   "area": "grade",
+   "pergunta": "tenho aula hoje?",
+   "intencao": "grade_dia",
+   "precisa": [
+    "(aula|livre|grade)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-05",
+   "area": "grade",
+   "pergunta": "que aulas tenho amanhã",
+   "intencao": "grade_dia",
+   "precisa": [
+    "(aula|livre|grade)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-06",
+   "area": "grade",
+   "pergunta": "como vai ser meu dia?",
+   "intencao": "grade_dia",
+   "precisa": [
+    "(aula|livre|grade)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-07",
+   "area": "grade",
+   "pergunta": "minhas aulas de quarta",
+   "intencao": "grade_dia",
+   "precisa": [
+    "(aula|livre|grade)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-08",
+   "area": "grade",
+   "pergunta": "tenho aula sexta?",
+   "intencao": "grade_dia",
+   "precisa": [
+    "(aula|livre|grade)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-09",
+   "area": "grade",
+   "pergunta": "que horas acaba minha ultima aula hoje",
+   "intencao": "grade_dia",
+   "precisa": [
+    "(aula|livre|grade|\\d{1,2}(h|:\\d\\d))"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-10",
+   "area": "grade",
+   "pergunta": "em que sala é a aula de calculo 1?",
+   "intencao": "grade_agora",
+   "precisa": [
+    "(sala|grade|nao achei|nao encontrei)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-11",
+   "area": "grade",
+   "pergunta": "onde é a aula de apc",
+   "intencao": "grade_agora",
+   "precisa": [
+    "(sala|grade|nao achei|nao encontrei)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-12",
+   "area": "grade",
+   "pergunta": "quanto tempo de intervalo eu tenho hoje",
+   "intencao": "grade_intervalo",
+   "precisa": [
+    "(intervalo|livre|min|h)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-13",
+   "area": "grade",
+   "pergunta": "tenho buraco entre as aulas hoje?",
+   "intencao": "grade_intervalo",
+   "precisa": [
+    "(intervalo|livre|buraco|aula)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-14",
+   "area": "grade",
+   "pergunta": "quantas faltas eu posso ter em calculo?",
+   "intencao": "grade_faltas",
+   "precisa": [
+    "(falta|25|limite)"
+   ],
+   "acao": "faltas"
+  },
+  {
+   "id": "grade-15",
+   "area": "grade",
+   "pergunta": "quantas faltas eu ainda posso tomar",
+   "intencao": "grade_faltas",
+   "precisa": [
+    "(falta|25|limite)"
+   ],
+   "acao": "faltas"
+  },
+  {
+   "id": "grade-16",
+   "area": "grade",
+   "pergunta": "to perto de reprovar por falta?",
+   "intencao": "grade_faltas",
+   "precisa": [
+    "(falta|limite)"
+   ],
+   "acao": "faltas"
+  },
+  {
+   "id": "grade-17",
+   "area": "grade",
+   "pergunta": "qnts faltas tenho em fisica 1",
+   "intencao": "grade_faltas",
+   "precisa": [
+    "(falta|limite)"
+   ],
+   "acao": "faltas"
+  },
+  {
+   "id": "grade-18",
+   "area": "grade",
+   "pergunta": "qual o limite de faltas da unb",
+   "intencao": "grade_faltas",
+   "precisa": [
+    "(25|falta)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-19",
+   "area": "grade",
+   "pergunta": "que dia eu to mais livre?",
+   "intencao": "grade_livre",
+   "precisa": [
+    "(livre|aula|segunda|terca|quarta|quinta|sexta)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-20",
+   "area": "grade",
+   "pergunta": "qual dia da semana tenho menos aula",
+   "intencao": "grade_livre",
+   "precisa": [
+    "(livre|aula|segunda|terca|quarta|quinta|sexta)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-21",
+   "area": "grade",
+   "pergunta": "quantas aulas eu tenho essa semana",
+   "intencao": "grade_livre",
+   "precisa": [
+    "(aula|\\d)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-22",
+   "area": "grade",
+   "pergunta": "tenho tempo de almoçar no ru antes da próxima aula?",
+   "intencao": "misto_ru_aula",
+   "precisa": [
+    "(aula|ru|almoco|livre|min)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-23",
+   "area": "grade",
+   "pergunta": "dá tempo de comer no ru entre as aulas hoje?",
+   "intencao": "misto_ru_aula",
+   "precisa": [
+    "(aula|ru|almoco|livre|min)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-24",
+   "area": "grade",
+   "pergunta": "quanto tempo leva da UED pra UAC a pé?",
+   "intencao": "mapa_rota",
+   "precisa": [
+    "(min|caminho|rota|uac|ued)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "grade-25",
+   "area": "grade",
+   "pergunta": "como importo minha grade do sigaa",
+   "intencao": "grade_importar",
+   "precisa": [
+    "(sigaa|importar|comprovante|grade)"
+   ],
+   "acao": "grade"
+  },
+  {
+   "id": "grade-26",
+   "area": "grade",
+   "pergunta": "como coloco minhas aulas no app",
+   "intencao": "grade_importar",
+   "precisa": [
+    "(sigaa|importar|comprovante|grade)"
+   ],
+   "acao": "grade"
+  },
+  {
+   "id": "grade-27",
+   "area": "grade",
+   "pergunta": "que materia eu pego no proximo semestre?",
+   "intencao": "grade_recomendar",
+   "precisa": [],
+   "acao": null,
+   "coberto_por": "sessao-recomenda-grade"
+  },
+  {
+   "id": "grade-28",
+   "area": "grade",
+   "pergunta": "me ajuda a montar minha grade do semestre que vem",
+   "intencao": "grade_recomendar",
+   "precisa": [],
+   "acao": null,
+   "coberto_por": "sessao-recomenda-grade"
+  },
+  {
+   "id": "grade-29",
+   "area": "grade",
+   "pergunta": "quais turmas de calculo 2 tem no proximo semestre",
+   "intencao": "grade_recomendar",
+   "precisa": [],
+   "acao": null,
+   "coberto_por": "sessao-recomenda-grade"
+  },
+  {
+   "id": "grade-30",
+   "area": "grade",
+   "pergunta": "qual o professor de calculo 1",
+   "intencao": "grade_agora",
+   "precisa": [
+    "(professor|nao|sigaa|grade)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-31",
+   "area": "grade",
+   "pergunta": "minha aula de hoje é em qual prédio?",
+   "intencao": "grade_agora",
+   "precisa": [
+    "(sala|predio|aula|grade|uac|ued)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-32",
+   "area": "grade",
+   "pergunta": "a que horas começa minha aula amanhã?",
+   "intencao": "grade_dia",
+   "precisa": [
+    "(aula|livre|grade|\\d{1,2}(h|:\\d\\d))"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-33",
+   "area": "grade",
+   "pergunta": "to atrasado pra aula?",
+   "intencao": "grade_agora",
+   "precisa": [
+    "(aula|livre|nenhuma|grade|min)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-34",
+   "area": "grade",
+   "pergunta": "tem aula agora na sala i10?",
+   "intencao": "mapa_sala_livre",
+   "precisa": [
+    "(sala|turma|livre|i10|i-10)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "grade-35",
+   "area": "grade",
+   "pergunta": "quando acaba o semestre?",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(calendario|semestre|\\d)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-01",
+   "area": "fluxo",
+   "pergunta": "quais são os pré-requisitos de cálculo 2?",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(calculo 1|calculo i\\b|pre.?requisito)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-02",
+   "area": "fluxo",
+   "pergunta": "pre requisito de estruturas de dados",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(pre.?requisito|apc|algoritmo)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-03",
+   "area": "fluxo",
+   "pergunta": "o que preciso pra fazer fisica 2",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(pre.?requisito|fisica 1|calculo)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-04",
+   "area": "fluxo",
+   "pergunta": "calculo 2 é pre requisito de que?",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(calculo|requisito|libera)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-05",
+   "area": "fluxo",
+   "pergunta": "o que eu destravo se passar em calculo 1?",
+   "intencao": "fluxo_libera",
+   "precisa": [
+    "(libera|destrav|calculo 2|fluxo)"
+   ],
+   "acao": "fluxo"
+  },
+  {
+   "id": "fluxo-06",
+   "area": "fluxo",
+   "pergunta": "se eu passar em apc o que libera?",
+   "intencao": "fluxo_libera",
+   "precisa": [
+    "(libera|destrav|fluxo|estrutura)"
+   ],
+   "acao": "fluxo"
+  },
+  {
+   "id": "fluxo-07",
+   "area": "fluxo",
+   "pergunta": "quais materias eu posso pegar agora?",
+   "intencao": "fluxo_libera",
+   "precisa": [
+    "(libera|disciplin|fluxo|marc)"
+   ],
+   "acao": "fluxo"
+  },
+  {
+   "id": "fluxo-08",
+   "area": "fluxo",
+   "pergunta": "quanto falta pra eu me formar?",
+   "intencao": "fluxo_formar",
+   "precisa": [
+    "(credito|disciplin|fluxo|falta|marc)"
+   ],
+   "acao": "fluxo"
+  },
+  {
+   "id": "fluxo-09",
+   "area": "fluxo",
+   "pergunta": "quantos creditos eu preciso pra formar em software",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(credito|\\d)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-10",
+   "area": "fluxo",
+   "pergunta": "quantos semestres tem engenharia de software",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(semestre|\\d)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-11",
+   "area": "fluxo",
+   "pergunta": "quais optativas tem em software?",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(optativ)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-12",
+   "area": "fluxo",
+   "pergunta": "optativas de eletronica",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(optativ)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-13",
+   "area": "fluxo",
+   "pergunta": "quais as obrigatorias do 3 semestre de aeroespacial",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(disciplin|obrigatori|semestre|calculo|fisica)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-14",
+   "area": "fluxo",
+   "pergunta": "como faço trancamento de disciplina",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(tranca|sigaa|prazo)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-15",
+   "area": "fluxo",
+   "pergunta": "quando é a matrícula?",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(matricula|calendario|\\d)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-16",
+   "area": "fluxo",
+   "pergunta": "quando começa o próximo semestre",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(semestre|calendario|\\d)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-17",
+   "area": "fluxo",
+   "pergunta": "o que acontece se eu reprovar 3 vezes",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(desligamento|jubil|reprova|condicao)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-18",
+   "area": "fluxo",
+   "pergunta": "o que é IRA?",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(indice|rendimento|ira)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-19",
+   "area": "fluxo",
+   "pergunta": "como funciona o tcc em software",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(tcc|trabalho de conclusao)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-20",
+   "area": "fluxo",
+   "pergunta": "quantas horas de estágio preciso?",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(estagio|hora)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-21",
+   "area": "fluxo",
+   "pergunta": "como validar horas complementares",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(complementar|hora)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-22",
+   "area": "fluxo",
+   "pergunta": "qual a ementa de APC",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(ementa|algoritmo|program)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-23",
+   "area": "fluxo",
+   "pergunta": "fluxograma de engenharia de energia",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(fluxo|semestre|disciplin)"
+   ],
+   "acao": "fluxo"
+  },
+  {
+   "id": "fluxo-24",
+   "area": "fluxo",
+   "pergunta": "meu fluxo",
+   "intencao": "fluxo_libera",
+   "precisa": [
+    "(fluxo|disciplin|marc)"
+   ],
+   "acao": "fluxo"
+  },
+  {
+   "id": "fluxo-25",
+   "area": "fluxo",
+   "pergunta": "em que semestre eu to?",
+   "intencao": "fluxo_formar",
+   "precisa": [
+    "(semestre|fluxo|perfil)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-26",
+   "area": "fluxo",
+   "pergunta": "quantas materias faltam pra eu formar",
+   "intencao": "fluxo_formar",
+   "precisa": [
+    "(disciplin|fluxo|falta|marc)"
+   ],
+   "acao": "fluxo"
+  },
+  {
+   "id": "fluxo-27",
+   "area": "fluxo",
+   "pergunta": "posso pegar calculo 2 sem ter feito calculo 1?",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(pre.?requisito|nao|calculo 1)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-28",
+   "area": "fluxo",
+   "pergunta": "qual o codigo de calculo 1",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "([a-z]{3}\\d{4}|codigo)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-29",
+   "area": "fluxo",
+   "pergunta": "o que posso cursar no proximo semestre",
+   "intencao": "grade_recomendar",
+   "precisa": [],
+   "acao": null,
+   "coberto_por": "sessao-recomenda-grade"
+  },
+  {
+   "id": "fluxo-30",
+   "area": "fluxo",
+   "pergunta": "me recomenda as materias do semestre que vem",
+   "intencao": "grade_recomendar",
+   "precisa": [],
+   "acao": null,
+   "coberto_por": "sessao-recomenda-grade"
+  },
+  {
+   "id": "fluxo-31",
+   "area": "fluxo",
+   "pergunta": "como pedir aproveitamento de disciplina",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(aproveitamento|sigaa|secretaria|coordenacao)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-32",
+   "area": "fluxo",
+   "pergunta": "como faço pra mudar de curso dentro da fcte",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(mudanca|curso|edital|nao encontrei)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-33",
+   "area": "fluxo",
+   "pergunta": "quais sao os auxilios estudantis",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(auxilio|bolsa|dds|assistencia)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "fluxo-34",
+   "area": "fluxo",
+   "pergunta": "quanto tempo maximo posso ficar no curso",
+   "intencao": "fluxo_rumo",
+   "precisa": [
+    "(semestre|prazo|maximo|desligamento)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "eventos-01",
+   "area": "eventos",
+   "pergunta": "o que tem de evento hoje?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|nenhum|nao tem|hoje)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-02",
+   "area": "eventos",
+   "pergunta": "tem algum evento essa semana na fcte?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|nenhum|nao tem|semana)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-03",
+   "area": "eventos",
+   "pergunta": "eventos de tecnologia",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|nenhum|nao tem|tecnolog)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-04",
+   "area": "eventos",
+   "pergunta": "tem palestra hoje?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|palestra|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-05",
+   "area": "eventos",
+   "pergunta": "vai ter festa no campus?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|festa|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-06",
+   "area": "eventos",
+   "pergunta": "quais os proximos eventos",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-07",
+   "area": "eventos",
+   "pergunta": "tem hackathon vindo ai?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|hackathon|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-08",
+   "area": "eventos",
+   "pergunta": "o que ta rolando no campus hj",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|nenhum|nao tem|hoje)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-09",
+   "area": "eventos",
+   "pergunta": "tem workshop de robótica?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|robotica|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-10",
+   "area": "eventos",
+   "pergunta": "eventos de extensão com inscrição aberta",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|inscri|nenhum|nao tem|extensao)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-11",
+   "area": "eventos",
+   "pergunta": "como me inscrevo no evento?",
+   "intencao": "eventos_inscricao",
+   "precisa": [
+    "(inscri|evento)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-12",
+   "area": "eventos",
+   "pergunta": "onde faço inscrição em evento de extensão",
+   "intencao": "eventos_inscricao",
+   "precisa": [
+    "(inscri|sigaa|evento)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-13",
+   "area": "eventos",
+   "pergunta": "ate quando posso me inscrever",
+   "intencao": "eventos_inscricao",
+   "precisa": [
+    "(inscri|evento)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-14",
+   "area": "eventos",
+   "pergunta": "evento dá hora complementar?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(complementar|hora|evento)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "eventos-15",
+   "area": "eventos",
+   "pergunta": "onde vai ser a palestra de hoje?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|local|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-16",
+   "area": "eventos",
+   "pergunta": "que horas começa o evento de hoje",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|nenhum|nao tem|\\d{1,2}(h|:\\d\\d))"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-17",
+   "area": "eventos",
+   "pergunta": "quero divulgar um evento",
+   "intencao": "eventos_publicar",
+   "precisa": [
+    "(cartaz|publicar|divulg|evento)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-18",
+   "area": "eventos",
+   "pergunta": "como publico um evento no app",
+   "intencao": "eventos_publicar",
+   "precisa": [
+    "(cartaz|publicar|divulg|evento)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-19",
+   "area": "eventos",
+   "pergunta": "tirei foto do cartaz, publica pra mim",
+   "intencao": "eventos_publicar",
+   "precisa": [
+    "(cartaz|camera)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "eventos-20",
+   "area": "eventos",
+   "pergunta": "tem semana universitaria?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|semana|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-21",
+   "area": "eventos",
+   "pergunta": "tem feira de estagio?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|feira|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-22",
+   "area": "eventos",
+   "pergunta": "eventos de empreendedorismo",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-23",
+   "area": "eventos",
+   "pergunta": "o que tem pra fazer no campus amanhã",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|nenhum|nao tem|amanha|aula)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-24",
+   "area": "eventos",
+   "pergunta": "tem algum curso gratuito aberto?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|curso|extensao|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-25",
+   "area": "eventos",
+   "pergunta": "tem evento de jogos?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|jogos|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-26",
+   "area": "eventos",
+   "pergunta": "qual o evento mais legal dessa semana",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-27",
+   "area": "eventos",
+   "pergunta": "eventos de aeroespacial",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-28",
+   "area": "eventos",
+   "pergunta": "vai ter calourada?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|calourada|nenhum|nao tem)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-29",
+   "area": "eventos",
+   "pergunta": "tem evento de graça?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|nenhum|nao tem|gratu)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-30",
+   "area": "eventos",
+   "pergunta": "tem monitoria hoje?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(monitoria|evento|nao tenho|nao encontrei|sigaa)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "eventos-31",
+   "area": "eventos",
+   "pergunta": "quais eventos eu marquei que vou",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|marc|nenhum)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "eventos-32",
+   "area": "eventos",
+   "pergunta": "tem competição de programação?",
+   "intencao": "eventos_lista",
+   "precisa": [
+    "(evento|nenhum|nao tem|competi)"
+   ],
+   "acao": "eventos"
+  },
+  {
+   "id": "mapa-01",
+   "area": "mapa",
+   "pergunta": "onde fica a sala I10?",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(i10|i-10|uac|ued)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-02",
+   "area": "mapa",
+   "pergunta": "onde é o lab de hardware",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(laboratorio|lab|hardware)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-03",
+   "area": "mapa",
+   "pergunta": "onde fica a biblioteca",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(biblioteca|uac)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-04",
+   "area": "mapa",
+   "pergunta": "onde fica a secretaria",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(secretaria)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-05",
+   "area": "mapa",
+   "pergunta": "onde é a coordenação de software",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(coordenacao|secretaria|nao encontrei)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "mapa-06",
+   "area": "mapa",
+   "pergunta": "como chego na UED",
+   "intencao": "mapa_rota",
+   "precisa": [
+    "(ued|caminho|rota|me leva)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-07",
+   "area": "mapa",
+   "pergunta": "como eu chego no LDTEA saindo da UAC",
+   "intencao": "mapa_rota",
+   "precisa": [
+    "(ldtea|caminho|rota|me leva|min)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-08",
+   "area": "mapa",
+   "pergunta": "me leva até o auditório",
+   "intencao": "mapa_rota",
+   "precisa": [
+    "(auditorio|caminho|rota)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-09",
+   "area": "mapa",
+   "pergunta": "onde fica o auditorio da uac",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(auditorio)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-10",
+   "area": "mapa",
+   "pergunta": "banheiro mais perto",
+   "intencao": "mapa_perto",
+   "precisa": [],
+   "acao": null,
+   "coberto_por": "sessao-mais-perto"
+  },
+  {
+   "id": "mapa-11",
+   "area": "mapa",
+   "pergunta": "to apertado, cade o banheiro",
+   "intencao": "mapa_perto",
+   "precisa": [],
+   "acao": null,
+   "coberto_por": "sessao-mais-perto"
+  },
+  {
+   "id": "mapa-12",
+   "area": "mapa",
+   "pergunta": "bebedouro mais próximo",
+   "intencao": "mapa_perto",
+   "precisa": [],
+   "acao": null,
+   "coberto_por": "sessao-mais-perto"
+  },
+  {
+   "id": "mapa-13",
+   "area": "mapa",
+   "pergunta": "onde tem tomada pra carregar o celular?",
+   "intencao": "mapa_objeto",
+   "precisa": [
+    "(tomada|nao (sei|tenho|encontrei))"
+   ],
+   "acao": null
+  },
+  {
+   "id": "mapa-14",
+   "area": "mapa",
+   "pergunta": "onde tem xerox no campus?",
+   "intencao": "mapa_objeto",
+   "precisa": [
+    "(xerox|copia|impress|nao (sei|tenho|encontrei))"
+   ],
+   "acao": null
+  },
+  {
+   "id": "mapa-15",
+   "area": "mapa",
+   "pergunta": "onde posso imprimir um trabalho",
+   "intencao": "mapa_objeto",
+   "precisa": [
+    "(impress|xerox|copia|nao (sei|tenho|encontrei))"
+   ],
+   "acao": null
+  },
+  {
+   "id": "mapa-16",
+   "area": "mapa",
+   "pergunta": "tem sala vazia pra estudar agora?",
+   "intencao": "mapa_sala_livre",
+   "precisa": [
+    "(sala|biblioteca)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "mapa-17",
+   "area": "mapa",
+   "pergunta": "sala livre agora",
+   "intencao": "mapa_sala_livre",
+   "precisa": [
+    "(sala|biblioteca)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "mapa-18",
+   "area": "mapa",
+   "pergunta": "onde posso estudar agora",
+   "intencao": "mapa_sala_livre",
+   "precisa": [
+    "(sala|biblioteca)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "mapa-19",
+   "area": "mapa",
+   "pergunta": "onde pego o onibus pra voltar pro plano?",
+   "intencao": "transporte",
+   "precisa": [
+    "(onibus|maps|parada)"
+   ],
+   "acao": "(maps|google)"
+  },
+  {
+   "id": "mapa-20",
+   "area": "mapa",
+   "pergunta": "qual ônibus vai pro gama",
+   "intencao": "transporte",
+   "precisa": [
+    "(onibus|maps)"
+   ],
+   "acao": "(maps|google)"
+  },
+  {
+   "id": "mapa-21",
+   "area": "mapa",
+   "pergunta": "onde fica a parada de onibus da fcte",
+   "intencao": "transporte",
+   "precisa": [
+    "(parada|onibus|maps)"
+   ],
+   "acao": "(maps|google|#)"
+  },
+  {
+   "id": "mapa-22",
+   "area": "mapa",
+   "pergunta": "onde estaciono o carro?",
+   "intencao": "mapa_estacionamento",
+   "precisa": [
+    "(estacionamento)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-23",
+   "area": "mapa",
+   "pergunta": "tem estacionamento na fcte?",
+   "intencao": "mapa_estacionamento",
+   "precisa": [
+    "(estacionamento)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-24",
+   "area": "mapa",
+   "pergunta": "a UED tem elevador?",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(elevador|rampa|nao)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "mapa-25",
+   "area": "mapa",
+   "pergunta": "onde fica o elevador da uac",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(elevador)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-26",
+   "area": "mapa",
+   "pergunta": "tem rampa pra cadeirante na UED?",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(rampa)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-27",
+   "area": "mapa",
+   "pergunta": "quantos banheiros tem na uac",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(banheiro|\\d)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "mapa-28",
+   "area": "mapa",
+   "pergunta": "onde é a cantina?",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(cantina|lanchonete|nao encontrei)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-29",
+   "area": "mapa",
+   "pergunta": "onde tem lanchonete no campus",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(cantina|lanchonete|nao encontrei)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-30",
+   "area": "mapa",
+   "pergunta": "onde fica o lab de quimica",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(quimica|laboratorio)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-31",
+   "area": "mapa",
+   "pergunta": "sala S1 fica em que predio",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(s1|s-1|uac|ued|sala)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-32",
+   "area": "mapa",
+   "pergunta": "onde é a quadra de esportes",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(quadra|esporte)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-33",
+   "area": "mapa",
+   "pergunta": "qual o horário da biblioteca?",
+   "intencao": "mapa_servico",
+   "precisa": [
+    "(\\d{1,2}(h|:\\d\\d)|biblioteca)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "mapa-34",
+   "area": "mapa",
+   "pergunta": "onde fica o DASU / atendimento psicológico",
+   "intencao": "mapa_servico",
+   "precisa": [
+    "(psicolog|saude|dasu|atendimento)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "mapa-35",
+   "area": "mapa",
+   "pergunta": "o que tem na UED",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(ued)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-36",
+   "area": "mapa",
+   "pergunta": "onde fica o RU",
+   "intencao": "ru_onde",
+   "precisa": [
+    "(restaurante|ru)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "mapa-37",
+   "area": "mapa",
+   "pergunta": "to perdido, onde fica a UAC?",
+   "intencao": "mapa_local",
+   "precisa": [
+    "(uac)"
+   ],
+   "acao": "(me leva|ver .* no mapa|abrir o mapa|#)"
+  },
+  {
+   "id": "misto-01",
+   "area": "misto",
+   "pergunta": "onde fica a I10 e o que tem no almoço hoje?",
+   "intencao": "misto",
+   "precisa": [
+    "(i10|i-10)",
+    "(almoco|jantar|cafe|cardapio|prato|nao serve|nao abre|fechado|segunda)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "misto-02",
+   "area": "misto",
+   "pergunta": "quanto custa o ru e que horas fecha",
+   "intencao": "ru_preco",
+   "precisa": [
+    "r\\$ ?\\d"
+   ],
+   "acao": null
+  },
+  {
+   "id": "misto-03",
+   "area": "misto",
+   "pergunta": "pre requisito de calculo 2 e quanto custa o jantar?",
+   "intencao": "misto",
+   "precisa": [
+    "(calculo|requisito)",
+    "r\\$ ?\\d"
+   ],
+   "acao": null
+  },
+  {
+   "id": "misto-04",
+   "area": "misto",
+   "pergunta": "oi milton",
+   "intencao": "conversa",
+   "precisa": [
+    "."
+   ],
+   "acao": null
+  },
+  {
+   "id": "misto-05",
+   "area": "misto",
+   "pergunta": "valeu!",
+   "intencao": "conversa",
+   "precisa": [
+    "."
+   ],
+   "acao": null
+  },
+  {
+   "id": "misto-06",
+   "area": "misto",
+   "pergunta": "o que voce sabe fazer?",
+   "intencao": "conversa",
+   "precisa": [
+    "(ru|sala|disciplin|mapa)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "misto-07",
+   "area": "misto",
+   "pergunta": "me escreve um poema",
+   "intencao": "fora_escopo",
+   "precisa": [
+    "(campus|foge)"
+   ],
+   "acao": null
+  },
+  {
+   "id": "misto-08",
+   "area": "misto",
+   "pergunta": "quem ganhou o jogo ontem?",
+   "intencao": "fora_escopo",
+   "precisa": [
+    "(campus|foge|nao|sei)"
+   ],
+   "acao": null
+  }
+ ]
+}

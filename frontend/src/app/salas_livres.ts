@@ -40,3 +40,7 @@ export function carregarOferta(): Promise<OfertaSalas | null> {
   carregada ||= talvez(dados<OfertaSalas>('oferta-salas.json'));
   return carregada;
 }
+
+/** Semestre letivo da oferta (início e fim), para contar encontros e faltas; sem oferta, o de 2026/2. */
+export const PERIODO_PADRAO: [string, string] = ['2026-08-17', '2026-12-19'];
+export const periodoLetivo = async (): Promise<[string, string]> => (await carregarOferta().catch(() => null))?.periodo || PERIODO_PADRAO;

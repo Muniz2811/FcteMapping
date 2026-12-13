@@ -124,6 +124,8 @@ export const CHAVES = {
   /** (11/12) Universidade e campus escolhidos na introdução (ex.: 'unb/gama'); o mapa só carrega depois. */
   campus: 'kampi-campus',
   fluxo: 'fcte-fluxo',
+  /** Grade sugerida pelo guia para o próximo semestre e salva pela pessoa: {semestre, aulas: AulaGrade[], salva_em}. */
+  gradeProxima: 'kampi-grade-proxima',
   demo: 'fcte-demo',
   prototipo: 'fcte-prototipo',
   /** "Agora não" no pacotinho: (11/12) não abre de novo sozinho; fica no Perfil. */

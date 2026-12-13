@@ -2,8 +2,8 @@
    POST /grafo/progresso (o que já libera). O que a pessoa marca como cursado fica só neste aparelho;
    "Cursando" vem da grade. Nada é presumido: sem marcação, nenhuma disciplina conta como aprovada. */
 import {useEffect, useMemo, useState} from 'react';
-import {CHAVES, ler} from '../../../shared/armazem.ts';
-import {rumoGet, rumoPost, type CurriculoResumo, type ErroRumo, type GrafoCompleto, type NoGrafo, type Progresso} from '../../../shared/rumo.ts';
+import {CHAVES} from '../../../shared/armazem.ts';
+import {curriculoInicial, rumoGet, rumoPost, type CurriculoResumo, type ErroRumo, type GrafoCompleto, type NoGrafo, type Progresso} from '../../../shared/rumo.ts';
 import type {TomEtiqueta} from '../../../ui/index.ts';
 import {lerGrade} from '../../grade.ts';
 import {useGuardado} from '../../useGuardado.ts';
@@ -15,14 +15,6 @@ export const SITUACAO: Record<Situacao, {rotulo: string; tom: TomEtiqueta}> = {
   incerta: {rotulo: 'Confirme no SIGAA', tom: 'alerta'}, bloqueada: {rotulo: 'Falta pré-requisito', tom: 'sutil'},
 };
 export interface Aresta {origem: string; destino: string; relacao?: string; incerta?: boolean; alternativas?: string[]}
-
-/** Escolhe o currículo: o guardado, senão o vigente do curso do Perfil, senão o primeiro. */
-function curriculoInicial(lista: CurriculoResumo[], guardado: string): string {
-  if (guardado && lista.some((c) => c.curriculo_id === guardado)) return guardado;
-  const curso = ler<{nome: string} | null>(CHAVES.curso, null)?.nome;
-  const doCurso = lista.filter((c) => c.curso === curso);
-  return (doCurso.find((c) => c.vigencia.ativa) || doCurso[0] || lista.find((c) => c.vigencia.ativa) || lista[0])?.curriculo_id || '';
-}
 
 function situacoes(grafo: GrafoCompleto | null, progresso: Progresso | null, arestas: Aresta[]): Map<string, Situacao> {
   const conj = (l?: NoGrafo[]) => new Set((l || []).map((n) => n.codigo));

@@ -8,13 +8,12 @@ import {irPara} from '../../app/navegacao.ts';
 import {maiuscula, plural} from '../../shared/texto.ts';
 import {Acoes, Botao, CabecalhoDeCartao, Cartao, DataHora, Linha, Lista} from '../../ui/index.ts';
 import {fechar} from './conversa.ts';
+import {Regua} from './Regua.tsx';
 
-function Regua({plano}: {plano: PlanoDia}) {
+function ReguaDoDia({plano}: {plano: PlanoDia}) {
   const faixas = plano.blocos.flatMap((b) => (b.tipo === 'aula' || b.tipo === 'buraco' ? [{tipo: b.tipo, ini: min(b.inicio), fim: min(b.fim)}] : []));
   if (!faixas.length) return null;
-  const ini = Math.min(...faixas.map((f) => f.ini)) - 30, fim = Math.max(...faixas.map((f) => f.fim)) + 30;
-  const pos = (m: number) => ((m - ini) / (fim - ini)) * 100;
-  return <div className="chat-regua" aria-hidden="true">{faixas.map((f, i) => <i key={i} className={`chat-faixa--${f.tipo}`} style={{left: `${pos(f.ini)}%`, width: `${pos(f.fim) - pos(f.ini)}%`}} />)}</div>;
+  return <Regua faixas={faixas} ini={Math.min(...faixas.map((f) => f.ini)) - 30} fim={Math.max(...faixas.map((f) => f.fim)) + 30} />;
 }
 
 /** O dia em ordem, como a agenda: chegar, cada aula, o vão com o que dá pra fazer, ir pra casa. */
@@ -44,7 +43,7 @@ export function DiaNoChat({plano}: {plano: PlanoDia}) {
       </Acoes>}>
         <CabecalhoDeCartao inicio={<DataHora dia={dia} mes={`/${mes}`} tom="sutil" />} titulo={titulo}
           legenda={[plano.diaSemana, plano.clima && textoDoClima(plano.clima)].filter(Boolean).join(', ')} />
-        <Regua plano={plano} />
+        <ReguaDoDia plano={plano} />
         <OrdemDoDia plano={plano} />
       </Cartao>
     </div>

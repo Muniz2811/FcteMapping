@@ -119,6 +119,13 @@ export function instalarDados(nav: Nav): void {
       .sort((a, b) => b.tamanho - a.tamanho || a.rotulo.localeCompare(b.rotulo))
       .map(({tamanho: _, ...o}) => o);
     registrarNavegacaoChat({
+      local: (predio, id) => {
+        const p = nav.plantas.get(predio), f = p?.doc.features.find((x) => x.properties.tipo === 'ambiente' && String(x.properties.id) === id);
+        if (!p || !f) return null;
+        const andar = Number(f.properties.andar) || 0;
+        return {predio_id: predio, predio: p.nome, ambiente_id: id, nome: String(f.properties.nome || id), andar,
+          andar_nome: nomeDoAndar(p.andares, andar), categoria: String(f.properties.categoria || 'sala'), fonte_n: 1};
+      },
       existe: (l) => {
         const f = nav.plantas.get(l.predio_id)?.doc.features.find((x) => x.properties.tipo === 'ambiente' && String(x.properties.id) === l.ambiente_id);
         return Boolean(f && f.properties.andar === l.andar && f.properties.nome === l.nome);

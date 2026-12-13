@@ -35,6 +35,10 @@ OBJETOS: dict[str, tuple[str, ...]] = {
 }
 
 
+# Para o Milton falar "a tomada mais perto", "o bebedouro mais perto".
+FEMININOS = {'tomada', 'impressora', 'mesa de estudo', 'lixeira', 'rampa'}
+
+
 def sem_acento(t: str) -> str:
     return ''.join(c for c in unicodedata.normalize('NFKD', (t or '').casefold()) if not unicodedata.combining(c))
 
@@ -127,7 +131,7 @@ def parte_do_chat(registros: list[dict], pergunta: str) -> dict | None:
     if not objeto:
         return None
     predio = next((p for p in ('uac', 'ued', 'ldtea', 'ru', 'biblioteca') if re.search(rf'\b{p}\b', sem_acento(pergunta))), '')
-    lugares = buscar(registros, objeto, predio)
+    lugares = buscar(registros, objeto, predio, limite=40)
     if not lugares:
         return None   # segue para o RAG e o mapa como antes
     linhas = [f"{l['nome']}{', ' + l['predio'] if l['predio'] else ''}{', ' + l['andar'] if l['andar'] else ''}" for l in lugares[:5]]
@@ -138,7 +142,14 @@ def parte_do_chat(registros: list[dict], pergunta: str) -> dict | None:
                                               'orgao': 'Coleta FCTE', 'pagina': None, 'url': l['mapa']} for i, l in enumerate(lugares[:5])],
             'acoes': [{'rotulo': 'Me leva lá', 'url': lugares[0]['rota'], 'rota': True}] +
                      [{'rotulo': f"Ver {l['nome']} no mapa", 'url': l['mapa']} for l in lugares[:3]],
-            'lugares': lugares}
+            'lugares': lugares[:8],
+            # O chat acha o mais perto de quem pergunta, com o mesmo pedido de origem das salas (campus/navegacao_chat.ts).
+            'navegacao': {'operacao': 'proximidade', 'acessivel': False, 'total': len(lugares),
+                          'procura': f"{'a' if objeto in FEMININOS else 'o'} {objeto}",
+                          'aviso': 'É o que aparecia na foto revisada da coleta; pode ter mudado.',
+                          'locais': [{'predio_id': '', 'predio': l['predio'], 'ambiente_id': l['id'], 'nome': l['nome'],
+                                      'andar': 0, 'andar_nome': l['andar'], 'categoria': objeto, 'fonte_n': min(i + 1, 5),
+                                      'ponto': [l['lon'], l['lat']]} for i, l in enumerate(lugares)]}}
 
 
 def registrar(app: FastAPI, listar, throttle):

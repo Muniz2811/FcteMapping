@@ -4,6 +4,8 @@ import type {PlanoDia} from '../../app/dia.ts';
 import type {EscolhasNavegacao, PlanoNavegacao, ResolucaoNavegacao} from '../navegacao_chat.ts';
 import type {Afirmacao, Fonte} from '../origem.ts';
 import type {TraceRumo} from '../Origem.tsx';
+import type {EtapaDaIa} from '../../app/deOndeVeio/explicacao.ts';
+import type {PropostaDoSemestre} from '../proximo_semestre.ts';
 
 /** Prato do RU que vem junto da resposta do RUmo sobre cardápio (backend/ru.py, prato_do_chat). */
 export interface PratoRU {data: string; dia_semana: string; refeicao: {id: string; nome: string; inicio: string; fim: string}; itens: Item[]; url: string}
@@ -31,6 +33,10 @@ export interface Parte {
   navegacao_pendente?: ResolucaoNavegacao['pendencia'];
   navegacao_escolhas?: EscolhasNavegacao;
   dia?: PlanoDia;
+  /** "O que eu pego semestre que vem?": a grade proposta, montada no aparelho (campus/proximo_semestre.ts). */
+  proximo?: PropostaDoSemestre;
+  /** Como foi feita, etapa por etapa (backend/estrategia.py; nas respostas do aparelho, quem as monta). */
+  estrategia?: EtapaDaIa[];
 }
 export interface Resposta {partes?: Parte[]; milton?: {fala: string; humor: string}; erro?: string; offline?: boolean; roteamento?: string}
 export interface Turno {pergunta: string; resposta: Resposta | null}

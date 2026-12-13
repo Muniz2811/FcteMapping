@@ -1,4 +1,4 @@
-"""Banheiro mais perto no chat do Milton: o pedido ("quero cagar") vira proximidade de banheiro no backend,
+"""Lugar mais perto no chat do Milton (banheiro, cantina, RU, objetos da coleta…): o pedido ("quero cagar") vira proximidade de banheiro no backend,
 e a escolha é pela rota a pé de verdade, com o motor e a função do frontend rodando no Node."""
 import json
 import shutil
@@ -16,13 +16,40 @@ node = shutil.which('node')
 @pytest.mark.parametrize('frase', ['quero cagar, para onde eu vou', 'tô apertado', 'preciso mijar',
                                    'onde fica o banheiro?', 'como chego no banheiro', 'banheiro?'])
 def test_pedido_de_banheiro_e_o_mais_perto(frase):
-    assert pedido_navegacao(frase) == {'operacao': 'proximidade', 'acessivel': False, 'categoria': 'banheiro'}
+    assert pedido_navegacao(frase) == {'operacao': 'proximidade', 'acessivel': False, 'procura': 'o banheiro', 'categoria': 'banheiro'}
 
 
 @pytest.mark.parametrize('frase', ['horário apertado hoje', 'tem água de coco no RU?', 'necessidades especiais'])
 def test_frase_parecida_nao_vira_banheiro(frase):
     pedido = pedido_navegacao(frase)
     assert not pedido or pedido.get('categoria') != 'banheiro'
+
+
+@pytest.mark.parametrize('frase, procura', [
+    ('onde fica a cantina?', 'a cantina'), ('quero um salgado', 'a cantina'), ('como chego no RU', 'o RU'),
+    ('onde fica a biblioteca', 'a biblioteca'), ('como chego no auditório', 'o auditório'),
+    ('onde fica a secretaria', 'a secretaria'), ('onde fica o SOU', 'o SOU'), ('elevador mais perto', 'o elevador'),
+])
+def test_tipo_de_lugar_e_o_mais_perto(frase, procura):
+    pedido = pedido_navegacao(frase)
+    assert pedido['operacao'] == 'proximidade' and pedido['procura'] == procura
+
+
+@pytest.mark.parametrize('frase', ['que horas abre o RU', 'tem café no RU?', 'o SOU atende quando?', 'onde fica o lab de hardware'])
+def test_pergunta_sobre_o_lugar_nao_vira_mais_perto(frase):
+    pedido = pedido_navegacao(frase)
+    assert not pedido or pedido['operacao'] != 'proximidade'
+
+
+def test_objeto_da_coleta_vira_pedido_de_mais_perto():
+    from backend.objetos import parte_do_chat
+    reg = [{'id': f'c{i}', 'status': 'reviewed', 'name': n, 'building': 'UAC', 'floor': 'Térreo', 'tags': ['bebedouro'],
+            'location': {'latitude': -15.989 - i / 1e4, 'longitude': -48.044}, 'updated_at': f'2026-12-0{i + 1}'}
+           for i, n in enumerate(['Corredor norte', 'Hall'])]
+    parte = parte_do_chat(reg, 'onde tem bebedouro?')
+    nav = parte['navegacao']
+    assert nav['operacao'] == 'proximidade' and nav['procura'] == 'o bebedouro'
+    assert {tuple(l['ponto']) for l in nav['locais']} == {(-48.044, -15.989), (-48.044, -15.9891)}
 
 
 def test_banheiro_de_um_predio_continua_lista_e_contagem():

@@ -97,7 +97,7 @@ const dataIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padS
 /** Reconhece o pedido e o dia: hoje, amanhã, depois de amanhã ou um dia da semana. */
 export function interpretarPedidoDia(texto: string, agora = new Date()): {data: string; rotulo: string; dia: number} | null {
   const t = semAcento(texto);
-  const pedido = /\b(meu dia|minha agenda|minha rotina|meus horarios|minhas aulas|que aulas? (eu )?tenho|tenho aula|quais aulas|como (vai ser|sera|vai ficar|fica|e) (o )?meu|planej\w* (o |meu )?dia|agenda (de|da|do) (hoje|amanha))/.test(t);
+  const pedido = /\b(meu dia|minha agenda|minha rotina|meus horarios|minhas aulas|que aulas? (eu )?tenho|tenho aula|quais aulas|como (vai ser|sera|vai ficar|fica|e) (o )?meu|planej\w* (o |meu )?dia|agenda (de|da|do) (hoje|amanha)|minhas? (primeira |ultima )?aulas? (de |d[ao] )?(hoje|amanha|segunda|terca|quarta|quinta|sexta)|acaba minha)/.test(t);
   if (!pedido) return null;
   const base = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
   let soma = 0, rotulo = 'hoje';

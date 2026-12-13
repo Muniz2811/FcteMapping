@@ -3,6 +3,7 @@
    semana com alertas, aviso de privacidade e saúde. O token do RUmo fica só no servidor. */
 
 import {ErroDeApi, rumo} from './api.ts';
+import {CHAVES, ler} from './armazem.ts';
 
 export class ErroRumo extends Error {
   readonly status: number;
@@ -65,4 +66,12 @@ export interface TurmaOferta {
 export interface CartaoProativo {
   tipo: string; chave_dispensa: string; dispensavel: boolean; prioridade: string;
   titulo: string; mensagem: string; acao_sugerida?: {rotulo: string; rota: string} | null; fontes: FonteRumo[];
+}
+
+/** Escolhe o currículo: o guardado no fluxo, senão o vigente do curso do Perfil, senão o primeiro. */
+export function curriculoInicial(lista: CurriculoResumo[], guardado: string): string {
+  if (guardado && lista.some((c) => c.curriculo_id === guardado)) return guardado;
+  const curso = ler<{nome: string} | null>(CHAVES.curso, null)?.nome;
+  const doCurso = lista.filter((c) => c.curso === curso);
+  return (doCurso.find((c) => c.vigencia.ativa) || doCurso[0] || lista.find((c) => c.vigencia.ativa) || lista[0])?.curriculo_id || '';
 }

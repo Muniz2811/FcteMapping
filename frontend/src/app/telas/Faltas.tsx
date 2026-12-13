@@ -9,11 +9,10 @@ import {irPara, voltar} from '../navegacao.ts';
 import {useGuardado} from '../useGuardado.ts';
 import {lerGrade, type AulaGrade} from '../grade.ts';
 import {chaveDaAula, encontros, projecao, type RegistroFaltas} from '../faltas.ts';
-import {carregarOferta} from '../salas_livres.ts';
+import {PERIODO_PADRAO, periodoLetivo} from '../salas_livres.ts';
 import {Aviso, BarraDeProgresso, CabecalhoDeCartao, Cartao, Contador, Etiqueta, Interruptor, Linha, Lista, Tela, Texto, Topo, type TomBarra, type TomEtiqueta} from '../../ui/index.ts';
 
 /** Período 2026.2 da UnB, se a oferta não responder (estimativa). */
-const PERIODO_PADRAO: [string, string] = ['2026-08-17', '2026-12-19'];
 
 type Nivel = 'ok' | 'atencao' | 'risco' | 'estourou';
 const NIVEL: Record<Nivel, {texto: string; tom: TomEtiqueta & TomBarra}> = {
@@ -41,7 +40,7 @@ export function Faltas() {
   const [ajuste, setAjuste] = useGuardado<Record<string, number>>(CHAVES.faltasAjuste, {});
   const [perguntar, setPerguntar] = useGuardado(CHAVES.perguntarFaltas, true);
   const [periodo, setPeriodo] = useState<[string, string]>(PERIODO_PADRAO);
-  useEffect(() => { void carregarOferta().then((o) => { if (o?.periodo) setPeriodo(o.periodo); }).catch(() => undefined); }, []);
+  useEffect(() => { void periodoLetivo().then(setPeriodo); }, []);
   const aulas = disciplinas();
   const hoje = new Date().toLocaleDateString('sv-SE');
 

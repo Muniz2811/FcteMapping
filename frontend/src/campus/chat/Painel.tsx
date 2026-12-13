@@ -10,7 +10,10 @@ import {useLoja} from '../loja.ts';
 import {limparOrigemNavegacaoChat} from '../navegacao_chat.ts';
 import {Abertura} from './Abertura.tsx';
 import {carregar, consultar, pedeCartaz, pedeSalaLivre, respostaDasSalas, respostaDoCartaz, respostaDoDia, salvar} from './consultar.ts';
+import {pedeProximoSemestre, respostaDoProximoSemestre} from './proximoSemestre.ts';
 import {estado, fechar, humor, ponte} from './conversa.ts';
+import {pedeAProximaAula, respostaDaAula} from './respostas_aula.ts';
+import {respostaLocal} from './respostas_locais.ts';
 import {Pensando, Pergunta, RespostaDoGuia} from './Mensagens.tsx';
 import type {Resposta, Turno} from './tipos.ts';
 
@@ -34,7 +37,9 @@ function useConversa(aoResponder: (longa: boolean) => void) {
     setPendente(pergunta);
     humor('thinking');
     aoResponder(false);
-    const doDia = respostaDoDia(pergunta);
+    // grade de hoje, faltas, eventos, fluxo e fila do RU o app responde sozinho (respostas_locais.ts)
+    const doDia = pedeProximoSemestre(pergunta) ? respostaDoProximoSemestre() : pedeAProximaAula(pergunta) ? respostaDaAula()
+      : (respostaLocal(pergunta) ?? respostaDoDia(pergunta));
     const resposta = await (doDia ?? (pedeSalaLivre(pergunta) ? respostaDasSalas() : consultar(pergunta, ultimos.current)));
     const plano = resposta.partes?.[0]?.dia;
     humor(resposta.offline ? 'offline' : resposta.erro ? 'confuso' : resposta.milton?.humor || 'happy');
@@ -44,7 +49,7 @@ function useConversa(aoResponder: (longa: boolean) => void) {
     if (lugar) setTimeout(() => abrirLugar(lugar), 900);
     setPendente(null);
     ocupado.current = false;
-    aoResponder(Boolean(plano));
+    aoResponder(Boolean(plano || resposta.partes?.[0]?.proximo));
     // A fala do guia vem do Gemini, com a personalidade do chat; enquanto isso vale o texto por regras.
     if (!plano || plano.semGrade) return;
     const fala = await falaDoDia(plano);

@@ -6,18 +6,19 @@ import {ouvir} from '../../shared/eventos.ts';
 import {DIAS_LONGOS, diaDaSemana} from '../../shared/tempo.ts';
 import {maiuscula} from '../../shared/texto.ts';
 import {BarraDeProgresso, BotaoIcone, CabecalhoDeCartao, Milton, Texto} from '../../ui/index.ts';
-import {min, textoDoClima, type PlanoDia} from '../dia.ts';
+import {textoDoClima, type PlanoDia} from '../dia.ts';
+import type {Visita} from '../ilha_agora.ts';
 import {voltar} from '../navegacao.ts';
-import {hojeIso, horaDaRegua, ligarMaquete, minutoAgora, tirarDoMapa, type DiaNoMapa} from './estado.ts';
+import {hojeIso, horaDaRegua, ligarMaquete, minutoAgora, responderVisita, tirarDoMapa, type DiaNoMapa} from './estado.ts';
 import {Regua, faixasDe} from './Regua.tsx';
 
 const PASSO_DA_REGUA = 5;   // min: tocando, o mapa anda a cada quadro e a régua na tela só de 5 em 5
 
 /** Toca o dia sozinho: a régua anda do começo ao fim em ~14 s. O mapa recebe a hora exata; o React, só os passos. */
-function usarTocar(plano: PlanoDia, tocando: boolean, de: number | null, aoAndar: (m: number) => void, aoAcabar: () => void) {
+function usarTocar(plano: PlanoDia, visitas: Visita[], tocando: boolean, de: number | null, aoAndar: (m: number) => void, aoAcabar: () => void) {
   useEffect(() => {
     if (!tocando) return;
-    const f = faixasDe(plano);
+    const f = faixasDe(plano, visitas.filter((v) => v.aceita));
     const ini = (f[0]?.ini ?? 480) - 30, fim = (f.at(-1)?.fim ?? 1080) + 30;
     const base = de !== null && de < fim - 10 ? de : ini;
     let quadro = 0, t0 = 0, mostrado = -1;
@@ -35,13 +36,13 @@ function usarTocar(plano: PlanoDia, tocando: boolean, de: number | null, aoAndar
   }, [tocando]);   // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-function ReguaDoDia({plano, agora}: {plano: PlanoDia; agora: Date}) {
+function ReguaDoDia({plano, visitas, agora}: {plano: PlanoDia; visitas: Visita[]; agora: Date}) {
   const [regua, setRegua] = useState<number | null>(null);
   const [tocando, setTocando] = useState(false);
-  const minuto = regua ?? (plano.data === hojeIso(agora) ? minutoAgora(agora) : min(plano.blocos.find((b) => b.tipo === 'aula')?.inicio || '08:00') - 30);
-  usarTocar(plano, tocando, regua, setRegua, () => setTocando(false));
+  const minuto = regua ?? (plano.data === hojeIso(agora) ? minutoAgora(agora) : (faixasDe(plano, visitas.filter((v) => v.aceita))[0]?.ini ?? 480) - 30);
+  usarTocar(plano, visitas, tocando, regua, setRegua, () => setTocando(false));
   useEffect(() => { if (!tocando) horaDaRegua(minuto); }, [minuto, tocando]);
-  return <Regua plano={plano} minuto={minuto} tocando={tocando} aoMudar={(m) => { setRegua(m); setTocando(false); }} aoTocar={() => setTocando(!tocando)} />;
+  return <Regua plano={plano} visitas={visitas} minuto={minuto} tocando={tocando} aoMudar={(m) => { setRegua(m); setTocando(false); }} aoTocar={() => setTocando(!tocando)} responder={responderVisita} />;
 }
 
 /** O pet anda pela barra: um quarto com o dia montado, o resto com os caminhos traçados. */
@@ -57,7 +58,7 @@ function Montando({montado, rotas}: {montado: boolean; rotas: {prontas: number; 
 }
 
 export function NoMapa({dia, agora}: {dia: DiaNoMapa; agora: Date}) {
-  const {plano, data, erro} = dia;
+  const {plano, visitas, data, erro} = dia;
   const [rotas, setRotas] = useState<{prontas: number; total: number} | null>(null);
   const [pronto, setPronto] = useState(false);   // depois de pronto não volta ao carregando (plantar um lugar traça outra rota)
   useEffect(() => {
@@ -72,7 +73,7 @@ export function NoMapa({dia, agora}: {dia: DiaNoMapa; agora: Date}) {
       <CabecalhoDeCartao destaque como="h2" titulo={`${maiuscula(DIAS_LONGOS[diaDaSemana(data)])}, ${d}/${mes}`} legenda={plano?.clima && textoDoClima(plano.clima)}
         direita={<BotaoIcone icone="acoes/fechar" rotulo="Voltar para a Sua semana" onClick={() => voltar(`grade/semana/${data}`)} />} />
       {erro ? <Texto tipo="apoio">Não consegui montar o seu dia agora. Volte e tente de novo.</Texto>
-        : plano && pronto ? <ReguaDoDia plano={plano} agora={agora} /> : <Montando montado={Boolean(plano)} rotas={rotas} />}
+        : plano && pronto ? <ReguaDoDia plano={plano} visitas={visitas} agora={agora} /> : <Montando montado={Boolean(plano)} rotas={rotas} />}
     </div>
   );
 }

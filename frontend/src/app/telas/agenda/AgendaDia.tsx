@@ -1,19 +1,19 @@
 /* "Sua semana" no jeito do Google Agenda: um dia por vez (setas, tira de dias ou deslizar) e o dia em
    cartões na ordem da hora: sair de casa, aulas, o que o guia sugere nos vãos e a volta pra casa. "Ver o dia no
-   mapa" leva o dia para a maquete (app/ilha), com os lugares das sugestões aceitas. */
+   mapa" leva o dia para a maquete (app/ilha), com as sugestões; as aceitas entram no caminho. */
 import {useRef, useState} from 'react';
 import {DIAS, DIAS_LONGOS, dataISO, diaDaSemana, somarDias} from '../../../shared/tempo.ts';
 import {maiuscula} from '../../../shared/texto.ts';
 import {prepararDia} from '../../../campus/dia_chat.ts';
-import type {ItemAgenda} from '../../agenda.ts';
-import {LUGARES, min, textoDoClima, type Lugar, type PlanoDia} from '../../dia.ts';
+import {visitasDoDia} from '../../agenda.ts';
+import {textoDoClima} from '../../dia.ts';
 import type {AulaGrade} from '../../grade.ts';
 import {dispensar, lerIlha, porNoMapa} from '../../ilha/estado.ts';
 import {irPara} from '../../navegacao.ts';
 import {Botao, Esqueleto, Lista, SeletorDeDia, Texto} from '../../../ui/index.ts';
 import {ItemDaAgenda, type Faltas} from './ItemDaAgenda.tsx';
 import {SalasAgora} from './SalasAgora.tsx';
-import {useAgendaDoDia, type Resposta} from './useAgendaDoDia.ts';
+import {useAgendaDoDia} from './useAgendaDoDia.ts';
 import './agenda.css';
 
 /** O dia vizinho, pulando o domingo. */
@@ -26,18 +26,6 @@ function primeiroDia(grade: AulaGrade[]): string {
 }
 const porExtenso = (data: string) => new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR', {day: 'numeric', month: 'long'});
 
-/** O lugar que a pessoa aceitou em cada tempo livre do dia (o pet passa por ele na maquete). */
-function lugaresAceitos(plano: PlanoDia, itens: ItemAgenda[], respostas: Record<string, Resposta>): Record<number, Lugar> {
-  const escolhas: Record<number, Lugar> = {};
-  plano.blocos.filter((b) => b.tipo === 'buraco').forEach((b, n) => {
-    const it = itens.find((x) => x.sugestao && x.lugar && respostas[x.id] === 'sim' && x.ini >= min(b.inicio) && x.ini < min(b.fim));
-    if (!it) return;
-    const [predio, sala = LUGARES.ru.sala] = it.lugar!.split('/');
-    escolhas[n] = {predio, sala, nome: it.titulo};
-  });
-  return escolhas;
-}
-
 export function AgendaDia({grade, corrigir, faltasDe, inicial}: {grade: AulaGrade[]; corrigir: (a: AulaGrade) => void; faltasDe: (a: AulaGrade, data: string) => Faltas; inicial?: string}) {
   const [data, setData] = useState(() => (/^\d{4}-\d{2}-\d{2}$/.test(inicial || '') ? inicial! : primeiroDia(grade)));
   const {itens, clima, respostas, responder} = useAgendaDoDia(data, grade);
@@ -46,10 +34,7 @@ export function AgendaDia({grade, corrigir, faltasDe, inicial}: {grade: AulaGrad
   const hoje = dataISO(), dia = diaDaSemana(data), nome = maiuscula(DIAS_LONGOS[dia]);
   const semana = Array.from({length: 6}, (_, i) => somarDias(data, i + 1 - dia));
   const verNoMapa = () => {
-    void porNoMapa(data, async () => {
-      const plano = await prepararDia({data, rotulo: nome.toLowerCase(), dia}, {paraOMapa: true});
-      return {plano, escolhas: lugaresAceitos(plano, itens || [], respostas)};
-    });
+    void porNoMapa(data, visitasDoDia(itens || [], respostas), () => prepararDia({data, rotulo: nome.toLowerCase(), dia}, {paraOMapa: true}));
     irPara(`grade/semana/${data}`, {substituir: true});   // fechar o mapa volta para este dia
     irPara('');
   };

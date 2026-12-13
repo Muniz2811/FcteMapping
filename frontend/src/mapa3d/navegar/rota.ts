@@ -198,5 +198,5 @@ export function instalarRota(nav: Nav): void {
   }
   addEventListener('hashchange', aplicarHash);
 
-  Object.assign(nav, {abrirRota, atualizarCampos, calcular, mostrarResultado, aplicarHash});
+  Object.assign(nav, {lugarPorNome, abrirRota, atualizarCampos, calcular, mostrarResultado, aplicarHash});
 }

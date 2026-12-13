@@ -98,58 +98,69 @@ export function estadoAgora(plano: PlanoDia, hoje: string, agora: number, codigo
 /** Um lugar do dia: sala ("predio/sala"), prédio ("predio") ou parada ("parada:0"). */
 export type Ponto = string;
 export type Trecho =
-  | {tipo: 'parado'; ini: number; fim: number; onde: Ponto; rotulo: string}
+  | {tipo: 'parado'; ini: number; fim: number; onde: Ponto; rotulo: string; visita?: string}
   | {tipo: 'andando'; ini: number; fim: number; de: Ponto; para: Ponto};
+/** Uma sugestão da Sua semana (café, almoço, estudo, evento, jantar); só a aceita entra no roteiro. `onde` pode vir por extenso
+    ("q:UED, auditório"): o mapa troca pelo ponto. */
+export interface Visita {id: string; ini: number; fim: number; onde: Ponto; titulo: string; tom: 'ru' | 'estudo' | 'evento'; icone: string; aceita: boolean}
 
 export const pontoDe = (l: {predio: string; sala: string}): Ponto => (l.sala ? `${l.predio}/${l.sala}` : l.predio);
 
 /**
  * O dia como uma sequência de trechos parados e andando, do primeiro ônibus até o último.
  * `escolhas[i]` é o lugar escolhido para o i-ésimo buraco (a pessoa "planta" uma sugestão);
- * `aPe(de, para)` dá os minutos de caminhada (o mapa calcula; sem rota, 5 min).
+ * `aPe(de, para)` dá os minutos de caminhada (o mapa calcula; sem rota, 5 min);
+ * `visitas` são as sugestões aceitas, antes, entre e depois das aulas.
  */
 export function roteiro(plano: PlanoDia, escolhas: Record<number, Lugar | undefined>, aPe: (de: Ponto, para: Ponto) => number,
-  paradas: {chegada: number; saida: number} = {chegada: 0, saida: 0}): Trecho[] {
+  paradas: {chegada: number; saida: number} = {chegada: 0, saida: 0}, visitas: Visita[] = []): Trecho[] {
   const aulas = aulasDe(plano).filter((a) => a.predio);
   if (!aulas.length) return [];
   const t: Trecho[] = [];
-  const andar = (de: Ponto, para: Ponto, chegaEm: number) => {
-    const m = Math.max(1, Math.round(aPe(de, para)));
-    t.push({tipo: 'andando', ini: chegaEm - m, fim: chegaEm, de, para});
-    return chegaEm - m;
+  const minutos = (de: Ponto, para: Ponto) => (de === para ? 0 : Math.max(1, Math.round(aPe(de, para))));
+  const parar = (ini: number, fim: number, onde: Ponto, rotulo: string, visita?: string) => {
+    if (fim > ini) t.push({tipo: 'parado', ini, fim, onde, rotulo, ...(visita ? {visita} : {})});
   };
+  const andar = (ini: number, fim: number, de: Ponto, para: Ponto) => { if (de !== para) t.push({tipo: 'andando', ini, fim, de, para}); };
+  /** De `de` até `destino` passando pelas visitas. `chegaEm`: a hora da aula que espera; null: vai quando a última visita acabar. */
+  const passar = (de: Ponto, desde: number, lista: Omit<Visita, 'id' | 'tom' | 'icone' | 'aceita'>[], destino: Ponto, chegaEm: number | null, rotulo: string) => {
+    let aqui: {onde: Ponto; desde: number; ate: number; rotulo: string; visita?: string} = {onde: de, desde, ate: desde, rotulo};
+    const seguir = (para: Ponto, hora: number) => {
+      const m = minutos(aqui.onde, para), sai = Math.max(aqui.ate, hora - m);
+      parar(aqui.desde, sai, aqui.onde, aqui.rotulo, aqui.visita);
+      andar(sai, sai + m, aqui.onde, para);
+      return sai + m;
+    };
+    for (const v of lista) {
+      const chega = seguir(v.onde, v.ini);
+      aqui = {onde: v.onde, desde: chega, ate: Math.max(chega, v.fim), rotulo: v.titulo, visita: (v as Visita).id};
+    }
+    if (chegaEm === null) return seguir(destino, aqui.ate);
+    // a aula não espera: a visita acaba a tempo da caminhada
+    const m = minutos(aqui.onde, destino), sai = Math.max(aqui.desde, chegaEm - m);
+    parar(aqui.desde, sai, aqui.onde, aqui.rotulo, aqui.visita);
+    andar(sai, Math.max(sai, chegaEm), aqui.onde, destino);
+    return chegaEm;
+  };
+  const entre = (a: number, b: number) => visitas.filter((v) => v.aceita && v.ini >= a && v.ini < b);
   const p0 = `parada:${paradas.chegada}`, p1 = `parada:${paradas.saida}`;
-  const primeira = aulas[0];
-  const saiDaParada = andar(p0, pontoDe(primeira), min(primeira.inicio));
-  t.unshift({tipo: 'parado', ini: saiDaParada - 20, fim: saiDaParada, onde: p0, rotulo: 'Chegada'});
+  const primeira = aulas[0], cedo = entre(0, min(primeira.inicio));
+  const alvo = cedo[0] ? {onde: cedo[0].onde, hora: cedo[0].ini} : {onde: pontoDe(primeira), hora: min(primeira.inicio)};
+  passar(p0, alvo.hora - minutos(p0, alvo.onde) - 20, cedo, pontoDe(primeira), min(primeira.inicio), 'Chegada');
   let nBuraco = 0;
   aulas.forEach((a, i) => {
-    const aqui = pontoDe(a);
-    t.push({tipo: 'parado', ini: min(a.inicio), fim: min(a.fim), onde: aqui, rotulo: a.nome});
+    const aqui = pontoDe(a), fim = min(a.fim);
+    t.push({tipo: 'parado', ini: min(a.inicio), fim, onde: aqui, rotulo: a.nome});
     const prox = aulas[i + 1];
     if (!prox) return;
     const buraco = plano.blocos.find((b) => b.tipo === 'buraco' && b.inicio === a.fim);
     const escolhido = buraco ? escolhas[nBuraco++] : undefined;
-    const destino = pontoDe(prox);
-    if (escolhido) {
-      const la = pontoDe(escolhido);
-      const ida = Math.max(1, Math.round(aPe(aqui, la)));
-      t.push({tipo: 'andando', ini: min(a.fim), fim: min(a.fim) + ida, de: aqui, para: la});
-      const volta = Math.max(1, Math.round(aPe(la, destino)));
-      t.push({tipo: 'parado', ini: min(a.fim) + ida, fim: min(prox.inicio) - volta, onde: la, rotulo: escolhido.nome});
-      t.push({tipo: 'andando', ini: min(prox.inicio) - volta, fim: min(prox.inicio), de: la, para: destino});
-    } else if (destino !== aqui) {
-      const ida = Math.max(1, Math.round(aPe(aqui, destino)));
-      t.push({tipo: 'parado', ini: min(a.fim), fim: min(prox.inicio) - ida, onde: aqui, rotulo: 'Intervalo'});
-      t.push({tipo: 'andando', ini: min(prox.inicio) - ida, fim: min(prox.inicio), de: aqui, para: destino});
-    } else {
-      t.push({tipo: 'parado', ini: min(a.fim), fim: min(prox.inicio), onde: aqui, rotulo: 'Intervalo'});
-    }
+    const lista = escolhido ? [{ini: fim, fim, onde: pontoDe(escolhido), titulo: escolhido.nome}] : entre(fim, min(prox.inicio));
+    passar(aqui, fim, lista, pontoDe(prox), min(prox.inicio), 'Intervalo');
   });
-  const ultima = aulas[aulas.length - 1];
-  const volta = Math.max(1, Math.round(aPe(pontoDe(ultima), p1)));
-  t.push({tipo: 'andando', ini: min(ultima.fim), fim: min(ultima.fim) + volta, de: pontoDe(ultima), para: p1});
-  t.push({tipo: 'parado', ini: min(ultima.fim) + volta, fim: min(ultima.fim) + volta + 20, onde: p1, rotulo: 'Saída'});
+  const ultima = aulas[aulas.length - 1], fim = min(ultima.fim);
+  const saiu = passar(pontoDe(ultima), fim, entre(fim, 24 * 60), p1, null, 'Intervalo');
+  t.push({tipo: 'parado', ini: saiu, fim: saiu + 20, onde: p1, rotulo: 'Saída'});
   return t;
 }
 

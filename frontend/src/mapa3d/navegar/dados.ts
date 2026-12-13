@@ -150,6 +150,12 @@ export function instalarDados(nav: Nav): void {
     };
     registrarNavDia({
       ponto: (p) => ponto(p)?.pos || null,
+      achar: (p) => {
+        if (!p.startsWith('q:')) return ponto(p) ? p : null;
+        const alvo = nav.lugarPorNome(p.slice(2));
+        const achado = alvo?.tipo === 'sala' ? `${alvo.predio}/${alvo.id}` : alvo?.tipo === 'predio' ? String(alvo.feicao.properties.predio || '') : '';
+        return achado && ponto(achado) ? achado : null;
+      },
       rota: async (de, para) => {
         const a = ponto(de), b = ponto(para);
         if (!a || !b) return null;

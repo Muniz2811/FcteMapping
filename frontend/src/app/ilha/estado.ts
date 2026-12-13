@@ -3,6 +3,8 @@
    Quem muda o estado avisa com o evento "ilha-dia"; a ilha e a maquete escutam. */
 import {CHAVES, ler, gravar} from '../../shared/armazem.ts';
 import type {Lugar, PlanoDia} from '../dia.ts';
+import type {Visita} from '../ilha_agora.ts';
+import {responderSugestao} from '../respostas_da_agenda.ts';
 import {emitir} from '../../shared/eventos.ts';
 
 export interface DiaFixado {plano: PlanoDia; escolhas: Record<number, Lugar>; fixadoEm: number}
@@ -32,18 +34,26 @@ export function dispensar(): void {
 
 /* Maquete (o dia no mapa 3D), desenhada por mapa3d/maquete.ts. A hora da régua vai no evento "ilha-hora"
    (minuto do dia); null volta para a hora real. */
-/** `plano` null: o mapa já abriu e o dia ainda está sendo montado. */
-export interface DiaNoMapa {data: string; plano: PlanoDia | null; escolhas: Record<number, Lugar>; erro?: boolean}
+/** `plano` null: o mapa já abriu e o dia ainda está sendo montado. `visitas`: as sugestões da Sua semana;
+    `escolhas`: o lugar tocado no mapa em cada tempo livre, na ordem. */
+export interface DiaNoMapa {data: string; plano: PlanoDia | null; visitas: Visita[]; escolhas: Record<number, Lugar>; erro?: boolean}
 let noMapa: DiaNoMapa | null = null;
 export const lerNoMapa = (): DiaNoMapa | null => noMapa;
 
-/** Abre o dia no mapa na hora e monta o plano em seguida. `escolhas`: o lugar de cada tempo livre, na ordem. */
-export async function porNoMapa(data: string, montar: () => Promise<{plano: PlanoDia; escolhas: Record<number, Lugar>}>): Promise<void> {
-  const este: DiaNoMapa = noMapa = {data, plano: null, escolhas: {}};
+/** Abre o dia no mapa na hora e monta o plano em seguida. */
+export async function porNoMapa(data: string, visitas: Visita[], montar: () => Promise<PlanoDia>): Promise<void> {
+  const este: DiaNoMapa = noMapa = {data, plano: null, visitas, escolhas: {}};
   avisar();
-  const pronto = await montar().catch(() => null);
+  const plano = await montar().catch(() => null);
   if (noMapa !== este) return;   // fechou ou abriu outro dia enquanto montava
-  noMapa = pronto ? {data, ...pronto} : {...este, erro: true};
+  noMapa = plano ? {...este, plano} : {...este, erro: true};
+  avisar();
+}
+/** Responde a uma sugestão pela régua (null desfaz): vale também na Sua semana. */
+export function responderVisita(id: string, r: 'sim' | 'nao' | null): void {
+  if (!noMapa) return;
+  responderSugestao(noMapa.data, id, r);
+  noMapa = {...noMapa, visitas: noMapa.visitas.filter((v) => v.id !== id || r !== 'nao').map((v) => (v.id === id ? {...v, aceita: r === 'sim'} : v))};
   avisar();
 }
 export function tirarDoMapa(): void { noMapa = null; avisar(); }

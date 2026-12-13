@@ -63,6 +63,8 @@ export interface Nav {
   trechoMaisPerto(p: LngLat, r: Rota): {predio: string; andar: number};
   acompanharAndar(o: {predio: string; andar: number} | undefined): void;
   // rota
+  /** "UED, Lab. de Hardware": o lugar de um local escrito por extenso. */
+  lugarPorNome(texto: string): Ponta | null;
   abrirRota(destino: Ponta | null, origem?: Ponta | null): void;
   atualizarCampos(): void;
   calcular(): void;

@@ -4,6 +4,7 @@
    fica no aparelho, por dia (CHAVES.agenda). Só com dado que o app tem: grade, casa (Perfil > Como
    você chega), cardápio e horários do RU, salas vazias do SIGAA e eventos. Lógica pura. */
 import {hhmm as hora, minutosDe as min} from '../shared/tempo.ts';
+import type {Visita} from './ilha_agora.ts';
 
 export type TipoItem = 'casa' | 'aula' | 'sugestao' | 'volta';
 export type TipoSugestao = 'cafe' | 'almoco' | 'jantar' | 'estudo' | 'evento';
@@ -16,11 +17,14 @@ export interface ItemAgenda {
   ref?: string;
   /** onde fica (prédio/sala), para "ver no mapa" */
   lugar?: string;
+  /** evento: o local como foi escrito ("UED, auditório") */
+  local?: string;
 }
 
 export interface AulaDoDia {id: string; nome: string; inicio: string; fim: string; local: string; predio: string; sala: string}
 export interface RefeicaoDoDia {id: 'desjejum' | 'almoco' | 'jantar'; nome: string; inicio: string; fim: string; servida: boolean; prato?: string | null}
-export interface EventoDoDia {id: string; titulo: string; ini: number; local: string}
+/** `onde`: o local inteiro, com a sala (`local` é só o prédio, para o texto). */
+export interface EventoDoDia {id: string; titulo: string; ini: number; local: string; onde?: string}
 export interface SalaLivre {nome: string; ate: number | null; lugar?: string}
 
 export type Respostas = Record<string, Record<string, 'sim' | 'nao'>>;
@@ -119,11 +123,27 @@ export function montarAgenda(e: Entrada): ItemAgenda[] {
   // eventos do dia que não batem com aula
   for (const ev of e.eventos || []) {
     const choca = aulas.some((a) => ev.ini >= min(a.inicio) && ev.ini < min(a.fim));
-    itens.push({id: `evento-${ev.id}`, tipo: 'sugestao', sugestao: 'evento', ini: ev.ini, titulo: ev.titulo, ref: ev.id,
+    itens.push({id: `evento-${ev.id}`, tipo: 'sugestao', sugestao: 'evento', ini: ev.ini, titulo: ev.titulo, ref: ev.id, local: ev.onde || ev.local || undefined,
       sub: `${ev.local ? `${ev.local}. ` : ''}${choca ? 'Bate com uma aula' : aulas.length && ev.ini >= min(aulas[aulas.length - 1].fim) ? 'Depois da última aula: aceitando, a volta fica pra depois' : 'Cabe no seu dia'}`});
   }
   // a volta pra casa fecha o dia (as sugestões de almoço, jantar ou evento depois da aula vêm antes)
   return itens.sort((a, b) => Number(a.tipo === 'volta') - Number(b.tipo === 'volta') || a.ini - b.ini || ordem(a) - ordem(b));
+}
+
+/** A cor e o ícone de cada sugestão, iguais no cartão e no mapa. */
+export const VISUAL_DA_SUGESTAO: Record<TipoSugestao, Pick<Visita, 'tom' | 'icone'>> = {
+  cafe: {tom: 'ru', icone: 'ru/cafe'}, almoco: {tom: 'ru', icone: 'ru/almoco'}, jantar: {tom: 'ru', icone: 'ru/jantar'},
+  evento: {tom: 'evento', icone: 'badges/evento'}, estudo: {tom: 'estudo', icone: 'grade/documento'},
+};
+
+/** As sugestões do dia para o mapa, aceitas ou ainda sem resposta (as recusadas saem). O que bate com uma aula fica de fora: a aula vale. */
+export function visitasDoDia(itens: ItemAgenda[], respostas: Record<string, 'sim' | 'nao'>): Visita[] {
+  const aulas = itens.filter((i) => i.tipo === 'aula');
+  return itens.flatMap((i): Visita[] => {
+    const onde = i.lugar === 'ru' ? 'ru/T-001' : i.lugar || (i.local ? `q:${i.local}` : '');
+    if (!i.sugestao || !onde || respostas[i.id] === 'nao' || aulas.some((a) => i.ini >= a.ini && i.ini < (a.fim ?? a.ini))) return [];
+    return [{id: i.id, ini: i.ini, fim: i.fim ?? i.ini + 60, onde, titulo: i.titulo, ...VISUAL_DA_SUGESTAO[i.sugestao], aceita: respostas[i.id] === 'sim'}];
+  }).sort((a, b) => a.ini - b.ini);
 }
 
 const ordem = (i: ItemAgenda) => ({casa: 0, sugestao: 1, aula: 2, volta: 3})[i.tipo];

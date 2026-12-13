@@ -14,7 +14,7 @@ pytestmark = pytest.mark.skipif(node is None, reason='Node não instalado')
 
 def run(corpo: str):
     imports = '\n'.join(f"const {n} = await import({json.dumps((APP / f).as_uri())});"
-                        for n, f in [('dia', 'dia.ts'), ('ilha', 'ilha_agora.ts'), ('salas', 'salas_livres.ts'), ('faltas', 'faltas.ts')])
+                        for n, f in [('dia', 'dia.ts'), ('ilha', 'ilha_agora.ts'), ('agenda', 'agenda.ts'), ('salas', 'salas_livres.ts'), ('faltas', 'faltas.ts')])
     r = subprocess.run([node, '--experimental-strip-types', '--no-warnings', '--input-type=module', '-e', f'{imports}\n{corpo}'],
                        capture_output=True, text=True, timeout=30, encoding='utf-8')
     assert r.returncode == 0, r.stderr
@@ -73,6 +73,30 @@ console.log(JSON.stringify({t, meio: ilha.ondeEsta(t, 11 * 60), andando: ilha.on
                      ('parado', 'ued/T-001'), ('andando', 'ued/T-001>parada:0'), ('parado', 'parada:0')]
     assert r['t'][r['meio']['i']]['onde'] == 'uac/T-005'
     assert r['t'][r['andando']['i']]['tipo'] == 'andando' and 0.4 < r['andando']['frac'] < 0.6
+
+
+def test_sugestoes_aceitas_entram_no_roteiro_antes_entre_e_depois_das_aulas():
+    r = run(plano_js("""
+const itens = [
+  {id: 'cafe', tipo: 'sugestao', sugestao: 'cafe', ini: 445, fim: 470, titulo: 'Café', sub: '', lugar: 'ru'},
+  {id: 'aula-1', tipo: 'aula', ini: 480, fim: 590, titulo: 'Cálculo 1', sub: ''},
+  {id: 'evento-x', tipo: 'sugestao', sugestao: 'evento', ini: 500, titulo: 'Bate com a aula', sub: '', local: 'UED'},
+  {id: 'almoco-0', tipo: 'sugestao', sugestao: 'almoco', ini: 660, fim: 690, titulo: 'Almoço', sub: '', lugar: 'ru'},
+  {id: 'estudo-0', tipo: 'sugestao', sugestao: 'estudo', ini: 600, fim: 650, titulo: 'Estudar', sub: '', lugar: 'uac/T-005'},
+  {id: 'jantar', tipo: 'sugestao', sugestao: 'jantar', ini: 840, fim: 875, titulo: 'Sem resposta', sub: '', lugar: 'ru'},
+  {id: 'recusado', tipo: 'sugestao', sugestao: 'estudo', ini: 600, titulo: 'Não', sub: '', lugar: 'uac/T-006'},
+  {id: 'evento-y', tipo: 'sugestao', sugestao: 'evento', ini: 900, titulo: 'Palestra', sub: '', local: 'UED, auditório'}];
+const sim = Object.fromEntries(itens.filter((i) => i.id !== 'jantar').map((i) => [i.id, i.id === 'recusado' ? 'nao' : 'sim']));
+const visitas = agenda.visitasDoDia(itens, sim);
+console.log(JSON.stringify({visitas, t: ilha.roteiro(plano, {}, () => 6, undefined, visitas)}));"""))
+    assert [(v['id'], v['onde'], v['fim']) for v in r['visitas'] if v['aceita']] == [
+        ('cafe', 'ru/T-001', 470), ('estudo-0', 'uac/T-005', 650), ('almoco-0', 'ru/T-001', 690), ('evento-y', 'q:UED, auditório', 960)]
+    assert [(v['id'], v['tom']) for v in r['visitas'] if not v['aceita']] == [('jantar', 'ru')]   # aparece na régua, fora do caminho
+    t = r['t']
+    assert [(x.get('visita') or x['onde'], x['ini'], x['fim']) for x in t if x['tipo'] == 'parado'] == [
+        ('parada:0', 419, 439), ('cafe', 445, 474), ('uac/T-007', 480, 590), ('uac/T-007', 590, 594), ('estudo-0', 600, 654),
+        ('almoco-0', 660, 724), ('ued/T-001', 730, 830), ('ued/T-001', 830, 894), ('evento-y', 900, 960), ('parada:0', 966, 986)]
+    assert all(a['fim'] == b['ini'] for a, b in zip(t, t[1:]))   # sem buraco nem volta no tempo
 
 
 def test_salas_livres_pela_oferta_do_sigaa():

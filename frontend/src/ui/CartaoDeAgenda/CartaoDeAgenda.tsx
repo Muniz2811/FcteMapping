@@ -1,5 +1,5 @@
 /* Cartão de agenda (um Cartao com Etiqueta, Titulo, Texto e Acoes): uma coisa do dia (aula, refeição, evento, estudo, trajeto), com a cor do tipo no
-   horário, no selo e no fundo. sugerido: ainda não aceito, de borda tracejada · agora: acontecendo, com contorno ·
+   horário, no selo e no botão. sugerido: ainda não aceito, de borda tracejada · agora: acontecendo, com contorno ·
    recusado: só uma linha riscada com a ação de desfazer. */
 import type {ReactNode} from 'react';
 import {Acoes} from '../Acoes/Acoes.tsx';

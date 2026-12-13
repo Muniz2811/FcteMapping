@@ -13,6 +13,7 @@ import {chegadaNoCampus, comoVem, lerCasa, minutosIda, minutosVolta} from '../..
 import {fonte} from '../../FonteDeDados.ts';
 import type {AulaGrade} from '../../grade.ts';
 import {salasVazias} from '../../ilha/lugares.ts';
+import {responderSugestao} from '../../respostas_da_agenda.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {refeicoesDoDia} from './refeicoes.ts';
 
@@ -21,13 +22,12 @@ interface Extra {data: string; refeicoes: RefeicaoDoDia[]; eventos: EventoDoDia[
 
 async function eventosDoDia(data: string): Promise<EventoDoDia[]> {
   return (await fonte.eventos.listar()).filter((e) => dataISO(new Date(e.inicio)) === data)
-    .map((e) => ({id: e.id, titulo: e.titulo, ini: minutoDoDia(new Date(e.inicio)), local: (e.local || '').split(',')[0]}));
+    .map((e) => ({id: e.id, titulo: e.titulo, ini: minutoDoDia(new Date(e.inicio)), local: (e.local || '').split(',')[0], onde: e.local || undefined}));
 }
 
 export function useAgendaDoDia(data: string, grade: AulaGrade[]) {
   const dia = diaDaSemana(data);
-  const [todas, setTodas] = useGuardado<Respostas>(CHAVES.agenda, {});
-  const [vou, setVou] = useGuardado<string[]>(CHAVES.eventosVou, []);
+  const [todas] = useGuardado<Respostas>(CHAVES.agenda, {});
   const [extra, setExtra] = useState<Extra | null>(null);
   // a caminhada até a sala chega depois (o mapa pode ainda estar carregando): não segura o dia
   const [aPe, setAPe] = useState<{data: string; min: number | null} | null>(null);
@@ -72,12 +72,6 @@ export function useAgendaDoDia(data: string, grade: AulaGrade[]) {
     livres: (a, b) => Object.entries(extra.livres).find(([k]) => { const [x, y] = k.split('-').map(Number); return x <= a && y >= b - 10; })?.[1] || [],
   }) : null;
 
-  const responder = (it: ItemAgenda, r: Resposta | null) => {
-    const doDia = {...respostas};
-    if (r) doDia[it.id] = r; else delete doDia[it.id];
-    setTodas({...todas, [data]: doDia});
-    // evento aceito entra no "vou" (lembrete e Eventos)
-    if (it.sugestao === 'evento' && it.ref) setVou(r === 'sim' ? [...new Set([...vou, it.ref])] : vou.filter((x) => x !== it.ref));
-  };
+  const responder = (it: ItemAgenda, r: Resposta | null) => responderSugestao(data, it.id, r);
   return {itens, clima: tempo?.data === data ? tempo.clima : null, respostas, responder};
 }

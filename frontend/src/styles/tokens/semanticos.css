@@ -92,6 +92,8 @@
   /* módulos que não são aba (cartões da agenda): transporte é verde, matéria é roxo */
   --modulo-transporte:var(--pal-verde-400); --modulo-transporte-texto:var(--pal-verde-800);
   --modulo-aula:var(--pal-lilas-450); --modulo-aula-texto:var(--pal-lilas-750);
+  /* a cor exata do desenho de cada ícone da agenda (ui/figma), igual no claro e no escuro: é o fundo do botão do cartão */
+  --icone-cor-aula:var(--pal-lilas-450); --icone-cor-ru:var(--pal-terracota-350); --icone-cor-evento:var(--pal-turquesa-375); --icone-cor-trajeto:var(--pal-verde-425);
   --acao-texto:var(--pal-papel-25); --acao-texto-mapa:var(--pal-branco);
   /* (12/12) RU: a ação é o próprio laranja do ícone da barra; texto escuro em cima (AAA) */
   --acao-texto-ru:color-mix(in srgb, var(--aba-ru) 6%, var(--pal-preto));   /* 7,2:1 sobre o laranja */

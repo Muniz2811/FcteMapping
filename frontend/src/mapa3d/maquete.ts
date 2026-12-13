@@ -2,13 +2,14 @@
    - a câmera inclina e enquadra os lugares do dia; a busca e os botões do mapa saem;
    - cada aula vira uma plaquinha de papel que se levanta do chão como num livro pop-up;
    - o fio do dia (a rota a pé de parada em parada) é desenhado com o mesmo motor da navegação;
-   - os lugares sugeridos nos buracos aparecem como sementes: tocar planta (a ilha guarda);
+   - as sugestões aceitas na Sua semana (café, almoço, evento, jantar) entram no fio, com plaquinha própria;
+   - nos buracos sem nada aceito, os lugares sugeridos aparecem como sementes: tocar planta (a ilha guarda);
    - a régua da ilha (evento "ilha-hora") move o pet pelo fio na hora certa, o sol e as sombras
      (clima.ts, simulação de hora) e a chuva prevista para aquela hora.
    Sem dia no mapa ou sem o motor de rotas, não faz nada. */
 import type {Mapa3D, TrechoRota} from './cena.ts';
 import {lerNoMapa, escolher, hojeIso, minutoAgora} from '../app/ilha/estado.ts';
-import {ondeEsta, roteiro, type Ponto, type Trecho} from '../app/ilha_agora.ts';
+import {ondeEsta, roteiro, type Ponto, type Trecho, type Visita} from '../app/ilha_agora.ts';
 import {PARADAS, hm, min, type Lugar, type PlanoDia, type Sugestao} from '../app/dia.ts';
 import {imgFigma} from '../ui/figma-urls.ts';
 import './maquete.css';
@@ -19,7 +20,8 @@ import {esc} from '../shared/texto.ts';
 
 type Pos = [number, number, number];
 interface RotaDia {trechos: TrechoRota[]; internos?: boolean[]; pontos: Pos[]; minutos: number}
-export interface NavDia {ponto(p: Ponto): Pos | null; rota(de: Ponto, para: Ponto): Promise<RotaDia | null>}
+/** `achar`: o ponto de um local escrito por extenso ("q:UED, auditório"), ou null se o mapa não conhece. */
+export interface NavDia {ponto(p: Ponto): Pos | null; achar(p: Ponto): Ponto | null; rota(de: Ponto, para: Ponto): Promise<RotaDia | null>}
 
 let nav: NavDia | null = null;
 export function registrarNavDia(n: NavDia): void { nav = n; emitir('maquete-nav'); }
@@ -63,8 +65,10 @@ export function instalarMaquete(mapa: Mapa3D): void {
     const saida = plano.blocos.find((b) => b.tipo === 'saida') as {parada?: string} | undefined;
     const paradas = {chegada: parada(chegada), saida: parada(saida)};
     // Plaquinhas e câmera na hora (não dependem das rotas)...
-    plaquinhas(plano, f.escolhas);
-    trechos = roteiro(plano, f.escolhas, (de, para) => rotas.get(`${de}>${para}`)?.minutos ?? 5, paradas);
+    const visitas = f.visitas.flatMap((v) => { const onde = v.aceita && nav!.achar(v.onde); return onde ? [{...v, onde}] : []; });
+    const tracar = () => roteiro(plano, f.escolhas, (de, para) => rotas.get(`${de}>${para}`)?.minutos ?? 5, paradas, visitas);
+    plaquinhas(plano, f.escolhas, visitas);
+    trechos = tracar();
     janelas();
     if (voar) {
       const pts = [...posicoes.values()];
@@ -91,7 +95,7 @@ export function instalarMaquete(mapa: Mapa3D): void {
       prontas++; contar();
     }));
     if (v !== vez || !ligada) return;
-    trechos = roteiro(plano, f.escolhas, (de, para) => rotas.get(`${de}>${para}`)?.minutos ?? 5, paradas);
+    trechos = tracar();
     janelas();
     trechosDesenhados = '';
     aplicar();
@@ -117,12 +121,13 @@ export function instalarMaquete(mapa: Mapa3D): void {
       if (t.onde.startsWith('parada:')) {
         if (i === 0) add(marcas.get('dia-chegada'), 0, trechos[1]?.fim ?? t.fim);
         else add(marcas.get('dia-saida'), desde, 24 * 60);
-      } else if (t.rotulo !== 'Intervalo') add(achar(t.onde, ['aula', 'plantada']), desde, t.fim);
+      } else if (t.visita) add(marcas.get(`dia-visita-${t.visita}`), desde, t.fim);
+      else if (t.rotulo !== 'Intervalo') add(achar(t.onde, ['aula', 'plantada']), desde, t.fim);
     });
     for (const [e, j] of por) e.dataset.janelas = JSON.stringify(j);
   }
 
-  function plaquinhas(plano: PlanoDia, escolhas: Record<number, Lugar>) {
+  function plaquinhas(plano: PlanoDia, escolhas: Record<number, Lugar>, visitas: Visita[]) {
     limparMarcas(); posicoes.clear();
     let nAula = 0, nBuraco = -1;
     const pilhas = new Map<string, number>();   // sementes do mesmo intervalo no mesmo prédio sobem em pilha
@@ -151,6 +156,7 @@ export function instalarMaquete(mapa: Mapa3D): void {
       }
       if (b.tipo === 'buraco') {
         const n = ++nBuraco;
+        if (visitas.some((v) => v.ini >= min(b.inicio) && v.ini < min(b.fim))) continue;   // já combinado na Sua semana
         const plantado = escolhas[n];
         for (const s of b.sugestoes) {
           if (!s.lugar) continue;
@@ -166,11 +172,16 @@ export function instalarMaquete(mapa: Mapa3D): void {
         }
       }
     }
+    for (const v of visitas) {
+      por(`dia-visita-${v.id}`, v.onde, el(`<div class="maq-plaq maq-plaq--plantada"><span class="maq-hora">${hm(v.ini)}–${hm(v.fim)}</span><strong>${esc(v.titulo)}</strong><small>Combinado</small></div><i class="maq-haste"></i><i class="maq-sombra"></i>`, 'maq-marca'), 'visita');
+    }
+    const horas = plano.blocos.flatMap((b) => (b.tipo === 'aula' ? [[min(b.inicio), min(b.fim)]] : [])).concat(visitas.map((v) => [v.ini, v.fim]));
+    const ponta = {chegada: hm(Math.min(...horas.map((h) => h[0]))), saida: hm(Math.max(...horas.map((h) => h[1])))};
     for (const k of ['chegada', 'saida'] as const) {
       const b = plano.blocos.find((x) => x.tipo === k);
       if (!b || (b.tipo !== 'chegada' && b.tipo !== 'saida')) continue;
       const idx = Math.max(0, PARADAS.findIndex((p) => p.nome === b.parada));
-      por(`dia-${k}`, `parada:${idx}`, el(`<div class="maq-plaq maq-plaq--parada">${imgFigma('badges/onibus', 18)}<span><span class="maq-hora">${b.hora}</span><strong>${k === 'chegada' ? 'Chegada' : 'Saída'}</strong></span></div><i class="maq-haste"></i><i class="maq-sombra"></i>`, 'maq-marca'), k);
+      por(`dia-${k}`, `parada:${idx}`, el(`<div class="maq-plaq maq-plaq--parada">${imgFigma('badges/onibus', 18)}<span><span class="maq-hora">${ponta[k]}</span><strong>${k === 'chegada' ? 'Chegada' : 'Saída'}</strong></span></div><i class="maq-haste"></i><i class="maq-sombra"></i>`, 'maq-marca'), k);
     }
   }
 

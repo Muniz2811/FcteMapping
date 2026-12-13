@@ -54,18 +54,48 @@
 /* ---------- régua do dia ---------- */
 .ilha-regua-cabeca { display:flex; align-items:center; justify-content:space-between; gap:var(--e-3); margin-bottom:var(--e-2); }
 .ilha-regua-cabeca > div { min-width:0; }
-.ilha-trilho { position:relative; height:var(--ilha-trilho); margin-bottom:var(--e-5); border-radius:var(--r-md); background:var(--cor-fundo-sutil); touch-action:none; cursor:ew-resize; }
+.ilha-trilho { --fila:0px; position:relative; height:calc(var(--fila) + var(--ilha-trilho)); margin-bottom:var(--e-5); border-radius:var(--r-md); touch-action:none; cursor:ew-resize; }
+.ilha-trilho--com-fila { --fila:var(--ilha-fila); }
+.ilha-trilho::before { content:''; position:absolute; inset:var(--fila) 0 0; border-radius:var(--r-md); background:var(--cor-fundo-sutil); }   /* a barra */
 .ilha-trilho:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
-.ilha-faixa { position:absolute; inset-block:var(--e-2); border-radius:var(--r-xs); background:var(--acao-mapa); }
-.ilha-faixa--livre { background:repeating-linear-gradient(-45deg, color-mix(in srgb, var(--acao-eventos) 38%, transparent) 0 var(--e-1), transparent var(--e-1) var(--e-2)); }
+/* as cores dos cartões da Sua semana: aula e estudo roxo, RU laranja, evento azul, transporte verde; o livre fica neutro */
+.ilha-regua { --faixa:var(--icone-cor-aula); }
+.ilha-tom--ru { --faixa:var(--icone-cor-ru); }
+.ilha-tom--evento { --faixa:var(--icone-cor-evento); }
+.ilha-tom--trajeto { --faixa:var(--icone-cor-trajeto); }
+.ilha-faixa { position:absolute; inset-block:calc(var(--fila) + var(--e-2)) var(--e-2); border-inline:var(--borda-fina) solid var(--cor-fundo-sutil); background-clip:padding-box; border-radius:var(--r-xs); background:var(--faixa); }
+.ilha-tom--livre { background:repeating-linear-gradient(-45deg, color-mix(in srgb, var(--cor-texto-suave) 38%, transparent) 0 var(--e-1), transparent var(--e-1) var(--e-2)); }
+/* sugestão sem resposta: espera em cima da barra */
+.ilha-pastilha {
+  position:absolute; top:0; display:grid; place-items:center; box-sizing:border-box; height:calc(var(--fila) - var(--e-1)); min-width:calc(var(--fila) - var(--e-1)); translate:-50% 0;
+  border:var(--borda-media) dashed var(--faixa); border-radius:var(--r-sm); background:var(--cor-fundo-superficie); color:var(--faixa);
+}
+.ilha-pastilha--davez { background:color-mix(in srgb, var(--faixa) 22%, var(--cor-fundo-superficie)); animation:ilha-chama var(--pulso) var(--curva) infinite; }
+.ilha-faixa--aceita { animation:ilha-encaixa var(--lento) var(--mola) both; }
+
+/* ---------- bilhete: a sugestão da vez, flutuando em cima da régua ---------- */
+.ilha--maquete .ilha-corpo { position:relative; }
+.ilha-bilhete {
+  --ponta:calc(var(--e-4) + var(--x) * (100% - 2 * var(--e-4)));
+  position:absolute; inset-inline:0; bottom:calc(100% + var(--e-4)); border-radius:var(--cartao-raio); box-shadow:var(--sombra-2);
+  transform-origin:var(--ponta) 100%; animation:ilha-brota var(--lento) var(--mola) both;
+}
+/* a ponta que mira o horário na régua */
+.ilha-bilhete::after {
+  content:''; position:absolute; top:100%; left:clamp(var(--e-5), var(--ponta), 100% - var(--e-5)); width:var(--e-4); height:var(--e-2);
+  translate:-50% 0; clip-path:polygon(0 0, 100% 0, 50% 100%); background:var(--cor-fundo-superficie);
+}
 .ilha-tique { position:absolute; bottom:0; width:var(--borda-fina); height:var(--e-1); background:var(--cor-texto-suave); }
 .ilha-tique[data-h]::after { content:attr(data-h); position:absolute; top:calc(100% + var(--e-1)); translate:-50% 0; font:var(--texto-legenda); font-style:normal; color:var(--cor-texto-secundario); }
-.ilha-cursor { position:absolute; inset-block:calc(-1 * var(--e-1)); width:var(--e-1); translate:-50% 0; transition:left var(--rapido) linear; border-radius:var(--r-xs); background:var(--cor-texto-primario); box-shadow:0 0 0 var(--borda-media) var(--cor-fundo-superficie); }
+.ilha-cursor { position:absolute; inset-block:calc(var(--fila) - var(--e-1)) calc(-1 * var(--e-1)); width:var(--e-1); translate:-50% 0; transition:left var(--rapido) linear; border-radius:var(--r-xs); background:var(--cor-texto-primario); box-shadow:0 0 0 var(--borda-media) var(--cor-fundo-superficie); }
 
 /* o cartão que voa do chat até a ilha (voar.ts) */
 .ilha-fantasma { position:fixed; z-index:var(--z-folha); margin:0; pointer-events:none; transform-origin:0 0; will-change:transform, opacity; }
 
 @keyframes ilha-pulso { 50% { scale:1.15; } }
 @keyframes ilha-entra { from { opacity:0; translate:0 calc(-1 * var(--e-2)); } }
+@keyframes ilha-brota { from { opacity:0; transform:translateY(var(--e-6)) scale(.4); } }
+@keyframes ilha-encaixa { 0% { scale:1.5 1.6; } 60% { scale:.92 .88; } }
+@keyframes ilha-chama { 50% { translate:-50% calc(-1 * var(--e-1)); } }
 @keyframes ilha-pega { 0% { scale:1.08 .86; } 40% { scale:.96 1.05; } }
 @media (prefers-reduced-motion:reduce) { .ilha, .ilha *, .ilha--chegando .ilha-corpo { animation:none; transition:none; } }

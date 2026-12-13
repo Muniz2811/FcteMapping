@@ -40,7 +40,7 @@ const LEVE = MODO_LEVE;
 const REDUZIDO = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 import {uniformes, TINTA, comTinta, toon, GRADIENTE} from './cena/pincel.ts';
-import {malha, ceu, nuvens, arvores, vagaDoKa, carros, postes, luzesDaNoite} from './cena/pecas.ts';
+import {malha, ceu, nuvens, arvores, vagaDoKa, carros, giroNaVaga, postes, luzesDaNoite} from './cena/pecas.ts';
 
 /* ---------------------------------------------------------------- mapa */
 
@@ -270,7 +270,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   if (vagaKa >= 0) {
     ka = criarFordKa(renderer, (mat) => { mat.onBeforeCompile = (s) => comTinta(s); });
     ka.grupo.position.set(geo.carros[vagaKa * 3], alturaEm(geo.carros[vagaKa * 3], geo.carros[vagaKa * 3 + 1]), geo.carros[vagaKa * 3 + 1]);
-    ka.grupo.rotation.y = -geo.carros[vagaKa * 3 + 2] * Math.PI / 180;
+    ka.grupo.rotation.y = giroNaVaga(geo.carros[vagaKa * 3 + 2]);
     cena.add(ka.grupo);
   }
   // Cachorros e gatos andando pelas calçadas e gramados (fora do modo leve).
@@ -523,7 +523,9 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
      O alvo e a câmera deslizam juntos até o ponto (amortecimento exponencial, sem reiniciar a
      cada leitura como os voos), e o rumo gira devagar para a direção da caminhada. Zoom e
      inclinação ficam como a pessoa deixou. Arrastar o mapa pausa; `retomar` volta. */
-  let seguindo: {alvo: THREE.Vector3; rumo: number | null; manual: boolean; pausado: boolean} | null = null;
+  /* (13/12) `zoom` muda quando a rota entra ou sai de um prédio: a câmera desliza até a distância nova
+     (`distancia`) uma vez e depois volta a respeitar o zoom que a pessoa fizer. */
+  let seguindo: {alvo: THREE.Vector3; rumo: number | null; manual: boolean; pausado: boolean; zoom?: number; distancia?: number} | null = null;
   let aoPausarSeguir: (() => void) | null = null;
   controles.addEventListener('start', () => {
     if (!seguindo || seguindo.pausado) return;
@@ -543,6 +545,12 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       return true;
     }
     if (mexeu) { camera.position.add(delta); controles.target.add(delta); }
+    if (seguindo.distancia !== undefined) {
+      const atual = camera.position.distanceTo(controles.target);
+      const nova = atual + (seguindo.distancia - atual) * (1 - Math.exp(-dt / 500));
+      if (Math.abs(seguindo.distancia - atual) < .05) seguindo.distancia = undefined;
+      else { camera.position.sub(controles.target).setLength(nova).add(controles.target); mexeu = true; }
+    }
     if (seguindo.rumo !== null && !seguindo.manual) {
       let dr = seguindo.rumo - rumoAtualGraus();
       dr = ((dr + 540) % 360) - 180;
@@ -842,6 +850,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       const distancia = camera.position.distanceTo(controles.target);
       interno.atualizar(camera, paraLngLat(controles.target.x, controles.target.z), zoomDaDistancia(distancia, container.clientHeight), comInterior, distancia, !voo);
       posicionarMarcadores();
+      if (rotaAtual.trechos) { const e = escalaDaRota(); if (Math.abs(e - escalaRota) > escalaRota * .15) { escalaRota = e; montarFaixas(); } }
       // Plano próximo acompanha a distância: com near fixo em 2 m e a câmera a 1,8 km, o
       // depth buffer não separava as camadas do chão (1 a 2 cm umas das outras) e o chão piscava.
       const perto = THREE.MathUtils.clamp(distancia * .05, 2, 90);
@@ -1098,6 +1107,23 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   }
   const grupoRota = new THREE.Group();
   cena.add(grupoRota);
+  /* (13/12) A largura da faixa acompanha a distância da câmera: de longe 3,4 m (borda), de perto bem mais
+     fina, para não cobrir escada, porta e corredor. Refeita quando a escala muda mais de ~15%. */
+  let rotaAtual: {trechos: TrechoRota[] | null; internos?: boolean[]} = {trechos: null};
+  let escalaRota = 1;
+  const escalaDaRota = () => THREE.MathUtils.clamp(camera.position.distanceTo(controles.target) / 140, .28, 1);
+  function montarFaixas() {
+    for (const m of [...grupoRota.children] as THREE.Mesh[]) { grupoRota.remove(m); m.geometry.dispose(); }
+    (rotaAtual.trechos || []).forEach((t, i) => {
+      if (t.length < 2) return;
+      const dentro = rotaAtual.internos?.[i] ?? false;
+      const borda = new THREE.Mesh(faixa(t, 3.4 * escalaRota, .25), dentro ? matBorda : matBordaChao);
+      const meio = new THREE.Mesh(faixa(t, 2.2 * escalaRota, .3), dentro ? matFaixa : matFaixaChao);
+      borda.renderOrder = 5; meio.renderOrder = 6;
+      grupoRota.add(borda, meio);
+      if (!dentro) { const fantasma = new THREE.Mesh(faixa(t, 2.2 * escalaRota, .3), matFantasma); fantasma.renderOrder = 4; grupoRota.add(fantasma); }
+    });
+  }
   // Dentro do prédio a rota fica por cima de tudo (como no Waze): dá para ver o trecho lá dentro.
   const matBorda = new THREE.MeshBasicMaterial({color: '#ffffff', side: THREE.DoubleSide, depthTest: false, depthWrite: false});
   // (08/12) azul forte de app de mapa, com borda branca larga: a verde-musgo sumia na grama
@@ -1111,16 +1137,38 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   const matBordaChao = new THREE.MeshBasicMaterial({color: '#ffffff', side: THREE.DoubleSide, depthWrite: false, ...perto});
   const matFaixaChao = new THREE.MeshBasicMaterial({color: '#2f7be0', side: THREE.DoubleSide, depthWrite: false, ...perto});
   const matFantasma = new THREE.MeshBasicMaterial({color: '#2f7be0', side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, opacity: .28});
-  /** Faixa plana de largura `w` ao longo da linha, um pouco acima do piso de cada trecho. */
-  function faixa(pts: TrechoRota, w: number, y: number): THREE.BufferGeometry {
+  /* (13/12) Cantos arredondados: cada canto é cortado (Chaikin, 3 passadas) a no máximo ~1 m dele, para a
+     faixa não dobrar sobre si nas curvas fechadas de escada e corredor sem atravessar parede. */
+  function arredondar(pts: TrechoRota): TrechoRota {
+    let r = pts;
+    for (let n = 0; n < 3 && r.length > 2; n++) {
+      const out: TrechoRota = [r[0]];
+      for (let i = 0; i < r.length - 1; i++) {
+        const a = r[i], b = r[i + 1], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, k = Math.min(.25, 1 / l);
+        const em = (t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+        if (i > 0) out.push(em(k));
+        if (i < r.length - 2) out.push(em(1 - k));
+      }
+      out.push(r[r.length - 1]);
+      r = out;
+    }
+    return r;
+  }
+  /** Faixa plana de largura `w` ao longo da linha, um pouco acima do piso de cada trecho. Nos cantos a
+      largura é corrigida pelo ângulo (meia-esquadria, com limite), para a faixa ter a mesma espessura. */
+  function faixa(bruto: TrechoRota, w: number, y: number): THREE.BufferGeometry {
+    const pts = arredondar(bruto);
     const pos: number[] = [], idx: number[] = [];
+    const dir = (a: TrechoRota[number], b: TrechoRota[number]): [number, number] => { const l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1; return [(b[0] - a[0]) / l, (b[2] - a[2]) / l]; };
     for (let i = 0; i < pts.length; i++) {
-      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-      let dx = b[0] - a[0], dz = b[2] - a[2];
+      const [ax, az] = dir(pts[Math.max(0, i - 1)], pts[i === 0 ? 1 : i]);
+      const [bx, bz] = dir(pts[i === pts.length - 1 ? i - 1 : i], pts[Math.min(pts.length - 1, i + 1)]);
+      let dx = ax + bx, dz = az + bz;
       const l = Math.hypot(dx, dz) || 1;
       dx /= l; dz /= l;
+      const meia = w / 2 / Math.max(.5, dx * bx + dz * bz);   // meia-esquadria
       const [x, h, z] = pts[i];
-      pos.push(x - dz * w / 2, h + y, z + dx * w / 2, x + dz * w / 2, h + y, z - dx * w / 2);
+      pos.push(x - dz * meia, h + y, z + dx * meia, x + dz * meia, h + y, z - dx * meia);
       if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
     }
     const g = new THREE.BufferGeometry();
@@ -1245,22 +1293,15 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     tema: aplicarTema,
     voltarAoCampus() { voltarAoCampus(); acordar(); },
     rota(trechos, internos) {
-      for (const m of [...grupoRota.children] as THREE.Mesh[]) { grupoRota.remove(m); m.geometry.dispose(); }
+      rotaAtual = {trechos, internos};
+      escalaRota = escalaDaRota();
+      montarFaixas();
       // (08/12) os trechos já vêm com a altura do chão em cada ponto (navegar.ts, trechosDa)
       caminho = (trechos || []).flat().map(([x, y, z]) => new THREE.Vector3(x, y, z));
       acum = [0];
       for (let i = 1; i < caminho.length; i++) acum.push(acum[i - 1] + caminho[i].distanceTo(caminho[i - 1]));
       cometa.visible = caminho.length > 1;
       cometaT0 = performance.now();
-      (trechos || []).forEach((t, i) => {
-        if (t.length < 2) return;
-        const dentro = internos?.[i] ?? false;
-        const borda = new THREE.Mesh(faixa(t, 3.4, .25), dentro ? matBorda : matBordaChao);
-        const meio = new THREE.Mesh(faixa(t, 2.2, .3), dentro ? matFaixa : matFaixaChao);
-        borda.renderOrder = 5; meio.renderOrder = 6;
-        grupoRota.add(borda, meio);
-        if (!dentro) { const fantasma = new THREE.Mesh(faixa(t, 2.2, .3), matFantasma); fantasma.renderOrder = 4; grupoRota.add(fantasma); }
-      });
       acordar();
     },
     marcador(id, ponto, el) {
@@ -1283,13 +1324,17 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       const alvo = new THREE.Vector3(x, o.ponto[2] + alturaEm(x, z), z);
       const rumo = o.rumo === undefined ? seguindo?.rumo ?? null : o.rumo;
       if (!seguindo) {
-        seguindo = {alvo, rumo, manual: false, pausado: false};
+        seguindo = {alvo, rumo, manual: false, pausado: false, zoom: o.zoom};
         centroOptico();
         irPara({centro: [o.ponto[0], o.ponto[1]], zoom: o.zoom ?? 19, inclinacao: o.inclinacao ?? 56, rumo: rumo ?? undefined, duracao: 1000});
         return;
       }
       seguindo.alvo.copy(alvo);
       if (rumo !== null) seguindo.rumo = rumo;
+      if (o.zoom !== undefined && o.zoom !== seguindo.zoom) {
+        seguindo.zoom = o.zoom;
+        if (!REDUZIDO) seguindo.distancia = distanciaDoZoom(o.zoom, container.clientHeight);
+      }
       acordar();
     },
     aoPausarSeguir(f) { aoPausarSeguir = f; },

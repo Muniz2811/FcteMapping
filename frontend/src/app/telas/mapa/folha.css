@@ -1,5 +1,6 @@
-.folha-do-dia { display:grid; gap:var(--e-3); }
-.folha-puxada { display:grid; gap:var(--tela-gap); margin-top:var(--tela-gap); }
+/* (13/12) mais respiro na primeira tela: as peças do dia, as seções e o título de cada seção pediam ar */
+.folha-do-dia { display:grid; gap:var(--e-4); }
+.folha-puxada { --secao-gap:var(--e-4); display:grid; gap:var(--e-8); margin-top:var(--e-8); }
 
 /* sem internet: o aviso entra no lugar da busca e o que está salvo, no lugar da folha (o resto: body.sem-internet) */
 .sem-rede { position:fixed; z-index:var(--z-barra); inset-inline:var(--e-3); top:calc(var(--e-3) + env(safe-area-inset-top, 0px)); max-width:var(--folha-largura); margin-inline:auto; border-radius:var(--cartao-raio); box-shadow:var(--sombra-2); }

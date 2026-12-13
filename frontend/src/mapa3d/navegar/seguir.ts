@@ -1,5 +1,5 @@
 /* Seguir a rota: câmera de navegação, passo atual, prévia andando sem GPS e a chegada. */
-import {paraLocal} from '../geo.ts';
+import {paraLngLat, paraLocal} from '../geo.ts';
 import {type Rota} from '../../campus/rotas.ts';
 import {type LngLat} from '../../shared/tipos.ts';
 import {emitir} from '../../shared/eventos.ts';
@@ -49,10 +49,22 @@ export function instalarSeguir(nav: Nav): void {
     if (Math.hypot(dx, dz) < .8) return null;
     return Math.atan2(dx, -dz) * 180 / Math.PI;   // local: x para leste, z para o sul
   }
+  /* (13/12) Entrando ou saindo de um prédio (dentro dele, ou a menos de ~10 m da porta pela rota), a câmera
+     chega perto para mostrar o interior; no campus volta à distância de andar. */
+  const ZOOM_CAMPUS = 19, ZOOM_DENTRO = 20.4;
+  function pertoDeDentro(s: number): boolean {
+    if (!caminhoNav) return false;
+    const total = caminhoNav.acum[caminhoNav.acum.length - 1];
+    return [-10, 0, 10].some((d) => { const [x, z] = pontoEm(Math.max(0, Math.min(total, s + d))); return nav.predioEm(paraLngLat(x, z)) !== ''; });
+  }
   function seguirPosicao(p: LngLat, altura = .3, s?: number) {
-    let rumo: number | null = null;
-    if (caminhoNav) { const [x, z] = paraLocal(p); rumo = rumoNaRota(s ?? distanciaNaRota(x, z)); }
-    mapa.seguir({ponto: [p[0], p[1], altura], rumo, zoom: 19, inclinacao: 56});
+    let rumo: number | null = null, zoom = ZOOM_CAMPUS;
+    if (caminhoNav) {
+      const [x, z] = paraLocal(p), andado = s ?? distanciaNaRota(x, z);
+      rumo = rumoNaRota(andado);
+      if (pertoDeDentro(andado)) zoom = ZOOM_DENTRO;
+    }
+    mapa.seguir({ponto: [p[0], p[1], altura], rumo, zoom, inclinacao: 56});
   }
   mapa.aoPausarSeguir(() => { if (nav.navegando) $('r-seguir').hidden = false; });
   $('r-seguir').addEventListener('click', () => { $('r-seguir').hidden = true; mapa.retomarSeguir(); });

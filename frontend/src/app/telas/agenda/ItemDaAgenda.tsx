@@ -1,46 +1,44 @@
 /* Um item do dia: cada tipo com a sua cor e o seu ícone, e as ações que fazem sentido nele. A sugestão
-   espera "Aceitar" ou "Agora não"; a refeição mostra a nota que a galera deu àquele prato naquele dia. */
+   espera "Aceitar" ou "Agora não"; a refeição mostra a nota que a galera deu àquele prato naquele dia (o resumo, só no RU). */
 import {abrirNoMapa, irPara} from '../../navegacao.ts';
 import {VISUAL_DA_SUGESTAO, type ItemAgenda, type TipoSugestao} from '../../agenda.ts';
 import {textoAvaliacoes, useNota} from '../../useNota.ts';
 import {CHAVES, ler} from '../../../shared/armazem.ts';
 import {dataISO, hhmm, minutoDoDia} from '../../../shared/tempo.ts';
-import {Botao, CartaoDeAgenda, Chip, Chips, Etiqueta, Texto, textoNota} from '../../../ui/index.ts';
+import {Botao, CartaoDeAgenda, Etiqueta, Texto, textoNota} from '../../../ui/index.ts';
 import type {Resposta} from './useAgendaDoDia.ts';
 
-/** A contagem da disciplina e a resposta "Fui / Faltei" daquele dia. */
-export interface Faltas {texto: string; nivel: string; marcado: 'foi' | 'faltei' | null; marcar: (foi: boolean) => void}
+/** A contagem da disciplina e a falta (ou presença) marcada naquele dia. */
+export interface Faltas {texto: string; nivel: string; marcado: 'foi' | 'faltei' | null; marcar: (foi: boolean) => void; desfazer: () => void}
 
 const REFEICAO: Partial<Record<TipoSugestao, string>> = {cafe: 'desjejum', almoco: 'almoco', jantar: 'jantar'};
 
+/** Só a nota: o resumo do que a galera disse fica no RU, ao abrir as avaliações (13/12). */
 function NotaDoPrato({alvo}: {alvo: string}) {
-  const {resumo, ia} = useNota('ru', alvo);
-  if (!resumo && !ia?.frase) return null;
-  return (
-    <>
-      {resumo && <div><Etiqueta tamanho="p" icone="acoes/estrela-cheia">{`${textoNota(resumo.nota)} (${textoAvaliacoes(resumo.total)})`}</Etiqueta></div>}
-      {ia?.frase && <Texto tipo="apoio">{ia.frase}</Texto>}
-    </>
-  );
+  const {resumo} = useNota('ru', alvo);
+  if (!resumo) return null;
+  return <div><Etiqueta tamanho="p" icone="acoes/estrela-cheia">{`${textoNota(resumo.nota)} (${textoAvaliacoes(resumo.total)})`}</Etiqueta></div>;
 }
 
 const ComoChegar = ({lugar}: {lugar?: string}) => (lugar ? <Botao tamanho="sm" onClick={() => abrirNoMapa(`#rota=|${lugar}`)}>Como chegar</Botao> : null);
 
-/** A aula já acabou: dá para dizer se a pessoa foi (desliga em Perfil > Contagem de faltas). */
-const jaAcabou = (dia: string, fim = 0) => dia < dataISO() || (dia === dataISO() && fim <= minutoDoDia());
+/** A aula já começou: o botão vira "Faltei"; antes, "Não vou" (desliga em Perfil > Contagem de faltas). */
+const jaComecou = (dia: string, ini: number) => dia < dataISO() || (dia === dataISO() && ini <= minutoDoDia());
 
-function Aula({it, dia, faltas, codigo, corrigir}: {it: ItemAgenda; dia: string; faltas: Faltas | null; codigo?: string; corrigir: () => void}) {
+/** (13/12) Na aula, só "Como chegar" e um botão de falta: "Não vou"/"Faltei", ou desfazer se já registrou. */
+function Aula({it, dia, faltas}: {it: ItemAgenda; dia: string; faltas: Faltas | null}) {
+  const podeMarcar = faltas && ler(CHAVES.perguntarFaltas, true);
+  const faltou = faltas?.marcado === 'faltei';
+  // "Não vou": a aula fica riscada no dia (os horários já se refizeram sem ela), com como desfazer
+  if (it.faltou && faltas) return <CartaoDeAgenda tom="aula" icone="badges/aula" estado="recusado" quando={hhmm(it.ini)} titulo={it.titulo}
+    acoes={<Botao tipo="texto" onClick={faltas.desfazer}>Desfazer falta</Botao>} />;
   return (
     <CartaoDeAgenda tom="aula" icone="badges/aula" quando={periodo(it)} selo="Aula" titulo={it.titulo} texto={it.sub}
       acoes={<>
         <ComoChegar lugar={it.lugar} />
-        <Botao tipo="texto" onClick={corrigir}>Corrigir</Botao>
-        {codigo && <Botao tipo="texto" onClick={() => irPara(`disciplina/${codigo}`)}>Avaliações</Botao>}
+        {podeMarcar && <Botao tipo="secundario" tamanho="sm" onClick={() => (faltou ? faltas.desfazer() : faltas.marcar(false))}>{faltou ? 'Desfazer falta' : jaComecou(dia, it.ini) ? 'Faltei' : 'Não vou'}</Botao>}
       </>}>
       {faltas?.texto && <Texto tipo="apoio" tom={faltas.nivel === 'ok' ? 'secundario' : faltas.nivel === 'atencao' ? 'alerta' : 'perigo'}>{faltas.texto}</Texto>}
-      {faltas && jaAcabou(dia, it.fim) && ler(CHAVES.perguntarFaltas, true) && (
-        <Chips>{(['foi', 'faltei'] as const).map((r) => <Chip key={r} contorno ativo={faltas.marcado === r} onClick={() => faltas.marcar(r === 'foi')}>{r === 'foi' ? 'Fui' : 'Faltei'}</Chip>)}</Chips>
-      )}
     </CartaoDeAgenda>
   );
 }
@@ -54,12 +52,10 @@ export interface ItemDaAgendaProps {
   responder: (r: Resposta | null) => void;
   /** Só nas aulas. */
   faltas: Faltas | null;
-  codigo?: string;
-  corrigir: () => void;
 }
 
-export function ItemDaAgenda({it, dia, resposta, responder, faltas, codigo, corrigir}: ItemDaAgendaProps) {
-  if (it.tipo === 'aula') return <Aula it={it} dia={dia} faltas={faltas} codigo={codigo} corrigir={corrigir} />;
+export function ItemDaAgenda({it, dia, resposta, responder, faltas}: ItemDaAgendaProps) {
+  if (it.tipo === 'aula') return <Aula it={it} dia={dia} faltas={faltas} />;
   if (!it.sugestao) return <CartaoDeAgenda tom="trajeto" icone="badges/onibus" quando={periodo(it)} selo="Trajeto" titulo={it.titulo} texto={it.sub} />;
 
   const visual = VISUAL_DA_SUGESTAO[it.sugestao];

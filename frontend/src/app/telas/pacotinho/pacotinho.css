@@ -32,7 +32,7 @@
 .pacote-camada { transform:translate(calc(var(--px) * var(--d) * 3.5px), calc(var(--py) * var(--d) * 3px)); transition:transform var(--ilus-entra) var(--mola); }
 .pacote-nome { font:var(--peso-forte) var(--t-4xl)/var(--a-3xl) var(--fonte-titulo); fill:var(--pal-branco); }
 .pacote-sub { font:var(--peso-negrito) var(--t-2xs) var(--fonte); fill:var(--pal-branco); }
-.pacote-puxe text { font:var(--peso-negrito) var(--t-2xs) var(--fonte); fill:var(--pal-grafite-725); }
+.pacote-puxe text { font:var(--peso-negrito) var(--t-2xs) var(--fonte); fill:var(--cor-texto-secundario); }
 .pacote-puxe { animation:pac-chama var(--pac-t160) ease-in-out infinite; }
 .pacote-chao {
   width:min(42vw, var(--pac-chao)); height:var(--e-4); margin-top:calc(-1 * var(--e-1-5)); border-radius:50%;
@@ -58,7 +58,7 @@
 .carta {
   --rx:0deg; --ry:0deg; --mx:50%; --my:30%; --ergue:0px;
   position:relative; display:block; width:clamp(var(--pac-carta-min), 56vw, var(--pac-carta)); aspect-ratio:5 / 7.7; padding:0;
-  border:0; border-radius:var(--r-lg); background:none; text-align:left; cursor:pointer; color:var(--pal-grafite-725);
+  border:0; border-radius:var(--r-lg); background:none; text-align:left; cursor:pointer; color:var(--cor-texto-secundario);
   transform-style:preserve-3d; transform:perspective(900px) translateY(var(--ergue)) rotateX(var(--rx)) rotateY(var(--ry));
   transition:transform var(--lento) var(--mola), scale var(--lento) var(--curva), opacity var(--lento) ease;
 }

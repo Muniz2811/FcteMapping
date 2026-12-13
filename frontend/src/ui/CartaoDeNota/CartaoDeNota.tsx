@@ -26,7 +26,7 @@ export interface CartaoDeNotaProps {
   aoAbrir?: () => void;
   /** Botões do kit: ao lado da nota no resumo, no pé na galera. */
   acoes?: ReactNode;
-  /** Pé do cartão (tipo do lugar, acessibilidade). */
+  /** Etiquetas do lugar (tipo, acessibilidade): no resumo, na linha das estrelas; na galera, no pé. */
   children?: ReactNode;
 }
 
@@ -68,6 +68,7 @@ export function CartaoDeNota({variante = 'resumo', titulo, nota, legenda, resumo
       <div className="k-nota-topo">
         <strong className="k-nota-num">{tem ? textoNota(nota) : '–'}</strong>
         {aoAbrir ? <button type="button" className="k-nota-meio" onClick={aoAbrir} disabled={!tem}>{meio}</button> : <span className="k-nota-meio">{meio}</span>}
+        {children && <span className="k-nota-etiquetas">{children}</span>}
         {acoes && <span className="k-nota-acoes">{acoes}</span>}
       </div>
       {resumo?.frase && (
@@ -77,7 +78,6 @@ export function CartaoDeNota({variante = 'resumo', titulo, nota, legenda, resumo
           {falas}
         </div>
       )}
-      {children && <div className="k-nota-pe">{children}</div>}
     </section>
   );
 }

@@ -62,7 +62,7 @@ export function DetalhePredio() {
   return (
     <>
       <Em id="d-lugar-nota">
-        <CartaoDeNota key={ficha.predio} titulo="Avaliações" nota={nota.resumo?.nota ?? null} resumo={nota.ia} carregando={nota.carregando}
+        <CartaoDeNota key={ficha.predio} titulo="Avaliações" nota={nota.resumo?.nota ?? null} carregando={nota.carregando}
           legenda={nota.resumo ? textoAvaliacoes(nota.resumo.total) : 'Sem avaliações ainda'}>
           <span>{ficha.tipo}</span>
           {ficha.acessivel && <strong><Icone nome="sistema/acessibilidade" tamanho={18} />Acessível</strong>}

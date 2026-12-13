@@ -105,7 +105,7 @@ export function Painel() {
         <BotaoIcone icone="acoes/fechar" rotulo={`Fechar a conversa ${g.com}`} onClick={fechar} />
       </>} />
       <div className="chat-corpo" ref={corpo}>
-        {!conversando && <Abertura perguntar={(t) => void perguntar(t)} />}
+        {!conversando && <Abertura />}
         <div id="conversa" className="chat-mensagens" role="log" aria-live="polite" aria-label={`Conversa ${g.com}`}>
           {turnos.map((t, i) => <Fragment key={i}><Pergunta texto={t.pergunta} /><RespostaDoGuia resposta={t.resposta || {erro: 'Resposta perdida.'}} pergunta={t.pergunta} /></Fragment>)}
           {pendente !== null && <><Pergunta texto={pendente} /><Pensando pergunta={pendente} /></>}

@@ -6,8 +6,10 @@
 .k-dias-tira { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:var(--e-1-5); }
 .k-dia {
   display:grid; justify-items:center; gap:var(--e-meio); padding:var(--e-2) 0; border:0; border-radius:var(--raio-interno);
-  background:color-mix(in srgb, var(--cor-texto-primario) 7%, var(--cor-fundo-sutil)); color:var(--cor-texto-primario); font:var(--texto-etiqueta); cursor:pointer;
+  background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font:var(--texto-etiqueta); cursor:pointer;
 }
+/* dentro de um cartão sutil (a agenda da sala), o dia teria a cor do cartão: sobe um degrau */
+.k-cartao--sutil .k-dia:where(:not(.k-dia--livre)) { background:var(--cor-fundo-sobre-sutil); }
 .k-dia > b { font:var(--texto-titulo-3); }
 .k-dia--livre { background:none; color:var(--cor-texto-secundario); box-shadow:inset 0 0 0 var(--borda-fina) var(--cor-borda-suave); }
 .k-dia--hoje { box-shadow:inset 0 0 0 var(--borda-media) var(--cor-controle); }

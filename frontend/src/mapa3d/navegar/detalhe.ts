@@ -79,7 +79,9 @@ export function instalarDetalhe(nav: Nav): void {
       tipo: 'predio', rotuloTipo: tipo.rotulo, nome: it.rotulo, fatos: partes, badge: tipo.icone, cor: tipo.cor,
       // (08/12) sem a fala do Milton: a ficha fica baixa e o prédio aparece inteiro no mapa
       principal: {rotulo: 'Como chegar', ir: () => nav.abrirRota(it.alvo, ultimaPrevia?.origem ?? null)},
-      // "Ver por dentro" virou o seletor Fora/andares no topo do mapa (interiores.ts)
+      // (13/12) "Ver por dentro" ao lado do "Como chegar": entra pelo térreo, como tocar no andar do
+      // seletor do topo (interiores.ts). Só com a planta carregada; ela refaz a ficha quando chega.
+      entrar: pl ? {ir: () => emitir('mapa3d-entrar', {predio: it.predio, nivel: pl.andar})} : undefined,
       milton: {ir: () => perguntarNaConversa(`O que tem na ${nomeCurto}?`)},
       cardapio: it.predio === 'ru',
       enviar: {ir: () => compartilhar(`${it.rotulo} no mapa do campus`, `#${it.predio}`)},

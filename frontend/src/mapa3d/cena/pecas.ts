@@ -129,6 +129,11 @@ export function vagaDoKa(dados: Float32Array): number {
 
 /** Carros estacionados: o modelo de carro.ts, com ~40% das vagas livres (o estacionamento lotado
     pesava e ficava artificial). As vagas que ficam ocupadas são sempre as mesmas. */
+/** Giro (y) do carro na vaga. O rumo de chao.geojson (scripts/campus_chao.py) é o ângulo da profundidade da vaga
+    a partir do leste, anti-horário; o carro tem a frente para +z. (13/12) Antes era -rumo, que só batia nos
+    pátios a ~45° (o norte, a 47°): nas vagas retas, como as do LDTEA, o carro ficava atravessado. */
+export const giroNaVaga = (rumo: number) => (rumo + 90) * Math.PI / 180;
+
 export function carros(dados: Float32Array, pular: number): THREE.InstancedMesh | null {
   const n = dados.length / 3;
   if (!n) return null;
@@ -140,7 +145,7 @@ export function carros(dados: Float32Array, pular: number): THREE.InstancedMesh 
   const o = new THREE.Object3D();
   ocupadas.forEach((i, k) => {
     o.position.set(dados[i * 3], alturaEm(dados[i * 3], dados[i * 3 + 1]), dados[i * 3 + 1]);
-    o.rotation.set(0, -dados[i * 3 + 2] * Math.PI / 180 + ((i * 13) % 2 ? Math.PI : 0), 0);   // uns entram de ré
+    o.rotation.set(0, giroNaVaga(dados[i * 3 + 2]) + ((i * 13) % 2 ? Math.PI : 0), 0);   // uns entram de ré
     o.updateMatrix();
     im.setMatrixAt(k, o.matrix);
     im.setColorAt(k, cores[(i * 7 + (i >> 3) * 3) % cores.length]);

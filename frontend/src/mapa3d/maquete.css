@@ -15,7 +15,7 @@ body.maquete .tres-rotulos { display:none; }
   --alto:calc(22px + var(--pilha, 0) * 36px);
   translate:calc(-50% + var(--pilha, 0) * 18px) calc(-100% - var(--alto));
   display:flex; flex-direction:column; align-items:flex-start; min-width:var(--maquete-maq-plaq-largura-min); max-width:var(--maquete-maq-plaq-largura-max); padding:var(--maquete-maq-plaq-folga) var(--e-2-5) var(--e-2);
-  border-radius:var(--r-md); background:var(--luz); color:var(--pal-tinta-850); box-shadow:0 var(--maquete-maq-plaq-sombra) 0 var(--sombra), 0 var(--maquete-maq-plaq-sombra-2) var(--maquete-maq-plaq-sombra-3) color-mix(in srgb, var(--pal-tinta-850) 18%, transparent);
+  border-radius:var(--r-md); background:var(--luz); color:color-mix(in srgb, var(--aba-mapa) 60%, var(--pal-preto)); box-shadow:0 var(--maquete-maq-plaq-sombra) 0 var(--sombra), 0 var(--maquete-maq-plaq-sombra-2) var(--maquete-maq-plaq-sombra-3) color-mix(in srgb, color-mix(in srgb, var(--aba-mapa) 60%, var(--pal-preto)) 18%, transparent);
   transform-origin:50% 100%; rotate:-1.5deg;
   animation:maq-levanta var(--maquete-maq-plaq-anima) var(--mola) both; animation-delay:calc(var(--i, 0) * var(--maquete-maq-plaq-atraso));
   transition:scale var(--maquete-maq-plaq-troca) var(--mola), translate var(--maquete-maq-plaq-troca) var(--mola), box-shadow var(--maquete-maq-plaq-troca) var(--curva);
@@ -32,11 +32,11 @@ body.maquete .tres-rotulos { display:none; }
 .maq-plaq strong { font:var(--peso-negrito) var(--t-xs)/var(--a-xs) var(--fonte); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .maq-plaq small { font-size:var(--t-2xs); line-height:14px; opacity:var(--maquete-maq-plaq-small-opacidade); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 /* haste e sombra no chão */
-.maq-haste { --alto:calc(22px + var(--pilha, 0) * 36px); width:var(--maquete-maq-haste-largura); height:var(--alto); translate:-1px calc(-1 * var(--alto)); background:var(--pal-tinta-850); opacity:var(--maquete-maq-haste-opacidade); border-radius:var(--r-xs); animation:maq-cresce var(--maquete-maq-haste-anima) var(--curva) both; animation-delay:calc(var(--i, 0) * var(--maquete-maq-haste-atraso)); transform-origin:50% 100%; }
-.maq-sombra { width:var(--maquete-maq-sombra-largura); height:var(--maquete-maq-sombra-altura); translate:-11px -4px; border-radius:50%; background:color-mix(in srgb, var(--pal-tinta-850) 28%, transparent); filter:blur(1.5px); }
+.maq-haste { --alto:calc(22px + var(--pilha, 0) * 36px); width:var(--maquete-maq-haste-largura); height:var(--alto); translate:-1px calc(-1 * var(--alto)); background:color-mix(in srgb, var(--aba-mapa) 60%, var(--pal-preto)); opacity:var(--maquete-maq-haste-opacidade); border-radius:var(--r-xs); animation:maq-cresce var(--maquete-maq-haste-anima) var(--curva) both; animation-delay:calc(var(--i, 0) * var(--maquete-maq-haste-atraso)); transform-origin:50% 100%; }
+.maq-sombra { width:var(--maquete-maq-sombra-largura); height:var(--maquete-maq-sombra-altura); translate:-11px -4px; border-radius:50%; background:color-mix(in srgb, color-mix(in srgb, var(--aba-mapa) 60%, var(--pal-preto)) 28%, transparent); filter:blur(1.5px); }
 
 .maq-agora { z-index:var(--maquete-maq-agora-camada); position:relative; }
-.maq-agora .maq-plaq { scale:1.08; --alto:calc(30px + var(--pilha, 0) * 36px); box-shadow:0 var(--maquete-maq-plaq-sombra-4) 0 var(--sombra), 0 var(--maquete-maq-plaq-sombra-3) var(--maquete-maq-plaq-sombra-5) color-mix(in srgb, var(--pal-tinta-850) 26%, transparent); }
+.maq-agora .maq-plaq { scale:1.08; --alto:calc(30px + var(--pilha, 0) * 36px); box-shadow:0 var(--maquete-maq-plaq-sombra-4) 0 var(--sombra), 0 var(--maquete-maq-plaq-sombra-3) var(--maquete-maq-plaq-sombra-5) color-mix(in srgb, color-mix(in srgb, var(--aba-mapa) 60%, var(--pal-preto)) 26%, transparent); }
 .maq-agora .maq-haste { --alto:calc(30px + var(--pilha, 0) * 36px); }
 /* fora do momento da régua, a plaquinha fica compacta (hora e nome); a do momento abre inteira */
 .maq-marca:not(.maq-agora) .maq-plaq { min-width:0; max-width:var(--maquete-maq-plaq-largura-max-2); padding:var(--maquete-maq-plaq-folga-2) var(--maquete-maq-plaq-folga-3) var(--e-1-5); opacity:var(--maquete-maq-plaq-opacidade); }
@@ -48,8 +48,8 @@ body.maquete .tres-rotulos { display:none; }
 .maq-semente {
   translate:calc(-50% - var(--pilha, 0) * 18px) calc(-100% - 6px + var(--pilha, 0) * 40px); display:flex; align-items:center; gap:var(--e-1-5); height:var(--maquete-maq-semente-altura); padding:0 var(--e-2-5) 0 var(--e-1-5);
   border-radius:var(--r-md); border:0; background:color-mix(in srgb, var(--pal-papel-50) 92%, transparent);
-  color:var(--pal-tinta-850); font:var(--peso-negrito) var(--t-2xs)/1 var(--fonte); white-space:nowrap; cursor:pointer;
-  box-shadow:0 var(--maquete-maq-semente-sombra) var(--maquete-maq-semente-sombra-2) color-mix(in srgb, var(--pal-tinta-850) 16%, transparent); animation:maq-brota var(--maquete-maq-semente-anima) var(--mola) both; animation-delay:calc(var(--maquete-maq-semente-atraso) + var(--i, 0) * var(--maquete-maq-semente-atraso-2));
+  color:color-mix(in srgb, var(--aba-mapa) 60%, var(--pal-preto)); font:var(--peso-negrito) var(--t-2xs)/1 var(--fonte); white-space:nowrap; cursor:pointer;
+  box-shadow:0 var(--maquete-maq-semente-sombra) var(--maquete-maq-semente-sombra-2) color-mix(in srgb, color-mix(in srgb, var(--aba-mapa) 60%, var(--pal-preto)) 16%, transparent); animation:maq-brota var(--maquete-maq-semente-anima) var(--mola) both; animation-delay:calc(var(--maquete-maq-semente-atraso) + var(--i, 0) * var(--maquete-maq-semente-atraso-2));
 }
 .maq-semente:active { scale:.94; }
 .maq-semente span { max-width:var(--maquete-maq-semente-span-largura-max); overflow:hidden; text-overflow:ellipsis; }

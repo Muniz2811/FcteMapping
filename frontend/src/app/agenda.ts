@@ -19,6 +19,8 @@ export interface ItemAgenda {
   lugar?: string;
   /** evento: o local como foi escrito ("UED, auditório") */
   local?: string;
+  /** aula em que a pessoa disse "Não vou": fica no dia riscada e não conta nos horários */
+  faltou?: boolean;
 }
 
 export interface AulaDoDia {id: string; nome: string; inicio: string; fim: string; local: string; predio: string; sala: string}
@@ -42,11 +44,14 @@ export interface Entrada {
   /** salas vazias num intervalo (ini, fim) */
   livres?: (ini: number, fim: number) => SalaLivre[];
   respostas?: Record<string, 'sim' | 'nao'>;
+  /** ids das aulas em que a pessoa não vai: o dia se refaz sem elas (sair de casa, vãos, volta) */
+  faltas?: string[];
 }
 
 /** Os itens do dia na ordem da hora. As sugestões aceitas mudam a hora de sair de casa (café). */
 export function montarAgenda(e: Entrada): ItemAgenda[] {
-  const aulas = [...e.aulas].sort((a, b) => min(a.inicio) - min(b.inicio));
+  const todas = [...e.aulas].sort((a, b) => min(a.inicio) - min(b.inicio));
+  const aulas = todas.filter((a) => !e.faltas?.includes(a.id));
   const resp = e.respostas || {};
   const quer = (id: string) => !e.querRefeicoes?.length || e.querRefeicoes.includes(id);
   const ref = (id: string) => (e.refeicoes || []).find((r) => r.id === id && r.servida);
@@ -120,14 +125,52 @@ export function montarAgenda(e: Entrada): ItemAgenda[] {
     if (almoco && quer('almoco')) itens.push({id: 'almoco-livre', tipo: 'sugestao', sugestao: 'almoco', ini: min(almoco.inicio), fim: min(almoco.inicio) + 45,
       titulo: 'Almoçar no RU', sub: `${comPrato(almoco, `De ${almoco.inicio} às ${almoco.fim}`)}`, lugar: 'ru'});
   }
+  for (const a of todas) if (e.faltas?.includes(a.id)) {
+    itens.push({id: `aula-${a.id}`, tipo: 'aula', ini: min(a.inicio), fim: min(a.fim), titulo: a.nome, sub: a.local || 'Sala não informada', ref: a.id, faltou: true});
+  }
   // eventos do dia que não batem com aula
   for (const ev of e.eventos || []) {
     const choca = aulas.some((a) => ev.ini >= min(a.inicio) && ev.ini < min(a.fim));
     itens.push({id: `evento-${ev.id}`, tipo: 'sugestao', sugestao: 'evento', ini: ev.ini, titulo: ev.titulo, ref: ev.id, local: ev.onde || ev.local || undefined,
       sub: `${ev.local ? `${ev.local}. ` : ''}${choca ? 'Bate com uma aula' : aulas.length && ev.ini >= min(aulas[aulas.length - 1].fim) ? 'Depois da última aula: aceitando, a volta fica pra depois' : 'Cabe no seu dia'}`});
   }
+  encadear(itens, resp, e, ref, quer, comPrato);
   // a volta pra casa fecha o dia (as sugestões de almoço, jantar ou evento depois da aula vêm antes)
   return itens.sort((a, b) => Number(a.tipo === 'volta') - Number(b.tipo === 'volta') || a.ini - b.ini || ordem(a) - ordem(b));
+}
+
+/** (13/12) Uma sugestão aceita gera outras: aulas e o que foi aceito viram compromissos fixos e, em cada vão
+   de 1 h ou mais entre eles que ainda não tem sugestão, entra um lugar de estudo; se o vão cruza a hora do
+   RU, a refeição também. Ex.: aula até 16h e evento das 18h aceito: estudar das 16h às 17h50. */
+function encadear(itens: ItemAgenda[], resp: Record<string, 'sim' | 'nao'>, e: Entrada, ref: (id: string) => RefeicaoDoDia | undefined,
+  quer: (id: string) => boolean, comPrato: (r: RefeicaoDoDia, padrao: string) => string): void {
+  if (!itens.some((i) => i.sugestao && resp[i.id] === 'sim')) return;
+  const fim = (i: ItemAgenda) => i.fim ?? i.ini + 60;   // evento sem fim: 1 h
+  const fixos = itens.filter((i) => (i.tipo === 'aula' && !i.faltou) || (i.sugestao && resp[i.id] === 'sim')).sort((a, b) => a.ini - b.ini);
+  const vivas = () => itens.filter((i) => i.sugestao && resp[i.id] !== 'nao');
+  const ocupado = (a: number, b: number) => vivas().some((i) => i.ini < b && fim(i) > a);
+  for (let k = 1; k < fixos.length; k++) {
+    let ini = Math.max(...fixos.slice(0, k).map(fim));
+    const ate = fixos[k].ini;
+    if (ate - ini < 60 || ocupado(ini, ate)) continue;
+    // a refeição que cabe no vão (almoço ou jantar), antes do estudo
+    for (const id of ['almoco', 'jantar'] as const) {
+      const r = ref(id);
+      if (!r || !quer(id) || itens.some((i) => i.sugestao === id)) continue;
+      const comeca = Math.max(ini + 5, min(r.inicio)), acaba = Math.min(comeca + 40, min(r.fim));
+      if (acaba - comeca < 30 || acaba > ate - 10) continue;
+      itens.push({id: `${id}-vao-${comeca}`, tipo: 'sugestao', sugestao: id, ini: comeca, fim: acaba, titulo: id === 'almoco' ? 'Almoçar no RU' : 'Jantar no RU',
+        sub: `${comPrato(r, `Até ${r.fim}`)}. Cabe antes de ${hora(ate)}`, lugar: 'ru'});
+      ini = acaba;
+    }
+    const resto = ate - ini;
+    if (resto < 60) continue;
+    const sala = e.livres?.(ini, ate).find((x) => x.lugar);
+    itens.push({id: `estudo-vao-${ini}`, tipo: 'sugestao', sugestao: 'estudo', ini, fim: ate - 10,
+      titulo: sala ? `Estudar na ${sala.nome}` : 'Estudar na Biblioteca',
+      sub: `${dur(resto)} livres até ${hora(ate)}${sala ? '; a sala fica vazia, pela oferta do SIGAA' : '; a Biblioteca da UAC é silenciosa'}`,
+      lugar: sala?.lugar || 'uac/T-005'});
+  }
 }
 
 /** A cor e o ícone de cada sugestão, iguais no cartão e no mapa. */
@@ -138,7 +181,7 @@ export const VISUAL_DA_SUGESTAO: Record<TipoSugestao, Pick<Visita, 'tom' | 'icon
 
 /** As sugestões do dia para o mapa, aceitas ou ainda sem resposta (as recusadas saem). O que bate com uma aula fica de fora: a aula vale. */
 export function visitasDoDia(itens: ItemAgenda[], respostas: Record<string, 'sim' | 'nao'>): Visita[] {
-  const aulas = itens.filter((i) => i.tipo === 'aula');
+  const aulas = itens.filter((i) => i.tipo === 'aula' && !i.faltou);
   return itens.flatMap((i): Visita[] => {
     const onde = i.lugar === 'ru' ? 'ru/T-001' : i.lugar || (i.local ? `q:${i.local}` : '');
     if (!i.sugestao || !onde || respostas[i.id] === 'nao' || aulas.some((a) => i.ini >= a.ini && i.ini < (a.fim ?? a.ini))) return [];

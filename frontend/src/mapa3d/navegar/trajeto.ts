@@ -46,6 +46,33 @@ export function instalarTrajeto(nav: Nav): void {
     }
     return saida;
   }
+  /* (13/12) A ligação (os degraus da escada ou a rampa, rotas.ts: trajetoTroca) sobe de verdade: do chão no
+     pé até o piso do andar no topo, um ponto por metro. Antes ia plana no térreo e o andar de cima
+     começava lá no alto, sem nada ligando os dois. `subindo`: o andar de cima vem depois (chegada). */
+  function naEscada(pts: [number, number][], predio: string, andar: number, subindo: boolean): TrechoRota {
+    const finos: [number, number][] = [];
+    pts.forEach(([x, z], i) => {
+      if (i) { const [px, pz] = pts[i - 1], n = Math.max(1, Math.floor(Math.hypot(x - px, z - pz))); for (let k = 1; k < n; k++) finos.push([px + (x - px) * k / n, pz + (z - pz) * k / n]); }
+      finos.push([x, z]);
+    });
+    const acum = [0];
+    for (let i = 1; i < finos.length; i++) acum.push(acum[i - 1] + Math.hypot(finos[i][0] - finos[i - 1][0], finos[i][1] - finos[i - 1][1]));
+    const total = acum[acum.length - 1] || 1;
+    const baixo = nav.alturaPiso(predio, 0) + topoSob(predio), alto = nav.alturaPiso(predio, andar) + topoSob(predio);
+    return finos.map(([x, z], i) => { const t = subindo ? acum[i] / total : 1 - acum[i] / total; return [x, baixo + (alto - baixo) * t, z]; });
+  }
+  /** Leva a ponta da faixa (o fim, se `noFim`) até a altura `h`, misturando nos últimos ~6 m. */
+  function suavizar(t: TrechoRota, h: number, noFim: boolean): void {
+    const ordem = noFim ? [...t.keys()].reverse() : [...t.keys()];
+    let andado = 0;
+    for (let n = 0; n < ordem.length; n++) {
+      const i = ordem[n];
+      if (n) { const a = t[ordem[n - 1]]; andado += Math.hypot(t[i][0] - a[0], t[i][2] - a[2]); }
+      if (andado >= 6) break;
+      const k = 1 - andado / 6;
+      t[i] = [t[i][0], t[i][1] + (h - t[i][1]) * k, t[i][2]];
+    }
+  }
   /** Prédio com mapa interno sob o ponto ('' se nenhum). */
   function predioEm(c: LngLat): string {
     for (const [id, p] of nav.plantas) if (dentroDe(c, p.predio.geometry.coordinates[0] as LngLat[])) return id;
@@ -74,7 +101,8 @@ export function instalarTrajeto(nav: Nav): void {
   }
   function trechosDa(r: Rota): {trechos: TrechoRota[]; internos: boolean[]; pontos: [number, number, number][]; onde: {predio: string; andar: number}[]} {
     const trechos: TrechoRota[] = [], internos: boolean[] = [], pontos: [number, number, number][] = [], onde: {predio: string; andar: number}[] = [];
-    for (const l of r.linhas as Linha[]) {
+    const linhas = r.linhas as Linha[];
+    linhas.forEach((l, i) => {
       const y = nav.alturaPiso(l.properties.predio, l.properties.andar);
       for (const c of l.geometry.coordinates) {
         pontos.push([c[0], c[1], y]);
@@ -83,16 +111,35 @@ export function instalarTrajeto(nav: Nav): void {
       /* (11/12) Trecho "de fora" que corre dentro do contorno de um prédio com mapa interno (pátio,
          corredor aberto da UED): o piso do mapa interno fica por cima do chão ali e escondia a rota.
          Vai na altura desse piso e desenhado como trecho interno. */
-      if (l.properties.predio) {
+      /* (13/12) A perna do térreo vem marcada com o prédio de destino (rotas.ts: perna(terreo, …, b.predio)),
+         mas corre pelo campus: desenhada inteira na altura do piso desse prédio, flutuava sobre o chão
+         quando o destino era um andar de cima. No térreo (e na ligação até a escada ou rampa) ela é cortada
+         por prédio como a de fora. */
+      const depois = linhas.slice(i + 1).find((x) => !x.properties.ligacao), antes = linhas.slice(0, i).reverse().find((x) => !x.properties.ligacao);
+      const alto = l.properties.ligacao && [depois, antes].find((x) => x && x.properties.andar > 0 && x.properties.predio === l.properties.predio);
+      if (alto && nav.plantas.has(l.properties.predio)) {
+        trechos.push(naEscada(l.geometry.coordinates.map((c) => paraLocal(c)), l.properties.predio, alto.properties.andar, alto === depois));
+        internos.push(true);
+        return;
+      }
+      if (l.properties.predio && l.properties.andar !== 0) {
         trechos.push(noChao(l.geometry.coordinates.map((c) => paraLocal(c)), y, l.properties.predio));
         internos.push(nav.plantas.has(l.properties.predio));
-        continue;
+        return;
       }
-      for (const {predio, coords} of partesPorPredio(l.geometry.coordinates as LngLat[])) {
-        trechos.push(noChao(coords.map((c) => paraLocal(c)), predio ? .17 : y, predio));
-        internos.push(Boolean(predio));
-      }
-    }
+      /* Dentro do prédio a faixa fica no piso do térreo (que sobe até o ponto mais alto do chão sob o prédio:
+         relevarAndar); na UED o chão da porta fica até ~3 m abaixo dele. Em vez de pular na porta, o trecho de
+         fora sobe aos poucos nos últimos ~6 m, como uma rampa de entrada (e desce do mesmo jeito na saída). */
+      const partes = partesPorPredio(l.geometry.coordinates as LngLat[]).map(({predio, coords}) => ({predio, t: noChao(coords.map((c) => paraLocal(c)), predio ? .17 : .05, predio)}));
+      partes.forEach(({predio, t}, k) => {
+        if (predio) return;
+        const viz = (j: number) => partes[j]?.predio ? partes[j].t : null;
+        const antesDentro = viz(k - 1), depoisDentro = viz(k + 1);
+        if (antesDentro) suavizar(t, antesDentro[antesDentro.length - 1][1], false);
+        if (depoisDentro) suavizar(t, depoisDentro[0][1], true);
+      });
+      for (const {predio, t} of partes) { trechos.push(t); internos.push(Boolean(predio)); }
+    });
     return {trechos, internos, pontos, onde};
   }
   /* Andar acompanha a rota: entrando num prédio ou trocando de andar (escada, rampa,
@@ -114,5 +161,5 @@ export function instalarTrajeto(nav: Nav): void {
     return onde[melhor];
   }
 
-  Object.assign(nav, {trechosDa, trechoMaisPerto, acompanharAndar});
+  Object.assign(nav, {trechosDa, trechoMaisPerto, acompanharAndar, predioEm});
 }

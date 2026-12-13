@@ -46,6 +46,12 @@ export function marcar(reg: RegistroFaltas, aula: {codigo?: string; nome: string
   return {...reg, [k]: {faltas: faltas.sort(), presencas: presencas.sort()}};
 }
 
+/** Tira o que estava marcado naquele dia (nem falta nem presença). */
+export function desmarcar(reg: RegistroFaltas, aula: {codigo?: string; nome: string}, data: string): RegistroFaltas {
+  const k = chaveDaAula(aula), r = reg[k];
+  return r ? {...reg, [k]: {faltas: r.faltas.filter((x) => x !== data), presencas: r.presencas.filter((x) => x !== data)}} : reg;
+}
+
 export function marcado(reg: RegistroFaltas, aula: {codigo?: string; nome: string}, data: string): 'foi' | 'faltei' | null {
   const r = reg[chaveDaAula(aula)];
   return r?.presencas.includes(data) ? 'foi' : r?.faltas.includes(data) ? 'faltei' : null;

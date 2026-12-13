@@ -36,8 +36,11 @@
   body.teclado-aberto .chat-abertura > .milton { display:none; }
 }
 @media (min-width:900px) {
-  /* na coluna da esquerda, no lugar das telas */
-  .chat { inset:var(--e-3) auto calc(var(--abas-h) + var(--e-3)) var(--e-3); width:var(--chat-largura); border-radius:var(--raio-folha); overflow:hidden; box-shadow:var(--sombra-3); }
+  /* na coluna da esquerda, igual às outras telas (.app-tela em app/mapa.css): mesma largura, cantos e borda,
+     descendo até embaixo com a barra de abas por cima; o pé (a caixa de pergunta) para acima dela */
+  .chat { inset:var(--e-3) auto var(--e-3) var(--e-3); width:var(--mapa-app-tela-largura); border:var(--cartao-borda); border-radius:var(--r-xl); overflow:hidden; box-shadow:var(--sombra-3);
+    padding-bottom:calc(var(--mapa-app-tela-folga) + var(--mapa-app-tela-folga-2)); }
+  .chat-pe { padding-bottom:0; }   /* o padding da coluna já é o respiro: a caixa para onde para o pé das outras telas */
   body.assistente-aberto :is(.cp-top, #painel) { visibility:hidden; }
 }
 @media (prefers-reduced-motion:reduce) { .chat, .chat-resposta > *, .chat-pensa { animation:none; } }

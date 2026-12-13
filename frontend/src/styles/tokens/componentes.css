@@ -109,7 +109,7 @@
   /* ---------- cartão de lugar ---------- */
   --lugar-padding:var(--e-3) 14px; --lugar-bola:38px; --lugar-fato-gap:14px;
   /* ---------- cartão de agenda ---------- */
-  --agenda-icone:28px; --agenda-padding:14px var(--e-4); --agenda-selo-forca:28%;
+  --agenda-icone:28px; --agenda-padding:var(--e-5) var(--e-5); --agenda-selo-forca:28%;
   --agenda-tracejado:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect width='100%25' height='100%25' rx='18' ry='18' fill='none' stroke='black' stroke-width='5' stroke-dasharray='12 8'/%3E%3C/svg%3E");
   /* ---------- movimento ---------- */
   --mov-ponto:10px; --mov-halo:4px; --mov-mini-largura:64px; --mov-mini-altura:22px; --mov-altura:44px; --mov-painel-padding:var(--e-3) 14px; --mov-valor:36px;
@@ -153,14 +153,14 @@
   --ondas-altura:40px; --ondas-largura:5px; --ondas-tempo:.9s;   /* ondas da voz (telas/milton) */
   --recado-tempo:3px; --rota-pe:104px; --tempo-icone:30px; --busca-menu:280px;   /* telas/mapa */
   --ilha-fechada:380px; --ilha-anel:34px; --ilha-pet:64px; --ilha-trilho:32px; --ilha-fila:30px; --ilha-folha:172px;   /* Ilha do Dia (app/ilha) */
-  --chat-camada:35; --chat-largura:500px; --chat-curto:72px; --chat-prato:220px;   /* conversa (campus/chat): abaixo da barra de abas */
+  --chat-camada:35; --chat-curto:72px; --chat-prato:220px;   /* conversa (campus/chat): abaixo da barra de abas */
   --grade-robo:65px;   /* o quadro do Turnstile (telas/grade) */
   /* câmera de tela cheia (ui/Camera): escura nos dois temas */
   --camera-fundo:var(--pal-grafite-950); --camera-texto:var(--pal-papel-50); --camera-canto-cor:var(--p-ipe-luz);
   --camera-quadro:340px; --camera-proporcao:.78; --camera-canto:26px; --camera-obturador:72px;
   /* entrada do app (styles/entrada.css): a folha cheia enquanto o mapa carrega, depois desce com mola */
   --entrada-topo:80px;           /* a folha sobe até logo abaixo da busca */
-  --entrada-dura:.9s;
+  --entrada-dura:1.6s;   /* (13/12) a folha desdobrando depois do mapa, devagar para se ver */
   --entrada-curva:cubic-bezier(.3,1.15,.4,1);
   --entrada-painel-meio:212px;   /* no computador: metade da coluna da folha, para centrar a logo no mapa */
 }

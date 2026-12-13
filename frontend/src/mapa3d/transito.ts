@@ -167,7 +167,9 @@ export function criarTransito(cena: THREE.Scene, rotasF?: Float32Array, corredor
   const mCarros = new THREE.InstancedMesh(geometriaCarro(), matCarro, Math.max(1, carros.length));
   carros.forEach((c, i) => mCarros.setColorAt(i, new THREE.Color(CORES[c.cor])));
   mCarros.count = carros.length;
-  mCarros.castShadow = true;
+  /* (13/12) Nada que anda projeta sombra: o mapa de sombras do campus só é redesenhado quando o sol muda
+     (cena.ts, shadowMap.autoUpdate = false), então a sombra do carro e do ônibus ficava congelada para trás. */
+  mCarros.castShadow = false;
   // BRT articulado: vagão da frente com cabine, vagão de trás e a sanfona (geometriaOnibus)
   const nO = Math.max(1, onibus.length);
   const matOnibus = toon('#ffffff');
@@ -176,7 +178,10 @@ export function criarTransito(cena: THREE.Scene, rotasF?: Float32Array, corredor
   const sanfona: Peca[] = [];
   for (let k = 0; k < 5; k++) sanfona.push([bx(2.3 - (k % 2) * .12, 2.5, JUNTA / 5, 0, 1.75, -JUNTA / 2 + (k + .5) * JUNTA / 5), k % 2 ? '#2b2e33' : '#3a3d42']);
   const mSanfona = new THREE.InstancedMesh(pintada(sanfona), matOnibus, nO);
-  for (const m of [mFrente, mTras, mSanfona]) { m.count = onibus.length; m.castShadow = true; }
+  for (const m of [mFrente, mTras, mSanfona]) { m.count = onibus.length; m.castShadow = false; }
+  /* (13/12) As instâncias andam pela cidade toda: o corte pela esfera da geometria (na origem) tirava o ônibus
+     da tela enquanto a sombra, que a luz desenha à parte, continuava passando sozinha. */
+  for (const m of [mCarros, mFrente, mTras, mSanfona]) m.frustumCulled = false;
   cena.add(mCarros, mFrente, mTras, mSanfona);
   // contorno 2.5D, como nos prédios e nos estacionados
   contornar(mCarros, {px: 1.2, maximo: .18});
@@ -197,16 +202,19 @@ export function criarTransito(cena: THREE.Scene, rotasF?: Float32Array, corredor
       ponto(c.rota, c.s, c.faixa, c.ida, p, d);
       pousar(mCarros, i, p, d, c.ping ? Math.min(1, c.s / 8, (c.rota.total - c.s) / 8) : 1);
     });
+    /* (13/12) O ônibus pisa no chão do ponto onde está (na faixa, 5 m ao lado do eixo): a altura só dos
+       pontos do eixo, interpolada em reta, o enterrava onde o terreno faz barriga, e só a sombra passava. */
+    const noChao = (v: V3) => { v.y = .1 + alturaEm(v.x, v.z); return v; };
     onibus.forEach((b, i) => {
       // frente: o centro fica meia carroceria atrás do nariz; o de trás segue o caminho (dobra na curva)
       const nariz = b.s;
-      ponto(b.rota, nariz - COMP_FRENTE / 2, b.faixa, b.ida, p, d);
-      ponto(b.rota, nariz, b.faixa, b.ida, q, alvo); d.subVectors(q, p).normalize();
+      ponto(b.rota, nariz - COMP_FRENTE / 2, b.faixa, b.ida, p, d); noChao(p);
+      ponto(b.rota, nariz, b.faixa, b.ida, q, alvo); noChao(q); d.subVectors(q, p).normalize();
       pousar(mFrente, i, p, d);
       const junta = nariz - COMP_FRENTE - JUNTA / 2;
-      ponto(b.rota, junta, b.faixa, b.ida, p, d); pousar(mSanfona, i, p, d);
-      ponto(b.rota, junta - JUNTA / 2 - COMP_TRAS / 2, b.faixa, b.ida, p, d);
-      ponto(b.rota, junta, b.faixa, b.ida, q, alvo); d.subVectors(q, p).normalize();
+      ponto(b.rota, junta, b.faixa, b.ida, p, d); noChao(p); pousar(mSanfona, i, p, d);
+      ponto(b.rota, junta - JUNTA / 2 - COMP_TRAS / 2, b.faixa, b.ida, p, d); noChao(p);
+      ponto(b.rota, junta, b.faixa, b.ida, q, alvo); noChao(q); d.subVectors(q, p).normalize();
       pousar(mTras, i, p, d);
     });
     for (const m of [mCarros, mFrente, mTras, mSanfona]) m.instanceMatrix.needsUpdate = true;

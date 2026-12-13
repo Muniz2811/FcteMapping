@@ -84,7 +84,7 @@ button, input, a { font:inherit; color:inherit; }
 
 /* ---------------------------------------------------------------- tema escuro: ajustes do mapa */
 :root[data-theme=dark] body { background:var(--pal-grafite-900); }
-:root[data-theme=dark] .cp-toast { background:var(--pal-papel-100); color:var(--pal-grafite-900); }
+:root[data-theme=dark] .cp-toast { background:var(--pal-papel-100); color:color-mix(in srgb, var(--pal-azul-650) 60%, var(--pal-preto)); }
 :root[data-theme=dark] .cp-toast a { color:var(--cor-acao-fundo); }
 
 /* ---------------------------------------------------------------- celular estreito */

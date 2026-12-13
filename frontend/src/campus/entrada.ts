@@ -30,6 +30,8 @@ export function prepararEntrada(): void {
 export function terminarEntrada(): boolean {
   if (!raiz.classList.contains('entrada-folha')) return false;
   raiz.classList.replace('entrada-folha', 'entrada-descendo');
-  setTimeout(() => raiz.classList.remove('entrada-descendo'), 1400);
+  // a classe sai quando a descida termina: a duração vem do token (--entrada-dura), com folga para a mola
+  const dura = parseFloat(getComputedStyle(raiz).getPropertyValue('--entrada-dura')) * 1000 || 1600;
+  setTimeout(() => raiz.classList.remove('entrada-descendo'), dura + 500);
   return true;
 }

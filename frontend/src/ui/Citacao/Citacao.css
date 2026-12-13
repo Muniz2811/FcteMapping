@@ -5,5 +5,5 @@
 }
 /* alvo de toque maior que o número */
 .k-citacao::after { content:""; position:absolute; inset:calc((var(--citacao-tamanho) - var(--toque-sm)) / 2) calc(-1 * var(--e-1)); }
-.k-citacao:hover { background:var(--pal-ipe-225); color:var(--pal-grafite-725); }
+.k-citacao:hover { background:var(--pal-ipe-225); color:var(--cor-texto-primario); }
 .k-citacao:focus-visible { outline:none; box-shadow:var(--sombra-foco); }

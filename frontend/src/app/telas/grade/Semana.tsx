@@ -4,7 +4,7 @@ import {CHAVES} from '../../../shared/armazem.ts';
 import {useEffect, useState} from 'react';
 import {irDepoisDaIntro, irPara, voltar} from '../../navegacao.ts';
 import {emitir} from '../../../shared/eventos.ts';
-import {marcado, marcar, projecao, situacao, textoSituacao, type RegistroFaltas} from '../../faltas.ts';
+import {desmarcar, marcado, marcar, projecao, situacao, textoSituacao, type RegistroFaltas} from '../../faltas.ts';
 import {atualizarDoSigaa, estadoImportacaoSigaa, type AulaGrade} from '../../grade.ts';
 import {carregarOferta} from '../../salas_livres.ts';
 import {useGuardado} from '../../useGuardado.ts';
@@ -35,7 +35,7 @@ function AtualizarSigaa() {
   );
 }
 
-/** As faltas de cada aula e o "Fui / Faltei" de um dia. */
+/** As faltas de cada aula e a falta registrada num dia. */
 function useFaltas() {
   const [faltas, setFaltas] = useGuardado<RegistroFaltas>(CHAVES.faltas, {});
   const [periodo, setPeriodo] = useState<[string, string] | null>(null);
@@ -48,6 +48,7 @@ function useFaltas() {
       nivel: s && s.nivel === 'ok' && previsao?.estoura ? 'atencao' : s?.nivel || 'ok',
       marcado: marcado(faltas, a, data),
       marcar: (foi) => { setFaltas(marcar(faltas, a, data, foi)); navigator.vibrate?.(12); emitir('fcte-acao', 'presenca'); },
+      desfazer: () => setFaltas(desmarcar(faltas, a, data)),
     };
   };
 }
@@ -65,7 +66,7 @@ export function Semana({passo, dia}: {passo?: boolean; dia?: string}) {
   const conteudo = (
     <>
       {leitura.avisos.map((t) => <Aviso key={t} compacto>{t}</Aviso>)}
-      {grade.length > 0 && <AgendaDia grade={grade} corrigir={setEditando} faltasDe={faltasDe} inicial={dia} />}
+      {grade.length > 0 && <AgendaDia grade={grade} faltasDe={faltasDe} inicial={dia} />}
       <Acoes bloco>
         <Botao tipo="secundario" bloco icone="acoes/aproximar" onClick={() => setEditando(novaAula())}>Adicionar aula</Botao>
         <AtualizarSigaa />

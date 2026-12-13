@@ -13,8 +13,9 @@ button.k-nota-meio:not(:disabled) { cursor:pointer; }
 .k-nota-acoes > .k-botao { padding:var(--nota-botao-padding); background:var(--cor-fundo-superficie); color:var(--cor-texto-link); font:var(--texto-etiqueta); }
 .k-nota-ia { display:grid; gap:var(--e-1-5); padding-top:var(--e-3); border-top:var(--divisor); }
 .k-nota-selo { display:inline-flex; align-items:center; gap:var(--e-1); font:var(--texto-rotulo); letter-spacing:var(--entreletra-rotulo); text-transform:uppercase; color:var(--cor-ia-texto); }
-.k-nota-pe { display:flex; flex-wrap:wrap; align-items:center; gap:var(--e-1) var(--e-4); font:var(--texto-apoio); color:var(--cor-texto-secundario); }
-.k-nota-pe strong { display:inline-flex; align-items:center; gap:var(--e-1); font:var(--texto-etiqueta); color:var(--cor-texto-primario); }
+/* etiquetas do lugar à direita das estrelas, uma embaixo da outra, para o cartão ficar baixo */
+.k-nota-etiquetas { display:grid; flex:none; justify-items:end; gap:var(--e-meio); font:var(--texto-apoio); color:var(--cor-texto-secundario); text-align:right; }
+.k-nota-etiquetas strong { display:inline-flex; align-items:center; gap:var(--e-1); font:var(--texto-etiqueta); color:var(--cor-texto-primario); }
 
 /* galera: faísca e título, depois a nota */
 .k-nota-cabeca, .k-nota-linha { display:flex; align-items:center; gap:var(--e-2-5); }

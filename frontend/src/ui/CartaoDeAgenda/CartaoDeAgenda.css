@@ -1,18 +1,26 @@
 /* Cor do módulo de cada cartão: aula e estudo roxo (matéria), RU terracota, evento turquesa, trajeto verde.
    --agenda-tinta: a cor do tipo (selo e contorno) · --agenda-cor: a mesma no tom que se lê (AAA)
-   Os botões do cartão têm exatamente a cor do ícone (--icone-cor-*), não a da aba da tela; o texto vai em preto,
-   o que mais contrasta com todas elas. */
+   Os botões do cartão têm exatamente a cor do ícone (--icone-cor-*), não a da aba da tela; o texto é essa mesma cor
+   quase no preto (nada de preto puro), o que mais contrasta com todas elas. O roxo da aula com preto dá 5,2:1: o botão dela é o mesmo roxo
+   aberto com 30% de branco, para o texto passar de 7:1. */
 .k-agenda {
   --agenda-tinta:var(--modulo-aula); --agenda-cor:var(--modulo-aula-texto);
-  --cor-acao-fundo:var(--icone-cor-aula); --cor-acao-texto:var(--pal-preto); --cor-texto-link:var(--agenda-cor);
-  position:relative; display:grid; grid-template-columns:var(--agenda-icone) minmax(0, 1fr); column-gap:var(--e-3); align-items:start;
-  padding:var(--agenda-padding); border:var(--borda-media) solid transparent; background:var(--cor-fundo-superficie);
+  --cor-acao-fundo:color-mix(in srgb, var(--icone-cor-aula) 70%, var(--pal-branco)); --cor-acao-texto:color-mix(in srgb, var(--cor-acao-fundo) 6%, var(--pal-preto)); --cor-texto-link:var(--agenda-cor);
+  position:relative; display:grid; grid-template-columns:var(--agenda-icone) minmax(0, 1fr); column-gap:var(--e-4); align-items:start;
+  padding:var(--agenda-padding); border:var(--borda-media) solid transparent; background:var(--cor-fundo-sutil);
 }
+/* o cartão é sutil (13/12: na superfície ele sumia no fundo branco do mapa): botão e selo neutros sobem um degrau */
+.k-agenda :is(.k-botao--secundario, .k-etiqueta--sutil) { background:var(--cor-fundo-sobre-sutil); }
+/* dentro de um cartão sutil (a agenda da sala, "Livre agora") o cartão sobe um degrau, e o de dentro volta ao sutil */
+.k-cartao--sutil { --agenda-fundo-alto:var(--cor-fundo-sobre-sutil); }   /* lido no pai: no cartão o token muda */
+.k-cartao--sutil .k-agenda { background:var(--agenda-fundo-alto); --cor-fundo-sobre-sutil:var(--cor-fundo-sutil); }
 .k-agenda--ru { --agenda-tinta:var(--aba-ru); --agenda-cor:var(--link-ru); --cor-acao-fundo:var(--icone-cor-ru); }
 .k-agenda--evento { --agenda-tinta:var(--aba-eventos); --agenda-cor:var(--link-eventos); --cor-acao-fundo:var(--icone-cor-evento); }
 .k-agenda--trajeto { --agenda-tinta:var(--modulo-transporte); --agenda-cor:var(--modulo-transporte-texto); }
 .k-agenda > img { width:var(--agenda-icone); height:var(--agenda-icone); }
-.k-agenda-corpo { display:grid; gap:var(--e-1); min-width:0; }
+/* (13/12) com respiro: hora, título e textos a um passo pequeno; os botões separados do texto */
+.k-agenda-corpo { display:grid; gap:var(--e-2); min-width:0; }
+.k-agenda-corpo > .k-acoes { margin-top:var(--e-2); }
 .k-agenda-topo { display:flex; align-items:center; justify-content:space-between; gap:var(--e-2); color:color-mix(in srgb, var(--agenda-cor) 85%, var(--cor-texto-primario)); }
 /* o selo ("Aula", "Trajeto") na cor do cartão, um tom acima do fundo dele */
 .k-agenda-topo > .k-etiqueta { background:color-mix(in srgb, var(--agenda-tinta) var(--agenda-selo-forca), var(--cor-fundo-superficie)); color:var(--cor-texto-primario); }

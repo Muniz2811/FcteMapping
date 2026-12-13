@@ -1,8 +1,8 @@
-/* O bilhete da sugestão: o cartão da Sua semana flutuando em cima da régua, com a ponta no horário dele. Aceito, cai e
-   se encaixa na régua; recusado, sai voando para o lado. A resposta vale também na Sua semana. */
+/* O bilhete da sugestão: flutua em cima da régua, com a ponta no horário dele. (13/12) Simples: só o que é e
+   aceitar ou recusar. Aceito, cai e se encaixa na régua; recusado, sai voando para o lado. A resposta vale também
+   na Sua semana. */
 import {useRef, type CSSProperties} from 'react';
-import {Botao, CartaoDeAgenda} from '../../ui/index.ts';
-import {hm} from '../dia.ts';
+import {Acoes, Botao, Texto} from '../../ui/index.ts';
 import type {Visita} from '../ilha_agora.ts';
 
 export interface BilheteProps {
@@ -33,16 +33,15 @@ export function Bilhete({visita, posicao, responder, aoVerProxima}: BilheteProps
     responder(r);
   };
   return (
-    <div ref={ref} className="ilha-bilhete" style={{'--x': posicao} as CSSProperties}>
-      <CartaoDeAgenda tom={visita.tom} icone={visita.icone} quando={`${hm(visita.ini)} – ${hm(visita.fim)}`} titulo={visita.titulo}
-        estado={visita.aceita ? 'marcado' : 'sugerido'} selo={visita.aceita ? 'Combinado' : 'Sugestão'}
-        acoes={visita.aceita ? <>
-          {aoVerProxima && <Botao tamanho="sm" onClick={aoVerProxima}>Próxima sugestão</Botao>}
-          <Botao tipo="texto" onClick={() => responder(null)}>Desfazer</Botao>
-        </> : <>
-          <Botao tamanho="sm" onClick={() => void sair('sim')}>Aceitar</Botao>
-          <Botao tipo="secundario" tamanho="sm" onClick={() => void sair('nao')}>Agora não</Botao>
-        </>} />
+    <div ref={ref} className={`ilha-bilhete ilha-tom--${visita.tom}`} style={{'--x': posicao} as CSSProperties}>
+      <Texto tipo="corpo-forte" linhas={2}>{visita.titulo}</Texto>
+      <Acoes className="ilha-bilhete-acoes">{visita.aceita ? <>
+        {aoVerProxima && <Botao tamanho="sm" onClick={aoVerProxima}>Próxima sugestão</Botao>}
+        <Botao tipo="texto" onClick={() => responder(null)}>Desfazer</Botao>
+      </> : <>
+        <Botao tamanho="sm" onClick={() => void sair('sim')}>Aceitar</Botao>
+        <Botao tipo="secundario" tamanho="sm" onClick={() => void sair('nao')}>Recusar</Botao>
+      </>}</Acoes>
     </div>
   );
 }

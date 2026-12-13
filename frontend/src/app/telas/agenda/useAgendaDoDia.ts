@@ -11,6 +11,7 @@ import type {PerfilRu} from '../../../ru/perfil.ts';
 import {montarAgenda, type EventoDoDia, type ItemAgenda, type RefeicaoDoDia, type Respostas, type SalaLivre} from '../../agenda.ts';
 import {chegadaNoCampus, comoVem, lerCasa, minutosIda, minutosVolta} from '../../casa.ts';
 import {fonte} from '../../FonteDeDados.ts';
+import {marcado, type RegistroFaltas} from '../../faltas.ts';
 import type {AulaGrade} from '../../grade.ts';
 import {salasVazias} from '../../ilha/lugares.ts';
 import {responderSugestao} from '../../respostas_da_agenda.ts';
@@ -32,13 +33,19 @@ export function useAgendaDoDia(data: string, grade: AulaGrade[]) {
   // a caminhada até a sala chega depois (o mapa pode ainda estar carregando): não segura o dia
   const [aPe, setAPe] = useState<{data: string; min: number | null} | null>(null);
   const [tempo, setTempo] = useState<{data: string; clima: ClimaDia | null} | null>(null);
+  const [registro] = useGuardado<RegistroFaltas>(CHAVES.faltas, {});
   const aulas = useMemo(() => grade.filter((a) => a.dias.includes(dia)), [grade, dia]);
+  // "Não vou": a aula sai das contas do dia (os vãos e as salas vazias se refazem sem ela)
+  const faltas = aulas.filter((a) => marcado(registro, a, data) === 'faltei').map((a) => a.id);
+  const chaveFaltas = faltas.join();
+  const vao = useMemo(() => aulas.filter((a) => !faltas.includes(a.id)), [aulas, chaveFaltas]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let vivo = true;
-    setExtra(null);
+    // trocou de dia: esqueleto; mesmo dia (uma falta mudou os vãos): fica o que tem e os cartões se mexem
+    setExtra((x) => (x?.data === data ? x : null));
     void (async () => {
-      const ordenadas = [...aulas].sort((a, b) => a.inicio.localeCompare(b.inicio));
+      const ordenadas = [...vao].sort((a, b) => a.inicio.localeCompare(b.inicio));
       const vaos = ordenadas.slice(1).map((a, i) => [minutosDe(ordenadas[i].fim), minutosDe(a.inicio)] as const).filter(([a, b]) => b - a >= 60);
       const casa = lerCasa();
       const p1 = ordenadas[0];
@@ -52,7 +59,7 @@ export function useAgendaDoDia(data: string, grade: AulaGrade[]) {
       if (vivo) setExtra({data, refeicoes, eventos, livres});
     })();
     return () => { vivo = false; };
-  }, [data, aulas]);
+  }, [data, vao]);
 
   // a previsão também não segura o dia, e só existe para os próximos 7
   useEffect(() => {
@@ -66,7 +73,7 @@ export function useAgendaDoDia(data: string, grade: AulaGrade[]) {
   const casa = lerCasa();
   const perfil = ler<PerfilRu | null>(CHAVES.ru, null);
   const itens: ItemAgenda[] | null = extra && extra.data === data ? montarAgenda({
-    aulas, refeicoes: extra.refeicoes, eventos: extra.eventos, respostas,
+    aulas, faltas, refeicoes: extra.refeicoes, eventos: extra.eventos, respostas,
     casa: casa ? {minutos: minutosIda(casa, dia), volta: minutosVolta(casa, dia), aPe: aPe?.data === data ? aPe.min : null, como: maiuscula(comoVem(casa))} : null,
     querRefeicoes: perfil?.feito ? perfil.refeicoes : undefined,
     livres: (a, b) => Object.entries(extra.livres).find(([k]) => { const [x, y] = k.split('-').map(Number); return x <= a && y >= b - 10; })?.[1] || [],

@@ -231,7 +231,10 @@ export function chaoEmCamadas(malha: THREE.Mesh, ordem: number, comProfundidade 
   (malha.material as THREE.Material).depthWrite = false;
   malha.renderOrder = ordem;
   if (!comProfundidade) return null;
-  const profundidade = new THREE.Mesh(malha.geometry, new THREE.MeshBasicMaterial({colorWrite: false}));
+  /* (13/12) O mesmo polygonOffset dos prédios (cena.ts, matPredios: fator 1): ele empurra o prédio para trás
+     proporcional à inclinação na tela e, de longe (câmera rasante), passava da altura de peça baixa, como a laje
+     de 40 cm dos módulos ao lado da praça dos containers, que sumia sob o chão ao afastar. */
+  const profundidade = new THREE.Mesh(malha.geometry, new THREE.MeshBasicMaterial({colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1}));
   profundidade.renderOrder = -.5;   // depois das cores do chão e das marcas, antes do resto
   profundidade.matrixAutoUpdate = false;
   profundidade.name = 'chao-profundidade';

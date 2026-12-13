@@ -44,7 +44,7 @@ html, body { background:var(--cor-fundo-pagina); }
   :root { --abas-folha:var(--abas-h); }
 }
 .cp-sheet {
-  background:var(--cor-fundo-superficie); border:var(--cartao-borda); border-bottom:0;
+  background:var(--cor-fundo-pagina);   /* a folha é o fundo dos cartões, como a página das telas */ border:var(--cartao-borda); border-bottom:0;
   border-radius:var(--r-xl) var(--r-xl) 0 0; box-shadow:var(--sombra-2);
 }
 .cp-grip { height:var(--icone-m); }
@@ -368,8 +368,8 @@ body.app-tela-aberta:not(:has(.app-tela[data-tela^="boas-vindas"])) #abertura { 
    do app (Milton, RU, compartilhar), no padrão dos .fi-chip. */
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) {
   order:3; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:var(--e-2); min-width:0; max-width:none;
-  height:var(--mapa-v-detalhe-altura); min-height:0; padding:0 var(--mapa-v-detalhe-folga) 0 var(--e-2-5); border-radius:var(--r-pill); border:var(--borda-fina) solid var(--cor-borda-suave) !important;
-  background:var(--cor-fundo-superficie) !important; box-shadow:none; color:var(--cor-texto-primario);
+  height:var(--mapa-v-detalhe-altura); min-height:0; padding:0 var(--mapa-v-detalhe-folga) 0 var(--e-2-5); border-radius:var(--r-pill); border:0 !important;
+  background:var(--cor-fundo-sutil) !important;   /* sem borda (12/12): o fundo do botão é o que o separa */ box-shadow:none; color:var(--cor-texto-primario);
   font:var(--peso-forte) var(--t-md)/1 var(--fonte); white-space:nowrap; text-decoration:none;
 }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) :is(#d-rota, #d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar)[hidden] { display:none; }
@@ -378,11 +378,16 @@ body.app-tela-aberta:not(:has(.app-tela[data-tela^="boas-vindas"])) #abertura { 
   flex:1 0 100%; height:var(--toque-lg); padding:0 var(--e-5); border:0 !important; background:var(--cor-acao-fundo) !important; color:var(--cor-acao-texto);
   font:var(--peso-negrito) var(--t-lg)/1 var(--fonte); margin-right:0;
 }
+/* (13/12) prédio com planta: "Ver por dentro" na mesma linha do "Como chegar", da mesma altura */
+#v-detalhe[data-tipo=predio] #d-rota:has(+ #d-entrar:not([hidden])),
+#v-detalhe[data-tipo=predio] .cp-destino-acoes #d-entrar { flex:1 1 calc(50% - var(--e-2)); }   /* meio a meio: as pílulas descem */
+#v-detalhe[data-tipo=predio] .cp-destino-acoes #d-entrar { height:var(--toque-lg); padding:0 var(--e-4); font:var(--peso-forte) var(--t-lg)/1 var(--fonte); }
+#v-detalhe[data-tipo=predio] .cp-destino-acoes :is(#d-rota, #d-entrar) .rotulo { white-space:nowrap; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota .ic-rota { display:block; width:var(--icone-m); height:var(--icone-m); padding:0; background:none; color:inherit; }
 :root[data-theme=dark] #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota { background:var(--cor-acao-fundo) !important; color:var(--cor-acao-texto); }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-entrar { animation:none; }
 #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota :is(.rotulo, svg) { color:var(--pal-branco) !important; font:var(--peso-negrito) var(--t-lg)/1 var(--fonte); }
-:root[data-theme=dark] #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota :is(.rotulo, svg) { color:var(--pal-grafite-900) !important; }
+:root[data-theme=dark] #v-detalhe:is([data-tipo=predio], [data-tipo=sala]) #d-rota :is(.rotulo, svg) { color:var(--cor-acao-texto) !important; }
 #v-detalhe :is(#d-entrar, #d-ficha, #d-milton, #d-cardapio, #d-daqui, #d-compartilhar) > svg { box-sizing:content-box; width:var(--icone-m) !important; height:var(--icone-m) !important; padding:0 !important; background:none !important; box-shadow:none !important; border-radius:0 !important; color:var(--cor-texto-primario); }
 #v-detalhe .ic-app { box-sizing:content-box; width:var(--icone-m) !important; height:var(--icone-m) !important; padding:0 !important; background:none !important; box-shadow:none !important; border-radius:0 !important; }
 #v-detalhe .ic-mascara { background:currentColor !important; }

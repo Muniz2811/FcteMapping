@@ -77,13 +77,25 @@
 .ilha--maquete .ilha-corpo { position:relative; }
 .ilha-bilhete {
   --ponta:calc(var(--e-4) + var(--x) * (100% - 2 * var(--e-4)));
-  position:absolute; inset-inline:0; bottom:calc(100% + var(--e-4)); border-radius:var(--cartao-raio); box-shadow:var(--sombra-2);
+  position:absolute; inset-inline:0; bottom:calc(100% + var(--e-4)); border-radius:var(--cartao-raio); box-shadow:var(--sombra-1);
   transform-origin:var(--ponta) 100%; animation:ilha-brota var(--lento) var(--mola) both;
 }
+/* (13/12) simples, numa linha: o nome da sugestão e os dois botões, na cor do tipo dela (a da faixa na régua;
+   estudo fica no roxo da aula). Aceitar é essa cor aberta com branco (texto quase preto passa de 7:1);
+   Recusar fica claro em cima do tingido. */
+.ilha-bilhete {
+  --tingido:color-mix(in srgb, var(--faixa, var(--icone-cor-aula)) 18%, var(--cor-fundo-superficie));
+  --cor-acao-fundo:color-mix(in srgb, var(--faixa, var(--icone-cor-aula)) 70%, var(--pal-branco));
+  --cor-acao-texto:color-mix(in srgb, var(--cor-acao-fundo) 6%, var(--pal-preto));
+  --cor-fundo-sutil:var(--cor-fundo-superficie);
+  display:flex; align-items:center; gap:var(--e-3); padding:var(--e-2) var(--e-2) var(--e-2) var(--e-3); background:var(--tingido);
+}
+.ilha-bilhete > .k-texto { flex:1; min-width:0; }
+.ilha-bilhete-acoes { flex:none; flex-wrap:nowrap; }
 /* a ponta que mira o horário na régua */
 .ilha-bilhete::after {
   content:''; position:absolute; top:100%; left:clamp(var(--e-5), var(--ponta), 100% - var(--e-5)); width:var(--e-4); height:var(--e-2);
-  translate:-50% 0; clip-path:polygon(0 0, 100% 0, 50% 100%); background:var(--cor-fundo-superficie);
+  translate:-50% 0; clip-path:polygon(0 0, 100% 0, 50% 100%); background:var(--tingido);
 }
 .ilha-tique { position:absolute; bottom:0; width:var(--borda-fina); height:var(--e-1); background:var(--cor-texto-suave); }
 .ilha-tique[data-h]::after { content:attr(data-h); position:absolute; top:calc(100% + var(--e-1)); translate:-50% 0; font:var(--texto-legenda); font-style:normal; color:var(--cor-texto-secundario); }

@@ -16,19 +16,21 @@
      mais claro que a barra: no claro é o próprio fundo; no escuro, mais texto. */
   --esqueleto-tinta:13%; --esqueleto-tinta-brilho:4%;
   --cor-fundo-selecionado:var(--pal-papel-75);
+  --cor-fundo-sobre-sutil:var(--cor-fundo-superficie);
   --cor-fundo-vidro:color-mix(in srgb, var(--pal-papel-50) 96%, transparent);
 
   /* ---------- bordas ---------- */
   --cor-borda-suave:var(--pal-papel-200);
   --cor-borda-forte:var(--pal-papel-250);
-  --cor-borda-controle:var(--pal-grafite-550);
+  --cor-borda-controle:color-mix(in srgb, var(--acao-mapa) 88%, var(--pal-preto));
   --cor-veu:color-mix(in srgb, var(--pal-marrom-750) 38%, transparent);
   --cor-realce:var(--pal-ipe-225);   /* marca-texto (amarelo da faísca); igual nos dois temas */   /* fundo atrás de folha e diálogo */   /* campo, caixa, rádio, chave desligada: 3:1 (WCAG 1.4.11) */
 
   /* ---------- texto ---------- */
-  --cor-texto-primario:var(--pal-grafite-800);     /* AAA (7:1) em todos os fundos, com o tingimento das abas */
-  --cor-texto-secundario:var(--pal-grafite-775);
-  --cor-texto-suave:var(--pal-grafite-500);
+  /* fora de uma aba, o texto é o azul do mapa no preto (13/12: nada de cinza nem preto puro) */
+  --cor-texto-primario:color-mix(in srgb, var(--acao-mapa) 60%, var(--pal-preto));     /* AAA (7:1) */
+  --cor-texto-secundario:color-mix(in srgb, var(--acao-mapa) 72%, var(--pal-preto));
+  --cor-texto-suave:color-mix(in srgb, var(--acao-mapa) 88%, var(--pal-preto));
   --cor-texto-link:var(--link-mapa);
   --cor-destaque-selecao:var(--cor-acao-fundo);       /* seleção na cor da tela (antes terracota em toda parte) */
 
@@ -119,6 +121,7 @@
   --cor-fundo-sutil:var(--pal-grafite-800);
   --esqueleto-tinta:12%; --esqueleto-tinta-brilho:24%;
   --cor-fundo-selecionado:var(--pal-grafite-775);
+  --cor-fundo-sobre-sutil:var(--cor-fundo-selecionado);   /* no escuro, mais claro é o tom de cima */
   --cor-fundo-vidro:color-mix(in srgb, var(--pal-grafite-875) 96%, transparent);
   --cor-borda-suave:var(--pal-grafite-775);
   --cor-borda-forte:var(--pal-grafite-700);
@@ -126,7 +129,7 @@
   --cor-veu:color-mix(in srgb, var(--pal-grafite-950) 55%, transparent);
   --cor-texto-primario:var(--pal-papel-25);
   --cor-texto-secundario:var(--pal-papel-75);
-  --cor-texto-suave:var(--pal-tinta-400);
+  --cor-texto-suave:color-mix(in srgb, var(--acao-mapa) 45%, var(--pal-branco));
   --cor-texto-link:var(--link-mapa);
   --cor-destaque-selecao:var(--cor-acao-fundo);
   --cor-marca-clara:var(--pal-azul-550);
@@ -164,11 +167,21 @@
    Botão primário = cor da aba. O mapa fica neutro (o mapa já é colorido): só o botão e os
    destaques seguem o azul, sempre com texto branco. Os semânticos são declarados de novo
    aqui porque uma variável que aponta para outra é resolvida onde foi declarada. */
-[data-aba] { --cor-controle:var(--cor-acao-fundo); --cor-acao-texto:var(--acao-texto); --cor-grafico-barra:color-mix(in srgb, var(--tema) var(--tinta-grafico), var(--base-grafico)); }
+[data-aba] { --tinta-texto:30%; --tinta-texto-2:40%; --tinta-texto-suave:55%;   /* cada aba volta ao padrão (o mapa muda os dele) */
+  --cor-controle:var(--cor-acao-fundo); --cor-acao-texto:var(--acao-texto); --cor-grafico-barra:color-mix(in srgb, var(--tema) var(--tinta-grafico), var(--base-grafico)); }
 /* no escuro a barra parte do tom de botão da aba (o tom aberto, feito para o fundo grafite) */
 :root[data-theme=dark] [data-aba] { --cor-grafico-barra:color-mix(in srgb, var(--cor-acao-fundo) var(--tinta-grafico), var(--base-grafico)); }
-/* Mapa no claro: base neutra (o azul sobre o creme dava cinza-esverdeado) */
-:root:not([data-theme=dark]) [data-aba=mapa] { --base-pagina:var(--pal-papel-10); --base-superficie:var(--pal-branco); --base-sutil:var(--pal-papel-10); }
+/* Mapa no claro (13/12, pedido do dono): o fundo (página e folha do mapa) é branco, o mesmo da busca
+   "Pergunte ao Milton", da barra e dos cartões; só botão, dia e chip (sutil) levam um azul claro, o
+   bastante para aparecer no branco. Tudo parte do branco: sobre o creme o azul virava cinza. */
+:root:not([data-theme=dark]) [data-aba=mapa] {
+  --base-pagina:var(--pal-branco); --base-superficie:var(--pal-branco); --base-sutil:var(--pal-branco);
+  --base-selecionado:var(--pal-branco); --base-borda:var(--pal-branco);
+  --tinta-pagina:0%; --tinta-superficie:0%; --tinta-sutil:8%;
+  /* texto: o azul do mapa é escuro, e 30% dele no preto (como nas outras abas) virava quase preto;
+     com mais azul o texto fica azul-marinho e ainda passa do AAA */
+  --tinta-texto:60%; --tinta-texto-2:72%; --tinta-texto-suave:88%;
+}
 [data-aba=mapa] { --cor-acao-texto:var(--acao-texto-mapa); --cor-acao-fundo:var(--acao-mapa); --cor-texto-link:var(--link-mapa); --tema:var(--tema-mapa); }
 [data-aba=ru] { --cor-controle:var(--controle-ru); --cor-acao-texto:var(--acao-texto-ru); --cor-acao-fundo:var(--acao-ru); --cor-texto-link:var(--link-ru); --tema:var(--aba-ru); }
 [data-aba=eventos] { --cor-acao-fundo:var(--acao-eventos); --cor-texto-link:var(--link-eventos); --tema:var(--aba-eventos); }
@@ -179,6 +192,7 @@
   --cor-fundo-superficie:color-mix(in srgb, var(--tema) var(--tinta-superficie), var(--base-superficie));
   --cor-fundo-sutil:color-mix(in srgb, var(--tema) var(--tinta-sutil), var(--base-sutil));
   --cor-fundo-selecionado:color-mix(in srgb, var(--tema) 20%, var(--base-selecionado));
+  --cor-fundo-sobre-sutil:var(--cor-fundo-superficie);   /* peça dentro de um cartão sutil: um degrau mais clara */
   --cor-fundo-vidro:color-mix(in srgb, var(--cor-fundo-superficie) 96%, transparent);
   --cor-borda-suave:color-mix(in srgb, var(--tema) var(--tinta-borda), var(--base-borda));
   --cor-borda-forte:color-mix(in srgb, var(--tema) 30%, var(--base-borda-forte));
@@ -190,12 +204,15 @@
 /* (12/12) Nada de cinza puro: texto, texto suave e borda de controle são tirados da cor da aba
    (no claro, a aba misturada no preto; no escuro, no branco). AAA/AA conferido em scripts/contraste_kit.mjs. */
 :root:not([data-contraste]) [data-aba] {
-  --cor-texto-primario:color-mix(in srgb, var(--tema) 30%, var(--pal-preto));
-  --cor-texto-secundario:color-mix(in srgb, var(--tema) 40%, var(--pal-preto));
-  --cor-texto-suave:color-mix(in srgb, var(--tema) 55%, var(--pal-preto));
-  --cor-borda-controle:color-mix(in srgb, var(--tema) 55%, var(--pal-preto));
+  --cor-texto-primario:color-mix(in srgb, var(--tema) var(--tinta-texto, 30%), var(--pal-preto));
+  --cor-texto-secundario:color-mix(in srgb, var(--tema) var(--tinta-texto-2, 40%), var(--pal-preto));
+  --cor-texto-suave:color-mix(in srgb, var(--tema) var(--tinta-texto-suave, 55%), var(--pal-preto));
+  --cor-borda-controle:color-mix(in srgb, var(--tema) var(--tinta-texto-suave, 55%), var(--pal-preto));
 }
 :root[data-theme=dark]:not([data-contraste]) [data-aba] {
+  --cor-fundo-sobre-sutil:var(--cor-fundo-selecionado);
+  /* botão cheio no escuro: o texto é a cor do próprio botão quase no preto (antes grafite) */
+  --cor-acao-texto:color-mix(in srgb, var(--cor-acao-fundo) 14%, var(--pal-preto));
   --cor-texto-primario:color-mix(in srgb, var(--tema) 8%, var(--pal-branco));
   --cor-texto-secundario:color-mix(in srgb, var(--tema) 12%, var(--pal-branco));
   --cor-texto-suave:color-mix(in srgb, var(--tema) 45%, var(--pal-branco));

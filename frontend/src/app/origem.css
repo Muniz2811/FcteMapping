@@ -101,7 +101,7 @@
 .chat-texto .or-cita { display:inline-grid; place-items:center; min-width:var(--citacao-tamanho); height:var(--citacao-tamanho); padding:0 var(--e-1); margin:0 var(--borda-fina); border:0; border-radius:var(--r-xs) var(--origem-raio-ponta) var(--r-xs) var(--r-xs); vertical-align:2px; cursor:pointer;
   background:var(--cor-fundo-sutil); color:var(--cor-texto-secundario); font:var(--peso-negrito) var(--origem-numero)/1 var(--fonte); position:relative; transition:background var(--medio), color var(--medio); }
 .chat-texto .or-cita::after { content:""; position:absolute; inset:calc((var(--citacao-tamanho) - var(--toque-sm)) / 2) calc(-1 * var(--e-1)); }
-.chat-texto .or-cita:hover { background:var(--cor-realce); color:var(--pal-grafite-725); }
+.chat-texto .or-cita:hover { background:var(--cor-realce); color:var(--cor-texto-primario); }
 
 @media (prefers-reduced-motion: reduce) {
   .origem *, .origem *::before, .or-gaveta { animation:none !important; transition:none !important; }

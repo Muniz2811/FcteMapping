@@ -203,7 +203,10 @@ export function criarCeuVivo(cena: THREE.Scene, centro: [number, number], materi
     const obj = tipo === 'aviao' ? aviao : tipo === 'helicoptero' ? heli : bando;
     obj.visible = true;
     obj.position.copy(de);
-    obj.lookAt(para);
+    // (13/12) o helicóptero só gira no rumo (o balanço de lado vem em voar): com lookAt, em metade das
+    // direções a rotação saía com x = z = π, e trocar o z para balançar o deixava de cabeça para baixo
+    if (obj === heli) heli.rotation.set(0, Math.atan2(para.x - de.x, para.z - de.z), 0, 'YXZ');
+    else obj.lookAt(para);
   }
 
   function voar(agora: number) {

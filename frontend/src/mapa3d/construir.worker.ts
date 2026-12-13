@@ -170,6 +170,10 @@ async function carregarInterior(id: string) {
   if (!resposta.ok) throw new Error('Planta indisponível');
   const doc = await resposta.json() as Colecao & {properties: {andares: {nivel: number; nome: string}[]; referencia_vertical_m?: number; pe_direito?: number}};
   const ref = doc.properties.referencia_vertical_m ?? 0, pe = doc.properties.pe_direito ?? 4.1;
+  /* (13/12) Lugar ao ar livre (praça dos containers): sem a laje do piso. O chão de lá já é o do campus, e a
+     laje cinza aparecia e sumia com o zoom (o interior abre só de perto). Os containers continuam. */
+  const campus = await lerJson('/assets/data/campus.geojson') as Colecao | null;
+  const aoArLivre = Boolean(campus?.features.some((f) => f.properties.predio === id && f.properties.ao_ar_livre));
   const pisos = doc.properties.andares.map(({nivel, nome}) => {
     const m = new Malha(), laje = ref + nivel * pe, piso = laje + .12;
     const features = doc.features.filter(f => f.properties.andar === nivel);
@@ -190,6 +194,7 @@ async function carregarInterior(id: string) {
       let sala = ids.get(p.ambiente_id) ?? 0;
       switch (p.tipo) {
         case 'piso':
+          if (aoArLivre) continue;
           base = nivel === 0 ? 0 : laje; topo = piso + Number(p.altura_m ?? 0); tinta = '#d9dde3'; break;
         case 'ambiente':
           if (p.rampa_id || p.modelo_id) continue;
@@ -409,6 +414,9 @@ self.onmessage = async ({data}) => {
     if (p.tipo !== 'predio' || comExterior.has(chave)) continue;
     const contorno = aneis(f.geometry)[0]?.[0];
     if (contorno && pecasAltas.some((anel) => contem(anel, centroAnel(contorno)))) continue;
+    /* (13/12) Lugar ao ar livre (praça dos containers): sem casca. Era um bloco de 5 cm que brigava com as
+       camadas do chão (2 a 14 cm) e aparecia ou sumia conforme o zoom; o chão de lá já é o do campus. */
+    if (p.ao_ar_livre) continue;
     registrar(chave);
     const id = idPredio(chave, String(p.nome || chave));
     predios.brilho = 0;

@@ -143,6 +143,7 @@ body.navegando .cp-toast { top:calc(var(--mapa-cp-toast-de-cima) + env(safe-area
   .app-tela { inset:var(--e-3) auto var(--e-3) var(--e-3); width:var(--mapa-app-tela-largura); border-radius:var(--r-xl); border:var(--cartao-borda); box-shadow:var(--sombra-3); padding-bottom:calc(var(--mapa-app-tela-folga) + var(--mapa-app-tela-folga-2)); padding-top:0; }
   .app-tela.sem-barra { padding-bottom:0; }
   .app-tela.app-tela--folha { border:0; box-shadow:none; background:transparent; }
+  .app-tela[data-tela^="boas-vindas"]:empty { visibility:hidden; }   /* a introdução ainda baixando: só a logo, sem o painel vazio do lado */
   body.app-tela-aberta .cp-top, body.app-tela-aberta #painel { visibility:hidden; }
   body.app-tela-aberta .cp-fabs { visibility:visible; }
   .k-folha-fundo { justify-content:flex-start; padding-left:var(--e-3); }

@@ -82,7 +82,13 @@ export async function carregarRelevo(): Promise<void> {
   }
 }
 
-/** Divide triângulos com lado maior que `maximo` (m) para o chão acompanhar o relevo. */
+/* Um triângulo é dividido quando o terreno se afasta de algum lado dele mais que DESVIO (m); lado maior que
+   SEM_CONFERIR divide sempre (só o meio não diz tudo). No plano ficam triângulos grandes, e o mapa segue leve. */
+const DESVIO = .06, SEM_CONFERIR = 24;
+
+/** Divide triângulos com lado maior que `maximo` (m) para o chão acompanhar o relevo. (12/12) Vai até o fim:
+    parava em 7 rodadas e o gramado ficava em placas de até 146 m, metros acima do terreno nos vales (os
+    carros e a rua de terra atrás da UED apareciam enterrados). */
 function subdividir(g: THREE.BufferGeometry, maximo: number): THREE.BufferGeometry {
   if (!g.index) return g;
   const nomes = Object.keys(g.attributes);
@@ -103,14 +109,20 @@ function subdividir(g: THREE.BufferGeometry, maximo: number): THREE.BufferGeomet
     return m;
   };
   const lado = (a: number, b: number) => Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 2] - pos[b * 3 + 2]);
+  /** O terreno se afasta deste lado (de tamanho L)? */
+  const longe = (a: number, b: number, L: number): boolean => {
+    if (L <= maximo || L > SEM_CONFERIR) return L > maximo;
+    const ax = pos[a * 3], az = pos[a * 3 + 2], bx = pos[b * 3], bz = pos[b * 3 + 2];
+    return Math.abs(alturaEm((ax + bx) / 2, (az + bz) / 2) - (alturaEm(ax, az) + alturaEm(bx, bz)) / 2) > DESVIO;
+  };
   let tri = Array.from(g.index.array as ArrayLike<number>);
-  for (let passo = 0; passo < 7; passo++) {
+  for (;;) {
     const novo: number[] = [];
     let mudou = false;
     for (let i = 0; i < tri.length; i += 3) {
       const a = tri[i], b = tri[i + 1], c = tri[i + 2];
       const ab = lado(a, b), bc = lado(b, c), ca = lado(c, a), m = Math.max(ab, bc, ca);
-      if (m <= maximo) { novo.push(a, b, c); continue; }
+      if (!longe(a, b, ab) && !longe(b, c, bc) && !longe(c, a, ca)) { novo.push(a, b, c); continue; }
       mudou = true;
       // divide só o lado maior (não deixa triângulos finos demais)
       if (m === ab) { const d = pontoMedio(a, b); novo.push(a, d, c, d, b, c); }

@@ -10,6 +10,7 @@ import {DIAS, DIAS_LONGOS, dataISO} from '../../../shared/tempo.ts';
 import {plural} from '../../../shared/texto.ts';
 import {Aviso, Botao, CabecalhoDeCartao, Chip, Chips, DataHora, Esqueleto, Linha, Lista, Secao, SeletorDeDia, Texto} from '../../../ui/index.ts';
 import {type AulaGrade} from '../../grade.ts';
+import {ComOrigem} from '../../deOndeVeio/DeOndeVeio.tsx';
 import {irPara} from '../../navegacao.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {montarDica, montarHeroi, montarSemana, montarSemestre, textoCaminho, type Dica, type Heroi, type Ladrilho, type Semana} from './dadosDaFolha.ts';
@@ -25,11 +26,12 @@ function useBatida(ms: number): number {
 }
 
 function Recado({dica, alerta}: {dica: Dica; alerta?: boolean}) {
-  return (
+  const aviso = (
     <Aviso tom={alerta ? 'alerta' : 'ia'} icone={alerta ? 'sistema/acessibilidade' : 'abas/milton-ativo'}>
       {dica.texto}<Texto como="span" tipo="legenda" tom="herdado">{` ${dica.fonte}`}</Texto>
     </Aviso>
   );
+  return dica.origem ? <ComOrigem explicacao={dica.origem}>{aviso}</ComOrigem> : aviso;
 }
 
 /** Meia folha. `aoMudar`: a folha recolhida mede de novo; `aoTer`: se há aula para mostrar. */

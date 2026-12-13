@@ -3,6 +3,7 @@
    a folha é uma só, no app (DeOndeVeio.tsx). */
 import type {ParteComOrigem} from '../../campus/Origem.tsx';
 import {emitir} from '../../shared/eventos.ts';
+import type {CartaoProativo} from '../../shared/rumo.ts';
 import {plural} from '../../shared/texto.ts';
 import type {ResumoIA} from '../conta.ts';
 
@@ -40,6 +41,15 @@ export function explicacaoDoResumo(ia: ResumoIA): ExplicacaoDaIa {
     como: ia.ia ? 'A IA leu os comentários publicados e resumiu o que mais aparece. Quem avaliou não aparece.'
       : 'Juntei as marcas que mais apareceram nas avaliações.',
     base: [comentarios ? plural(comentarios, 'comentário publicado', 'comentários publicados') : '', marcas ? plural(marcas, 'marca escolhida', 'marcas escolhidas') : ''].filter(Boolean).join(' e ') || undefined,
+  };
+}
+
+/** Recado que o Milton puxa sozinho (RUmo /proativo): regras do RUmo, com as fontes do cartão. */
+export function explicacaoDoRecado(c: CartaoProativo): ExplicacaoDaIa {
+  return {
+    oQue: 'Recado do Milton', quem: 'RUmo, Grupo 04',
+    como: 'O RUmo olha o cardápio, o calendário e o seu fluxo de hoje e escolhe o que vale avisar. A frase sai dos documentos abaixo.',
+    fontes: c.fontes.filter((f) => f.titulo).map((f) => ({titulo: f.titulo!, url: f.url, detalhe: [f.orgao, f.pagina ? `página ${f.pagina}` : ''].filter(Boolean).join(', ') || undefined})),
   };
 }
 

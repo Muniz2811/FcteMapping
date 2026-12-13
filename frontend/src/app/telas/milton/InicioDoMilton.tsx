@@ -2,7 +2,7 @@
    perguntas prontas e a caixa de pergunta. Sem IA no servidor, diz o que ainda funciona. */
 import {useEffect, useState} from 'react';
 import {ComOrigem, LinhaDeOndeVeio} from '../../deOndeVeio/DeOndeVeio.tsx';
-import type {ExplicacaoDaIa} from '../../deOndeVeio/explicacao.ts';
+import {explicacaoDoRecado} from '../../deOndeVeio/explicacao.ts';
 import {useGuia} from '../../../pets/usarGuia.ts';
 import {estadoDaConversa, talvez} from '../../../shared/api.ts';
 import {abrirConversa, perguntarNaConversa} from '../../../shared/milton.ts';
@@ -38,11 +38,7 @@ function Recado() {
   if (!cartao) return null;
   const tela = telaDaAcao(cartao.acao_sugerida?.rota);
   const recado = recadoCurto(cartao.mensagem), fonte = fonteCurta(cartao);
-  const explicacao: ExplicacaoDaIa = {
-    oQue: 'Recado do Milton', quem: 'RUmo, Grupo 04',
-    como: 'O RUmo olha o cardápio e o calendário de hoje e escolhe o que vale avisar. A frase sai dos documentos abaixo.',
-    fontes: cartao.fontes.filter((f) => f.titulo).map((f) => ({titulo: f.titulo!, url: f.url, detalhe: [f.orgao, f.pagina ? `página ${f.pagina}` : ''].filter(Boolean).join(', ') || undefined})),
-  };
+  const explicacao = explicacaoDoRecado(cartao);
   return (
     <ComOrigem explicacao={explicacao}>
     <Cartao como="section" variante="ia" acoes={<Acoes>

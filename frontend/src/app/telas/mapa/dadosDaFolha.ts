@@ -12,6 +12,7 @@ import {proximaAula, type AulaGrade} from '../../grade.ts';
 import {salasVazias} from '../../ilha/lugares.ts';
 import {progresso, VAZIO, type EstadoMissoes} from '../../missoes.ts';
 import {abrirNoMapa, irPara} from '../../navegacao.ts';
+import {explicacaoDoRecado, type ExplicacaoDaIa} from '../../deOndeVeio/explicacao.ts';
 import {cartaoProativo, fonteCurta, semCitacoes} from '../../proativo.ts';
 import {carregarOferta} from '../../salas_livres.ts';
 
@@ -26,7 +27,8 @@ export interface Heroi {
   /** Hora de sair de casa (Perfil > Como você chega), na primeira aula do dia. */
   sair?: {texto: string; icone: string};
 }
-export interface Dica {texto: string; fonte: string}
+/** `origem`: a dica veio de IA ou do RUmo, e o toque longo explica de onde. */
+export interface Dica {texto: string; fonte: string; origem?: ExplicacaoDaIa}
 export interface Ladrilho {id: string; icone: string; titulo: string; sub: string; fazer: () => void}
 
 function posicao(): Promise<Alvo | null> {
@@ -78,7 +80,7 @@ export async function montarHeroi(grade: AulaGrade[], agora: Date, rapido = fals
           : {rotulo: 'Ver minha semana', fazer: () => irPara('grade/semana')},
       },
       // sem cartão do RUmo, a dica é a hora de sair (rota a pé do próprio mapa)
-      dicaRota: pe && !emAula && sairRota > m ? {texto: `Saindo às ${hhmm(sairRota)} você chega com folga.`, fonte: 'Rota a pé do mapa'} : null,
+      dicaRota: pe && !emAula && sairRota > m ? {texto: `Saindo às ${hhmm(sairRota)} você chega com folga.`, fonte: 'Rota a pé do mapa', origem: ORIGEM_SAIR} : null,
     };
   }
   const amanha = (agora.getDay() + 1) % 7 === prox.dia;
@@ -98,8 +100,20 @@ export async function montarDica(heroiTipoAula: boolean): Promise<Dica | null> {
   // o cartão de aula repete o selo: dele vale a mensagem; dos outros, o título
   const texto = c.tipo === 'aula' && heroiTipoAula ? semCitacoes(c.mensagem) : `${c.titulo.replace(/[.!]$/, '')}.`;
   const fonte = fonteCurta(c);
-  return {texto, fonte: `${fonte ? `${fonte}, ` : ''}RUmo`};
+  return {texto, fonte: `${fonte ? `${fonte}, ` : ''}RUmo`, origem: explicacaoDoRecado(c)};
 }
+
+const ORIGEM_SAIR: ExplicacaoDaIa = {
+  oQue: 'Hora de sair', quem: 'Regras do Kampi, sem IA',
+  como: 'Somei a caminhada pela rota a pé do mapa até a sala e uma folga antes do início da aula.',
+  base: 'Sua grade e a rota a pé do mapa',
+};
+
+const origemDoIntervalo = (comSala: boolean): ExplicacaoDaIa => ({
+  oQue: 'Intervalo da semana', quem: 'Regras do Kampi, sem IA',
+  como: `Procurei na sua grade o maior intervalo de 1 h 30 ou mais entre duas aulas${comSala ? ' e uma sala sem turma nesse horário' : ''}.`,
+  base: comSala ? 'Sua grade e a oferta de turmas do SIGAA' : 'Sua grade',
+});
 
 export interface Semana {dias: {dia: number; n: number}[]; hoje: number; dica: Dica | null}
 
@@ -124,7 +138,7 @@ export async function montarSemana(grade: AulaGrade[], agora: Date): Promise<Sem
     const vazias = await salasVazias(dataISO(data), melhor.ini, melhor.fim).catch(() => null);
     const s = vazias?.find((v) => v.lugar);
     dica = {texto: `${nome} você tem ${duracao(melhor.fim - melhor.ini)} livres entre aulas.${s ? ` A ${s.nome} fica vazia nesse horário.` : ''}`,
-      fonte: s ? 'Sua grade, oferta do SIGAA' : 'Sua grade'};
+      fonte: s ? 'Sua grade, oferta do SIGAA' : 'Sua grade', origem: origemDoIntervalo(Boolean(s))};
   }
   return {dias, hoje: agora.getDay(), dica};
 }

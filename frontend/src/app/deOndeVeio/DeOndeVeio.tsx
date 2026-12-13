@@ -111,7 +111,7 @@ function ConteudoDaOrigem({e, aoAjustar}: {e: ExplicacaoDaIa; aoAjustar: () => v
         </Lista>
       )}
       {e.parte && <div className="origem dov-parte"><DentroDaOrigem p={e.parte} pergunta={e.pergunta} roteamento={e.roteamento} foco={null} semCaminho={Boolean(e.etapas?.length)} /></div>}
-      <Aviso tom="ia" compacto>Feito com IA: pode errar. Na dúvida, confira na fonte.</Aviso>
+      {!/sem IA/i.test(e.quem) && <Aviso tom="ia" compacto>Feito com IA: pode errar. Na dúvida, confira na fonte.</Aviso>}
       <Botao tipo="texto" tamanho="sm" onClick={aoAjustar}>Desligar o “De onde veio”</Botao>
     </div>
   );

@@ -8,6 +8,7 @@ import {emitir} from '../../../shared/eventos.ts';
 import {Acoes, Botao, Chip, Chips, Linha, Lista, Milton, Passos, Texto, Titulo} from '../../../ui/index.ts';
 import {estourarConfete} from '../../confete.ts';
 import {ligarDemo} from '../../demo.ts';
+import {lerGrade} from '../../grade.ts';
 import {irDepoisDaIntro, irPara} from '../../navegacao.ts';
 import {useGuardado} from '../../useGuardado.ts';
 
@@ -69,7 +70,8 @@ export function QuemEVoce() {
   const [publico, setPublico] = useGuardado<string>(CHAVES.publico, '');
   const seguir = () => {
     gravar(CHAVES.boasVindas, true);
-    if (publico === 'externo') irDepoisDaIntro(); else irPara('grade', {substituir: true});
+    // quem entrou com o Google e já tinha a grade na conta não precisa contar de novo
+    if (publico === 'externo' || lerGrade()?.length) irDepoisDaIntro(); else irPara('grade', {substituir: true});
   };
   return (
     <SobreOMapa passo={1} acoes={<Botao bloco disabled={!publico} onClick={seguir}>Continuar</Botao>}>

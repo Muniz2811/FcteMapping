@@ -10,7 +10,7 @@ import type {Session, SupabaseClient} from '@supabase/supabase-js';
 import {CHAVES, gravar, ler, lerTexto, sessao} from '../shared/armazem.ts';
 import {lerGrade, type AulaGrade} from './grade.ts';
 import {eventosDoSigaa, type EventoComSigaa} from './eventos-sigaa.ts';
-import {MODO_DEMO, detalhesDemo, eventosDemo, resumoDemo} from './demo.ts';
+import {MODO_DEMO, contaTemDados, detalhesDemo, eventosDemo, gradeDeExemplo, resumoDemo, sairDaDemo} from './demo.ts';
 import {emitir, ouvir} from '../shared/eventos.ts';
 import {moderarAgora, resumoDasAvaliacoes, talvez, usarToken} from '../shared/api.ts';
 import {definirTema} from '../shared/tema.ts';
@@ -77,6 +77,8 @@ function obterCliente(): Promise<SupabaseClient> {
 
 const temSessaoSalva = () => Boolean(lerTexto(CHAVES.sessaoDaConta));
 const voltandoDoGoogle = () => new URLSearchParams(location.search).has('code');
+/** Esta página abriu na volta do Google (o ?code= sai da barra logo depois). */
+const ACABOU_DE_ENTRAR = typeof location !== 'undefined' && voltandoDoGoogle();
 
 /** Chamado uma vez no início do app: retoma a sessão salva ou termina a volta do Google. */
 export function iniciarConta(): void {
@@ -131,30 +133,54 @@ function preferenciasLocais(): Record<string, unknown> {
   return dados;
 }
 
+/* Demonstração ligada: o que está no aparelho é do estudante fictício, então nada sobe (subirPreferencias,
+   subirPerfil e subirGrade param aqui). Se a conta já tem dados da pessoa, entrar desliga a demonstração e
+   recarrega com eles. Quem já estava dentro e ligou a demonstração no Perfil continua nela. */
+function entrarNaDemo(remotas: Record<string, unknown>, grade: GradeDaConta): boolean {
+  if (!ACABOU_DE_ENTRAR || !contaTemDados(remotas, grade.aulas)) return false;
+  const pet = ler<string | null>(CHAVES.pet, null), jaViu = ler(CHAVES.boasVindas, false);
+  sairDaDemo();
+  if (pet) gravar(CHAVES.pet, pet);   // o bicho foi escolhido pela pessoa; o da conta, se houver, vence
+  if (jaViu) gravar(CHAVES.boasVindas, true);
+  for (const [k, v] of Object.entries(remotas)) trazer(k, v);
+  if (grade.aulas.length) guardarGrade(grade);
+  const u = new URL(location.href);
+  for (const q of ['code', 'demo']) u.searchParams.delete(q);
+  location.replace(u);
+  return true;
+}
+
+/** Uma preferência da conta para o aparelho. */
+function trazer(k: string, v: unknown): void {
+  if (k === CHAVES.tema) definirTema(String(v));
+  else if ((CHAVES_SINCRONIZADAS as readonly string[]).includes(k)) gravar(k, v);
+}
+
 async function aoEntrar(): Promise<void> {
   const c = await obterCliente();
   const id = usuario?.id;
   if (!id) return;
   // Ao entrar: o que já estava na conta preenche o que falta no aparelho; o resto sobe.
-  const {data} = await c.from('preferencias').select('dados').eq('user_id', id).maybeSingle();
-  const remotas = (data?.dados || {}) as Record<string, unknown>;
+  const [{data}, grade] = await Promise.all([c.from('preferencias').select('dados').eq('user_id', id).maybeSingle(), gradeDaConta(c, id)]);
+  // conta que recebeu o estudante fictício: da parte dele, nada volta para o aparelho
+  const remotas = (gradeDeExemplo(grade.aulas) ? {[CHAVES.pet]: data?.dados?.[CHAVES.pet]} : data?.dados || {}) as Record<string, unknown>;
+  if (MODO_DEMO) { if (!entrarNaDemo(remotas, grade)) await refazerPendente(); return; }
   const locais = preferenciasLocais();
   for (const [k, v] of Object.entries(remotas)) {
     // O pet é um só por pessoa: o que já está na conta vence o escolhido neste aparelho.
     if (k === CHAVES.pet && v && v !== locais[k]) { gravar(k, v); continue; }
-    if (k in locais) continue;
-    if (k === CHAVES.tema) definirTema(String(v));
-    else if ((CHAVES_SINCRONIZADAS as readonly string[]).includes(k)) gravar(k, v);
+    if (!(k in locais) && v !== undefined) trazer(k, v);
   }
   await subirPreferencias();
   await subirPerfil();
-  await trazerOuSubirGrade(c, id);
+  if (!lerGrade()?.length && grade.aulas.length && !gradeDeExemplo(grade.aulas)) guardarGrade(grade);
+  else await subirGrade();
   await refazerPendente();
 }
 
 /** Curso e semestre vão para colunas de `perfis` (dá pra consultar, ex.: eventos por curso). */
 async function subirPerfil(): Promise<void> {
-  if (!usuario || !cliente) return;
+  if (!usuario || !cliente || MODO_DEMO) return;
   const curso = ler<{nome?: string; semestre?: number; formado?: boolean} | null>(CHAVES.curso, null);
   if (!curso?.nome) return;
   const semestre = curso.formado ? 0 : Number(curso.semestre);   // formado: perfis.semestre fica nulo
@@ -164,7 +190,7 @@ async function subirPerfil(): Promise<void> {
 
 let espera: ReturnType<typeof setTimeout> | undefined;
 async function subirPreferencias(): Promise<void> {
-  if (!usuario || !cliente) return;
+  if (!usuario || !cliente || MODO_DEMO) return;
   const c = await cliente;
   await c.from('preferencias').upsert({user_id: usuario.id, dados: preferenciasLocais(), atualizado_em: new Date().toISOString()});
 }
@@ -191,7 +217,7 @@ const aulaLimpa = (a: AulaGrade): AulaGrade => ({
 });
 
 async function subirGrade(): Promise<void> {
-  if (!usuario || !cliente) return;
+  if (!usuario || !cliente || MODO_DEMO) return;
   const c = await cliente;
   const aulas = (lerGrade() || []).slice(0, 60).map(aulaLimpa);
   if (!aulas.length) { await c.from('grades').delete().eq('user_id', usuario.id); return; }
@@ -203,13 +229,14 @@ async function subirGrade(): Promise<void> {
   if (error?.code === '23514' && origem === 'sigaa') await c.from('grades').upsert({...linha, origem: 'comprovante'});
 }
 
-/** Ao entrar: aparelho sem grade recebe a da conta; aparelho com grade manda a sua. */
-async function trazerOuSubirGrade(c: SupabaseClient, id: string): Promise<void> {
-  if (lerGrade()?.length) { await subirGrade(); return; }
+/* Ao entrar: aparelho sem grade recebe a da conta; aparelho com grade manda a sua. */
+interface GradeDaConta {aulas: AulaGrade[]; semestre: string | null}
+async function gradeDaConta(c: SupabaseClient, id: string): Promise<GradeDaConta> {
   const {data} = await c.from('grades').select('aulas, semestre').eq('user_id', id).maybeSingle();
-  const aulas = Array.isArray(data?.aulas) ? (data.aulas as AulaGrade[]).map(aulaLimpa) : [];
-  if (!aulas.length) return;
-  if (data?.semestre) gravar(CHAVES.semestreDaGrade, data.semestre);
+  return {aulas: Array.isArray(data?.aulas) ? (data.aulas as AulaGrade[]).map(aulaLimpa) : [], semestre: data?.semestre || null};
+}
+function guardarGrade({aulas, semestre}: GradeDaConta): void {
+  if (semestre) gravar(CHAVES.semestreDaGrade, semestre);
   gravar(CHAVES.grade, aulas);
 }
 

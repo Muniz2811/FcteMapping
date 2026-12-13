@@ -34,8 +34,8 @@ export function useEnviarAvaliacao({aoConcluir}: {aoConcluir: (u: UltimaAvaliaca
   };
   const enviar = async (a: NovaAvaliacao) => {
     setErro('');
-    if (MODO_DEMO && !usuario) {
-      // Demonstração: o comentário passa pela triagem (regras + verificador) e fica só neste aparelho.
+    if (MODO_DEMO) {
+      // Demonstração, mesmo com a conta aberta: o comentário passa pela triagem (regras + verificador) e fica só neste aparelho.
       setEnviando(true);
       try {
         const comentario = a.comentario?.trim();

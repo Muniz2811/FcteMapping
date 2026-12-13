@@ -88,6 +88,7 @@ export function ParteDaResposta({parte, fala, pergunta, roteamento}: {parte: Par
   return (
     <Cartao como="article">
       {avancado && <Acoes><Etiqueta>{p.rotulo || 'Assistente'}</Etiqueta>{GRUPO[p.grupo || ''] && <Texto tipo="legenda">{GRUPO[p.grupo!]}</Texto>}</Acoes>}
+      {p.demonstracao && <Acoes><Etiqueta tom="alerta">Resposta de exemplo: o serviço está fora agora</Etiqueta></Acoes>}
       {fala && <Titulo nivel={3} como="p">{inline(fala)}</Titulo>}
       {p.prato && <PratoNoChat prato={p.prato} />}
       {texto && <TextoDoGuia texto={texto} fontes={p.fontes} aoCitar={citar} curto={curto} />}

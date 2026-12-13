@@ -13,6 +13,8 @@ export interface Parte {
   fontes?: Fonte[]; alertas?: string[]; acoes?: {url: string; rotulo: string}[];
   /** Perguntas para puxar assunto sobre o mesmo lugar. */
   seguir?: string[];
+  /** O serviço do grupo falhou e, na demonstração, respondeu a base de exemplo (backend/demo.py). */
+  demonstracao?: boolean;
   request_id?: string; base_version?: string; modelo?: string; backend?: string;
   prato?: PratoRU;
   /** A subpergunta que o backend mandou para este grupo. */

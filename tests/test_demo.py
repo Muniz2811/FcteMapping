@@ -54,6 +54,18 @@ def test_chat_cobre_o_que_o_servico_nao_respondeu(tmp_path):
     assert '188' in r['partes'][0]['resposta']
 
 
+def test_exemplo_so_entra_no_mesmo_assunto():
+    """"Como funciona o trancamento?" respondia com o horário do RU, por causa do "funciona"."""
+    tranca = demo.parte_chat('grupo04', 'Como funciona o trancamento de matrícula?')
+    assert tranca['grupo'] == 'grupo04' and tranca['demonstracao'] and 'SIGAA' in tranca['resposta'] and 'RU' not in tranca['resposta']
+    assert 'Almoço' in demo.parte_chat('grupo04', 'Que horas abre o RU?')['resposta']
+    assert 'R$' in demo.parte_chat('grupo04', 'Quanto custa o almoço?')['resposta']
+    assert 'cardápio' in demo.parte_chat('grupo04', 'O que tem no jantar hoje?')['resposta']
+    # sem exemplo do assunto: o chat diz que o serviço está fora
+    for pergunta in ('Como funciona o estágio obrigatório?', 'Que horas abre a inscrição no TCC?', 'Qual o valor de uma bolsa de monitoria?'):
+        assert demo.parte_chat('grupo04', pergunta) is None, pergunta
+
+
 def test_disciplina_por_nome_curto_e_apelido():
     assert demo._disciplina_na_pergunta('banco de dados 1') == 'FGA0137'
     assert demo._disciplina_na_pergunta('o que libera EDA 2?') == 'FGA0030'

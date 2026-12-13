@@ -163,12 +163,29 @@ export function ligarDemo(irPara = '/'): void {
   location.href = irPara;
 }
 
-export function desligarDemo(): void {
+/** Tira o estudante de exemplo e devolve o que a pessoa tinha, sem recarregar. */
+export function sairDaDemo(): void {
   const antes = ler<Record<string, string | null> | null>(CHAVES.antesDaDemo, null) || {};
-  for (const k of CHAVES_DEMO) gravarTexto(k, antes[k] ?? null);
+  // na primeira abertura a demonstração já vale, mas o estudante ainda não foi gravado: nada a devolver
+  if (lerTexto(CHAVES.demo) === '1') for (const k of CHAVES_DEMO) gravarTexto(k, antes[k] ?? null);
   apagar(CHAVES.antesDaDemo);
   gravarTexto(CHAVES.demo, '0');   // '0' e não vazio: vazio liga de novo na primeira abertura
+}
+
+export function desligarDemo(): void {
+  sairDaDemo();
   location.href = '/?prototipo=0';
+}
+
+/* ---------- a conta de verdade e a demonstração (app/conta.ts) ---------- */
+
+/** A grade é a do estudante fictício? (Antes de 13/12 ela subia para a conta de quem entrava com o Google.) */
+export const gradeDeExemplo = (aulas: {id: string}[]): boolean => aulas.length > 0 && aulas.every((a) => String(a.id).startsWith('demo-'));
+
+/** A conta já tem dado que a pessoa mesma pôs: grade, curso, RU, faltas ou fluxo. */
+export function contaTemDados(preferencias: Record<string, unknown>, aulas: {id: string}[]): boolean {
+  if (gradeDeExemplo(aulas)) return false;   // o resto subiu junto com ela
+  return aulas.length > 0 || [CHAVES.curso, CHAVES.ru, CHAVES.faltas, CHAVES.fluxo].some((k) => Boolean(preferencias[k]));
 }
 
 /* ---------- moderação na demonstração (sem conta e sem gravar nada no banco) ---------- */

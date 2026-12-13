@@ -436,7 +436,8 @@ def _tomada() -> dict:
 
 
 def _matricula() -> dict:
-    return _resposta('grupo09', 'O ajuste de matrícula é pelo **SIGAA**, no período do calendário acadêmico [1]. '
+    # matrícula, trancamento e calendário são do RUmo (assistente.py, FLUXO)
+    return _resposta('grupo04', 'O ajuste de matrícula é pelo **SIGAA**, no período do calendário acadêmico [1]. '
                      'Trancar uma disciplina também é pelo SIGAA, até a data limite do semestre; trancar o curso inteiro é pedido na Secretaria [1].',
                      [fonte(1, 'matricula', 'Calendário e matrícula (exemplo)', 'Ajuste e trancamento pelo SIGAA, nos prazos do calendário.')])
 
@@ -448,26 +449,31 @@ DOCUMENTAL = [
     (r'acessib|cadeira de rodas|deficien|libras|rampa|elevador', _acessibilidade),
     (r'wi-?fi|internet|eduroam|rede sem fio', _wifi),
     (r'tomada|carregar (o )?(celular|notebook)|lugar (pra|para) estudar', _tomada),
-    (r'matricula|trancar|trancamento|ajuste', _matricula),
 ]
+MATRICULA = r'matricula|tranca(r|mento)'
+# O RUmo também responde sobre disciplinas: preço, horário e cardápio só valem se a pergunta é do restaurante.
+DO_RU = r'\bru\b|restaurante|bandejao|refeic|refeitorio|cardapio|almoc|jantar?\b|desjejum|cafe da manha|comida'
 
 
 def parte_chat(grupo: str, pergunta: str) -> dict | None:
-    """Resposta de exemplo para a parte que não veio do serviço de verdade."""
+    """Resposta de exemplo para a parte que não veio do serviço de verdade. None quando não há exemplo do
+    mesmo assunto: o chat diz que o serviço está fora, em vez de responder outra coisa."""
     p = normalizar(pergunta)
     if grupo == 'grupo04':
         c = _disciplina_na_pergunta(pergunta)
         if c and re.search(r'requisit|preciso|liber|cursar|depend|fluxo|turma', p):
             return _prerequisitos(c)
+        if re.search(MATRICULA, p):
+            return _matricula()
+        if not re.search(DO_RU, p):
+            return None
         if re.search(r'quanto custa|preco|valor|pagar|paga', p):
             return _ru_preco()
-        if re.search(r'cardapio|almoco|jantar|cafe|comida|prato|tem (pra|para) comer', p):
-            return _cardapio_texto()
-        if re.search(r'hora|abre|fecha|funciona|aberto', p) or re.search(r'\bru\b|restaurante', p):
+        if re.search(r'hora|abre|fecha|funciona|aberto', p):
             return _ru_horarios()
-        if c:
-            return _prerequisitos(c)
-        return None
+        if re.search(r'cardapio|almoc|jantar?\b|cafe|comida|prato|comer', p):
+            return _cardapio_texto()
+        return _ru_horarios()
     if grupo == 'grupo09':
         for padrao, f in DOCUMENTAL:
             if re.search(padrao, p):
@@ -481,9 +487,8 @@ def parte_sem_rota(pergunta: str) -> dict | None:
     for padrao, f in DOCUMENTAL:
         if re.search(padrao, p):
             return f() | {'rotulo': 'Serviços e infraestrutura', 'pergunta': pergunta}
-    if _disciplina_na_pergunta(pergunta):
-        return parte_chat('grupo04', pergunta) | {'rotulo': 'RUmo', 'pergunta': pergunta}
-    return None
+    exemplo = parte_chat('grupo04', pergunta)
+    return exemplo | {'rotulo': 'RUmo', 'pergunta': pergunta} if exemplo else None
 
 
 # ================================================================ visão (Gemini) e textos

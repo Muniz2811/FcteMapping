@@ -80,7 +80,7 @@
   },
   "classe-do-kit": {
     "src/app/app.css": 8,
-    "src/app/ilha/ilha.css": 12,
+    "src/app/ilha/ilha.css": 11,
     "src/app/mapa.css": 83,
     "src/app/movimento.css": 9,
     "src/app/origem.css": 4,

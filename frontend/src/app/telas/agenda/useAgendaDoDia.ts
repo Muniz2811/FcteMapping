@@ -4,7 +4,9 @@ import {useEffect, useMemo, useState} from 'react';
 import {CHAVES, ler} from '../../../shared/armazem.ts';
 import {dataISO, diaDaSemana, minutoDoDia, minutosDe} from '../../../shared/tempo.ts';
 import {maiuscula} from '../../../shared/texto.ts';
+import {climaDoDia} from '../../../campus/dia_chat.ts';
 import {minutosAPe} from '../../../campus/navegacao_chat.ts';
+import type {ClimaDia} from '../../dia.ts';
 import type {PerfilRu} from '../../../ru/perfil.ts';
 import {montarAgenda, type EventoDoDia, type ItemAgenda, type RefeicaoDoDia, type Respostas, type SalaLivre} from '../../agenda.ts';
 import {chegadaNoCampus, comoVem, lerCasa, minutosIda, minutosVolta} from '../../casa.ts';
@@ -29,6 +31,7 @@ export function useAgendaDoDia(data: string, grade: AulaGrade[]) {
   const [extra, setExtra] = useState<Extra | null>(null);
   // a caminhada até a sala chega depois (o mapa pode ainda estar carregando): não segura o dia
   const [aPe, setAPe] = useState<{data: string; min: number | null} | null>(null);
+  const [tempo, setTempo] = useState<{data: string; clima: ClimaDia | null} | null>(null);
   const aulas = useMemo(() => grade.filter((a) => a.dias.includes(dia)), [grade, dia]);
 
   useEffect(() => {
@@ -51,6 +54,14 @@ export function useAgendaDoDia(data: string, grade: AulaGrade[]) {
     return () => { vivo = false; };
   }, [data, aulas]);
 
+  // a previsão também não segura o dia, e só existe para os próximos 7
+  useEffect(() => {
+    if (data < dataISO()) return;
+    let vivo = true;
+    void climaDoDia(data).catch(() => null).then((clima) => { if (vivo) setTempo({data, clima}); });
+    return () => { vivo = false; };
+  }, [data]);
+
   const respostas = todas[data] || {};
   const casa = lerCasa();
   const perfil = ler<PerfilRu | null>(CHAVES.ru, null);
@@ -68,5 +79,5 @@ export function useAgendaDoDia(data: string, grade: AulaGrade[]) {
     // evento aceito entra no "vou" (lembrete e Eventos)
     if (it.sugestao === 'evento' && it.ref) setVou(r === 'sim' ? [...new Set([...vou, it.ref])] : vou.filter((x) => x !== it.ref));
   };
-  return {itens, respostas, responder};
+  return {itens, clima: tempo?.data === data ? tempo.clima : null, respostas, responder};
 }

@@ -1,32 +1,31 @@
-/* Ilha do Dia: onde ela mora, a pílula com o anel do progresso, o painel e a régua. A cor do anel muda com a
+/* Ilha do Dia: onde ela mora, a pílula com o anel do progresso e a régua do dia no mapa. A cor do anel muda com a
    fase do dia; textos, botões e blocos são do kit. */
 .ilha {
   --fase:var(--cor-texto-secundario);
   position:fixed; z-index:calc(var(--z-barra) + 1); left:50%; bottom:calc(var(--abas-h) + var(--e-1-5)); width:min(var(--ilha-fechada), calc(100vw - 2 * var(--tela-padding))); translate:-50% 0;
   transition:width var(--lento) var(--mola), translate var(--lento) var(--curva), opacity var(--medio) var(--curva);
 }
-.ilha--aberta { width:min(var(--folha-largura), calc(100vw - 2 * var(--tela-padding))); }
+.ilha--maquete { width:min(var(--folha-largura), calc(100vw - 2 * var(--tela-padding))); }
 .ilha--sair { --fase:var(--acao-ru); }
 .ilha--aula { --fase:var(--acao-mapa); }
 .ilha--livre { --fase:var(--acao-eventos); }
 .ilha--fim, .ilha--dia-livre { --fase:var(--acao-perfil); }
 .ilha--amanha, .ilha--antes { --fase:var(--acao-milton); }
-.ilha[data-oculta], body.navegando .ilha, body.buscando .ilha, body.teclado-aberto .ilha, body.folha-aberta .ilha:not(.ilha--aberta, .ilha--maquete) { opacity:0; translate:-50% var(--e-6); pointer-events:none; }
+.ilha[data-oculta], body.navegando .ilha, body.buscando .ilha, body.teclado-aberto .ilha, body.folha-aberta .ilha:not(.ilha--maquete) { opacity:0; translate:-50% var(--e-6); pointer-events:none; }
 
 @media (max-width:899px) {
   /* as telas ocupam a tela inteira e têm caixa de pergunta ou botões embaixo: a ilha fica só no mapa */
-  body.app-tela-aberta[data-mapa-encoberto] .ilha:not(.ilha--aberta) { opacity:0; translate:-50% var(--e-6); pointer-events:none; }
+  body.app-tela-aberta[data-mapa-encoberto] .ilha:not(.ilha--maquete) { opacity:0; translate:-50% var(--e-6); pointer-events:none; }
   /* sem o cartão do tempo (desligado nos ajustes), logo acima da folha */
-  body:not(.app-tela-aberta) .ilha:not(.ilha--no-topo, .ilha--aberta) { bottom:calc(var(--abas-h) + var(--folha, var(--ilha-folha)) + var(--e-2)); }
-  /* fechada no mapa: no topo, ao lado do cartão do tempo e na mesma altura dele (usarLugarNoTopo); o painel desce dali */
+  body:not(.app-tela-aberta) .ilha:not(.ilha--no-topo, .ilha--maquete) { bottom:calc(var(--abas-h) + var(--folha, var(--ilha-folha)) + var(--e-2)); }
+  /* fechada no mapa: no topo, ao lado do cartão do tempo e na mesma altura dele (usarLugarNoTopo) */
   body:not(.app-tela-aberta) .ilha--no-topo { top:var(--ilha-topo); bottom:auto; }
-  body:not(.app-tela-aberta) .ilha--no-topo:not(.ilha--aberta) { left:var(--ilha-esq); width:auto; max-width:calc(100vw - var(--ilha-esq) - var(--tela-padding)); translate:0 0; }
-  body:not(.app-tela-aberta) .ilha--no-topo:not(.ilha--maquete) .ilha-painel { max-height:calc(100dvh - var(--ilha-topo) - var(--abas-h) - var(--e-6)); }
-  .ilha--no-topo[data-oculta], body.navegando .ilha--no-topo, body.buscando .ilha--no-topo, body.teclado-aberto .ilha--no-topo, body.folha-aberta .ilha--no-topo:not(.ilha--aberta, .ilha--maquete) { translate:0 calc(-1 * var(--e-3)); }
+  body:not(.app-tela-aberta) .ilha--no-topo { left:var(--ilha-esq); width:auto; max-width:calc(100vw - var(--ilha-esq) - var(--tela-padding)); translate:0 0; }
+  .ilha--no-topo[data-oculta], body.navegando .ilha--no-topo, body.buscando .ilha--no-topo, body.teclado-aberto .ilha--no-topo, body.folha-aberta .ilha--no-topo { translate:0 calc(-1 * var(--e-3)); }
 }
 /* computador: na coluna da esquerda, logo acima da barra de abas */
 @media (min-width:900px) {
-  .ilha, .ilha--aberta { left:var(--e-3); bottom:var(--abas-h); width:var(--coluna-pc); translate:0 0; }
+  .ilha, .ilha--maquete { left:var(--e-3); bottom:var(--abas-h); width:var(--coluna-pc); translate:0 0; }
   .ilha[data-oculta], body.navegando .ilha, body.buscando .ilha { translate:0 var(--e-6); }
 }
 
@@ -45,10 +44,8 @@
 .ilha-pergunta { display:flex; align-items:center; gap:var(--e-1-5); padding:0 var(--e-2) var(--e-2) var(--e-3); animation:ilha-entra var(--lento) var(--mola) both; }
 .ilha-pergunta > span { flex:1; min-width:0; }
 
-/* ---------- painel ---------- */
-.ilha-painel { display:flex; flex-direction:column; gap:var(--e-3); max-height:min(72dvh, var(--ilha-painel)); padding:var(--e-4); animation:ilha-entra var(--lento) var(--mola) both; }
-.ilha--maquete .ilha-painel { max-height:min(46dvh, var(--ilha-painel)); }   /* o mapa é o assunto: o painel cede */
-.ilha-rolagem { display:grid; gap:var(--e-4); min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+/* ---------- o dia no mapa: só a régua ---------- */
+.ilha-painel { display:grid; gap:var(--e-3); padding:var(--e-4); animation:ilha-entra var(--lento) var(--mola) both; }
 
 /* ---------- régua do dia ---------- */
 .ilha-regua-topo { display:flex; align-items:center; justify-content:space-between; gap:var(--e-3); margin-bottom:var(--e-2); }

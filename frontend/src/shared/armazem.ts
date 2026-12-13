@@ -98,7 +98,6 @@ export const CHAVES = {
   modoAvancado: 'fcte-avancado',
   altoContraste: 'fcte-contraste',
   textoMaior: 'fcte-texto-maior',
-  ilhaDispensada: 'fcte-ilha-dispensada',
   ilha: 'fcte-ilha',
   salaAberta: 'fcte-sala-aberta',
   passoDoComeco: 'kampi-comeco-passo',

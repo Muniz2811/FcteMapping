@@ -1,5 +1,5 @@
-/* Perfil > Contagem de faltas (08/12): configura o contador que a Ilha do Dia alimenta depois da
-   aula ("fui" / "faltei"). Por disciplina da grade: quantas faltas já tem (dá para acertar à mão
+/* Perfil > Contagem de faltas (08/12): configura o contador que a Sua semana e a Ilha do Dia alimentam
+   depois da aula ("fui" / "faltei"). Por disciplina da grade: quantas faltas já tem (dá para acertar à mão
    com − e +, para quem começou a usar o app no meio do semestre), quantas ainda cabem nos 25% da
    UnB e quantos encontros o semestre tem (estimado pelos dias da aula; dá para corrigir quando
    houver feriado ou reposição). Liga/desliga a pergunta depois da aula. Tudo fica no aparelho. */

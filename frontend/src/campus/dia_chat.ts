@@ -1,9 +1,9 @@
 /* Cartão "seu dia" no chat: junta a grade (do aparelho), o RU e os eventos, monta a linha do tempo
    (app/dia.ts) e calcula os minutos a pé com o motor de rotas do mapa. A fala do guia vem depois,
    do Gemini (/api/dia/fala), com o texto por regras valendo enquanto isso ou se ele não responder. */
-import {comoVem, lerCasa} from '../app/casa.ts';
+import {chegadaNoCampus, comoVem, horaDeSair, lerCasa, minutosIda, minutosVolta} from '../app/casa.ts';
 import {lerGrade} from '../app/grade.ts';
-import {LUGARES, PARADAS, min, montarDia, resumoParaFala, sugerirSalas, type Bloco, type ClimaDia, type EventoDia, type PlanoDia, type RefeicaoDia} from '../app/dia.ts';
+import {LUGARES, PARADAS, hm, min, montarDia, resumoParaFala, sugerirSalas, type Bloco, type ClimaDia, type EventoDia, type PlanoDia, type RefeicaoDia} from '../app/dia.ts';
 import {salasVazias, type SalaVazia} from '../app/ilha/lugares.ts';
 import {climaDoCodigo} from './sol.ts';
 import {minutosAPe} from './navegacao_chat.ts';
@@ -33,7 +33,7 @@ const URL_PREVISAO = 'https://api.open-meteo.com/v1/forecast?latitude=-15.989&lo
 interface Previsao {daily?: {time: string[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max: (number | null)[]};
   hourly?: {time: string[]; temperature_2m: number[]; precipitation_probability: (number | null)[]}}
 
-async function clima(data: string): Promise<ClimaDia | null> {
+export async function climaDoDia(data: string): Promise<ClimaDia | null> {
   const guardado = ler<{quando: number; json: Previsao} | null>(CHAVES.clima, null);
   const vale = guardado && Date.now() - guardado.quando < 3 * 3600e3 && guardado.json?.daily?.time?.includes(data);
   const json = vale ? guardado.json : await talvez(previsaoDoTempo<Previsao>(URL_PREVISAO));
@@ -86,10 +86,24 @@ async function tempos(plano: PlanoDia): Promise<void> {
   await Promise.all(tarefas);
 }
 
+/** Hora de sair e de chegar em casa na mesma conta da folha do mapa e da Sua semana (app/casa.ts): o tempo
+    daquele dia da semana e a caminhada até a sala. */
+async function horasDeCasa(plano: PlanoDia, dia: number): Promise<void> {
+  const casa = lerCasa();
+  const aulas = plano.blocos.filter((b): b is Extract<Bloco, {tipo: 'aula'}> => b.tipo === 'aula');
+  const primeira = aulas[0], ultima = aulas.at(-1);
+  if (!casa || !primeira || !ultima) return;
+  const aPe = primeira.predio && primeira.sala ? await minutosAPe(chegadaNoCampus(casa), sala(`${primeira.predio}/${primeira.sala}`)).catch(() => null) : null;
+  for (const b of plano.blocos) {
+    if (b.tipo === 'chegada') b.sairDeCasa = hm(Math.max(0, horaDeSair(casa, min(primeira.inicio), aPe, dia)));
+    if (b.tipo === 'saida') b.chegaEmCasa = hm((min(ultima.fim) + minutosVolta(casa, dia) + 5) % 1440);
+  }
+}
+
 export async function prepararDia(pedido: {data: string; rotulo: string; dia: number}): Promise<PlanoDia> {
-  const [cardapio, lista, previsao] = await Promise.all([ru(pedido.data), eventos(), clima(pedido.data)]);
+  const [cardapio, lista, previsao] = await Promise.all([ru(pedido.data), eventos(), climaDoDia(pedido.data)]);
   const plano = montarDia({grade: lerGrade(), pedido, refeicoes: cardapio.refeicoes, pratos: cardapio.pratos, eventos: lista, clima: previsao,
-    casa: (() => { const c = lerCasa(); return c ? {minutos: c.minutos, como: comoVem(c), bairro: c.bairro} : null; })()});
+    casa: (() => { const c = lerCasa(); return c ? {minutos: minutosIda(c, pedido.dia), como: comoVem(c), bairro: c.bairro} : null; })()});
   // Salas de aula sem turma no SIGAA durante cada buraco (só as que existem no mapa).
   const vazias = new Map<string, SalaVazia[]>();
   await Promise.all(plano.blocos.map(async (b) => {
@@ -99,7 +113,7 @@ export async function prepararDia(pedido: {data: string; rotulo: string; dia: nu
   }));
   sugerirSalas(plano, (ini, fim) => vazias.get(`${ini}-${fim}`) || []);
   // Os lugares das sugestões existem nas plantas atuais? Se o mapa mudar, a sugestão fica sem rota.
-  await tempos(plano);
+  await Promise.all([tempos(plano), horasDeCasa(plano, pedido.dia)]);
   return plano;
 }
 

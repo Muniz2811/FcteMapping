@@ -2,9 +2,9 @@
    tempo. O dia recém-montado voa sozinho até a Ilha do Dia (app/ilha) e a conversa fecha; os antigos voltam pelo
    botão. */
 import {useEffect, useRef} from 'react';
-import {duracao, min, type PlanoDia} from '../../app/dia.ts';
+import {duracao, min, textoDoClima, type PlanoDia} from '../../app/dia.ts';
 import {voarParaIlha} from '../../app/ilha/voar.ts';
-import {emitir} from '../../shared/eventos.ts';
+import {irPara} from '../../app/navegacao.ts';
 import {plural} from '../../shared/texto.ts';
 import {Botao, CabecalhoDeCartao, Cartao, DataHora} from '../../ui/index.ts';
 import {fechar} from './conversa.ts';
@@ -37,9 +37,9 @@ export function DiaNoChat({plano}: {plano: PlanoDia}) {
   return (
     <div ref={raiz}>
       <Cartao variante="sutil" acoes={plano.semGrade ? <Botao tamanho="sm" href="/?tela=grade">Enviar grade</Botao>
-        : <Botao tamanho="sm" onClick={() => { void voar().then(() => emitir('ilha-abrir')); }}>Acompanhar</Botao>}>
+        : <Botao tamanho="sm" onClick={() => { void voar().then(() => irPara(`grade/semana/${plano.data}`)); }}>Ver o dia</Botao>}>
         <CabecalhoDeCartao inicio={<DataHora dia={dia} mes={`/${mes}`} tom="sutil" />} titulo={titulo}
-          legenda={[plano.diaSemana, plano.clima && `${plano.clima.min}° a ${plano.clima.max}°, ${plano.clima.chuva}% de chuva`].filter(Boolean).join(', ')} />
+          legenda={[plano.diaSemana, plano.clima && textoDoClima(plano.clima)].filter(Boolean).join(', ')} />
         <Regua plano={plano} />
       </Cartao>
     </div>

@@ -27,9 +27,8 @@ export interface Avisos {
   /** A conversa abriu (true) ou fechou. */
   'milton-chat': boolean;
 
-  /** O dia fixado na ilha mudou. */
+  /** O dia da pílula (pedido no chat) ou o dia aberto no mapa mudou. */
   'ilha-dia': void;
-  'ilha-abrir': void;
   'ilha-chegou': void;
   'ilha-maquete': boolean;
   /** Minuto do dia na régua; null volta para a hora real. */

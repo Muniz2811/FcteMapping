@@ -1,13 +1,13 @@
-/* Maquete do dia: o dia fixado na ilha (app/ilha) desenhado no mapa 3D.
+/* Maquete do dia: o dia que a Sua semana mandou para o mapa (app/ilha) desenhado no mapa 3D.
    - a câmera inclina e enquadra os lugares do dia; a busca e os botões do mapa saem;
    - cada aula vira uma plaquinha de papel que se levanta do chão como num livro pop-up;
    - o fio do dia (a rota a pé de parada em parada) é desenhado com o mesmo motor da navegação;
    - os lugares sugeridos nos buracos aparecem como sementes: tocar planta (a ilha guarda);
    - a régua da ilha (evento "ilha-hora") move o pet pelo fio na hora certa, o sol e as sombras
      (clima.ts, simulação de hora) e a chuva prevista para aquela hora.
-   Sem dia fixado ou sem o motor de rotas, não faz nada. */
+   Sem dia no mapa ou sem o motor de rotas, não faz nada. */
 import type {Mapa3D, TrechoRota} from './cena.ts';
-import {lerIlha, escolher, hojeIso, minutoAgora} from '../app/ilha/estado.ts';
+import {lerNoMapa, escolher, hojeIso, minutoAgora} from '../app/ilha/estado.ts';
 import {ondeEsta, roteiro, type Ponto, type Trecho} from '../app/ilha_agora.ts';
 import {PARADAS, hm, min, type Lugar, type PlanoDia, type Sugestao} from '../app/dia.ts';
 import {imgFigma} from '../ui/figma-urls.ts';
@@ -55,7 +55,7 @@ export function instalarMaquete(mapa: Mapa3D): void {
 
   async function montar(voar: boolean) {
     const v = ++vez;
-    const f = lerIlha();
+    const f = lerNoMapa();
     if (!f || !nav) return;
     const plano = f.plano;
     const parada = (b?: {parada?: string}) => Math.max(0, PARADAS.findIndex((p) => p.nome === b?.parada));
@@ -186,7 +186,7 @@ export function instalarMaquete(mapa: Mapa3D): void {
   }
 
   function aplicar() {
-    const f = lerIlha();
+    const f = lerNoMapa();
     if (!ligada || !f || !trechos.length) return;
     const m = hora ?? (f.plano.data === hojeIso() ? minutoAgora() : trechos[0].ini);
     const onde = ondeEsta(trechos, m);
@@ -238,14 +238,14 @@ export function instalarMaquete(mapa: Mapa3D): void {
 
   ouvir('ilha-maquete', (ligar) => {
     if (ligar && !ligada) {
-      if (!lerIlha()) return;
+      if (!lerNoMapa()) return;
       ligada = true;
       document.body.classList.add('maquete');
       if (nav) void montar(true);
       else ouvir('maquete-nav', () => { if (ligada) void montar(true); }, {once: true});
     } else if (!ligar && ligada) sair();
   });
-  ouvir('ilha-dia', () => { if (!ligada) return; if (!lerIlha()) sair(); else void montar(false); });
+  ouvir('ilha-dia', () => { if (!ligada) return; if (!lerNoMapa()) sair(); else void montar(false); });
   ouvir('ilha-hora', (m) => {
     hora = typeof m === 'number' ? m : null;
     aplicar();

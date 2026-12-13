@@ -1,10 +1,8 @@
-/* O que a Ilha do Dia acompanha: a hora, o dia fixado (ou montado sozinho quando há aula) e o lugar dela no
+/* O que a Ilha do Dia acompanha: a hora, os dias (o pedido no chat e o do mapa) e o lugar dela no
    topo do mapa, ao lado do cartão do tempo. */
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {ouvir} from '../../shared/eventos.ts';
-import {min} from '../dia.ts';
-import {lerGrade} from '../grade.ts';
-import {dispensadaHoje, fixarDia, hojeIso, lerIlha, minutoAgora, type DiaFixado} from './estado.ts';
+import {lerIlha, lerNoMapa, type DiaFixado} from './estado.ts';
 
 export function usarAgora(): Date {
   const [agora, setAgora] = useState(() => new Date());
@@ -17,29 +15,11 @@ export function usarAgora(): Date {
   return agora;
 }
 
-export function usarFixado(): DiaFixado | null {
-  const [f, setF] = useState(() => lerIlha());
-  useEffect(() => ouvir('ilha-dia', () => setF(lerIlha())), []);
-  return f;
-}
-
-/** Monta o dia de hoje sozinho quando há aula e nenhum dia fixado (a grade fica no aparelho). */
-export function usarDiaAutomatico(fixado: DiaFixado | null, agora: Date) {
-  const tentou = useRef('');
-  useEffect(() => {
-    const hoje = hojeIso(agora);
-    if (fixado || dispensadaHoje() || tentou.current === hoje) return;
-    const aulas = lerGrade().filter((a) => a.dias.includes(agora.getDay()) && a.inicio);
-    if (!aulas.length) return;
-    const m = minutoAgora(agora);
-    const ini = Math.min(...aulas.map((a) => min(a.inicio))), fim = Math.max(...aulas.map((a) => min(a.fim || a.inicio) + 110 * Number(!a.fim)));
-    if (m < ini - 150 || m > fim + 90) return;
-    tentou.current = hoje;
-    void import('../../campus/dia_chat.ts')
-      .then((d) => d.prepararDia({data: hoje, rotulo: 'hoje', dia: agora.getDay()}))
-      .then((p) => fixarDia(p, true))
-      .catch(() => { /* sem dia automático */ });
-  }, [fixado, agora]);
+/** O dia pedido no chat (a pílula) e o dia aberto no mapa pela Sua semana. */
+export function usarDias(): {pedido: DiaFixado | null; noMapa: DiaFixado | null} {
+  const [dias, setDias] = useState(() => ({pedido: lerIlha(), noMapa: lerNoMapa()}));
+  useEffect(() => ouvir('ilha-dia', () => setDias({pedido: lerIlha(), noMapa: lerNoMapa()})), []);
+  return dias;
 }
 
 /** O cartão do tempo visível: #hoje-cartao (tempo de hoje no canto do mapa). */

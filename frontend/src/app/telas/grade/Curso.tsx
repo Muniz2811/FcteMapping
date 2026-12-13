@@ -10,7 +10,7 @@ export function Curso() {
   const [curso, setCurso] = useGuardado<{nome: string; semestre: number} | null>(CHAVES.curso, null);
   const atual = curso || {nome: '', semestre: 1};
   const lido = leitura.curso && curso?.nome === leitura.curso.nome ? leitura.curso : null;
-  const seguir = () => irPara('grade/semana');
+  const seguir = () => irPara('grade/confere');
   return (
     <TelaDePassos passo={1} total={3} aoVoltar={() => voltar('perfil')} titulo={lido ? 'Confere seu curso?' : 'Qual seu curso?'}
       subtitulo={lido ? `Li ${lido.disciplinas} disciplinas do seu documento. Se algo estiver errado, é só trocar.` : 'Pra eu achar suas salas e os eventos do seu curso.'}

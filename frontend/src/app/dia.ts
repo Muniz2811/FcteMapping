@@ -49,6 +49,9 @@ export interface PlanoDia {
   chuvaHoras?: number[];
 }
 
+/** "20° a 30°, 82% de chuva" */
+export const textoDoClima = (c: {min: number; max: number; chuva: number}) => `${Math.round(c.min)}° a ${Math.round(c.max)}°, ${Math.round(c.chuva)}% de chuva`;
+
 const ICONE_CLIMA: Record<string, string> = {limpo: '☀️', poucas_nuvens: '🌤️', parcial: '⛅', nublado: '☁️', neblina: '🌫️',
   garoa: '🌦️', chuva: '🌧️', pancadas: '🌧️', tempestade: '⛈️', neve: '❄️'};
 /** Maior chance de chuva nas horas que cruzam [ini, fim) minutos. */

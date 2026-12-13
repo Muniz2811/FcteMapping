@@ -1,7 +1,8 @@
 /* Rotas das telas do app, por ?tela= na própria página do mapa (/).
    O # continua com os links do mapa (prédio, sala, rota) e o backend não precisa de rotas
    novas: /?tela=ru, /?tela=eventos/detalhe, /?tela=milton/ouvindo...
-   Sem ?tela= é o mapa. Voltar do navegador volta de tela. */
+   Sem ?tela= é o mapa. Voltar do navegador volta de tela. A conversa com o guia é ?tela=ia
+   (conversaNaUrl.ts): por baixo dela fica o mapa. */
 import {useSyncExternalStore} from 'react';
 import {flushSync} from 'react-dom';
 import {CHAVES, ler} from '../shared/armazem.ts';
@@ -70,8 +71,14 @@ export function voltar(padrao = ''): void {
   else irPara(padrao, {substituir: true});
 }
 
+/** Avisa quando a tela muda (irPara, voltar do navegador); devolve a função que desliga. */
+export function aoMudarTela(f: () => void): () => void {
+  ouvintes.add(f);
+  return () => { ouvintes.delete(f); };
+}
+
 export function useTela(): string {
-  return useSyncExternalStore((f) => { ouvintes.add(f); return () => ouvintes.delete(f); }, telaAtual);
+  return useSyncExternalStore(aoMudarTela, telaAtual);
 }
 
 /** Volta ao mapa e abre um link dele (#predio, #predio/sala, #rota=|destino). */

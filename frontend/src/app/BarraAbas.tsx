@@ -32,7 +32,8 @@ export function BarraAbas({aba, conversa}: {aba: Aba; conversa: boolean}) {
           if (conversa) fecharConversa();
           // Mapa: tocar de novo fecha o que estiver aberto na folha.
           else if (ativa && a.id === 'mapa') { document.getElementById('detalhe-fechar')?.click(); return; }
-          irPara(a.tela);
+          // saindo da conversa (?tela=ia) para outra aba, a aba toma o lugar dela no histórico
+          irPara(a.tela, {substituir: conversa});
         };
         return (
           <Toque key={a.id} className={`aba aba-${a.id} ${ativa ? 'ativa' : ''}`}

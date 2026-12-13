@@ -20,6 +20,7 @@ import {SemInternet} from './telas/mapa/SemInternet.tsx';
 import {CHAVES, ler, lerTexto} from '../shared/armazem.ts';
 import {iniciarConta} from './conta.ts';
 import {iniciarGatilhos} from './gatilhos.ts';
+import {ligarConversaNaUrl} from './conversaNaUrl.ts';
 import {instalarMissoes} from './missoes_uso.ts';
 import {Ilha} from './ilha/Ilha.tsx';
 // (11/12) sem faixa no topo: o modo demonstração se desliga pela chave no Perfil
@@ -84,6 +85,7 @@ if (raiz) {
   // a apresentação conduz o app dentro de um iframe e fala com o guia por aviso
   ouvir('milton-perguntar', perguntarNaConversa);
   ouvir('milton-fechar', fecharConversa);
+  ligarConversaNaUrl();
   const parametros = new URLSearchParams(location.search);
   // ?demo=1 (link para avaliadores): liga a demonstração direto, sem a introdução.
   if (parametros.get('demo') === '1' && lerTexto(CHAVES.demo) !== '1') ligarDemo('/');

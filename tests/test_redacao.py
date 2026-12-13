@@ -48,12 +48,6 @@ def test_material_de_outro_assunto_vira_nao_encontrei():
     assert not parte['encontrou_base'] and parte['status'] == 'insufficient'
 
 
-def test_resposta_ja_redigida_nao_vira_recusa():
-    redigida = CRU | {'backend': 'openai', 'resposta': 'O Grupo II paga R$ 4,50 no almoço [1].'}
-    parte = redigir({'responde': False, 'texto': ''}, redigida)
-    assert parte['encontrou_base'] and parte['resposta'] == redigida['resposta']
-
-
 def test_sem_llm_so_limpa():
     parte = asyncio.run(redacao.redigir(None, 'Até quando tranco?', CRU | {'resposta': '[Agente RU] Até quando tranco?\nO prazo é o do calendário [1].'}))
     assert parte['resposta'] == 'O prazo é o do calendário [1].'
@@ -63,9 +57,9 @@ def test_sem_llm_so_limpa():
 
 def test_quem_redige():
     assert redacao.parece_cru(CRU)
-    assert redacao.deve_redigir(CRU | {'backend': 'openai'})
-    assert not redacao.deve_redigir(CRU | {'dominio': 'mapa'})
-    assert not redacao.deve_redigir(CRU | {'encontrou_base': False})
+    # resposta já redigida pelo RAG não passa pelo redator: a forma fica com o front
+    assert not redacao.parece_cru(CRU | {'backend': 'ollama', 'resposta': '- Grupo I: Grátis [1]\n- Grupo II: R$ 4,50 [1]'})
+    assert not redacao.parece_cru(CRU | {'encontrou_base': False})
 
 
 def test_ru_fechado_no_domingo_diz_por_que():

@@ -38,7 +38,7 @@ from . import demo, esclarecer, movimento, persona, redacao
 log = logging.getLogger('coleta.assistente')
 FUSO = ZoneInfo('America/Sao_Paulo')
 DIAS = ('segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo')
-ROTULOS = {'grupo09': 'Serviços e infraestrutura, FCTE', 'grupo04': 'RUmo, RU e disciplinas',
+ROTULOS = {'grupo09': 'Serviços e infraestrutura, FCTE', 'grupo04': 'RUmo, RU e disciplinas', 'ru_precos': 'RU, valores oficiais',
            'assistente': 'Assistente', 'transporte': 'Ônibus até a FCTE'}
 NAO_ENCONTREI = 'Não encontrei esse ambiente nos mapas internos.'
 
@@ -59,12 +59,14 @@ RU = r'\b(ru|restaurante|grupo (?:i{1,3}|iv|[1-4])|refeic\w*|almoc\w*|jantar?|ja
 CARDAPIO = r'\b(cardapio\w*|almoc\w*|jantar?|janta|cafe da manha|desjejum|comida|comer|prato\w*|vegetarian\w*|vegan\w*|sobremesa|o que tem)\b'
 FLUXO = (r'\b(disciplinas?|materias?|pre.?requisitos?|prerequisitos?|co.?requisitos?|fluxos?|fluxogramas?|semestres?|creditos?|'
          r'matricula\w*|ementas?|optativas?|obrigatorias?|tcc|estagio\w*|calendario|trancamento|curriculo|ppc|'
-         r'cursar|reprova\w*|[a-z]{3}\d{4})\b')
+         r'cursar|reprova\w*|[a-z]{3}\d{4}|ira|ppgeb|engenharias|graduacao|pos.?graduacao|jubil\w*|desligamento|'
+         r'aproveitamento|extensao|complementares|formar|formatura|diploma|vem depois|calculo|fisica|quimica|algebra|'
+         r'probabilidade|estruturas? de dados|apc)\b')
 MAPA = (r'\b(salas?|onde fica|onde e|onde tem|onde ficam|como chego|chegar|predios?|andar|terreo|superior|banheiros?|'
         r'sanitarios?|laboratorios?|lab|labs|escadas?|elevador\w*|rampas?|ued|uac|ldtea|quadra|containers?|auditorio|'
         r'secretaria|coordenacao|bebedouro|mapa|almoxarifado|copa(?!\s+(?:do mundo|de \d{4}|\d{4}))|[a-z]{1,2}-?\d{1,3})\b')
 SERVICOS = (r'\b(biblioteca\w*|cabines?|estudar|estudo|doa\w*|emprest\w*|livros?|acervo|'
-            r'assistencia|estudantil|dds|saude|dasu|(?<!eu )(?<!voce )sou|psicolog\w*|acessibilidade|daces|'
+            r'assistencia|estudantil|dds|saude|dasu|(?:o|no|na|a|do|da) sou|psicolog\w*|acessibilidade|daces|'
             r'infraestrutura|servicos?|atendimento|computadores?)\b')
 CONTEUDO_SERVICO = (r'\b(cabines?|estudar|estudo|doa\w*|emprest\w*|livros?|acervo|funcionamento|horarios?|'
                     r'assistencia|estudantil|saude|psicolog\w*|acessibilidade|servicos?|atendimento|'
@@ -88,11 +90,16 @@ def grupos_do_texto(texto: str) -> list[str]:
     return grupos
 
 
-def rotear_por_regras(pergunta: str) -> dict[str, str]:
-    """{grupo: subpergunta}. Pergunta composta ("onde fica X e o que tem no almoço?") vira duas."""
+def partes_da_pergunta(pergunta: str) -> list[str]:
+    """"Onde fica X e quanto custa Y?" → ["Onde fica X", "quanto custa Y"]."""
     # "Lab. de Hardware" não é fim de frase: o ponto só separa quando vem maiúscula depois.
     partes = re.split(rf'[?!;]\s+|\.\s+(?=[A-ZÀ-Ý])|,?\s+(?i:e)\s+(?=(?i:{GATILHOS})\b)', pergunta.strip())
-    partes = [p.strip(' ?.,') for p in partes if p.strip(' ?.,')]
+    return [p.strip(' ?.,') for p in partes if p.strip(' ?.,')]
+
+
+def rotear_por_regras(pergunta: str) -> dict[str, str]:
+    """{grupo: subpergunta}. Pergunta composta ("onde fica X e o que tem no almoço?") vira duas."""
+    partes = partes_da_pergunta(pergunta)
     rotas: dict[str, list[str]] = {}
     soltas = []
     for parte in partes:
@@ -187,6 +194,31 @@ def _json_do_texto(texto: str) -> dict:
     return dados
 
 
+def ru_na_conversa(pergunta: str, historico: list[dict]) -> bool:
+    """O RU está na fala da pessoa (agora ou na pergunta anterior), não só na reescrita do LLM."""
+    anterior = next((h['texto'] for h in reversed(historico) if h['papel'] == 'usuario'), '')
+    return bool(re.search(RU, normalizar(pergunta)) or re.search(RU, normalizar(anterior)))
+
+
+# "Me escreve um poema", "faz a lista de exercício": tarefa que não é do campus. O LLM chegou a escrever o poema.
+PEDIDO_DE_TAREFA = re.compile(
+    r'^(?:me |pode |voce pode |vc pode )?(?:escreve|escreva|faz|faca|fazer|cria|crie|resolve|resolva|traduz|traduza|'
+    r'conta|conte|calcula|calcule|gera|gere|redige|redija)\b.*\b(?:poema|poesia|piada|musica|redacao|'
+    r'exercicio|exercicios|integral|derivada|tcc|codigo|traducao|ingles)\b')
+FORA_DO_ESCOPO = ('Essa foge do que eu sei fazer! 😅 Eu te ajudo com o campus: salas e rotas, RU, disciplinas, '
+                  'calendário e ônibus até a FCTE.')
+
+
+def pergunta_factual(texto: str) -> bool:
+    """Pergunta sobre o mundo (não sobre o Milton nem um "oi"): precisa de fonte, não de conversa."""
+    t = normalizar(texto)
+    if len(t.split()) <= 3 and not re.search(r'^(o que e|qual|quais|quando|onde|quanto|quem)\b', t):
+        return False  # "tudo bem?", "me ajuda", "boa noite milton"
+    if re.search(r'\b(voce|vc|seu nome|te chama|milton|sabe fazer|e humano|e uma ia|salva)\b', t):
+        return False
+    return bool(re.search(r'^(o que|qual|quais|quando|onde|como|quanto|quantos|quantas|quem|por que|existe|tem)\b', t) or '?' in texto)
+
+
 async def rotear_com_llm(llm: LLM, pergunta: str, historico: list[dict], guia: str = 'Milton') -> tuple[dict[str, str], str | None]:
     conversa = '\n'.join(f"{'Estudante' if h['papel'] == 'usuario' else 'Assistente'}: {h['texto'][:600]}"
                          for h in historico[-6:])
@@ -197,14 +229,25 @@ async def rotear_com_llm(llm: LLM, pergunta: str, historico: list[dict], guia: s
              if isinstance(dados.get(g), str) and dados[g].strip() and dados[g].strip().lower() != 'null'}
     conversa_txt = dados.get('conversa')
     conversa_txt = conversa_txt.strip()[:600] if isinstance(conversa_txt, str) and conversa_txt.strip().lower() not in ('', 'null') else None
+    # Reescrita que traz número que a pessoa não disse é resposta inventada, não pergunta
+    # ("O almoço custa R$10,00…", Qwen 7B em 13/12): descartada.
+    numeros_ditos = set(re.findall(r'\d+', pergunta + ' ' + conversa))
+    rotas = {g: p for g, p in rotas.items() if set(re.findall(r'\d+', p)) <= numeros_ditos and not re.search(r'[{}]|"pergunta"', p)}
     explicitos = set(grupos_do_texto(pergunta))
     if explicitos:
-        rotas = {g: p for g, p in rotas.items() if g in explicitos}
+        # O assunto está na própria mensagem: vai o texto da pessoa (dividido pelas regras), não a versão do LLM.
+        # O LLM só reescreve o que depende do histórico ("e o jantar?").
+        por_regras = rotear_por_regras(pergunta)
+        rotas = {g: por_regras.get(g, p) for g, p in rotas.items() if g in explicitos}
     elif len(rotas) > 1:
         rotas = {}  # Não aceitar fan-out especulativo da LLM.
     if (rotas or explicitos
             or dados.get('tipo') not in {'conversa', 'esclarecimento', 'fora_escopo'}):
         conversa_txt = None  # Respostas factuais exigem evidências dos serviços.
+    if conversa_txt and dados.get('tipo') == 'conversa' and pergunta_factual(pergunta):
+        # "O que é IRA?" marcado como conversa virou "Instituto de Recursos Ambientais" (Qwen 7B, 13/12):
+        # pergunta de fato nunca é respondida pelo texto livre do roteador.
+        conversa_txt = None
     return rotas, conversa_txt
 
 
@@ -672,6 +715,11 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
                     'roteamento': 'regras', 'motivo': direta.motivo, 'llm': llm.ativo, 'request_id': request_id,
                     'tempo_ms': int((time.monotonic() - inicio) * 1000)}
         roteamento, conversa = 'regras', None
+        if PEDIDO_DE_TAREFA.search(normalizar(entrada.mensagem)):
+            return {'partes': [{'grupo': 'assistente', 'rotulo': ROTULOS['assistente'], 'resposta': com_guia(FORA_DO_ESCOPO, entrada.guia),
+                                'encontrou_base': True, 'fontes': [], 'acoes': []}],
+                    'milton': {'fala': '', 'humor': 'happy'}, 'roteamento': 'regras', 'motivo': 'fora_escopo', 'llm': llm.ativo,
+                    'request_id': request_id, 'tempo_ms': int((time.monotonic() - inicio) * 1000)}
         retomada = retomar_localizacao(entrada.mensagem, historico)
         pergunta = retomada or entrada.mensagem
         rotas = rotear_por_regras(pergunta)
@@ -730,8 +778,30 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
             tarefas['transporte'] = iniciar_consulta(rotas['transporte'], contexto)
         if 'grupo09' in rotas:
             tarefas['grupo09'] = parte_grupo09(rotas['grupo09'], contexto, str(request.base_url))
+        _preco_f, _horario_f = getattr(request.app.state, 'ru_preco', None), getattr(request.app.state, 'ru_horario', None)
+        ru_preco = (lambda p: (_preco_f and _preco_f(p)) or (_horario_f and _horario_f(p)) or None) if (_preco_f or _horario_f) else None
+        if 'grupo04' in rotas and ru_preco and ru_na_conversa(pergunta, historico):
+            # Preço do RU é tabela oficial (config/ru.json): o valor não depende do modelo que redige. Numa composta
+            # ("pré-requisito de Cálculo 2 e quanto custa o jantar?") só a parte do preço sai da tabela; o resto vai ao RUmo.
+            de_preco = [p for p in partes_da_pergunta(pergunta) if re.search(RU, normalizar(p)) and ru_preco(p)]
+            if de_preco or (re.search(RU, normalizar(rotas['grupo04'])) and ru_preco(rotas['grupo04'])):
+                preco = ru_preco(de_preco[0] if de_preco else rotas['grupo04'])
+
+                async def _preco(p=preco):
+                    return {'grupo': 'grupo04', 'rotulo': 'RU, valores oficiais' if p.get('dominio') == 'ru_precos' else 'RU, dias e horários'} | p
+                tarefas['ru_precos'] = _preco()
+                rotas['ru_precos'] = de_preco[0] if de_preco else rotas['grupo04']
+                resto = [p for p in partes_da_pergunta(pergunta) if p not in de_preco and grupos_do_texto(p) == ['grupo04']]
+                if resto:
+                    rotas['grupo04'] = ' '.join(resto)
+                else:
+                    rotas.pop('grupo04')
         if 'grupo04' in rotas:
-            tarefas['grupo04'] = perguntar_rumo(settings, rotas['grupo04'], contexto, transport)
+            # O curso do perfil vai no texto e só quando a pergunta depende dele (esclarecer.com_curso). No contexto o
+            # RUmo o tomava por outra pergunta e, no RU, tirava dele o grupo de acesso.
+            ctx_rumo = {k: v for k, v in contexto.items() if k != 'curso'}
+            rotas['grupo04'] = esclarecer.com_curso(rotas['grupo04'], contexto.get('curso'))
+            tarefas['grupo04'] = perguntar_rumo(settings, rotas['grupo04'], ctx_rumo, transport)
         # Pergunta de cardápio: o prato do dia vem junto, para o chat desenhar (mesma consulta da tela /ru).
         prato = None
         ru_prato = getattr(request.app.state, 'ru_prato', None)
@@ -739,10 +809,10 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
                 and not esclarecer.varias_refeicoes(rotas['grupo04'])):
             prato = asyncio.ensure_future(ru_prato(request, rotas['grupo04']))
         resultados = await asyncio.gather(*tarefas.values(), return_exceptions=True)
-        # O LLM principal dá a forma (valores em lista, passos numerados) e salva o texto cru do modo extrativo,
-        # preso às fontes: número ou citação fora do material e a redação é descartada (redacao.py).
+        # RAG sem o LLM dele (modo extrativo) cola trechos crus: o LLM principal redige, preso às fontes
+        # (número ou citação fora do material e a redação é descartada, redacao.py).
         resultados = await asyncio.gather(*(
-            redacao.redigir(llm, rotas[g], {'grupo': g} | r) if isinstance(r, dict) and (redacao.parece_cru(r) or redacao.deve_redigir({'grupo': g} | r)) else asyncio.sleep(0, r)
+            redacao.redigir(llm, rotas[g], r) if isinstance(r, dict) and redacao.parece_cru(r) else asyncio.sleep(0, r)
             for g, r in zip(tarefas, resultados)))
         if prato is not None:
             try:
@@ -759,8 +829,8 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
             if parte.get('status') == 'unavailable' and demo.eh_demo(request):
                 # Demonstração: o serviço do grupo está fora; entra a resposta da base de exemplo.
                 parte = demo.parte_chat(grupo, rotas[grupo]) or parte
-            if grupo == 'grupo04' and re.search(CARDAPIO, normalizar(rotas[grupo])) or (
-                    grupo == 'grupo04' and not parte.get('encontrou_base') and re.search(FUNCIONAMENTO_RU, normalizar(rotas[grupo]))):
+            if grupo == 'grupo04' and ru_na_conversa(pergunta, historico) and (re.search(CARDAPIO, normalizar(rotas[grupo])) or (
+                    not parte.get('encontrou_base') and re.search(FUNCIONAMENTO_RU, normalizar(rotas[grupo])))):
                 # Cardápio: a aba RU desenha a refeição no prato; o texto continua sendo o do RUmo.
                 if prato:
                     parte['prato'] = prato

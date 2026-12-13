@@ -182,6 +182,19 @@ class Refeicao(BaseModel):
         return v
 
 
+class GrupoDePreco(BaseModel):
+    id: str = Field(pattern=r'^(I|II|III|IV)$')
+    quem: str
+    desjejum: float = Field(ge=0)
+    almoco: float = Field(ge=0)
+    jantar: float = Field(ge=0)
+
+
+class Precos(BaseModel):
+    fonte: dict
+    grupos: list[GrupoDePreco]
+
+
 class Unidade(BaseModel):
     unidade: str = 'RU'
     titulo: str = 'Restaurante Universitário'
@@ -189,6 +202,7 @@ class Unidade(BaseModel):
     refeicoes: list[Refeicao]
     aviso: str = ''
     fontes: list[dict] = Field(default_factory=list)
+    precos: Precos | None = None
 
 
 def carregar_unidade(caminho: Path) -> Unidade:
@@ -388,6 +402,8 @@ def quando_da_pergunta(texto: str, agora: datetime) -> tuple[date, str | None]:
         dia += timedelta(days=2)
     elif re.search(r'\bamanha\b', t):
         dia += timedelta(days=1)
+    elif re.search(r'\bfim de semana\b', t):
+        dia += timedelta(days=(5 - dia.weekday()) % 7)
     elif re.search(r'\bontem\b', t):
         dia -= timedelta(days=1)
     else:
@@ -441,6 +457,62 @@ def sem_cardapio(unidade: Unidade, pergunta: str, agora: datetime) -> dict:
     if not fontes:
         return {}
     return {'resposta': f'{abertura}\n\n**Horários**\n{horarios}', 'fontes': fontes}
+
+
+OUTRA_UNIVERSIDADE = r'\b(usp|unicamp|unesp|ufg|ufmg|ufrj|ufsc|ufrgs|ufpe|ufba|ufc|ufpr|ufrn|ufpa|ufam|ifb|puc|ucb|uniceub|outra universidade|outro campus)\b'
+QUEM_E_DO_GRUPO = r'\b(quem (?:e|faz parte|entra|esta)\b.*\bgrupo|grupo\b.*\bquem|qual (?:e )?(?:o )?meu grupo|que grupo (?:eu )?sou|grupos? de acesso)'
+PERGUNTA_DE_PRECO = r'\b(quanto|precos?|custa\w*|valor\w*|pag[ao] quanto|paga\w* quanto)\b'
+
+
+def reais(v: float) -> str:
+    return 'grátis' if v == 0 else f'R$ {v:.2f}'.replace('.', ',')
+
+
+def resposta_de_preco(unidade: Unidade, pergunta: str) -> dict | None:
+    """Preço do RU por grupo, da tabela oficial em ru.json: o valor nunca passa por um modelo.
+
+    Cada grupo vira "- **Grupo II**: R$ 4,50 (quem é) [1]": o chat pergunta o grupo da pessoa e mostra o dela.
+    """
+    t = normalizar(pergunta)
+    if not unidade.precos or re.search(OUTRA_UNIVERSIDADE, t):
+        return None  # "RU da USP": a tabela é só da UnB
+    if not (re.search(PERGUNTA_DE_PRECO, t) or re.search(QUEM_E_DO_GRUPO, t)):
+        return None
+    refeicao = ('desjejum' if re.search(r'\b(cafe da manha|desjejum|cafe)\b', t)
+                else 'jantar' if re.search(r'\b(jantar?|janta)\b', t) else 'almoco')
+    nome = {'desjejum': 'café da manhã', 'almoco': 'almoço', 'jantar': 'jantar'}[refeicao]
+    linhas = '\n'.join(f'- **Grupo {g.id}**: {reais(getattr(g, refeicao))} ({g.quem}) [1]' for g in unidade.precos.grupos)
+    f = unidade.precos.fonte
+    return {'resposta': f'O {nome} no RU depende do seu grupo de acesso:\n{linhas}',
+            'fontes': [{'n': 1, 'doc_id': 'ru-precos', 'titulo': f.get('titulo'), 'orgao': f.get('orgao'), 'pagina': None, 'url': f.get('url')}],
+            'encontrou_base': True, 'status': 'answered', 'dominio': 'ru_precos'}
+
+
+PERGUNTA_DE_HORARIO = (r'\b(que horas?|horarios?|abre|abrem|fecha|fecham|aberto|aberta|funciona\w*|expediente|'
+                       r'sabado|domingo|feriado|ferias|fim de semana)\b')
+
+
+def resposta_de_horario(unidade: Unidade, pergunta: str, agora: datetime) -> dict | None:
+    """Dias e horários do RU (ru.json): "abre sábado?", "que horas fecha?", "tá aberto agora?".
+
+    O RUmo, com um modelo pequeno, chegou a dizer que o RU abre aos sábados (13/12). Isso é tabela, não texto.
+    """
+    t = normalizar(pergunta)
+    if not re.search(PERGUNTA_DE_HORARIO, t) or re.search(PERGUNTA_DE_PRECO, t) or re.search(OUTRA_UNIVERSIDADE, t):
+        return None
+    if re.search(r'\b(cardapio|o que tem|comida|prato|sobremesa)\b', t):
+        return None  # pergunta de cardápio: segue para o RUmo e, sem cardápio, para sem_cardapio
+    base = sem_cardapio(unidade, pergunta, agora)
+    if not base:
+        return None
+    texto = base['resposta']
+    if unidade.aviso:
+        texto += f'\n\n{unidade.aviso} [2]'  # feriado e recesso mudam o expediente: vai sempre
+    # sem dia citado e sem "agora": a pergunta é do horário em geral; a frase do cardápio não publicado não cabe
+    if not re.search(r'\b(hoje|amanha|agora|aberto|aberta|segunda|terca|quarta|quinta|sexta|sabado|domingo|fim de semana)\b', t):
+        dias = dias_de_funcionamento({d for r in unidade.refeicoes for d in r.dias})
+        texto = f'O RU do Gama funciona **{dias}**. [1]\n\n' + texto.split('\n\n', 1)[1]
+    return base | {'resposta': texto, 'encontrou_base': True, 'status': 'answered', 'dominio': 'ru_funcionamento'}
 
 
 def registrar(app: FastAPI, settings: Settings, throttle, transport=None):
@@ -530,6 +602,8 @@ def registrar(app: FastAPI, settings: Settings, throttle, transport=None):
     # O chat (assistente.py) é registrado antes: ele acha esta função em app.state na hora da pergunta.
     app.state.ru_prato = prato_do_chat
     app.state.ru_unidade = unidade
+    app.state.ru_preco = lambda pergunta: resposta_de_preco(unidade, pergunta)
+    app.state.ru_horario = lambda pergunta: resposta_de_horario(unidade, pergunta, datetime.now(FUSO))
     app.state.ru_sem_cardapio = lambda pergunta: sem_cardapio(unidade, pergunta, datetime.now(FUSO))
 
     async def cardapio_agora(request: Request) -> dict:

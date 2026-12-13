@@ -1,4 +1,4 @@
-"""Redação pelo LLM principal: dá forma às respostas dos RAGs e salva as que chegam cruas (modo extrativo).
+"""Redação pelo LLM principal quando um RAG devolve texto cru (modo extrativo).
 
 Sem o LLM dele, o RUmo cola os trechos achados como lista ("- ## Valores das refeições [1]", "[Agente RU] ..."),
 e a pessoa recebe pedaços de documento em vez de uma resposta. Aqui o LLM do chat reescreve esse material
@@ -43,7 +43,9 @@ _CITACAO = re.compile(r'\[(\d{1,2})\]')
 _CRU = re.compile(r'^\s*-\s*#|^\s*\[Agente [^\]]+\]|^\s*-\s*\d+[ºo°]\s', re.M)
 
 
-PRAZO_S = 12  # o LLM principal formata; se passar disso, fica o texto do RAG
+PRAZO_S = 20  # se o LLM principal passar disso, fica o texto do RAG
+# Só o texto cru é reescrito. Reformatar resposta já redigida trocou valores entre grupos no teste de 13/12
+# (Qwen 7B pôs "Grupo I: R$ 4,50" onde o RUmo tinha escrito "Grupo I: grátis"): a forma fica com o front (blocos.ts).
 
 
 def parece_cru(parte: dict) -> bool:
@@ -51,16 +53,6 @@ def parece_cru(parte: dict) -> bool:
     if not parte.get('encontrou_base') or parte.get('indisponivel'):
         return False
     return parte.get('backend') == 'extrativo' or bool(_CRU.search(parte.get('resposta') or ''))
-
-
-def deve_redigir(parte: dict) -> bool:
-    """Resposta documental de um RAG (RUmo ou Grupo 09): o LLM principal dá a forma.
-
-    Fora: mapa e rotas (já vêm montados por regras), respostas com o prato e o que não achou base.
-    """
-    return (parte.get('grupo') in ('grupo04', 'grupo09') and parte.get('encontrou_base') and not parte.get('indisponivel')
-            and parte.get('dominio') not in ('mapa', 'ru_funcionamento') and not parte.get('navegacao')
-            and bool(parte.get('fontes')))
 
 
 def limpar_cru(texto: str) -> str:
@@ -128,7 +120,7 @@ async def redigir(llm, pergunta: str, parte: dict) -> dict:
         return _sem_llm(parte, limpa)
     if not isinstance(dados, dict):
         return _sem_llm(parte, limpa)
-    if dados.get('responde') is False and parece_cru(parte):
+    if dados.get('responde') is False:
         return parte | {'resposta': persona.SEM_DOCUMENTO, 'encontrou_base': False, 'status': 'insufficient',
                         'redigida': 'recusa'}
     texto = str(dados.get('texto') or '').strip()

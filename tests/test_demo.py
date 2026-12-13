@@ -20,7 +20,7 @@ def test_sem_cabecalho_nada_de_exemplo(tmp_path):
     assert c.post('/api/rumo/proativo', json={}).status_code == 503
     assert c.get('/api/rumo/grafo').status_code == 503
     assert c.post('/api/demo/moderar', json={'texto': 'oi'}).status_code == 404
-    r = c.post('/api/chat', json={'mensagem': 'quanto custa o RU?'})
+    r = c.post('/api/chat', json={'mensagem': 'como pago o RU?'})
     assert r.json()['partes'][0]['status'] == 'unavailable'
 
 

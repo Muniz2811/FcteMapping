@@ -111,6 +111,6 @@ def test_chat_pede_trace_ao_rumo(tmp_path):
                                          'fontes': [{'n': 1, 'doc_id': 'F04', 'titulo': 'Preços', 'orgao': 'DRU', 'pagina': 1, 'url': 'https://ru.unb.br'}],
                                          'trace': TRACE})
     c, pedidos = cliente(tmp_path, responder)
-    r = c.post('/api/chat', json={'mensagem': 'Quanto custa o almoço no RU?'})
+    r = c.post('/api/chat', json={'mensagem': 'Como pago o RU?'})
     parte = next(p for p in r.json()['partes'] if p['grupo'] == 'grupo04')
     assert parte['trace']['validacao'][0]['aprovado'] is True

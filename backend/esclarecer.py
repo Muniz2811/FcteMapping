@@ -59,6 +59,22 @@ def escolha_da_refeicao(pergunta: str, unidade, agora: datetime) -> dict | None:
             'escolha': opcoes, 'multipla': {'modelo': f'O que tem no {{itens}} do RU {quando} ({data})?', 'juntar': ' e no '}}
 
 
+# Pré-requisito e "o que vem depois" também mudam de curso; sem curso no perfil não vale um formulário, mas com ele
+# o curso entra na pergunta.
+USA_CURSO = PEDE_CURSO[:-3] + r'|pre.?requisitos?|prerequisitos?|vem depois|depois de)\b'
+
+
+def com_curso(pergunta: str, curso: str | None) -> str:
+    """Põe o curso do perfil no texto ("…em Engenharia de Software?"), só quando a pergunta depende dele.
+
+    Vai no texto e não no contexto: o RUmo tomava "(curso: …)" do contexto por uma segunda pergunta (13/12).
+    """
+    t = normalizar(pergunta)
+    if not curso or re.search(NOME_CURSO, t) or not re.search(USA_CURSO, t):
+        return pergunta
+    return f"{pergunta.strip().rstrip('?')} em {curso}?"
+
+
 def escolha_do_curso(pergunta: str, curso: str | None) -> dict | None:
     """Fluxo, optativas, semestres… sem curso na pergunta nem no perfil: pergunta qual engenharia."""
     t = normalizar(pergunta)

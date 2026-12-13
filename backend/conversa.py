@@ -41,6 +41,16 @@ APOIO_A_OUTRA_PESSOA = (
     'O **CVV atende pelo 188**, gratuitamente, 24 horas, para apoio emocional; não substitui uma emergência.\n'
     '**Essa pessoa está em perigo imediato e há alguém com ela agora?**'
 )
+# Desânimo sem sinal de risco: acolher e mostrar o apoio da UnB, sem o roteiro de crise (que é o de cima).
+DESANIMO = re.compile(
+    r'\b(?:estou|to|ando|me sinto|fico|tou)\s+(?:muito |tao |bem |meio )?'
+    r'(?:triste|ansios[oa]|desanimad[oa]|sozinh[oa]|estressad[oa]|deprimid[oa]|esgotad[oa]|sobrecarregad[oa]|mal)\b'
+    r'|\bsem (?:vontade|forca|animo) (?:de|pra|para)\b|\bnao aguento mais (?:a faculdade|estudar|as provas|o curso)\b')
+DESANIMO_TEXTO = ('Poxa, sinto muito que você esteja assim. Dias pesados acontecem, e você não precisa passar por isso sozinho. '
+                  'A UnB tem **atendimento psicológico gratuito** para estudantes, pela DASU, e o **CVV** atende pelo **188**, '
+                  'de graça e 24 horas, se você quiser conversar agora.\n'
+                  'Se quiser, me conta o que tá pesando. Posso também te ajudar a organizar a semana ou ver suas faltas.')
+
 FONTES_ACOLHIMENTO = [
     {'rotulo': 'Conversar com o CVV', 'url': 'https://www.cvv.org.br/chat/?oai_link_source=model_response_hotline'},
     {'rotulo': 'Orientações do SAMU 192', 'url': 'https://www.gov.br/saude/pt-br/composicao/saes/samu-192'},
@@ -79,6 +89,12 @@ def conversa_prioritaria(texto: str, historico: list[dict]) -> Conversa | None:
         return Conversa('Ainda não sei, mas adoraria saber! Eu sou o **Milton**, prazer.')
     if re.fullmatch(rf'voce (?:e|eh) (?:o |a )?(?:{NOMES})[.!? ]*', t):
         return Conversa('Sou eu! O **Milton**. Em que posso te ajudar?')
+    if re.search(r'\b(?:voce|vc) (?:e|eh) (?:um[a]? )?(?:ia|robo|bot|chatbot|humano|humana|pessoa|gente|de verdade|inteligencia artificial)\b', t):
+        # Honesto: o roteador local chegou a dizer "Não sou uma IA" (13/12).
+        return Conversa('Sou uma IA, sim! Sou o **Milton**, o assistente do Kampi. '
+                        'Busco as respostas nos documentos oficiais da UnB e mostro de onde tirei cada uma.')
+    if DESANIMO.search(t):
+        return Conversa(DESANIMO_TEXTO, 'desanimo')
     t = re.sub(r'\s+', ' ', re.sub(rf'\b(?:{NOMES})\b', '', t)).strip(' ,.!?:;')
     if re.fullmatch(r'(?:oi|ola|bom dia|boa tarde|boa noite|opa|e ai|hey)(?:[, !.]*(?:bom dia|boa tarde|boa noite|tudo bem|como vai))?[.!? ]*', t):
         return Conversa('Oi, oi! Eu sou o **Milton**. Tô por aqui pra te ajudar no campus. Manda!')

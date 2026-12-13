@@ -79,7 +79,7 @@ def chat(tmp_path):
 def test_chat_sem_llm_e_sem_rumo(chat):
     transport, chamadas = rumo_e_llm()
     with chat(transport) as c:
-        r = c.post('/api/chat', json={'mensagem': 'Onde fica o Lab. de Hardware e quanto custa o almoço no RU?'}).json()
+        r = c.post('/api/chat', json={'mensagem': 'Onde fica o Lab. de Hardware e como pago o RU?'}).json()
     assert r['roteamento'] == 'regras' and not r['llm']
     partes = {p['grupo']: p for p in r['partes']}
     assert partes['grupo09']['encontrou_base'] and 'T-004' in partes['grupo09']['resposta']
@@ -95,7 +95,7 @@ def test_chat_sem_llm_e_sem_rumo(chat):
 def test_chat_chama_rumo_no_contrato(chat):
     transport, chamadas = rumo_e_llm()
     with chat(transport, rumo_api_url='http://rumo.local') as c:
-        r = c.post('/api/chat', json={'mensagem': 'Quanto custa o almoço no RU?'}).json()
+        r = c.post('/api/chat', json={'mensagem': 'Como pago o RU?'}).json()
     [parte] = r['partes']
     assert parte['grupo'] == 'grupo04' and parte['encontrou_base']
     assert parte['fontes'] == [{'n': 1, 'doc_id': 'F01', 'titulo': 'Resolução CAD', 'orgao': 'UnB', 'pagina': 2,
@@ -107,7 +107,7 @@ def test_chat_chama_rumo_no_contrato(chat):
 def test_token_do_rumo_vai_no_cabecalho(chat):
     transport, chamadas = rumo_e_llm()
     with chat(transport, rumo_api_url='http://rumo.local', rumo_api_token='tok-123') as c:
-        c.post('/api/chat', json={'mensagem': 'Quanto custa o almoço no RU?'})
+        c.post('/api/chat', json={'mensagem': 'Como pago o RU?'})
     assert chamadas and all(ch[2] == 'Bearer tok-123' for ch in chamadas)
 
 
@@ -366,3 +366,79 @@ def test_fala_do_dia_aceita_o_clima_no_resumo(tmp_path):
         r = c.post('/api/dia/fala', json={'dia': dia})
     assert r.status_code == 200 and 'guarda-chuva' in r.json()['fala']
     assert 'Chuva moderada' in recebidos[-1]
+
+
+def test_roteador_que_responde_em_vez_de_perguntar_nao_chega_ao_rumo(chat):
+    # Qwen 7B (13/12): no campo da subpergunta veio uma resposta inventada com preço
+    roteador = json.dumps({'grupo04': 'O RU aceita cartão e custa R$10,00 para estudantes.', 'grupo09': None, 'tipo': 'consulta'})
+    transport, chamadas = rumo_e_llm([roteador])
+    with chat(transport, chat_llm_key='sk-teste', rumo_api_url='http://rumo.local') as c:
+        c.post('/api/chat', json={'mensagem': 'Como pago o RU?'})
+    enviada = next(corpo for caminho, corpo, _ in chamadas if caminho.endswith('/perguntar'))['pergunta']
+    assert enviada == 'Como pago o RU' and '10' not in enviada
+
+
+def test_preco_do_ru_sai_da_tabela_oficial_sem_chamar_o_rumo(chat):
+    transport, chamadas = rumo_e_llm()
+    with chat(transport, rumo_api_url='http://rumo.local') as c:
+        r = c.post('/api/chat', json={'mensagem': 'Quanto custa o almoço no RU?'}).json()
+    [parte] = r['partes']
+    assert parte['dominio'] == 'ru_precos' and parte['fontes'][0]['url'] == 'https://ru.unb.br/precos-e-grupos/'
+    assert '**Grupo I**: grátis' in parte['resposta'] and '**Grupo II**: R$ 4,50' in parte['resposta']
+    assert '**Grupo III**: R$ 15,20' in parte['resposta'] and '**Grupo IV**: R$ 2,50' in parte['resposta']
+    assert not [ch for ch in chamadas if ch[0] == '/perguntar']
+
+
+def test_roteador_nao_responde_pergunta_de_fato_como_conversa(chat):
+    # Qwen 7B (13/12): "O que é IRA?" virou conversa com "Instituto de Recursos Ambientais"
+    roteador = json.dumps({'grupo09': None, 'grupo04': None, 'tipo': 'conversa', 'conversa': 'Existe a engenharia civil na FCTE.'})
+    transport, _ = rumo_e_llm([roteador])
+    with chat(transport, chat_llm_key='sk-teste') as c:
+        r = c.post('/api/chat', json={'mensagem': 'Quais cursos de pós existem no campus?'}).json()
+    assert 'civil' not in json.dumps(r, ensure_ascii=False)
+
+
+def test_composta_com_preco_e_disciplina_responde_as_duas(chat):
+    transport, chamadas = rumo_e_llm()
+    with chat(transport, rumo_api_url='http://rumo.local') as c:
+        r = c.post('/api/chat', json={'mensagem': 'Qual o pré-requisito de Cálculo 2 e quanto custa o jantar?'}).json()
+    grupos = [p['grupo'] for p in r['partes']]
+    assert sorted(grupos) == ['grupo04', 'grupo04']
+    assert any(p.get('dominio') == 'ru_precos' and 'jantar' in p['resposta'] for p in r['partes'])
+    enviada = next(corpo for caminho, corpo, _ in chamadas if caminho.endswith('/perguntar'))['pergunta']
+    assert 'Cálculo 2' in enviada and 'custa' not in enviada
+
+
+def test_horario_do_ru_sai_da_tabela_sem_chamar_o_rumo(chat):
+    transport, chamadas = rumo_e_llm()
+    with chat(transport, rumo_api_url='http://rumo.local') as c:
+        r = c.post('/api/chat', json={'mensagem': 'Que horas abre o RU?'}).json()
+    [parte] = r['partes']
+    assert parte['dominio'] == 'ru_funcionamento' and 'segunda a sexta' in parte['resposta']
+    assert not [ch for ch in chamadas if ch[0] == '/perguntar']
+
+
+@pytest.mark.parametrize('pedido', ['Me escreve um poema sobre gatos', 'Me faz a lista de exercício de cálculo',
+                                    'resolve essa integral pra mim'])
+def test_pedido_de_tarefa_fora_do_campus_e_recusado(chat, pedido):
+    transport, chamadas = rumo_e_llm()
+    with chat(transport, rumo_api_url='http://rumo.local') as c:
+        r = c.post('/api/chat', json={'mensagem': pedido}).json()
+    assert r['motivo'] == 'fora_escopo' and 'campus' in r['partes'][0]['resposta']
+    assert not chamadas
+
+
+def test_reserva_do_ru_nao_responde_pergunta_que_nao_e_do_ru(chat):
+    # Qwen reescreveu "posso trancar o curso todo?" e o fallback do RU respondeu "RU fechado"
+    roteador = json.dumps({'grupo09': None, 'grupo04': 'O RU funciona hoje para trancar?', 'tipo': 'campus'})
+    transport, _ = rumo_e_llm([roteador])
+    with chat(transport, rumo_api_url='http://rumo.local', chat_llm_key='sk-teste') as c:
+        r = c.post('/api/chat', json={'mensagem': 'posso trancar o curso todo?'}).json()
+    assert all(p.get('dominio') not in ('ru_funcionamento', 'ru_precos') for p in r['partes'])
+    assert 'segunda a sexta' not in json.dumps(r, ensure_ascii=False)
+
+
+@pytest.mark.parametrize('pergunta,grupo', [('sou bolsista, pago o RU?', 'grupo04'), ('onde fica o SOU?', 'grupo09'),
+                                            ('o que vem depois de calculo 2?', 'grupo04')])
+def test_regras_de_rota(pergunta, grupo):
+    assert grupo in rotear_por_regras(pergunta)

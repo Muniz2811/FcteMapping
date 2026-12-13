@@ -4,13 +4,95 @@
   "titulo": "Restaurante Universitário",
   "predio": "ru",
   "refeicoes": [
-    {"id": "desjejum", "nome": "Café da manhã", "inicio": "07:00", "fim": "09:30", "dias": [0, 1, 2, 3, 4]},
-    {"id": "almoco", "nome": "Almoço", "inicio": "11:00", "fim": "14:30", "dias": [0, 1, 2, 3, 4]},
-    {"id": "jantar", "nome": "Jantar", "inicio": "17:00", "fim": "19:30", "dias": [0, 1, 2, 3, 4]}
+    {
+      "id": "desjejum",
+      "nome": "Café da manhã",
+      "inicio": "07:00",
+      "fim": "09:30",
+      "dias": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "almoco",
+      "nome": "Almoço",
+      "inicio": "11:00",
+      "fim": "14:30",
+      "dias": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "jantar",
+      "nome": "Jantar",
+      "inicio": "17:00",
+      "fim": "19:30",
+      "dias": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
   ],
   "aviso": "O expediente pode mudar em feriados e recessos. Confira em ru.unb.br.",
   "fontes": [
-    {"titulo": "Unidades do RU · Campus Gama (FCTE)", "orgao": "DRU/DAC · UnB", "url": "https://ru.unb.br/unidades/"},
-    {"titulo": "Cardápio do refeitório", "orgao": "DRU/DAC · UnB", "url": "https://ru.unb.br/cardapio-refeitorio/"}
-  ]
+    {
+      "titulo": "Unidades do RU · Campus Gama (FCTE)",
+      "orgao": "DRU/DAC · UnB",
+      "url": "https://ru.unb.br/unidades/"
+    },
+    {
+      "titulo": "Cardápio do refeitório",
+      "orgao": "DRU/DAC · UnB",
+      "url": "https://ru.unb.br/cardapio-refeitorio/"
+    }
+  ],
+  "_comentario_precos": "Valores por grupo de acesso (Resolução CAD/UnB nº 0037/2025), copiados de ru.unb.br/precos-e-grupos (a mesma fonte F04 do RUmo) em 13/12/2026. O chat responde preço só daqui: confira a página quando a resolução mudar.",
+  "precos": {
+    "fonte": {
+      "titulo": "Valores das refeições e grupos de acesso",
+      "orgao": "UnB · Diretoria do RU",
+      "url": "https://ru.unb.br/precos-e-grupos/"
+    },
+    "grupos": [
+      {
+        "id": "I",
+        "quem": "Assistência estudantil: PNAES, CadÚnico, cota escola pública baixa renda, indígenas e quilombolas, LEdoC, PEC-G",
+        "desjejum": 0,
+        "almoco": 0,
+        "jantar": 0
+      },
+      {
+        "id": "II",
+        "quem": "Estudantes de graduação e pós, estagiários e residentes",
+        "desjejum": 2.0,
+        "almoco": 4.5,
+        "jantar": 4.5
+      },
+      {
+        "id": "III",
+        "quem": "Servidores, terceirizados e visitantes",
+        "desjejum": 7.05,
+        "almoco": 15.2,
+        "jantar": 15.2
+      },
+      {
+        "id": "IV",
+        "quem": "Cotistas de escola pública, exceto baixa renda",
+        "desjejum": 1.5,
+        "almoco": 2.5,
+        "jantar": 2.5
+      }
+    ]
+  }
 }

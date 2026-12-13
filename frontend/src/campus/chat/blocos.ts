@@ -20,7 +20,7 @@ const SEPARADOR_TABELA = /^\s*\|?[\s:|-]+\|?\s*$/;
 // "**Grupo I**: R$ 0,00 [1]", "Grupo II – R$ 2,50", "Café da manhã: 7h às 9h"
 const PAR = /^\*{0,2}([^*:–—|]{2,48}?)\*{0,2}\s*(?::|\s[–—-]\s)\s*(.+)$/;
 // valor curto que cabe numa métrica: preço, hora, gratuito, número com unidade
-const VALOR_CURTO = /^(?:R\$\s?\d[\d.,]*|\d{1,2}h(?:\d{2})?(?:\s*(?:às|a|-|–)\s*\d{1,2}h(?:\d{2})?)?|\d{1,2}:\d{2}(?:\s*(?:às|a|-|–)\s*\d{1,2}:\d{2})?|gratuito|isento|\d+(?:[.,]\d+)?\s?(?:créditos?|horas?|h|semestres?|%)?)$/i;
+const VALOR_CURTO = /^(?:R\$\s?\d[\d.,]*|\d{1,2}h(?:\d{2})?(?:\s*(?:às|a|-|–)\s*\d{1,2}h(?:\d{2})?)?|\d{1,2}:\d{2}(?:\s*(?:às|a|-|–)\s*\d{1,2}:\d{2})?|gratuito|gr[aá]tis|isento|\d+(?:[.,]\d+)?\s?(?:créditos?|horas?|h|semestres?|%)?)$/i;
 
 /** Tira citações e marcas para medir o valor ("R$ 4,50 [1]" → "R$ 4,50"). */
 function nu(texto: string): string {
@@ -29,7 +29,7 @@ function nu(texto: string): string {
 
 function separarNota(valor: string): {valor: string; nota?: string} {
   // "gratuito (subsídio integral) [1]" → valor "gratuito [1]", nota "subsídio integral"
-  const m = valor.match(/^(.*?)\s*\(([^)]{3,80})\)\s*((?:\[\d{1,2}\]\s*)*)[.;]?$/);
+  const m = valor.match(/^(.*?)\s*\(([^)]{3,160})\)\s*((?:\[\d{1,2}\]\s*)*)[.;]?$/);
   if (!m || !m[1].trim()) return {valor};
   return {valor: `${m[1].trim()}${m[3] ? ' ' + m[3].trim() : ''}`, nota: m[2].trim()};
 }

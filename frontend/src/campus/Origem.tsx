@@ -6,6 +6,7 @@ import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Aviso, Botao, Expansivel, Icone, Texto} from '../ui/index.ts';
 import {acharProva, afirmacaoDaFonte, dataCurta, documentosQueConcordam, juntarFontes, linkNoPonto, site, type Afirmacao, type Fonte} from './origem.ts';
 import {plural} from '../shared/texto.ts';
+import type {ExplicacaoDaIa} from '../app/deOndeVeio/explicacao.ts';
 
 /** Trace do orquestrador do RUmo, resumido pelo backend (consultas_rag.resumir_trace). */
 export interface TraceRumo {
@@ -32,7 +33,7 @@ function quemRespondeu(p: ParteComOrigem) {
 const Seta = () => <Icone nome="acoes/avancar" tamanho="m" className="or-seta" />;
 
 /** A folhinha: ao abrir, o marca-texto passa numa linha. Sem fonte, as linhas ficam em branco. */
-const Folha = ({achou}: {achou: boolean}) => (
+export const FolhaDeOrigem = ({achou}: {achou: boolean}) => (
   <svg className={`or-folha ${achou ? '' : 'vazia'}`} viewBox="0 0 30 34" aria-hidden="true">
     <path className="papel" d="M7 2h11l9 9v16a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Z" />
     <path className="dobra" d="M18 2v5a4 4 0 0 0 4 4h5Z" />
@@ -124,19 +125,64 @@ function Caminho({p, pergunta, roteamento}: {p: ParteComOrigem; pergunta?: strin
   return <ol className="or-caminho">{paradas.map((x, i) => <li key={i}><strong>{x.t}</strong>{x.d ? <span>{x.d}</span> : null}</li>)}</ol>;
 }
 
+/** Para a folha "De onde veio" do app (toque longo ou botão direito numa resposta do chat). */
+export function explicacaoDaParte(p: ParteComOrigem, pergunta?: string, roteamento?: string): ExplicacaoDaIa {
+  const quem = quemRespondeu(p), fontes = p.fontes || [];
+  return {
+    oQue: 'Resposta do Milton', quem: `${quem.nome}${quem.sub ? `, ${quem.sub}` : ''}`,
+    como: fontes.length ? 'A IA escreveu a resposta a partir dos documentos abaixo, e o app conferiu números e nomes com eles.'
+      : 'Nenhum documento falava disso; abaixo, o que foi procurado.',
+    parte: p, pergunta, roteamento,
+  };
+}
+
+/** O miolo do "De onde veio": fontes com a linha marcada, o caminho e o que foi lido. */
+export function DentroDaOrigem({p, pergunta, roteamento, foco}: {p: ParteComOrigem; pergunta?: string; roteamento?: string; foco: Foco | null}) {
+  const fontes = p.fontes || [], lidos = p.trechos || [];
+  const concordam = documentosQueConcordam(fontes, p.afirmacoes), alertas = p.alertas || [];
+  const cartoes = juntarFontes(fontes);
+  return (
+    <div className={`or-dentro origem--${quemRespondeu(p).cor}`}>
+      {concordam > 1 && !alertas.length ? <Texto tipo="apoio" tom="sucesso">{`${concordam} documentos dizem a mesma coisa`}</Texto> : null}
+      {alertas.length ? <Aviso tom="alerta" compacto>{`Confira na fonte: ${alertas.join(', ')} não aparece nos trechos que usei.`}</Aviso> : null}
+      {fontes.length ? <ul className="or-fontes">{cartoes.map((f) => <CartaoFonte key={f.ns[0]} f={f} p={p} foco={foco} numerar={cartoes.length > 1} />)}</ul>
+        : <Texto tipo="apoio">Não quer dizer que não existe, só que nenhum documento que eu leio fala disso.</Texto>}
+      <div>
+        <Camada titulo="Como cheguei nisso" resumo={p.tempo_ms ? seg(p.tempo_ms) : undefined}><Caminho p={p} pergunta={pergunta} roteamento={roteamento} /></Camada>
+        {!fontes.length && lidos.length ? (
+          <Camada titulo="O que eu li" resumo={plural(lidos.length, 'trecho', 'trechos')}>
+            <ul className="or-lidos">
+              {lidos.map((t, i) => {
+                const secao = t.secao?.split(' > ').at(-1);
+                return (
+                  <li key={i}>
+                    {t.url && !/github\.com/.test(t.url) ? <a href={t.url} target="_blank" rel="noopener noreferrer">{t.titulo}</a> : <span>{t.titulo}</span>}
+                    {secao && secao !== t.titulo ? <small>{secao}</small> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </Camada>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Tem o que mostrar? Fora do ar ou sem fonte, trecho nem caminho, não. */
+export const temOrigem = (p: ParteComOrigem): boolean => !p.indisponivel && Boolean(p.fontes?.length || p.trechos?.length || p.trace);
+
 export function Origem({p, pergunta, roteamento, foco}: {p: ParteComOrigem; pergunta?: string; roteamento?: string; foco: Foco | null}) {
   const [aberta, setAberta] = useState(false), [vez, setVez] = useState(0);
   // tocar numa citação do texto abre a gaveta na fonte dela
   if (foco && foco.vez !== vez) { setVez(foco.vez); setAberta(true); }
+  if (!temOrigem(p)) return null;
   const fontes = p.fontes || [], lidos = p.trechos || [];
-  if (p.indisponivel || (!fontes.length && !lidos.length && !p.trace)) return null;
-  const quem = quemRespondeu(p);
-  const concordam = documentosQueConcordam(fontes, p.afirmacoes), alertas = p.alertas || [];
-  const cartoes = juntarFontes(fontes), nomes = [...new Set(fontes.map((f) => f.titulo || 'Fonte'))];
+  const quem = quemRespondeu(p), nomes = [...new Set(fontes.map((f) => f.titulo || 'Fonte'))];
   return (
     <Expansivel className={`origem origem--${quem.cor} ${aberta ? 'aberta' : ''}`} classeChave="or-chave" classeGaveta="or-gaveta" seta={false}
       aberto={aberta} aoAlternar={setAberta} chave={<>
-        <Folha achou={fontes.length > 0} />
+        <FolhaDeOrigem achou={fontes.length > 0} />
         <div className="or-resumo">
           <strong>{fontes.length ? 'De onde veio' : 'Onde procurei'}</strong>
           {/* fechada, o documento; aberta, quem respondeu (o documento já está no cartão) */}
@@ -147,30 +193,7 @@ export function Origem({p, pergunta, roteamento, foco}: {p: ParteComOrigem; perg
         </div>
         <Seta />
       </>}>
-        <div className="or-dentro">
-          {concordam > 1 && !alertas.length ? <Texto tipo="apoio" tom="sucesso">{`${concordam} documentos dizem a mesma coisa`}</Texto> : null}
-          {alertas.length ? <Aviso tom="alerta" compacto>{`Confira na fonte: ${alertas.join(', ')} não aparece nos trechos que usei.`}</Aviso> : null}
-          {fontes.length ? <ul className="or-fontes">{cartoes.map((f) => <CartaoFonte key={f.ns[0]} f={f} p={p} foco={foco} numerar={cartoes.length > 1} />)}</ul>
-            : <Texto tipo="apoio">Não quer dizer que não existe, só que nenhum documento que eu leio fala disso.</Texto>}
-          <div>
-            <Camada titulo="Como cheguei nisso" resumo={p.tempo_ms ? seg(p.tempo_ms) : undefined}><Caminho p={p} pergunta={pergunta} roteamento={roteamento} /></Camada>
-            {!fontes.length && lidos.length ? (
-              <Camada titulo="O que eu li" resumo={plural(lidos.length, 'trecho', 'trechos')}>
-                <ul className="or-lidos">
-                  {lidos.map((t, i) => {
-                    const secao = t.secao?.split(' > ').at(-1);
-                    return (
-                      <li key={i}>
-                        {t.url && !/github\.com/.test(t.url) ? <a href={t.url} target="_blank" rel="noopener noreferrer">{t.titulo}</a> : <span>{t.titulo}</span>}
-                        {secao && secao !== t.titulo ? <small>{secao}</small> : null}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Camada>
-            ) : null}
-          </div>
-        </div>
+      <DentroDaOrigem p={p} pergunta={pergunta} roteamento={roteamento} foco={foco} />
     </Expansivel>
   );
 }

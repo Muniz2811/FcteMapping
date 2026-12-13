@@ -1,6 +1,7 @@
 /* Seu RU hoje (Figma 19:1307): o prato montado do seu perfil, a fila, o que a galera diz, o convite da
    entrevista. Cardápio primeiro (28/11): a entrevista
    é um convite, nunca uma tela cheia ao tocar na aba. */
+import {NotaComOrigem} from '../../deOndeVeio/NotaComOrigem.tsx';
 import {useEffect, useMemo, useState} from 'react';
 import {irPara, voltar} from '../../navegacao.ts';
 import {CHAVES} from '../../../shared/armazem.ts';
@@ -8,7 +9,7 @@ import {useGuardado} from '../../useGuardado.ts';
 import {perguntarNaConversa} from '../../../shared/milton.ts';
 import {legendaDaNota, useNota} from '../../useNota.ts';
 import {PERFIL_PADRAO, ROTULO_REFEICAO, alergenoDe, aplicarManual, descreverPrato, montarPrato, resumoPerfil, type Manual, type PerfilRu} from '../../../ru/perfil.ts';
-import {Botao, CaixaMilton, CartaoDeNota, Estado, Linha, Milton, Tela, Topo, textoNota} from '../../../ui/index.ts';
+import {Botao, CaixaMilton, Estado, Linha, Milton, Tela, Topo, textoNota} from '../../../ui/index.ts';
 import {diaCurto, itensDe, useCardapio} from './useCardapio.ts';
 import {Refeicoes} from './Refeicoes.tsx';
 import {CartaoDoPrato} from './CartaoDoPrato.tsx';
@@ -66,7 +67,7 @@ export function RuHoje({inicial = null}: {inicial?: string | null}) {
 
       {/* (11/12) a avaliação sempre à vista: nota, frase da IA e "Avaliar" (folha rápida, foto opcional) no mesmo cartão */}
       {dados && !erro && (
-        <CartaoDeNota variante="galera" titulo="O que a galera diz" nota={galera.resumo?.nota ?? null} resumo={galera.ia} maxPontos={4}
+        <NotaComOrigem variante="galera" titulo="O que a galera diz" nota={galera.resumo?.nota ?? null} ia={galera.ia} maxPontos={4}
           legenda={legendaDaNota(galera, deHoje, `Ninguém avaliou ${deHoje.replace(/^do/, 'o')} ainda`)}
           acoes={itens.length > 0 && <Botao bloco onClick={() => irPara(`avaliar/${dados.refeicao.id === 'desjejum' ? 'cafe' : dados.refeicao.id}`)}>{`Avaliar ${ARTIGO[dados.refeicao.id] || 'a refeição'}`}</Botao>} />
       )}

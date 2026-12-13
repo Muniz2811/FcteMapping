@@ -98,6 +98,7 @@ export const CHAVES = {
   mapaLeve: 'mapa-leve',
   modoDev: 'fcte-dev',
   modoAvancado: 'fcte-avancado',
+  deOndeVeio: 'fcte-de-onde-veio',
   altoContraste: 'fcte-contraste',
   textoMaior: 'fcte-texto-maior',
   ilha: 'fcte-ilha',

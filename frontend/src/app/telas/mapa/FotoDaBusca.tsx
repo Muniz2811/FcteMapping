@@ -1,6 +1,8 @@
 /* Câmera da busca do mapa: a foto pode ser um cartaz de evento, a placa de uma sala, uma sala ou o prato do RU.
    O guia dá um palpite pela hora e pelo que está aberto, sem IA; a pessoa confirma e a foto segue para a tela
    certa. A placa é lida aqui mesmo (IA, /api/onde-estou) e vira o ponto no mapa. */
+import {ComOrigem, LinhaDeOndeVeio} from '../../deOndeVeio/DeOndeVeio.tsx';
+import {explicacaoDaFoto} from '../../deOndeVeio/explicacao.ts';
 import {useEffect, useRef, useState} from 'react';
 import {fotoLocal, lerPlaca, textoDoErro} from '../../../shared/api.ts';
 import {emitir} from '../../../shared/eventos.ts';
@@ -28,6 +30,8 @@ function palpite(): Tipo {
 }
 /** A refeição do RU que a foto do prato mostra, pela hora. */
 const refeicaoDeAgora = () => { const m = minutoDoDia(); return m < 600 ? 'cafe' : m < 960 ? 'almoco' : 'jantar'; };
+
+const PLACA = explicacaoDaFoto('Salas que batem com a placa', 'procurou no mapa as salas com esse código');
 
 export function FotoDaBusca() {
   const entrada = useRef<HTMLDivElement>(null);   // quem abre a câmera é o botão da busca (index.html)
@@ -77,7 +81,12 @@ export function FotoDaBusca() {
         <Lista escolha rotulo="Tipo da foto">{OPCOES.map((o) => <Linha key={o.id} icone={o.icone} titulo={o.titulo} texto={o.texto} marcado={tipo === o.id} onClick={() => setTipo(o.id)} />)}</Lista>
         {tipo === 'placa' && <Texto tipo="legenda">A foto vai ao Gemini só para ler a placa, com rostos borrados antes, e não fica guardada. Sua localização não sai do celular.</Texto>}
         {aviso && <Aviso compacto anunciar>{aviso}</Aviso>}
-        {candidatos.length > 0 && <Lista variante="agrupada">{candidatos.map((c) => <Linha key={`${c.predio_id}/${c.id}`} titulo={c.nome} texto={`${c.predio}, ${c.andar}`} seta onClick={() => mostrar(c)} />)}</Lista>}
+        {candidatos.length > 0 && (
+          <ComOrigem explicacao={PLACA}>
+            <Lista variante="agrupada">{candidatos.map((c) => <Linha key={`${c.predio_id}/${c.id}`} titulo={c.nome} texto={`${c.predio}, ${c.andar}`} seta onClick={() => mostrar(c)} />)}</Lista>
+            <LinhaDeOndeVeio explicacao={PLACA} />
+          </ComOrigem>
+        )}
         <Botao bloco carregando={lendo} onClick={() => void seguir()}>{lendo ? 'Lendo a placa…' : 'Continuar'}</Botao>
       </Folha>
     </>

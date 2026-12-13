@@ -1,0 +1,9 @@
+/* "De onde veio" fora do chat (app/deOndeVeio/DeOndeVeio.tsx). A linha usa o desenho da gaveta do chat (origem.css). */
+.dov { display:contents; }
+.dov * { -webkit-touch-callout:none; }
+.dov-fora { margin:0; }
+.dov-fora .dov-seta { rotate:0deg; }
+.dov-menu { position:fixed; z-index:var(--z-topo); padding:var(--e-1); border-radius:var(--r-pill); background:var(--cor-fundo-superficie); box-shadow:var(--sombra-3); }
+.dov-folha { display:grid; gap:var(--e-3); }
+.dov-parte { margin:0; background:none; }
+.dov-parte .or-dentro { padding:0; }

@@ -4,6 +4,7 @@
 
      emitir('mapa-foco', 'uac');
      const parar = ouvir('mapa-foco', (predio) => {…});   // no React: useEffect(() => ouvir(…), []) */
+import type {PedidoDeOrigem} from '../app/deOndeVeio/explicacao.ts';
 import type {Acao} from '../app/missoes.ts';
 import type {LngLat} from './tipos.ts';
 
@@ -26,6 +27,8 @@ export interface Avisos {
   'milton-fechar': void;
   /** A conversa abriu (true) ou fechou. */
   'milton-chat': boolean;
+  /** Pede o "De onde veio" de uma resposta ou recomendação de IA: com x/y abre o menu ali; sem, a folha direto. */
+  'de-onde-veio': PedidoDeOrigem;
 
   /** O dia da pílula (pedido no chat) ou o dia aberto no mapa mudou. */
   'ilha-dia': void;

@@ -22,6 +22,8 @@ export interface CartaoDeNotaProps {
   resumo?: {frase: string | null; pontos: PontoDaNota[]} | null;
   maxPontos?: number;
   carregando?: boolean;
+  /** Embaixo do resumo da IA: a linha "De onde veio" do app. */
+  origem?: ReactNode;
   /** Toque nas estrelas (só no resumo): abre todas as avaliações. */
   aoAbrir?: () => void;
   /** Botões do kit: ao lado da nota no resumo, no pé na galera. */
@@ -32,7 +34,7 @@ export interface CartaoDeNotaProps {
 
 const SINAL = {'+': {tom: 'bom', marca: '+'}, '-': {tom: 'ruim', marca: '−'}, '~': {tom: 'meio', marca: '~'}} as const;
 
-export function CartaoDeNota({variante = 'resumo', titulo, nota, legenda, resumo, maxPontos = 3, carregando, aoAbrir, acoes, children}: CartaoDeNotaProps) {
+export function CartaoDeNota({variante = 'resumo', titulo, nota, legenda, resumo, maxPontos = 3, carregando, aoAbrir, acoes, origem, children}: CartaoDeNotaProps) {
   const galera = variante === 'galera';
   const tem = nota !== null;
   const pontos = resumo?.pontos.slice(0, maxPontos) ?? [];
@@ -54,6 +56,7 @@ export function CartaoDeNota({variante = 'resumo', titulo, nota, legenda, resumo
         {tem && <div className="k-nota-linha"><strong>{textoNota(nota)}</strong><Estrelas exata valor={nota} /></div>}
         {resumo?.frase && <p className="k-nota-frase">{resumo.frase}</p>}
         {falas}
+        {resumo?.frase && origem}
         {children}
         {acoes}
       </section>
@@ -76,6 +79,7 @@ export function CartaoDeNota({variante = 'resumo', titulo, nota, legenda, resumo
           <span className="k-nota-selo"><Icone nome="abas/milton-ativo" tamanho="p" />Resumo da IA</span>
           <p className="k-nota-frase">{resumo.frase}</p>
           {falas}
+          {origem}
         </div>
       )}
     </section>

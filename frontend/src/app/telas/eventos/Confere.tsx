@@ -1,6 +1,8 @@
 /* Confere e publica (Figma 40:1744): a foto (se tiver), a leitura com IA, os campos que a pessoa confere
    e publicar. Publicar pede o login Google na hora; sem conta (demonstração ou exemplo), passa só pela
    triagem de exemplo e nada vai ao ar. */
+import {LinhaDeOndeVeio} from '../../deOndeVeio/DeOndeVeio.tsx';
+import {explicacaoDaFoto} from '../../deOndeVeio/explicacao.ts';
 import {useEffect, useState} from 'react';
 import {INTERESSES} from '../../dados.ts';
 import {irPara, voltar} from '../../navegacao.ts';
@@ -27,6 +29,8 @@ function problemasDo(r: Rascunho, inicioIso: string, fimIso: string | null): str
     r.link && !/^https:\/\/\S+$/i.test(r.link.trim()) && 'O link precisa começar com https://',
   ].filter(Boolean) as string[];
 }
+
+const LEITURA = explicacaoDaFoto('Campos lidos do cartaz', 'preencheu título, data, hora e local');
 
 export function Confere() {
   const {usuario} = useConta();
@@ -86,6 +90,7 @@ export function Confere() {
           <Acoes><Botao tipo="secundario" carregando={lendo} onClick={() => void lerComIA()}>{lidoPorIA ? 'Ler de novo com IA' : 'Ler com IA'}</Botao></Acoes>
           <Texto tipo="legenda">A foto vai ao Gemini só para ler o texto, com rostos borrados antes, e não fica guardada. Confira cada campo antes de publicar.</Texto>
           {avisosIA.map((a) => <Aviso key={a} tom="alerta" compacto>{a}</Aviso>)}
+          {lidoPorIA && <LinhaDeOndeVeio explicacao={LEITURA} />}
         </Secao>
       )}
       <Formulario rotulo="Dados do evento" aoEnviar={() => void publicar()} erro={erroEnvio || undefined}

@@ -1,6 +1,7 @@
 /* A página de uma sala ou lugar do mapa (07 · Figma 41:1609 e 12 · 73:7863): pergunta ao Milton, a nota com o
    resumo da IA, as marcas mais citadas, as aulas da semana e os comentários recentes. Tudo público sai das views
    sem autor. Rotas: sala/<prédio>/<sala> e local/<prédio>/<sala> (a mesma página). */
+import {NotaComOrigem} from '../../deOndeVeio/NotaComOrigem.tsx';
 import {useEffect, useState} from 'react';
 import {irPara, voltar} from '../../navegacao.ts';
 import {contaDisponivel, detalhesDe, type Recente} from '../../conta.ts';
@@ -8,7 +9,7 @@ import {MODO_DEMO} from '../../demo.ts';
 import {textoAvaliacoes, useNota} from '../../useNota.ts';
 import {perguntarNaConversa} from '../../../shared/milton.ts';
 import {idDaSala, salaDaRota, type SalaAberta} from '../../../shared/sala-aberta.ts';
-import {Acoes, Aviso, Botao, CaixaMilton, CartaoDeNota, Chips, Esqueleto, Etiqueta, Icone, Linha, Lista, notaParaRosto, Rosto, Secao, Tela, Texto, Topo} from '../../../ui/index.ts';
+import {Acoes, Aviso, Botao, CaixaMilton, Chips, Esqueleto, Etiqueta, Icone, Linha, Lista, notaParaRosto, Rosto, Secao, Tela, Topo} from '../../../ui/index.ts';
 import {tipoDoLugar} from '../avaliacoes/tiposDeLugar.ts';
 import {AulaNaSala} from './AulaNaSala.tsx';
 
@@ -40,7 +41,7 @@ function Lugar({lugar}: {lugar: SalaAberta}) {
       </>}
       rodape={<Acoes bloco fixa><Botao bloco onClick={() => irPara(`avaliar/lugar/${id}`)}>Avaliar</Botao></Acoes>}>
       {!contaDisponivel && !MODO_DEMO && <Aviso compacto>O resumo de todo mundo ainda não está ligado neste site. Sua avaliação fica guardada no seu celular.</Aviso>}
-      <CartaoDeNota variante="galera" titulo="O que a galera diz" nota={r?.nota ?? null} legenda={legenda} resumo={nota.ia} maxPontos={6} carregando={nota.carregando}>
+      <NotaComOrigem variante="galera" titulo="O que a galera diz" nota={r?.nota ?? null} legenda={legenda} ia={nota.ia} maxPontos={6} carregando={nota.carregando}>
         {marcas.length > 0 && (
           <Chips rotulo="Mais citado">{marcas.map(({marca}) => {
             // marca de outro tipo de lugar (ou antiga): sem sinal, para não virar crítica sem querer
@@ -48,8 +49,7 @@ function Lugar({lugar}: {lugar: SalaAberta}) {
             return <Etiqueta key={marca} tom={sinal === '+' ? 'sucesso' : sinal ? 'alerta' : 'sutil'}>{`${sinal} ${marca.toLowerCase()}`.trim()}</Etiqueta>;
           })}</Chips>
         )}
-        {nota.ia && <Texto tipo="legenda">Resumo feito por IA a partir de {nota.ia.base.comentarios} comentários publicados; pode errar.</Texto>}
-      </CartaoDeNota>
+      </NotaComOrigem>
       <AulaNaSala sala={lugar} />
       {recentes === null && <Secao titulo="Recentes"><Esqueleto forma="lista" quantos={2} rotulo="Carregando os comentários" /></Secao>}
       {recentes && recentes.length > 0 && (

@@ -1,10 +1,11 @@
 /* Ficha da sala na folha do mapa: a nota da galera com "Avaliar", o resumo da IA e as fotos da
    coleta (/api/records/gallery), logo abaixo do nome e sem precisar tocar em nada. Tocar nas estrelas ou
    numa foto abre todas. Entra em #detalhe-extra (telas/mapa). */
+import {NotaComOrigem} from '../../deOndeVeio/NotaComOrigem.tsx';
 import {useEffect, useState} from 'react';
 import {fotosDaSala} from '../../../shared/api.ts';
 import {idDaSala, lembrarSala, type SalaAberta} from '../../../shared/sala-aberta.ts';
-import {Botao, CartaoDeNota, FaixaDeFotos} from '../../../ui/index.ts';
+import {Botao, FaixaDeFotos} from '../../../ui/index.ts';
 import {irPara} from '../../navegacao.ts';
 import {textoAvaliacoes, useNota} from '../../useNota.ts';
 import {tipoDoLugar} from '../avaliacoes/tiposDeLugar.ts';
@@ -24,7 +25,7 @@ export function DetalheSala({sala}: {sala: SalaAberta}) {
   const todas = () => ir(`sala/${id}`);
   return (
     <>
-      <CartaoDeNota titulo="Avaliações" nota={nota.resumo?.nota ?? null} resumo={nota.ia} carregando={nota.carregando} aoAbrir={todas}
+      <NotaComOrigem titulo="Avaliações" nota={nota.resumo?.nota ?? null} ia={nota.ia} carregando={nota.carregando} aoAbrir={todas}
         legenda={nota.resumo ? textoAvaliacoes(nota.resumo.total) : nota.carregando ? '' : 'Sem avaliações ainda'}
         acoes={<Botao tipo="fantasma" tamanho="sm" onClick={() => ir(`avaliar/lugar/${id}`)}>Avaliar</Botao>} />
       <FaixaDeFotos fotos={fotos} aoAbrir={todas} />

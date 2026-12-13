@@ -1,6 +1,7 @@
 /* App do Campus FCTE (Figma "Milton · Design System"): a barra de abas e as telas por cima do
    mapa. O mapa (campus.ts) continua vivo embaixo; as telas são carregadas sob demanda.
    Rotas por ?tela= (navegacao.ts); a lista de telas é o telas.ts. */
+import {FolhaDeOndeVeio} from './deOndeVeio/DeOndeVeio.tsx';
 import {Suspense, useEffect, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 /* Ordem do CSS: o kit primeiro, depois o CSS antigo e o das telas, que ajustam o kit e vencem os empates. */
@@ -68,6 +69,7 @@ function App() {
       {!semBarra && <Ilha />}
       {!semBarra && <BarraAbas aba={conversa ? 'milton' : aba} conversa={conversa} />}
       <SemInternet />
+      <FolhaDeOndeVeio />
     </>
   );
 }

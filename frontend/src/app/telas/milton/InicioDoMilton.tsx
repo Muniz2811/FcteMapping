@@ -1,6 +1,8 @@
 /* Início da aba do Milton: o recado que ele puxa sozinho (RUmo /proativo, com fonte), os atalhos de agora,
    perguntas prontas e a caixa de pergunta. Sem IA no servidor, diz o que ainda funciona. */
 import {useEffect, useState} from 'react';
+import {ComOrigem, LinhaDeOndeVeio} from '../../deOndeVeio/DeOndeVeio.tsx';
+import type {ExplicacaoDaIa} from '../../deOndeVeio/explicacao.ts';
 import {useGuia} from '../../../pets/usarGuia.ts';
 import {estadoDaConversa, talvez} from '../../../shared/api.ts';
 import {abrirConversa, perguntarNaConversa} from '../../../shared/milton.ts';
@@ -36,7 +38,13 @@ function Recado() {
   if (!cartao) return null;
   const tela = telaDaAcao(cartao.acao_sugerida?.rota);
   const recado = recadoCurto(cartao.mensagem), fonte = fonteCurta(cartao);
+  const explicacao: ExplicacaoDaIa = {
+    oQue: 'Recado do Milton', quem: 'RUmo, Grupo 04',
+    como: 'O RUmo olha o cardápio e o calendário de hoje e escolhe o que vale avisar. A frase sai dos documentos abaixo.',
+    fontes: cartao.fontes.filter((f) => f.titulo).map((f) => ({titulo: f.titulo!, url: f.url, detalhe: [f.orgao, f.pagina ? `página ${f.pagina}` : ''].filter(Boolean).join(', ') || undefined})),
+  };
   return (
+    <ComOrigem explicacao={explicacao}>
     <Cartao como="section" variante="ia" acoes={<Acoes>
       {tela && cartao.acao_sugerida && <Botao onClick={() => irPara(tela)}>{cartao.acao_sugerida.rotulo}</Botao>}
       {cartao.dispensavel && <Botao tipo="secundario" onClick={() => { dispensarCartao(cartao.chave_dispensa); setCartao(null); }}>Agora não</Botao>}
@@ -44,7 +52,9 @@ function Recado() {
       <Titulo nivel={2}>{cartao.titulo}</Titulo>
       {recado.replace(/\W/g, '') !== cartao.titulo.replace(/\W/g, '') && <Texto>{recado}</Texto>}
       {fonte && <Texto tipo="legenda">{`Recado ${guia.do}. Fonte: ${fonte}`}</Texto>}
+      <LinhaDeOndeVeio explicacao={explicacao} />
     </Cartao>
+    </ComOrigem>
   );
 }
 

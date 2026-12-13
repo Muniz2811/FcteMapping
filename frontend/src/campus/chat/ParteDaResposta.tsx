@@ -4,7 +4,8 @@ import {useEffect, useState} from 'react';
 import {modoAvancado} from '../../shared/modo.ts';
 import {semAcento} from '../../shared/texto.ts';
 import {Acoes, Botao, Campo, Cartao, Chip, Chips, Esqueleto, Etiqueta, Linha, Lista, Texto} from '../../ui/index.ts';
-import {Origem} from '../Origem.tsx';
+import {ComOrigem, useDeOndeVeio} from '../../app/deOndeVeio/DeOndeVeio.tsx';
+import {Origem, explicacaoDaParte} from '../Origem.tsx';
 import {ORIGEM_GPS, limparOrigemNavegacaoChat} from '../navegacao_chat.ts';
 import {prepararNavegacao} from './consultar.ts';
 import {ponte} from './conversa.ts';
@@ -83,7 +84,7 @@ function juntarEscolhas(p: Parte, perguntas: string[]): string {
 export function ParteDaResposta({parte, pergunta, roteamento}: {parte: Parte; pergunta?: string; roteamento?: string}) {
   const [p, setP] = useState(parte);
   useEffect(() => setP(parte), [parte]);
-  const avancado = modoAvancado();
+  const avancado = modoAvancado(), deOndeVeio = useDeOndeVeio();
   // "O que tem no almoço?": o prato basta. Com filtro (vegana, mais leve, preço…) precisa do texto do RUmo.
   const soPrato = !avancado && Boolean(p.prato?.itens?.length) && !FILTRO_DO_RU.test(semAcento(p.pergunta || ''));
   const pecas = avancado ? undefined : p.componentes;
@@ -91,6 +92,7 @@ export function ParteDaResposta({parte, pergunta, roteamento}: {parte: Parte; pe
   const texto = soPrato || p.escolha?.length || (pecas && pecas.origem !== 'leitor') ? '' : textoVisivel(p);
   const acoes = (p.acoes || []).flatMap((a) => { const url = urlSegura(a.url); return url ? [{...a, url}] : []; }).slice(0, avancado ? undefined : 2);
   return (
+    <ComOrigem explicacao={explicacaoDaParte(p, pergunta, roteamento)}>
     <Cartao como="article">
       {avancado && <Acoes><Etiqueta>{p.rotulo || 'Assistente'}</Etiqueta>{GRUPO[p.grupo || ''] && <Texto tipo="legenda">{GRUPO[p.grupo!]}</Texto>}</Acoes>}
       {p.demonstracao && <Acoes><Etiqueta tom="alerta">Resposta de exemplo: o serviço está fora agora</Etiqueta></Acoes>}
@@ -111,10 +113,11 @@ export function ParteDaResposta({parte, pergunta, roteamento}: {parte: Parte; pe
           aoConfirmar={(perguntas) => ponte.perguntar(juntarEscolhas(p, perguntas))} />
       )}
       {p.seguir && p.seguir.length > 0 && <Chips rotulo="Perguntar em seguida">{p.seguir.slice(0, 3).map((q) => <Chip key={q} onClick={() => ponte.perguntar(q)}>{q}</Chip>)}</Chips>}
-      <Origem p={p} pergunta={pergunta} roteamento={roteamento} foco={null} />
+      {deOndeVeio && <Origem p={p} pergunta={pergunta} roteamento={roteamento} foco={null} />}
       {avancado && (p.request_id || p.base_version) && (
         <Texto tipo="legenda">{[p.request_id && `Execução: ${p.request_id}`, p.base_version && `Base: ${p.base_version}`, p.modelo && `Modelo: ${p.modelo}`, p.backend && `Modo: ${p.backend}`].filter(Boolean).join(', ')}</Texto>
       )}
     </Cartao>
+    </ComOrigem>
   );
 }

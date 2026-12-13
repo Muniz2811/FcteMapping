@@ -1,4 +1,4 @@
-/* Perfil > Configurações (avisos, tema, voz, modo leve, modo avançado e, nele, a demonstração) e
+/* Perfil > Configurações (avisos, tema, voz, modo leve, modo avançado, "De onde veio" e a demonstração) e
    Perfil > Acessibilidade (alto contraste e texto maior). Cada ajuste é uma Linha com Interruptor ou com o
    valor atual; o tema abre uma Folha de escolha. */
 import {useState} from 'react';
@@ -24,6 +24,7 @@ export function TelaDeAjustes() {
   const [voz, setVoz] = useGuardado(CHAVES.voz, true);
   const [leve, setLeve] = useState(MODO_LEVE);
   const [avancado, setAvancado] = useState(modoAvancado);
+  const [deOndeVeio, setDeOndeVeio] = useGuardado(CHAVES.deOndeVeio, true);
   return (
     <Tela topo={<Topo titulo="Configurações" subtitulo="Tema, voz e como o app funciona" aoVoltar={() => voltar('perfil')} />}>
       <Lista variante="agrupada">
@@ -36,6 +37,8 @@ export function TelaDeAjustes() {
           aoMudar={(v) => { definirModoLeve(v); setLeve(v); setTimeout(() => location.reload(), 250); }} />
         <Chave icone="sistema/avancado" titulo="Modo avançado" texto="Mostra fontes e detalhes técnicos das respostas" ligado={avancado}
           aoMudar={(v) => { definirModoAvancado(v); setAvancado(modoAvancado()); }} />
+        <Chave icone="acoes/passo-a-passo" titulo="De onde veio" texto="Explica cada resposta e recomendação de IA. Toque e segure (ou botão direito) para abrir" ligado={deOndeVeio}
+          aoMudar={setDeOndeVeio} />
       </Lista>
       {avancado && <Demonstracao />}
       {MODO_DEV && (

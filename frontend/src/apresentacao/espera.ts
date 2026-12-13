@@ -5,7 +5,7 @@ import {criarDesenhista} from './adesivos.ts';
 
 const CORES_LOGO = ['--pal-azul-450', '--pal-terracota-350', '--pal-turquesa-375', '--pal-marrom-475', '--pal-lilas-450', '--pal-verde-375'];
 
-export function telaDeEspera(espera: HTMLElement, aoSair: () => void): {ativa: boolean; sair(): void; voltar(): void} {
+export function telaDeEspera(espera: HTMLElement, aoSair: () => void): {ativa: boolean; sair(): void; voltar(animar?: boolean): void} {
   const logo = espera.querySelector('svg') as SVGSVGElement;
   const camada = espera.querySelector('.ap-espera-anel') as HTMLElement;
   const raiz = document.documentElement;
@@ -47,13 +47,15 @@ export function telaDeEspera(espera: HTMLElement, aoSair: () => void): {ativa: b
   const curva = 'cubic-bezier(.45,0,.2,1)';
 
   /** Mostra a espera (na abertura, ou ao voltar ao começo com ↑). */
-  function voltar() {
+  function voltar(animar = true) {
     if (estado.ativa) return;
     estado.ativa = true;
     desenhista ??= criarDesenhista(camada);
     espera.hidden = false;
     document.body.classList.add('esperando');
-    espera.animate([{clipPath: 'circle(0% at 50% 50%)'}, {clipPath: 'circle(150% at 50% 50%)'}], {duration: tempoTema * 1.6, easing: curva});
+    // Ao abrir a página ela já está inteira (abrir em círculo mostrava o slide por baixo: piscava); só a
+    // volta com ↑ abre em círculo.
+    if (animar) espera.animate([{clipPath: 'circle(0% at 50% 50%)'}, {clipPath: 'circle(150% at 50% 50%)'}], {duration: tempoTema * 1.6, easing: curva});
     relogios = [window.setInterval(desenhar, 900), window.setInterval(trocarCor, ciclo)];
     for (let k = 0; k < 4; k++) window.setTimeout(desenhar, k * 250);
   }
@@ -68,6 +70,6 @@ export function telaDeEspera(espera: HTMLElement, aoSair: () => void): {ativa: b
     aoSair();
   }
 
-  if (!location.hash || location.hash === '#0') voltar();
+  if (!location.hash || location.hash === '#0') voltar(false);
   return estado;
 }

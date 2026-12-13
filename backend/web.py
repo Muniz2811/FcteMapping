@@ -29,8 +29,8 @@ log = logging.getLogger(__name__)
 FRONTEND = Path(__file__).resolve().parents[1] / 'frontend'
 # Rota -> HTML do build (vite.config.ts, rolldownOptions.input).
 HTML = {'/': 'index.html',
-        # Apresentação do Grupo 09: rota sem link em lugar nenhum (noindex no HTML).
-        '/palco-g09-7q2m': 'apresentacao.html'}
+        # Apresentação do Grupo 04 (link no Perfil; noindex no HTML).
+        '/apresentacao': 'apresentacao.html'}
 # Refeições com tela própria na aba RU (frontend/src/app/telas/Ru.tsx).
 REFEICOES = frozenset({'desjejum', 'almoco', 'jantar'})
 # Páginas do app: o navegador pode guardar, mas confere com o servidor antes de usar.
@@ -136,12 +136,18 @@ def mount_frontend(app: FastAPI, settings: Settings | None = None):
     def pagina_retirada():
         return RedirectResponse('/', status_code=301)
 
-    @app.get('/palco-g09-7q2m', include_in_schema=False)
+    @app.get('/apresentacao', include_in_schema=False)
     def apresentacao():
-        """Apresentação 3D do Grupo 09 (rota secreta, fora de qualquer link)."""
-        resposta = pagina('/palco-g09-7q2m')
+        """Apresentação do Grupo 04 (link no Perfil). Fora dos buscadores."""
+        resposta = pagina('/apresentacao')
         resposta.headers['X-Robots-Tag'] = 'noindex, nofollow'
         return resposta
+
+    # Endereços antigos da apresentação (o do Grupo 09 e o do arquivo) levam ao novo.
+    @app.get('/palco-g09-7q2m', include_in_schema=False)
+    @app.get('/apresentacao.html', include_in_schema=False)
+    def apresentacao_antiga():
+        return RedirectResponse('/apresentacao', status_code=301)
 
     @app.get('/manifest.webmanifest', include_in_schema=False)
     def manifest():

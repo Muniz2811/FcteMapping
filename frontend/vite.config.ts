@@ -6,8 +6,8 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 // Mesmas rotas que o FastAPI entrega (backend/web.py), para o `npm run dev` abrir igual.
 const PAGINAS: Record<string, string> = {
-  // Apresentação do Grupo 09: rota sem link em lugar nenhum (noindex).
-  '/palco-g09-7q2m': '/apresentacao.html',
+  // Apresentação do Grupo 04 (link no Perfil).
+  '/apresentacao': '/apresentacao.html',
 };
 
 function rotasDasPaginas(): Plugin {

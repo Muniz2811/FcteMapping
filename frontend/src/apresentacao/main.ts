@@ -190,8 +190,9 @@ function caberNoCartao() {
 }
 addEventListener('resize', () => caberNoCartao());
 
-// Tela de espera (espera.ts): some na primeira tecla ou clique, e então os prédios do campus sobem.
-const espera = telaDeEspera($('.ap-espera'), () => campus.subir(1));
+// Tela de espera (espera.ts): some na primeira tecla ou clique. O campus já fica pronto por baixo dela:
+// subir os prédios só na saída fazia o mapa trocar de cara durante o círculo (uma piscada).
+const espera = telaDeEspera($('.ap-espera'), () => undefined);
 $('.ap-espera').addEventListener('click', () => espera.sair());
 
 // Escala animada de uma estação (0 = some). O último pedido vence: cada estação guarda o seu.
@@ -258,7 +259,7 @@ function aplicar(i: number, imediato: boolean) {
   est.passo(p.modo);
   // Título e cartão à esquerda: o centro óptico do 3D vai para a direita e cruza o fim do título.
   palco.desvio = p.demo ? 0 : p.corpo && !p.capa ? .27 : .22;
-  if (!espera.ativa) campus.subir(1);
+  campus.subir(1);
   // Cada estação só mostra a área do passo; o raio só evita etiquetas de longe.
   raioFoco = p.cena === 0 ? 140 : p.cena === 3 ? 80 : 50;
   const dist = antes ? estacoes[antes.cena].centro.distanceTo(est.centro) : 0;

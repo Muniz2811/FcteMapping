@@ -7,8 +7,12 @@
   --entrada-mapa:42dvh; --entrada-mapa-min:72px; --entrada-mapa-pc:24dvh; --entrada-encosto:26px; --entrada-texto:300px;
   --entrada-sombra:0 -4px 16px rgb(var(--cor-sombra) / .14);
   --comecar-topo:calc(50% - 3vh + 118px); --comecar-largura:260px;   /* o botão embaixo da logo da abertura */
-  /* leva o Kampi no bolso: o ícone do app com os adesivos em volta */
-  --app-heroi:184px; --app-icone:104px; --app-sombra:0 14px 30px -10px color-mix(in srgb, var(--aba-mapa) 70%, transparent);
+  /* leva o Kampi no bolso: o ícone cai no celular. --app-t-*: quanto dura · --app-a-*: quando começa */
+  --app-t-cai:1.25s; --app-t-capelo:.5s; --app-a-capelo:.42s; --app-a-faisca:.7s; --app-t-celular:.7s; --app-a-celular:.75s;
+  --app-t-onda:.9s; --app-a-onda:1.05s; --app-t-adesivo:.65s; --app-a-recado:1.6s;
+  --app-heroi:clamp(160px, 27dvh, 208px); --app-heroi-largura:300px; --app-celular:176px; --app-celular-topo:8px; --app-celular-moldura:5px; --app-vizinhos-topo:14px;
+  --app-celular-cor:color-mix(in srgb, var(--aba-mapa) 35%, var(--cor-borda-forte));
+  --app-icone:88px; --app-icone-topo:66px; --app-icone-grande:1.22; --app-sombra:0 14px 30px -10px color-mix(in srgb, var(--aba-mapa) 70%, transparent);
   --app-adesivo-1:52px; --app-adesivo-2:40px; --app-adesivo-3:36px; --loja-logo:24px;
   /* mapinha de "Onde você está?" e o radar */
   --mapinha-min:160px; --mapinha-entra:.7s; --mapinha-anda:1.4s; --mapinha-opacidade:.85;

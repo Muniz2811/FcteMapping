@@ -5,11 +5,55 @@
 .comeco-figura { flex:1; display:grid; place-items:center; }
 .comeco-simbolo { flex:none; width:var(--amostra-tema); height:var(--amostra-tema); border-radius:50%; object-fit:cover; }
 
-.app-heroi { position:relative; display:grid; place-items:center; flex:none; width:var(--app-heroi); height:var(--app-heroi); margin-inline:auto; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, var(--aba-mapa) 22%, transparent), color-mix(in srgb, var(--aba-mapa) 6%, transparent) 70%); }
-.app-icone { width:var(--app-icone); height:var(--app-icone); border-radius:var(--r-2xl); box-shadow:var(--app-sombra); animation:app-flutua var(--ilus-flutua) ease-in-out infinite alternate; }
-.app-adesivo { position:absolute; width:var(--app-adesivo-1); left:-5%; top:3%; rotate:-12deg; animation:app-flutua var(--ilus-flutua) ease-in-out infinite alternate-reverse; }
-.app-adesivo:nth-child(2) { width:var(--app-adesivo-2); left:auto; right:-3%; top:16%; rotate:14deg; }
-.app-adesivo:nth-child(3) { width:var(--app-adesivo-3); left:auto; right:10%; top:auto; bottom:-2%; rotate:-6deg; }
+/* ---------- leva o Kampi no bolso ----------
+   Uma historinha de ~2 s, uma vez só: o ícone cai e amassa, o capelo e a faísca encaixam, o celular sobe por trás e
+   o ícone assenta na tela dele, duas ondas e os adesivos saem do impacto, e chega o recado da aula. Depois, flutua. */
+.app-heroi { position:relative; display:grid; justify-items:center; align-items:start; flex:none; width:100%; max-width:var(--app-heroi-largura); height:var(--app-heroi); margin-inline:auto; isolation:isolate; clip-path:inset(-50% -50% 0); }
+.app-heroi::before { content:''; position:absolute; z-index:var(--z-fundo); inset:0; background:radial-gradient(closest-side, color-mix(in srgb, var(--aba-mapa) 26%, transparent), transparent); }
+.app-celular {
+  position:absolute; top:var(--app-celular-topo); bottom:0; width:var(--app-celular); padding:var(--e-2-5) var(--e-2-5) 0; overflow:hidden;
+  border:var(--app-celular-moldura) solid var(--app-celular-cor); border-bottom:0; border-radius:var(--r-2xl) var(--r-2xl) 0 0; background:linear-gradient(var(--cor-fundo-sutil), var(--cor-fundo-superficie));
+  -webkit-mask-image:linear-gradient(var(--pal-preto) 72%, transparent); mask-image:linear-gradient(var(--pal-preto) 72%, transparent);
+  animation:app-celular-sobe var(--app-t-celular) var(--app-a-celular) var(--mola) both;
+}
+.app-vizinhos { display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--e-3); padding-top:var(--app-vizinhos-topo); }
+.app-vizinhos > i { aspect-ratio:1; border-radius:var(--r-sm); background:color-mix(in srgb, var(--cor-texto-primario) 10%, transparent); }
+.app-vizinhos > :nth-child(1) { background:color-mix(in srgb, var(--modulo-aula) 45%, transparent); }
+.app-vizinhos > :nth-child(3) { background:color-mix(in srgb, var(--aba-ru) 45%, transparent); }
+.app-vizinhos > :nth-child(4) { background:color-mix(in srgb, var(--aba-eventos) 45%, transparent); }
+.app-vizinhos > :nth-child(6) { background:color-mix(in srgb, var(--modulo-transporte) 45%, transparent); }
+.app-vizinhos > :is(:nth-child(2), :nth-child(5)) { visibility:hidden; }   /* o lugar do Kampi */
+.app-recado {
+  display:flex; align-items:center; gap:var(--e-1-5); padding:var(--e-1-5) var(--e-2); border-radius:var(--r-md); background:var(--cor-fundo-superficie); box-shadow:var(--sombra-2);
+  animation:app-recado-chega var(--ilus-entra) var(--app-a-recado) var(--mola) both;
+}
+.app-recado > .icone { width:var(--icone-m); height:var(--icone-m); }
+.app-icone { position:absolute; top:var(--app-icone-topo); width:var(--app-icone); height:var(--app-icone); border-radius:var(--r-xl); box-shadow:var(--app-sombra); transform-origin:50% 100%;
+  animation:app-cai var(--app-t-cai) var(--curva) both, app-flutua var(--ilus-flutua) var(--app-a-recado) ease-in-out infinite alternate; }
+.app-icone > svg { display:block; width:100%; height:100%; }
+.app-capelo, .app-faisca { transform-box:fill-box; transform-origin:center; }
+.app-capelo { animation:app-capelo-encaixa var(--app-t-capelo) var(--app-a-capelo) var(--mola) both; }
+.app-faisca { animation:app-faisca-acende var(--ilus-entra) var(--app-a-faisca) var(--mola) both; }
+.app-onda { position:absolute; top:var(--app-icone-topo); width:var(--app-icone); height:var(--app-icone); border:var(--borda-grossa) solid var(--aba-mapa); border-radius:var(--r-xl); opacity:0; animation:app-onda-abre var(--app-t-onda) var(--app-a-onda) ease-out; }
+.app-onda + .app-onda { animation-delay:calc(var(--app-a-onda) + var(--rapido)); }
+.app-adesivo { position:absolute; z-index:var(--z-acima); opacity:0; width:var(--app-adesivo-1); left:4%; top:6%; rotate:-12deg; --de-x:130%; --de-y:70%; }
+.app-adesivo:nth-of-type(2) { width:var(--app-adesivo-2); left:auto; right:6%; top:16%; rotate:14deg; --de-x:-190%; --de-y:60%; }
+.app-adesivo:nth-of-type(3) { width:var(--app-adesivo-3); left:auto; right:12%; top:62%; rotate:-6deg; --de-x:-190%; --de-y:-90%; }
+.app-adesivo.app-chegou { opacity:1; animation:app-adesivo-pula var(--app-t-adesivo) var(--app-a-onda) var(--mola) both, app-flutua var(--ilus-flutua) var(--app-a-recado) ease-in-out infinite alternate-reverse; }
+@keyframes app-cai {
+  0% { opacity:0; transform:translateY(-140%) rotate(-14deg) scale(var(--app-icone-grande)); }
+  42% { opacity:1; transform:translateY(0) rotate(0) scale(var(--app-icone-grande)); }
+  52% { transform:scale(calc(var(--app-icone-grande) * 1.1), calc(var(--app-icone-grande) * .84)); }
+  66% { transform:translateY(-8%) scale(calc(var(--app-icone-grande) * .97), calc(var(--app-icone-grande) * 1.04)); }
+  78% { transform:scale(var(--app-icone-grande)); }
+  100% { transform:none; }
+}
+@keyframes app-capelo-encaixa { from { opacity:0; transform:translateY(-60%) rotate(-24deg); } }
+@keyframes app-faisca-acende { from { opacity:0; transform:scale(0) rotate(-160deg); } }
+@keyframes app-celular-sobe { from { translate:0 110%; } }
+@keyframes app-recado-chega { from { opacity:0; translate:0 -160%; scale:.8; } }
+@keyframes app-onda-abre { from { opacity:var(--opacidade-carregando); scale:1; } to { opacity:0; scale:2.1; } }
+@keyframes app-adesivo-pula { from { opacity:0; translate:var(--de-x) var(--de-y); scale:.2; } }
 @keyframes app-flutua { to { translate:0 var(--ilus-flutua-sobe); } }
 
 .amostra-tema { flex:none; width:var(--amostra-tema); height:var(--amostra-tema); border-radius:50%; border:var(--borda-media) solid var(--cor-borda-suave); }
@@ -40,4 +84,4 @@
 @keyframes bloco-entra { from { opacity:0; translate:0 var(--e-5); } }
 /* computador: a folha fica na coluna e o mapa inteiro aparece ao lado */
 @media (min-width:900px) { .entrada { height:100%; } .entrada-mapa { flex-basis:var(--entrada-mapa-pc); } }
-@media (prefers-reduced-motion:reduce) { .comecar, .app-icone, .app-adesivo, .entrada-folha, .entrada-folha > * { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .comecar, .app-heroi *, .entrada-folha, .entrada-folha > * { animation:none !important; } }

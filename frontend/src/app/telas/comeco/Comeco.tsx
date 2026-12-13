@@ -13,7 +13,7 @@ import {irPara} from '../../navegacao.ts';
 import {Pacotinho} from '../preguica.ts';
 import {UNIVERSIDADES} from './lugares.ts';
 import type {MoldeProps} from './Molde.ts';
-import {PassoApp} from './PassoApp.tsx';
+import {PassoApp, preCarregarFiguras} from './PassoApp.tsx';
 import {PassoConta} from './PassoConta.tsx';
 import {PassoJeito} from './PassoJeito.tsx';
 import {PassoCampus, PassoLocal, PassoUniversidade, type Escolha} from './PassosDoLugar.tsx';
@@ -38,6 +38,7 @@ export function Comeco() {
   };
   const seguir = () => andar(1);
   const atraso = useAberturaDoApp(passo !== 'inicio');
+  useEffect(() => { if (passo === 'inicio') preCarregarFiguras(); }, [passo]);
   // o pacotinho (próxima tela) já vai baixando enquanto a pessoa escolhe universidade e campus
   useEffect(() => { if (passo === 'uni' || passo === 'campus') Pacotinho.preCarregar(); }, [passo]);
 

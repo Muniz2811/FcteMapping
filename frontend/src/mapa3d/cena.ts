@@ -70,7 +70,7 @@ export interface Mapa3D {
   /** Anel pulsando em volta do prédio aberto no destino; null tira. */
   destacarPredio(id: string | null): void;
   /** Milton de corpo inteiro no mapa (andando na rota); rumo em radianos; null tira. */
-  miltonNoMapa(ponto: [number, number, number] | null, rumo?: number, gesto?: string): void;
+  miltonNoMapa(ponto: [number, number, number] | null, rumo?: number, gesto?: string, lado?: number): void;
   tema(escuro: boolean): void;
   /** Desenha a rota (faixa azul com borda clara, acompanhando o piso de cada andar); null apaga. */
   rota(trechos: TrechoRota[] | null, internos?: boolean[]): void;
@@ -699,6 +699,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   });
 
   /* ---- laço de desenho sob demanda ---- */
+  const tela = {w: container.clientWidth, h: container.clientHeight};
   let mexendo = 0, ultimo = 0, quadro = 0, sombraPronta = false, comInterior = true, ultimoQuadro = 0;
   // Medição: média do intervalo entre quadros desenhados enquanto alguém mexe.
   let somaMs = 0, nQuadros = 0, ventoParado = !REDUZIDO && !CELULAR;
@@ -855,7 +856,9 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   document.addEventListener('visibilitychange', visibilidade);
   const pararDeOuvir = ouvir('mapa-visibilidade', visibilidade);
 
+  // medido só quando muda: ler clientWidth a cada quadro, depois de mexer nos marcadores, refazia o layout
   const redimensionar = () => {
+    tela.w = container.clientWidth; tela.h = container.clientHeight;
     camera.aspect = container.clientWidth / container.clientHeight;
     centroOptico();
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -1005,13 +1008,15 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   let miltonAlvo: THREE.Vector3 | null = null;
   let petRota: {el: HTMLDivElement; pet: PetMontado; pos: THREE.Vector3} | null = null;
   const naTela = new THREE.Vector3();
-  function miltonNoMapa(ponto: [number, number, number] | null, _rumo = 0, gesto?: string) {
-    if (!ponto) { if (petRota) { petRota.el.hidden = true; petRota.pet.gesto('parar'); } miltonAlvo = null; acordar(); return; }
+  let gestoDoPet = '', ladoDoPet = 0;
+  /** `lado`: quantos px para a esquerda do ponto (ao lado de um cartão preso nele, em vez de na frente). */
+  function miltonNoMapa(ponto: [number, number, number] | null, _rumo = 0, gesto = 'andar', lado = 0) {
+    if (!ponto) { if (petRota) { petRota.el.hidden = true; petRota.pet.gesto('parar'); gestoDoPet = ''; } miltonAlvo = null; acordar(); return; }
     if (!petRota) {
       const el = document.createElement('div');
       el.className = 'pet-na-rota'; el.setAttribute('aria-hidden', 'true'); el.hidden = true;
       container.append(el);
-      const pet = montarPet(el, {interativo: false});
+      const pet = montarPet(el, {interativo: false, economico: true});
       petRota = {el, pet, pos: new THREE.Vector3()};
     }
     const [x, z] = paraLocal([ponto[0], ponto[1]]);
@@ -1019,8 +1024,9 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     if (petRota.el.hidden || !miltonAlvo) petRota.pos.copy(novo);
     petRota.el.hidden = false;
     miltonAlvo = novo;
-    petRota.pet.gesto(gesto || 'andar');
-    acordar();
+    if (gesto !== gestoDoPet) { gestoDoPet = gesto; petRota.pet.gesto(gesto); }   // chamado a cada quadro: não recomeça a animação
+    if (lado !== ladoDoPet) { ladoDoPet = lado; petRota.el.style.translate = `${-lado}px 0`; }
+    if (!quadro) acordar();   // o pet anda sozinho no laço (vidaAtiva): o mapa só vai a 60 quadros quando a câmera se mexe
   }
   const vidaAtiva = () => !REDUZIDO && !encoberto() && (Boolean(bichos?.ativos()) || Boolean(transito?.ativos()) || pino3d.visible || Boolean(halo) || cometa.visible || controles.autoRotate || Boolean(petRota && !petRota.el.hidden) || Boolean(ka?.perto) || ceuVivo.ativo());
   // mapa parado: de tempos em tempos vê se é hora de alguém passar voando (aí acorda o desenho)
@@ -1030,7 +1036,7 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
       if (miltonAlvo) petRota.pos.lerp(miltonAlvo, .25);
       naTela.copy(petRota.pos).project(camera);
       petRota.el.style.visibility = naTela.z > 1 ? 'hidden' : '';
-      petRota.el.style.transform = `translate(${((naTela.x + 1) / 2 * container.clientWidth).toFixed(1)}px, ${((1 - naTela.y) / 2 * container.clientHeight).toFixed(1)}px)`;
+      petRota.el.style.transform = `translate(${((naTela.x + 1) / 2 * tela.w).toFixed(1)}px, ${((1 - naTela.y) / 2 * tela.h).toFixed(1)}px)`;
     }
     if (pino3d.visible) {
       const t = (agora - pinoT0) / 1000;
@@ -1071,7 +1077,10 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
     pinoT0 = performance.now();
     acordar();
   }
+  let destacado: string | null = null;
   function destacarPredio(id: string | null) {
+    if (id === destacado && (halo || !id)) return;   // a maquete do dia chama a cada quadro
+    destacado = id;
     if (halo) { vidaGrupo.remove(halo); halo.geometry.dispose(); halo = null; }
     const e = id ? geo.edificios.find((x) => x.id === id) : null;
     if (e && e.anel.length > 2) {
@@ -1125,11 +1134,11 @@ export function criarMapa(container: HTMLElement, geo: Geometria): Mapa3D {
   const marcasMapa = new Map<string, {el: HTMLElement; pos: THREE.Vector3}>();
   const vm = new THREE.Vector3();
   function posicionarMarcadores() {
-    const w = container.clientWidth, h = container.clientHeight;
+    const {w, h} = tela;
     for (const {el, pos} of marcasMapa.values()) {
       vm.copy(pos).project(camera);
       const fora = Math.abs(vm.z) > 1;
-      el.hidden = fora;
+      if (el.hidden !== fora) el.hidden = fora;
       if (!fora) el.style.transform = 'translate(' + Math.round((vm.x + 1) * w / 2) + 'px,' + Math.round((1 - vm.y) * h / 2) + 'px)';
     }
   }

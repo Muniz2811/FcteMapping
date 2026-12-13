@@ -43,7 +43,7 @@ export function Ilha() {
   }, []);
   const codigos = useMemo(() => Object.fromEntries(lerGrade().filter((a) => a.codigo).map((a) => [a.nome, a.codigo!])), [pedido]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (noMapa && !tela) return <div className="ilha ilha--maquete"><div className="ilha-corpo"><NoMapa plano={noMapa.plano} agora={agora} /></div></div>;
+  if (noMapa && !tela) return <div className="ilha ilha--maquete"><div className="ilha-corpo"><NoMapa dia={noMapa} agora={agora} /></div></div>;
   const plano = pedido?.plano;
   const estado = plano ? estadoAgora(plano, hojeIso(agora), minutoAgora(agora), codigos) : null;
   if (!plano || !estado) return null;

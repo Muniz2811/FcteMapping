@@ -368,8 +368,8 @@ function criarChuva(tela: HTMLCanvasElement, mapa: MapLibre.Map) {
   let largura = 0, alturaTela = 0, escala = 1;
 
   function medir() {
-    escala = Math.min(window.devicePixelRatio || 1, 1.5);
     largura = tela.clientWidth; alturaTela = tela.clientHeight;
+    escala = largura < 700 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);   // celular: riscos finos, não precisa de tela cheia em alta
     tela.width = Math.round(largura * escala); tela.height = Math.round(alturaTela * escala);
     ctx.setTransform(escala, 0, 0, escala, 0, 0);
   }
@@ -425,10 +425,11 @@ function criarChuva(tela: HTMLCanvasElement, mapa: MapLibre.Map) {
   }
 
   function passo(t: number): void {
+    quadro = requestAnimationFrame(passo);
+    if (ultimo && t - ultimo < 30) return;   // 30 quadros por segundo bastam para a chuva; o resto fica para o mapa
     const dt = Math.min(50, ultimo ? t - ultimo : 16);
     ultimo = t;
     desenhar(dt);
-    quadro = requestAnimationFrame(passo);
   }
 
   function parar() { if (quadro) cancelAnimationFrame(quadro); quadro = null; ultimo = 0; }

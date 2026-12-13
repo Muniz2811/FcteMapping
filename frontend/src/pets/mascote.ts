@@ -68,12 +68,20 @@ function vigiar(v: Vigiado): () => void {
   return () => { vigiados.delete(v); };
 }
 
+/** Pula quadros do player (pets/openmascot.js) para ele desenhar no máximo a 30 por segundo. */
+function aTrinta(player: MascotPlayer): void {
+  const p = player as unknown as {tick: (t: number) => void; last: number; raf: number; running: boolean};
+  const desenhar = p.tick;
+  p.tick = (t) => { if (p.running && t - p.last < 30) p.raf = requestAnimationFrame(p.tick); else desenhar(t); };
+}
+
 /** Põe o pet animado dentro de `el`. `parado`: um quadro só (lugares pequenos e listas).
+    `economico`: 30 quadros por segundo (em cima do mapa 3D, redesenhar o bicho a 60 engasgava o celular).
     Sem `id`, é o pet do guia e acompanha a troca: escolher outro no pacotinho, ou entrar na conta
     e o pet dela vencer o do aparelho (conta.ts), troca o bicho na hora em todo lugar montado.
     (Antes só os retratos parados trocavam; o do mapa e o do chat ficavam com o bicho antigo.) */
-export function montarPet(el: HTMLElement, {humor = 'neutro', global = false, interativo = true, parado = false, id}:
-  {humor?: string; global?: boolean; interativo?: boolean; parado?: boolean; id?: PetId} = {}): PetMontado {
+export function montarPet(el: HTMLElement, {humor = 'neutro', global = false, interativo = true, parado = false, economico = false, id}:
+  {humor?: string; global?: boolean; interativo?: boolean; parado?: boolean; economico?: boolean; id?: PetId} = {}): PetMontado {
   let player: MascotPlayer | null = null, vivo = true, atual = humor, soltar = () => {}, montado: PetId | null = null;
   const quieto = parado || reduzido();
   const tocar = (a: Anima | undefined) => { if (a && player && !quieto) player.play(a.clip, a.loop ? {loop: true} : undefined); };
@@ -85,6 +93,7 @@ export function montarPet(el: HTMLElement, {humor = 'neutro', global = false, in
       soltar(); player?.destroy();
       el.replaceChildren();
       player = new Player(el, personagem, {lookAtPointer: interativo && !quieto, padding: 4, autoplay: !quieto});
+      if (economico) aTrinta(player);
       if (atual !== 'neutro') tocar(HUMOR[atual]);
       soltar = quieto ? () => {} : vigiar({el, player, pausado: false});
     }).catch((e) => console.warn('Pet indisponível', e));

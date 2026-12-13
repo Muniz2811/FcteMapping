@@ -41,19 +41,17 @@ function lugaresAceitos(plano: PlanoDia, itens: ItemAgenda[], respostas: Record<
 export function AgendaDia({grade, corrigir, faltasDe, inicial}: {grade: AulaGrade[]; corrigir: (a: AulaGrade) => void; faltasDe: (a: AulaGrade, data: string) => Faltas; inicial?: string}) {
   const [data, setData] = useState(() => (/^\d{4}-\d{2}-\d{2}$/.test(inicial || '') ? inicial! : primeiroDia(grade)));
   const {itens, clima, respostas, responder} = useAgendaDoDia(data, grade);
-  const [abrindo, setAbrindo] = useState(false);
   const [pedido, setPedido] = useState(() => lerIlha()?.plano.data);
   const toque = useRef<{x: number; y: number} | null>(null);
   const hoje = dataISO(), dia = diaDaSemana(data), nome = maiuscula(DIAS_LONGOS[dia]);
   const semana = Array.from({length: 6}, (_, i) => somarDias(data, i + 1 - dia));
-  const verNoMapa = async () => {
-    setAbrindo(true);
-    try {
-      const plano = await prepararDia({data, rotulo: nome.toLowerCase(), dia});
-      porNoMapa(plano, lugaresAceitos(plano, itens || [], respostas));
-      irPara(`grade/semana/${data}`, {substituir: true});   // fechar o mapa volta para este dia
-      irPara('');
-    } finally { setAbrindo(false); }
+  const verNoMapa = () => {
+    void porNoMapa(data, async () => {
+      const plano = await prepararDia({data, rotulo: nome.toLowerCase(), dia}, {paraOMapa: true});
+      return {plano, escolhas: lugaresAceitos(plano, itens || [], respostas)};
+    });
+    irPara(`grade/semana/${data}`, {substituir: true});   // fechar o mapa volta para este dia
+    irPara('');
   };
   return (
     <section className="agenda-dia" aria-label="Agenda do dia"
@@ -66,7 +64,7 @@ export function AgendaDia({grade, corrigir, faltasDe, inicial}: {grade: AulaGrad
         titulo={data === hoje ? 'Hoje' : data === somarDias(hoje, 1) ? 'Amanhã' : nome} texto={<>{`${nome}, ${porExtenso(data)}`}{clima && <><br />{textoDoClima(clima)}</>}</>}
         aoAnterior={() => setData(vizinho(data, -1))} aoProximo={() => setData(vizinho(data, 1))}
         dias={semana.map((x) => { const n = diaDaSemana(x); return {id: x, curto: DIAS[n], numero: Number(x.slice(8)), hoje: x === hoje, livre: !grade.some((a) => a.dias.includes(n))}; })} />
-      {itens?.some((it) => it.tipo === 'aula') && <Botao tipo="secundario" bloco icone="acoes/local" carregando={abrindo} onClick={() => void verNoMapa()}>Ver o dia no mapa</Botao>}
+      {itens?.some((it) => it.tipo === 'aula') && <Botao tipo="secundario" bloco icone="acoes/local" onClick={verNoMapa}>Ver o dia no mapa</Botao>}
       {!itens ? <Esqueleto bloco linhas={4} rotulo="Montando o seu dia…" />
         : !itens.length ? <Texto tipo="apoio" alinhar="centro">Nada marcado neste dia.</Texto>
           : (

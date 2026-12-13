@@ -2,7 +2,7 @@
    topo do mapa, ao lado do cartão do tempo. */
 import {useEffect, useState} from 'react';
 import {ouvir} from '../../shared/eventos.ts';
-import {lerIlha, lerNoMapa, type DiaFixado} from './estado.ts';
+import {lerIlha, lerNoMapa, type DiaFixado, type DiaNoMapa} from './estado.ts';
 
 export function usarAgora(): Date {
   const [agora, setAgora] = useState(() => new Date());
@@ -16,7 +16,7 @@ export function usarAgora(): Date {
 }
 
 /** O dia pedido no chat (a pílula) e o dia aberto no mapa pela Sua semana. */
-export function usarDias(): {pedido: DiaFixado | null; noMapa: DiaFixado | null} {
+export function usarDias(): {pedido: DiaFixado | null; noMapa: DiaNoMapa | null} {
   const [dias, setDias] = useState(() => ({pedido: lerIlha(), noMapa: lerNoMapa()}));
   useEffect(() => ouvir('ilha-dia', () => setDias({pedido: lerIlha(), noMapa: lerNoMapa()})), []);
   return dias;

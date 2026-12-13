@@ -47,6 +47,10 @@
 /* ---------- o dia no mapa: só a régua ---------- */
 .ilha-painel { display:grid; gap:var(--e-3); padding:var(--e-4); animation:ilha-entra var(--lento) var(--mola) both; }
 
+/* carregando: o pet anda em cima da barra até onde já está pronto (--p, de 0 a 1) */
+.ilha-montando { display:grid; gap:var(--e-1-5); }
+.ilha-montando > .milton { margin-left:calc(var(--p) * (100% - var(--ilha-pet))); transition:margin-left var(--lento) var(--curva); }
+
 /* ---------- régua do dia ---------- */
 .ilha-regua-topo { display:flex; align-items:center; justify-content:space-between; gap:var(--e-3); margin-bottom:var(--e-2); }
 .ilha-regua-topo > div { min-width:0; }
@@ -56,7 +60,7 @@
 .ilha-faixa--livre { background:repeating-linear-gradient(-45deg, color-mix(in srgb, var(--acao-eventos) 38%, transparent) 0 var(--e-1), transparent var(--e-1) var(--e-2)); }
 .ilha-tique { position:absolute; bottom:0; width:var(--borda-fina); height:var(--e-1); background:var(--cor-texto-suave); }
 .ilha-tique[data-h]::after { content:attr(data-h); position:absolute; top:calc(100% + var(--e-1)); translate:-50% 0; font:var(--texto-legenda); font-style:normal; color:var(--cor-texto-secundario); }
-.ilha-cursor { position:absolute; inset-block:calc(-1 * var(--e-1)); width:var(--e-1); translate:-50% 0; border-radius:var(--r-xs); background:var(--cor-texto-primario); box-shadow:0 0 0 var(--borda-media) var(--cor-fundo-superficie); }
+.ilha-cursor { position:absolute; inset-block:calc(-1 * var(--e-1)); width:var(--e-1); translate:-50% 0; transition:left var(--rapido) linear; border-radius:var(--r-xs); background:var(--cor-texto-primario); box-shadow:0 0 0 var(--borda-media) var(--cor-fundo-superficie); }
 
 /* o cartão que voa do chat até a ilha (voar.ts) */
 .ilha-fantasma { position:fixed; z-index:var(--z-folha); margin:0; pointer-events:none; transform-origin:0 0; will-change:transform, opacity; }

@@ -60,7 +60,7 @@ async function menorAte(origens: Alvo[], destino: Alvo): Promise<{minutos: numbe
 }
 
 /** Preenche os minutos a pé de cada bloco. Sem mapa carregado, o cartão sai sem os tempos. */
-async function tempos(plano: PlanoDia): Promise<void> {
+async function tempos(plano: PlanoDia, comSugestoes: boolean): Promise<void> {
   const aulas = plano.blocos.filter((b): b is Extract<Bloco, {tipo: 'aula'}> => b.tipo === 'aula');
   let anterior: Extract<Bloco, {tipo: 'aula'}> | null = null;
   const tarefas: Promise<void>[] = [];
@@ -76,7 +76,7 @@ async function tempos(plano: PlanoDia): Promise<void> {
       }));
     } else if (b.tipo === 'trajeto') {
       tarefas.push(minutosAPe(sala(b.origem), sala(b.destino)).then((m) => { b.minutos = m; }));
-    } else if (b.tipo === 'buraco' && anterior?.predio) {
+    } else if (comSugestoes && b.tipo === 'buraco' && anterior?.predio) {
       const de = sala(`${anterior.predio}/${anterior.sala}`);
       for (const s of b.sugestoes) {
         if (s.lugar) tarefas.push(minutosAPe(de, {tipo: 'sala', predio: s.lugar.predio, id: s.lugar.sala}).then((m) => { s.minutos = m; }));
@@ -100,7 +100,8 @@ async function horasDeCasa(plano: PlanoDia, dia: number): Promise<void> {
   }
 }
 
-export async function prepararDia(pedido: {data: string; rotulo: string; dia: number}): Promise<PlanoDia> {
+/** `paraOMapa`: sem os minutos até cada sugestão, que só a conversa mostra (são as contas mais demoradas). */
+export async function prepararDia(pedido: {data: string; rotulo: string; dia: number}, {paraOMapa = false} = {}): Promise<PlanoDia> {
   const [cardapio, lista, previsao] = await Promise.all([ru(pedido.data), eventos(), climaDoDia(pedido.data)]);
   const plano = montarDia({grade: lerGrade(), pedido, refeicoes: cardapio.refeicoes, pratos: cardapio.pratos, eventos: lista, clima: previsao,
     casa: (() => { const c = lerCasa(); return c ? {minutos: minutosIda(c, pedido.dia), como: comoVem(c), bairro: c.bairro} : null; })()});
@@ -113,7 +114,7 @@ export async function prepararDia(pedido: {data: string; rotulo: string; dia: nu
   }));
   sugerirSalas(plano, (ini, fim) => vazias.get(`${ini}-${fim}`) || []);
   // Os lugares das sugestões existem nas plantas atuais? Se o mapa mudar, a sugestão fica sem rota.
-  await Promise.all([tempos(plano), horasDeCasa(plano, pedido.dia)]);
+  await Promise.all([tempos(plano, !paraOMapa), horasDeCasa(plano, pedido.dia)]);
   return plano;
 }
 

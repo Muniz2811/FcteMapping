@@ -32,14 +32,21 @@ export function dispensar(): void {
 
 /* Maquete (o dia no mapa 3D), desenhada por mapa3d/maquete.ts. A hora da régua vai no evento "ilha-hora"
    (minuto do dia); null volta para a hora real. */
-let noMapa: DiaFixado | null = null;
-export const lerNoMapa = (): DiaFixado | null => noMapa;
+/** `plano` null: o mapa já abriu e o dia ainda está sendo montado. */
+export interface DiaNoMapa {data: string; plano: PlanoDia | null; escolhas: Record<number, Lugar>; erro?: boolean}
+let noMapa: DiaNoMapa | null = null;
+export const lerNoMapa = (): DiaNoMapa | null => noMapa;
 
-/** Abre (ou fecha, com null) o dia no mapa. `escolhas`: o lugar de cada tempo livre, na ordem. */
-export function porNoMapa(plano: PlanoDia | null, escolhas: Record<number, Lugar> = {}): void {
-  noMapa = plano && {plano, escolhas, fixadoEm: Date.now()};
+/** Abre o dia no mapa na hora e monta o plano em seguida. `escolhas`: o lugar de cada tempo livre, na ordem. */
+export async function porNoMapa(data: string, montar: () => Promise<{plano: PlanoDia; escolhas: Record<number, Lugar>}>): Promise<void> {
+  const este: DiaNoMapa = noMapa = {data, plano: null, escolhas: {}};
+  avisar();
+  const pronto = await montar().catch(() => null);
+  if (noMapa !== este) return;   // fechou ou abriu outro dia enquanto montava
+  noMapa = pronto ? {data, ...pronto} : {...este, erro: true};
   avisar();
 }
+export function tirarDoMapa(): void { noMapa = null; avisar(); }
 
 /** Planta (ou tira, com null) um lugar no i-ésimo tempo livre do dia que está no mapa. */
 export function escolher(i: number, lugar: Lugar | null): void {

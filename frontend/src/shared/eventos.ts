@@ -58,6 +58,8 @@ export interface Avisos {
   'mapa3d-rota-daqui': PontaDeSala;
   /** A navegação do mapa já pode desenhar o dia (maquete). */
   'maquete-nav': void;
+  /** Quantas rotas do dia já foram traçadas no mapa. */
+  'maquete-rotas': {prontas: number; total: number};
 }
 
 export function emitir<N extends keyof Avisos>(nome: N, ...dado: Avisos[N] extends void ? [] : [Avisos[N]]): void {

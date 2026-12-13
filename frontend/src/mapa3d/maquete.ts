@@ -36,7 +36,7 @@ function el(html: string, classe: string): HTMLDivElement {
 }
 
 export function instalarMaquete(mapa: Mapa3D): void {
-  let ligada = false, vez = 0, hora: number | null = null, climaAplicado = '';
+  let ligada = false, voou = false, marcaAqui = '', lado = 0, vez = 0, hora: number | null = null, climaAplicado = '';
   let trechos: Trecho[] = [];
   const rotas = new Map<string, RotaDia | null>();
   const marcas = new Map<string, HTMLElement>();   // id -> elemento (plaquinhas e sementes)
@@ -44,7 +44,7 @@ export function instalarMaquete(mapa: Mapa3D): void {
   const limparMarcas = () => { for (const id of marcas.keys()) mapa.marcador(id, null); marcas.clear(); };
 
   function sair() {
-    ligada = false; vez++;
+    ligada = false; voou = false; marcaAqui = ''; vez++;
     limparMarcas();
     mapa.rota(null); trechosDesenhados = ''; focoAtual = '';
     mapa.miltonNoMapa(null);
@@ -55,9 +55,9 @@ export function instalarMaquete(mapa: Mapa3D): void {
 
   async function montar(voar: boolean) {
     const v = ++vez;
-    const f = lerNoMapa();
-    if (!f || !nav) return;
-    const plano = f.plano;
+    const f = lerNoMapa(), plano = f?.plano;
+    if (!f || !plano || !nav) return;
+    voou = true;
     const parada = (b?: {parada?: string}) => Math.max(0, PARADAS.findIndex((p) => p.nome === b?.parada));
     const chegada = plano.blocos.find((b) => b.tipo === 'chegada') as {parada?: string} | undefined;
     const saida = plano.blocos.find((b) => b.tipo === 'saida') as {parada?: string} | undefined;
@@ -81,9 +81,14 @@ export function instalarMaquete(mapa: Mapa3D): void {
     aplicar();
     // ...e as rotas reais quando chegam (a primeira vez leva alguns segundos).
     const pares = trechos.flatMap((t) => (t.tipo === 'andando' ? [`${t.de}>${t.para}`] : []));
-    await Promise.all([...new Set(pares)].filter((k) => !rotas.has(k)).map(async (k) => {
+    const faltam = [...new Set(pares)].filter((k) => !rotas.has(k));
+    let prontas = 0;
+    const contar = () => { if (v === vez) emitir('maquete-rotas', {prontas, total: faltam.length}); };
+    contar();
+    await Promise.all(faltam.map(async (k) => {
       const [de, para] = k.split('>');
       rotas.set(k, await nav!.rota(de, para).catch(() => null));
+      prontas++; contar();
     }));
     if (v !== vez || !ligada) return;
     trechos = roteiro(plano, f.escolhas, (de, para) => rotas.get(`${de}>${para}`)?.minutos ?? 5, paradas);
@@ -187,13 +192,14 @@ export function instalarMaquete(mapa: Mapa3D): void {
 
   function aplicar() {
     const f = lerNoMapa();
-    if (!ligada || !f || !trechos.length) return;
+    if (!ligada || !f?.plano || !trechos.length) return;
     const m = hora ?? (f.plano.data === hojeIso() ? minutoAgora() : trechos[0].ini);
     const onde = ondeEsta(trechos, m);
     if (!onde) return;
     const t = trechos[onde.i];
     const p = posicaoNoTrecho(t, onde.frac);
-    if (p) mapa.miltonNoMapa(p.pos, p.rumo, t.tipo === 'andando' ? 'andar' : 'parar');
+    // parado num lugar (ou no fim do caminho), o pet fica ao lado do cartão, sem tapar a hora e o nome
+    const parado = t.tipo === 'parado' ? t.onde : onde.frac >= 1 ? t.para : '';
     const aqui = t.tipo === 'parado' ? t.onde : '';
 
     // Só o que vale naquele momento aparece.
@@ -205,6 +211,12 @@ export function instalarMaquete(mapa: Mapa3D): void {
       e.classList.toggle('maq-agora', ve && e.dataset.ponto === aqui && e.dataset.papel !== 'semente');
       if (ve) visiveis.push(id);
     }
+    if (parado !== marcaAqui || !lado) {
+      marcaAqui = parado;
+      const cartao = parado && [...marcas.values()].find((e) => e.dataset.ponto === parado && !e.classList.contains('maq-oculta'))?.querySelector<HTMLElement>('.maq-plaq');
+      lado = cartao ? Math.round(cartao.offsetWidth / 2 + 34) : 0;
+    }
+    if (p) mapa.miltonNoMapa(p.pos, p.rumo, parado ? 'parar' : 'andar', lado);
     // O caminho aparece quando a pessoa sai e fica mais 10 min depois de chegar.
     const vivos = trechos.filter((x): x is Extract<Trecho, {tipo: 'andando'}> => x.tipo === 'andando' && m >= x.ini && m < x.fim + 10);
     const chaveRota = vivos.map((x) => `${x.de}>${x.para}`).join('|');
@@ -226,13 +238,14 @@ export function instalarMaquete(mapa: Mapa3D): void {
       }
     }
 
-    // Sol, sombras e chuva daquela hora (a cada 10 min de régua, para não repintar o céu a cada quadro).
+    // Sol, sombras e chuva daquela hora, de meia em meia hora: cada troca refaz a sombra do campus inteiro, e
+    // tocando o dia elas vinham três por segundo.
     const chuva = f.plano.chuvaHoras?.[Math.floor(m / 60)] ?? 0;
     const nome = chuva >= 60 ? 'chuva' : chuva >= 35 ? 'garoa' : 'poucas';
-    const chave = `${nome}|${Math.floor(m / 10)}`;
+    const meia = Math.round(m / 30) * 30, chave = `${nome}|${meia}`;
     if (chave !== climaAplicado && climaDoMapa()) {
       climaAplicado = chave;
-      climaDoMapa()?.simular(nome, hm(Math.max(0, Math.min(1439, m))));
+      climaDoMapa()?.simular(nome, hm(Math.max(0, Math.min(1439, meia))));
     }
   }
 
@@ -242,10 +255,10 @@ export function instalarMaquete(mapa: Mapa3D): void {
       ligada = true;
       document.body.classList.add('maquete');
       if (nav) void montar(true);
-      else ouvir('maquete-nav', () => { if (ligada) void montar(true); }, {once: true});
+      else ouvir('maquete-nav', () => { if (ligada) void montar(true); }, {once: true});   // sem plano ainda: espera o "ilha-dia"
     } else if (!ligar && ligada) sair();
   });
-  ouvir('ilha-dia', () => { if (!ligada) return; if (!lerNoMapa()) sair(); else void montar(false); });
+  ouvir('ilha-dia', () => { if (!ligada) return; if (!lerNoMapa()) sair(); else void montar(!voou); });
   ouvir('ilha-hora', (m) => {
     hora = typeof m === 'number' ? m : null;
     aplicar();

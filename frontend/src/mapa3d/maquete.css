@@ -4,6 +4,9 @@
 body.maquete .cp-top, body.maquete .cp-fabs, body.maquete #painel, body.maquete .cp-toast, body.maquete .tres-rotulos {
   opacity:0; pointer-events:none; transition:opacity .35s var(--curva);
 }
+/* invisíveis durante a maquete: fora das contas de estilo, que rodam a cada quadro do mapa */
+body.maquete :is(.cp-top, #painel) { content-visibility:hidden; }
+body.maquete .tres-rotulos { display:none; }
 
 .maq-marca { pointer-events:none; }
 .maq-marca > * { position:absolute; left:0; top:0; }

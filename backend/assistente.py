@@ -63,7 +63,7 @@ FLUXO = (r'\b(disciplinas?|materias?|pre.?requisitos?|prerequisitos?|co.?requisi
          r'aproveitamento|extensao|complementares|auxilios?|moradia|bolsas?|assistencia estudantil|socioeconomic\w*|formar|formatura|diploma|vem depois|calculo|fisica|quimica|algebra|'
          r'probabilidade|estruturas? de dados|apc)\b')
 MAPA = (r'\b(salas?|onde fica|onde e|onde tem|onde ficam|como chego|chegar|predios?|andar|terreo|superior|banheiros?|'
-        r'sanitarios?|laboratorios?|lab|labs|escadas?|elevador\w*|rampas?|ued|uac|ldtea|quadra|containers?|auditorio|'
+        r'sanitarios?|cagar|mijar|xixi|apertad[oa]|laboratorios?|lab|labs|escadas?|elevador\w*|rampas?|ued|uac|ldtea|quadra|containers?|auditorio|'
         r'secretaria|coordenacao|bebedouro|mapa|almoxarifado|copa(?!\s+(?:do mundo|de \d{4}|\d{4}))|[a-z]{1,2}-?\d{1,3})\b')
 SERVICOS = (r'\b(biblioteca\w*|cabines?|estudar|estudo|doa\w*|emprest\w*|livros?|acervo|'
             r'assistencia|estudantil|dds|saude|dasu|(?:o|no|na|a|do|da) sou|psicolog\w*|acessibilidade|daces|'

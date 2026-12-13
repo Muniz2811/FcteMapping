@@ -6,6 +6,7 @@
 import {CHAVES, gravar, ler} from '../shared/armazem.ts';
 import {avisarPresencaNoRu, esperaDoRu, talvez} from '../shared/api.ts';
 import {metros} from '../shared/geo.ts';
+import {permissaoDaLocalizacao} from '../shared/localizacao.ts';
 import {CENTRO_DO_RU} from '../shared/lugares.ts';
 
 const PASSO_M_MIN = 75;            // caminhada (m/min)
@@ -25,10 +26,8 @@ export const minutosAPe = (m: number) => Math.max(1, Math.round((m * DESVIO) / P
 
 export async function posicao(): Promise<[number, number] | null> {
   if (!ler<boolean | null>(CHAVES.localizacao, null) || !navigator.geolocation) return null;
-  try {
-    const perm = await navigator.permissions?.query({name: 'geolocation' as PermissionName});
-    if (perm && perm.state !== 'granted') return null;
-  } catch { /* sem a API de permissões: tenta mesmo assim */ }
+  // só lê calado: com a permissão dada ou sem a API de permissões para saber
+  if (!['concedida', 'desconhecida'].includes(await permissaoDaLocalizacao())) return null;
   return new Promise((ok) => navigator.geolocation.getCurrentPosition((p) => ok([p.coords.longitude, p.coords.latitude]), () => ok(null), {maximumAge: 60000, timeout: 6000}));
 }
 

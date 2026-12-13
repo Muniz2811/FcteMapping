@@ -34,10 +34,13 @@ function textoVisivel(p: Parte): string {
   return t.replace(/\s*\[\d{1,2}\]/g, '');
 }
 
+/** "S10", "s-10" e "S-010" acham a mesma sala. */
+const paraBusca = (t: string) => semAcento(t).replace(/\b([a-z]{1,2})-?0*(\d)/g, '$1$2');
+
 function EscolherLugar({titulo, opcoes, aoEscolher}: {titulo: string; opcoes: {chave: string; rotulo: string}[]; aoEscolher: (chave: string) => void}) {
   const [q, setQ] = useState('');
-  const partes = semAcento(q).split(/\s+/).filter(Boolean);
-  const achadas = opcoes.filter((o) => partes.every((x) => semAcento(o.rotulo).includes(x))).slice(0, partes.length ? 8 : 5);
+  const partes = paraBusca(q).split(/\s+/).filter(Boolean);
+  const achadas = opcoes.filter((o) => partes.every((x) => paraBusca(o.rotulo).includes(x))).slice(0, partes.length ? 8 : 6);
   return (
     <>
       <Texto tipo="apoio">{titulo}</Texto>
@@ -49,7 +52,9 @@ function EscolherLugar({titulo, opcoes, aoEscolher}: {titulo: string; opcoes: {c
   );
 }
 
-const PERGUNTA_DE_ROTA: Record<string, string> = {andar: 'Em qual andar você está?', origem: 'Ou escolha de onde vai sair', destino: 'Para qual ambiente você quer ir?'};
+const PERGUNTA_DE_ROTA: Record<string, string> = {andar: 'Em qual andar você está?', origem: 'Onde você está? Um prédio ou uma sala', destino: 'Para qual ambiente você quer ir?'};
+/** O botão que dispara o pedido do navegador; bloqueada, o navegador não pergunta de novo, mas tentar não custa. */
+const BOTAO_DA_LOCALIZACAO: Record<string, string> = {perguntar: 'Ativar minha localização', desconhecida: 'Ativar minha localização', negada: 'Tentar a localização de novo', concedida: 'Usar minha localização'};
 
 function Navegacao({p, aoMudar}: {p: Parte; aoMudar: (p: Parte) => void}) {
   const [calculando, setCalculando] = useState<'' | 'gps' | 'rota'>('');
@@ -62,16 +67,19 @@ function Navegacao({p, aoMudar}: {p: Parte; aoMudar: (p: Parte) => void}) {
   };
   const escolher = (valor: string) => { if (falta) void refazer({...p.navegacao_escolhas, [falta.tipo]: valor}, valor === ORIGEM_GPS); };
   if (calculando) return <><Texto tipo="apoio">{calculando === 'gps' ? 'Esperando a localização do navegador…' : 'Comparando os caminhos do campus…'}</Texto><Esqueleto linhas={2} rotulo="Calculando o caminho…" /></>;
+  if (falta?.tipo === 'genero') {
+    return <Chips rotulo="Qual banheiro você usa">{falta.opcoes.map((o) => <Chip key={o.chave} onClick={() => escolher(o.chave)}>{o.rotulo}</Chip>)}</Chips>;
+  }
   if (falta) {
     return (
       <>
-        {falta.tipo === 'origem' && <Botao bloco onClick={() => escolher(ORIGEM_GPS)}>Usar minha localização</Botao>}
+        {falta.tipo === 'origem' && falta.localizacao !== 'sem' && <Botao bloco onClick={() => escolher(ORIGEM_GPS)}>{BOTAO_DA_LOCALIZACAO[falta.localizacao || 'concedida']}</Botao>}
         <EscolherLugar titulo={PERGUNTA_DE_ROTA[falta.tipo] || PERGUNTA_DE_ROTA.destino} opcoes={falta.opcoes} aoEscolher={escolher} />
       </>
     );
   }
   if (!p.navegacao || !['rota', 'proximidade'].includes(p.navegacao.operacao)) return null;
-  return <Acoes><Botao tipo="texto" onClick={() => { limparOrigemNavegacaoChat(); void refazer({destino: p.navegacao_escolhas?.destino}); }}>Mudar de onde você sai</Botao></Acoes>;
+  return <Acoes><Botao tipo="texto" onClick={() => { limparOrigemNavegacaoChat(); void refazer({destino: p.navegacao_escolhas?.destino, manual: true}); }}>Mudar de onde você sai</Botao></Acoes>;
 }
 
 /** As opções marcadas viram uma pergunta só ("no café da manhã e no almoço"); uma marcada é a pergunta dela. */

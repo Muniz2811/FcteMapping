@@ -26,6 +26,11 @@ class PlanoNavegacao(BaseModel):
     acessivel: bool = False
 
 
+# "Quero cagar", "tô apertado": é banheiro, e o que a pessoa quer é o mais perto dela.
+NECESSIDADE = (r'\b(cagar|mijar|xixi|fazer coco|fazer (?:o )?(?:numero|n) ?(?:1|2|um|dois)|'
+               r'(?:to|tou|estou|ta|t[aô]) apertad[oa]|banheiro\w*|sanitario\w*|wc)\b')
+
+
 def pedido_navegacao(pergunta: str) -> dict | None:
     t = ''.join(c for c in unicodedata.normalize('NFKD', pergunta.casefold())
                 if not unicodedata.combining(c))
@@ -35,12 +40,15 @@ def pedido_navegacao(pergunta: str) -> dict | None:
     localizar = bool(re.search(r'\b(onde fica|onde ficam|onde tem|onde encontro|localiz\w*)\b', t))
     destino = re.sub(r'\b(?:estou|saindo|partindo)\s+(?:no|na|da|do)\s+(?:sala\s+)?[a-z0-9-]+', '', t)
     categoria = next((c for padrao, c in [
-        (r'\b(banheiro\w*|sanitario\w*|wc)\b', 'banheiro'),
+        (NECESSIDADE, 'banheiro'),
         (r'\b(laboratorio\w*|labs?)\b', 'laboratorio'),
         (r'\b(escada\w*)\b', 'escada'), (r'\b(elevador\w*)\b', 'elevador'),
         (r'\b(rampa\w*)\b', 'rampa'), (r'\b(salas?)\b', 'sala'),
     ] if re.search(padrao, t)), None)
     codigo = re.search(r'\b(?:i\d{1,2}|s\d{1,2}|[ts]-\d{3})\b', destino)
+    # Banheiro sem prédio ("quero mijar", "onde fica o banheiro?") é o mais perto: ninguém quer a lista de todos.
+    if categoria == 'banheiro' and not contar and not re.search(r'\b(uac|ued|ldtea)\b', destino):
+        perto = True
     if not (perto or contar or rota or localizar) or not (categoria or codigo or 'biblioteca' in t):
         return None
     pedido = {'operacao': 'proximidade' if perto else 'contar' if contar else 'rota' if rota else 'listar',
@@ -78,6 +86,9 @@ def navegacao_pelo_mapa(pedido: dict, ambientes: list[dict]) -> dict | None:
         if pedido.get('andar') is not None and a['nivel'] != pedido['andar']:
             continue
         if pedido.get('categoria') and a['categoria'] != pedido['categoria']:
+            continue
+        # vestiário dos funcionários do RU está na planta como banheiro, mas não é de quem pergunta
+        if a['categoria'] == 'banheiro' and {'funcionario', 'funcionarios'} & a.get('termos', set()):
             continue
         if pedido.get('nome'):
             texto = ''.join(c for c in unicodedata.normalize('NFKD', pedido['nome'].casefold())

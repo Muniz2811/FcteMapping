@@ -9,7 +9,8 @@ import {avaliacoesLocais} from '../../useEnviarAvaliacao.tsx';
 import {lerGrade} from '../../grade.ts';
 import {modoDe, type Casa} from '../../casa.ts';
 import {useConta} from '../../conta.ts';
-import {Linha, Lista, Tela, Topo} from '../../../ui/index.ts';
+import {CabecalhoDeCartao, Cartao, Linha, Lista, Segmentado, Tela, Topo} from '../../../ui/index.ts';
+import {OPCOES_DE_BANHEIRO, type Banheiro} from '../../../shared/banheiro.ts';
 import {ConexaoSigaa} from './ConexaoSigaa.tsx';
 import {plural} from '../../../shared/texto.ts';
 
@@ -21,6 +22,7 @@ export function SobreVoce() {
   const [ru] = useGuardado<PerfilRu | null>(CHAVES.ru, null);
   const [casa] = useGuardado<Casa | null>(CHAVES.casa, null);
   const [interesses] = useGuardado<string[] | null>(CHAVES.interesses, null);
+  const [banheiro, setBanheiro] = useGuardado<Banheiro | null>(CHAVES.banheiro, null);
   const locais = avaliacoesLocais();
   const aulas = lerGrade().length;
   const C = P.contribuicoes;
@@ -42,6 +44,9 @@ export function SobreVoce() {
         <Linha icone="badges/onibus" titulo="Como você chega" texto={casa ? `${modoDe(casa).rotulo} de ${casa.bairro}, ${casa.minutos} min` : 'Para eu dizer a hora de sair de casa'} seta onClick={() => irPara('perfil/casa')} />
         {contribuicoes && <Linha icone="acoes/estrela" titulo="Suas contribuições" texto={contribuicoes} seta onClick={() => irPara('perfil/contribuicoes')} />}
       </Lista>
+      <Cartao cabecalho={<CabecalhoDeCartao titulo="Banheiro que você usa" legenda={banheiro ? 'O Milton recomenda o mais perto deste tipo' : 'O Milton pergunta no primeiro pedido'} />}>
+        <Segmentado rotulo="Banheiro que você usa" valor={banheiro || ('' as Banheiro)} aoMudar={setBanheiro} opcoes={OPCOES_DE_BANHEIRO} />
+      </Cartao>
     </Tela>
   );
 }

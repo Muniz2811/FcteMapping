@@ -116,6 +116,8 @@ export const CHAVES = {
   ultimoPedido: 'fcte-ultimo-pedido',
   aulaQueAcabou: 'fcte-aula-acabou',
   localizacao: 'fcte-localizacao',
+  /** Banheiro que a pessoa usa: 'feminino', 'masculino' ou 'qualquer' (shared/banheiro.ts). */
+  banheiro: 'kampi-banheiro',
   pet: 'fcte-pet',
   /** Quem usa (08/12, introdução): 'aluno', 'professor' ou 'externo' (visitante: sem grade). */
   publico: 'fcte-publico',

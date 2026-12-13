@@ -108,15 +108,26 @@ export function instalarDados(nav: Nav): void {
   /* O Milton (campus/chat) pergunta ao mapa e pede para mostrar a rota: ponte em navegacao_chat.ts. */
   function registrarChat() {
     const limite = nav.campus?.features.find((f) => f.properties.tipo === 'campus');
+    // prédios com nome como ponto de partida; os maiores (mais ambientes na planta: UAC, UED, LDTEA, RU) na frente
+    const predios = () => (nav.campus?.features || [])
+      .filter((f) => f.properties.tipo === 'predio' && f.properties.predio && f.properties.nome)
+      .map((f) => {
+        const id = String(f.properties.predio), nome = nav.plantas.get(id)?.nome || String(f.properties.nome);
+        return {chave: `b:${f.properties.id}`, predio: id, rotulo: `Prédio, ${nome}`, alvo: {tipo: 'predio' as const, feicao: f, nome},
+          tamanho: nav.plantas.get(id)?.doc.features.filter((x) => x.properties.tipo === 'ambiente').length || 0};
+      })
+      .sort((a, b) => b.tamanho - a.tamanho || a.rotulo.localeCompare(b.rotulo))
+      .map(({tamanho: _, ...o}) => o);
     registrarNavegacaoChat({
       existe: (l) => {
         const f = nav.plantas.get(l.predio_id)?.doc.features.find((x) => x.properties.tipo === 'ambiente' && String(x.properties.id) === l.ambiente_id);
         return Boolean(f && f.properties.andar === l.andar && f.properties.nome === l.nome);
       },
-      origens: () => [...nav.plantas.values()].flatMap((p) => p.doc.features
+      // primeiro os prédios ("estou na UED"), depois as salas de cada planta
+      origens: () => [...predios(), ...[...nav.plantas.values()].flatMap((p) => p.doc.features
         .filter((f) => f.properties.tipo === 'ambiente' && f.properties.nomeado && f.properties.id && !['jardim', 'outro'].includes(String(f.properties.categoria)))
         .map((f) => ({chave: `${p.id}/${f.properties.id}`, predio: p.id, rotulo: `${p.nome}, ${nomeDoAndar(p.andares, Number(f.properties.andar))}, ${f.properties.nome} (${f.properties.id})`})))
-        .sort((a, b) => a.rotulo.localeCompare(b.rotulo)),
+        .sort((a, b) => a.rotulo.localeCompare(b.rotulo))],
       gps: () => nav.gps.obter(),
       andares: (id) => nav.plantas.get(id)?.andares || [],
       dentroDoCampus: (p) => (limite ? dentroDoAnel(p, anelDe(limite)) : true),

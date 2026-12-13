@@ -12,6 +12,7 @@ import {irPara, telaAtual} from './navegacao.ts';
 import {lembrarSala} from '../shared/sala-aberta.ts';
 import {avisarPresenca} from './ruEspera.ts';
 import {metros} from '../shared/geo.ts';
+import {permissaoDaLocalizacao} from '../shared/localizacao.ts';
 import {CENTRO_DO_RU} from '../shared/lugares.ts';
 
 
@@ -25,8 +26,7 @@ const desistiu = (chave: string) => (ler<Record<string, number>>(CHAVES.pulos, {
 
 async function posicaoRecente(): Promise<[number, number] | null> {
   try {
-    const perm = await navigator.permissions?.query({name: 'geolocation' as PermissionName});
-    if (perm?.state !== 'granted') return null;
+    if (await permissaoDaLocalizacao() !== 'concedida') return null;
     return await new Promise((ok) => navigator.geolocation.getCurrentPosition((p) => ok([p.coords.longitude, p.coords.latitude]), () => ok(null), {maximumAge: 300000, timeout: 6000}));
   } catch { return null; }
 }

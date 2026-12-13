@@ -60,6 +60,8 @@ export function OQueSei() {
   if (curso) contou.push({titulo: `${curso.nome.replace('Engenharia', 'Eng.')}, ${curso.semestre}º semestre`, onde: 'No Mapa', apagar: apagarChave(CHAVES.curso)});
   if (ru?.feito) contou.push({titulo: (resumoPerfil(ru) || 'Perfil do RU').replace(/^./, (c) => c.toUpperCase()), onde: 'No RU', apagar: apagarChave(CHAVES.ru)});
   if (grade.length) contou.push({titulo: `Grade: ${plural(grade.length, 'disciplina', 'disciplinas')}`, onde: 'No Mapa', apagar: apagarChave(CHAVES.grade)});
+  const banheiro = ler<string | null>(CHAVES.banheiro, null);
+  if (banheiro) contou.push({titulo: banheiro === 'qualquer' ? 'Banheiro: tanto faz' : `Usa o banheiro ${banheiro}`, onde: 'No Milton, o banheiro mais perto', apagar: apagarChave(CHAVES.banheiro)});
   if (interesses?.length) contou.push({titulo: interesses.join(', '), onde: 'Em Eventos', apagar: apagarChave(CHAVES.interesses)});
 
   const recomecar = () => {

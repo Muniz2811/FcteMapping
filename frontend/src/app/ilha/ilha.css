@@ -9,7 +9,7 @@
 .ilha--sair { --fase:var(--acao-ru); }
 .ilha--aula { --fase:var(--acao-mapa); }
 .ilha--livre { --fase:var(--acao-eventos); }
-.ilha--fim, .ilha--dia-livre { --fase:var(--acao-perfil); }
+.ilha--fim { --fase:var(--acao-perfil); }
 .ilha--amanha, .ilha--antes { --fase:var(--acao-milton); }
 .ilha[data-oculta], body.navegando .ilha, body.buscando .ilha, body.teclado-aberto .ilha, body.folha-aberta .ilha:not(.ilha--maquete) { opacity:0; translate:-50% var(--e-6); pointer-events:none; }
 

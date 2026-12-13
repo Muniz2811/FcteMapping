@@ -2,7 +2,7 @@
    Lógica pura, sem DOM, testada em tests/test_ilha.py. Horários em minutos do dia. */
 import {duracao, hm, min, type Bloco, type Lugar, type PlanoDia} from './dia.ts';
 
-export type Fase = 'amanha' | 'antes' | 'sair' | 'aula' | 'livre' | 'fim' | 'dia-livre';
+export type Fase = 'amanha' | 'antes' | 'sair' | 'aula' | 'livre' | 'fim';
 type Aula = Extract<Bloco, {tipo: 'aula'}>;
 export interface Agora {
   fase: Fase;
@@ -38,11 +38,12 @@ export function estadoAgora(plano: PlanoDia, hoje: string, agora: number, codigo
   const aulas = aulasDe(plano);
   const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   if (plano.data > hoje) {
-    if (!aulas.length) return {fase: 'dia-livre', titulo: `${cap(plano.diaSemana)} livre`, detalhe: 'Sem aulas na grade', progresso: 0};
+    if (!aulas.length) return null;
     return {fase: 'amanha', titulo: `${cap(plano.diaSemana)}, ${aulas.length} aula${aulas.length > 1 ? 's' : ''}`,
       detalhe: `Começa ${aulas[0].inicio}, ${aulas[0].local}`, progresso: 0};
   }
-  if (!aulas.length) return plano.semGrade ? null : {fase: 'dia-livre', titulo: 'Hoje é dia livre', detalhe: 'Sem aulas na grade', progresso: 0};
+  // Dia sem aula: nada a mostrar.
+  if (!aulas.length) return null;
 
   // Aula que acabou há menos de 1 h (para o "foi na aula?").
   const recente = [...aulas].reverse().find((a) => agora >= min(a.fim) && agora < min(a.fim) + 60);

@@ -53,9 +53,6 @@
 .or-fonte.em-foco { animation:or-foco var(--origem-foco) var(--curva) var(--origem-foco-atraso); }
 @keyframes or-foco { 25%, 60% { box-shadow:0 0 0 var(--borda-media) var(--cor-realce); } }
 .or-fonte-cabeca > div { min-width:0; display:grid; gap:var(--origem-vao-minimo); }
-/* o mesmo número da citação no texto, do mesmo jeito */
-.or-ns { display:inline-flex; gap:var(--origem-vao-numeros); margin-left:var(--origem-folga); vertical-align:1px; }
-.or-ns i { min-width:var(--citacao-tamanho); height:var(--citacao-tamanho); padding:0 var(--e-1); display:grid; place-items:center; border-radius:var(--r-xs) var(--origem-raio-ponta) var(--r-xs) var(--r-xs); background:var(--cor-fundo-sutil); color:var(--cor-texto-secundario); font:normal var(--peso-negrito) var(--origem-numero)/1 var(--fonte); }
 .or-fonte-cabeca strong { font:var(--peso-negrito) var(--t-md)/var(--a-sm) var(--fonte); overflow-wrap:anywhere; }
 .or-fonte-cabeca small { display:flex; flex-wrap:wrap; column-gap:var(--e-2-5); font:var(--texto-legenda); color:var(--cor-texto-secundario); }
 .or-fonte blockquote { margin:0; padding:0 var(--e-meio); display:grid; gap:var(--e-1); font:var(--peso-normal) var(--t-sm)/var(--origem-entrelinha-trecho) var(--fonte); color:var(--cor-texto-secundario); overflow-wrap:anywhere; }

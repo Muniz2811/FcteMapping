@@ -9,7 +9,7 @@ import {DentroDaOrigem, FolhaDeOrigem} from '../../campus/Origem.tsx';
 import {CHAVES} from '../../shared/armazem.ts';
 import {ouvir} from '../../shared/eventos.ts';
 import {fecharConversa} from '../../shared/milton.ts';
-import {Aviso, Botao, Folha, Icone, Linha, Lista, Toque} from '../../ui/index.ts';
+import {Avatar, Aviso, Botao, Etiqueta, Folha, Icone, Linha, Lista, Toque} from '../../ui/index.ts';
 import {irPara} from '../navegacao.ts';
 import {useGuardado} from '../useGuardado.ts';
 import {pedirDeOndeVeio, type ExplicacaoDaIa, type PedidoDeOrigem} from './explicacao.ts';
@@ -94,17 +94,23 @@ export function FolhaDeOndeVeio() {
 function ConteudoDaOrigem({e, aoAjustar}: {e: ExplicacaoDaIa; aoAjustar: () => void}) {
   return (
     <div className="dov-folha">
-      <Lista variante="agrupada" rotulo="Como foi feito">
+      <Lista variante="agrupada" rotulo="Quem fez">
         <Linha milton titulo="Quem fez" texto={e.quem} />
         <Linha icone="sistema/avancado" titulo="Como" texto={e.como} />
         {e.base && <Linha icone="acoes/passo-a-passo" titulo="A partir de" texto={e.base} />}
       </Lista>
+      {e.etapas && e.etapas.length > 0 && (
+        <Lista variante="trilha" rotulo="Como foi feito">
+          {e.etapas.map((x, i) => <Linha key={i} inicio={<Avatar iniciais={String(i + 1)} tom={x.ia ? 'acao' : 'sutil'} />} titulo={x.etapa} texto={[x.como, x.detalhe].filter(Boolean).join('. ')}
+            selo={<Etiqueta tom={x.ia ? 'ia' : 'sutil'}>{x.ia ? 'IA' : 'Sem IA'}</Etiqueta>} />)}
+        </Lista>
+      )}
       {e.fontes && e.fontes.length > 0 && (
         <Lista variante="agrupada" rotulo="Fontes">
           {e.fontes.map((f) => <Linha key={f.titulo + (f.url || '')} titulo={f.titulo} texto={f.detalhe} href={f.url} novaAba={Boolean(f.url && !f.url.startsWith('/'))} seta={Boolean(f.url)} />)}
         </Lista>
       )}
-      {e.parte && <div className="origem aberta dov-parte"><DentroDaOrigem p={e.parte} pergunta={e.pergunta} roteamento={e.roteamento} foco={null} /></div>}
+      {e.parte && <div className="origem dov-parte"><DentroDaOrigem p={e.parte} pergunta={e.pergunta} roteamento={e.roteamento} foco={null} semCaminho={Boolean(e.etapas?.length)} /></div>}
       <Aviso tom="ia" compacto>Feito com IA: pode errar. Na dúvida, confira na fonte.</Aviso>
       <Botao tipo="texto" tamanho="sm" onClick={aoAjustar}>Desligar o “De onde veio”</Botao>
     </div>

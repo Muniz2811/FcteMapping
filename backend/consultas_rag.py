@@ -61,7 +61,9 @@ def normalizar_resposta(dados, grupo):
             raise ValueError('Inventário espacial incompleto ou sem fonte correspondente')
         parte['navegacao'] = plano.model_dump()
     for campo in ('contrato_versao', 'dominio', 'request_id', 'base_version', 'modelo', 'backend',
-                  'tempo_ms', 'usage', 'afirmacoes', 'trechos', 'max_trechos_aplicado'):
+                  'tempo_ms', 'usage', 'afirmacoes', 'trechos', 'max_trechos_aplicado',
+                  # como o grupo 09 buscou e gerou (o app explica em "De onde veio")
+                  'retrieval_method', 'reranker_enabled', 'modo', 'agentes', 'chamadas_llm', 'buscas'):
         if campo in dados:
             parte[campo] = dados[campo]
     return parte
@@ -206,3 +208,28 @@ async def cardapio_estruturado_rumo(settings, data_iso: str, refeicao: str, tran
     if not isinstance(dados, dict) or not isinstance(dados.get('dados'), dict):
         return None
     return dados
+
+
+_SAUDE_RUMO: dict = {'em': 0.0, 'dados': None}
+
+
+async def saude_rumo(settings, transport=None) -> dict | None:
+    """GET /saude do RUmo (modelo, modo da busca, agentes), guardado por 10 min. Serve para o app explicar
+    como a resposta foi feita; o contrato v1 do /perguntar não traz esses campos."""
+    url = settings.rumo_api_url.strip()
+    if not url:
+        return None
+    agora = asyncio.get_running_loop().time()
+    if _SAUDE_RUMO['dados'] is not None and agora - _SAUDE_RUMO['em'] < 600:
+        return _SAUDE_RUMO['dados']
+    try:
+        async with httpx.AsyncClient(transport=transport, timeout=5, follow_redirects=False) as cliente:
+            r = await cliente.get(f"{url.rstrip('/')}/saude", headers=cabecalhos_integracao(url, settings.rumo_api_token.get_secret_value().strip()))
+        dados = r.json() if r.status_code == 200 else None
+    except (httpx.HTTPError, ValueError):
+        dados = None
+    if isinstance(dados, dict):
+        dados = {k: dados.get(k) for k in ('busca', 'backend', 'modelo', 'agentes', 'chunks')}
+        _SAUDE_RUMO.update(em=agora, dados=dados)
+        return dados
+    return None

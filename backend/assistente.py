@@ -28,12 +28,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .config import Settings
 from .ia import IA, IAError
-from .consultas_rag import fallback_g09_ativo, perguntar_grupo09, perguntar_rumo, indisponivel
+from .consultas_rag import fallback_g09_ativo, perguntar_grupo09, perguntar_rumo, indisponivel, saude_rumo
 from .navegacao import pedido_navegacao, navegacao_pelo_mapa
 from .transporte import eh_transporte, iniciar_consulta
 from .conversa import conversa_prioritaria, FONTES_ACOLHIMENTO
 from .guia import GuiaId, com_guia, nome_do_guia
-from . import componentes, demo, esclarecer, movimento, persona, redacao
+from . import componentes, demo, estrategia, esclarecer, movimento, persona, redacao
 
 log = logging.getLogger('coleta.assistente')
 FUSO = ZoneInfo('America/Sao_Paulo')
@@ -853,6 +853,12 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
             partes.append(parte | {'rotulo': parte.get('rotulo') or ROTULOS[grupo], 'pergunta': rotas[grupo]})
         if len(partes) > 1 and any(p['encontrou_base'] for p in partes):
             partes.sort(key=lambda p: not p['encontrou_base'])
+        # "De onde veio": como cada parte foi feita, etapa por etapa (estrategia.py)
+        saude = await saude_rumo(settings, transport) if any(p.get('grupo') == 'grupo04' for p in partes) else None
+        modelo_kampi = settings.chat_llm_model if llm.ativo else None
+        provedor_kampi = urlsplit(settings.chat_llm_url).hostname if llm.ativo else None
+        partes = [p | {'estrategia': estrategia.descrever(p, roteamento=roteamento, modelo_kampi=modelo_kampi,
+                                                         provedor_kampi=provedor_kampi, saude_rumo=saude)} for p in partes]
         return {'partes': partes, 'milton': fala_do_milton(partes), 'roteamento': roteamento, 'llm': llm.ativo, 'request_id': request_id,
                 'tempo_ms': int((time.monotonic() - inicio) * 1000)}
 

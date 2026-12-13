@@ -6,7 +6,7 @@ import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Aviso, Botao, Expansivel, Icone, Texto} from '../ui/index.ts';
 import {acharProva, afirmacaoDaFonte, dataCurta, documentosQueConcordam, juntarFontes, linkNoPonto, site, type Afirmacao, type Fonte} from './origem.ts';
 import {plural} from '../shared/texto.ts';
-import type {ExplicacaoDaIa} from '../app/deOndeVeio/explicacao.ts';
+import type {EtapaDaIa, ExplicacaoDaIa} from '../app/deOndeVeio/explicacao.ts';
 
 /** Trace do orquestrador do RUmo, resumido pelo backend (consultas_rag.resumir_trace). */
 export interface TraceRumo {
@@ -18,6 +18,8 @@ export interface TraceRumo {
 export interface ParteComOrigem {
   grupo?: string; dominio?: string; rotulo?: string; resposta?: string; encontrou_base?: boolean; indisponivel?: boolean; fallback?: boolean;
   fontes?: Fonte[]; afirmacoes?: Afirmacao[]; trechos?: Fonte[]; alertas?: string[]; pergunta?: string; trace?: TraceRumo;
+  /** Como foi feita, etapa por etapa (backend/estrategia.py). */
+  estrategia?: EtapaDaIa[];
   modelo?: string; tempo_ms?: number;
 }
 /** A citação tocada no texto; `vez` muda a cada toque, para abrir de novo a mesma fonte. */
@@ -51,7 +53,7 @@ function Camada({titulo, resumo, children}: {titulo: string; resumo?: string; ch
   );
 }
 
-function CartaoFonte({f, p, foco, numerar}: {f: Fonte & {ns: number[]}; p: ParteComOrigem; foco: Foco | null; numerar: boolean}) {
+function CartaoFonte({f, p, foco}: {f: Fonte & {ns: number[]}; p: ParteComOrigem; foco: Foco | null}) {
   const el = useRef<HTMLLIElement>(null), citacao = useRef<HTMLQuoteElement>(null), [inteiro, setInteiro] = useState(false);
   const vezEmFoco = foco && f.ns.includes(foco.n) ? foco.vez : 0;
   useEffect(() => {
@@ -78,7 +80,7 @@ function CartaoFonte({f, p, foco, numerar}: {f: Fonte & {ns: number[]}; p: Parte
     <li ref={el} className="or-fonte">
       <div className="or-fonte-cabeca">
         <div>
-          <strong>{f.titulo || f.doc_id || 'Fonte'}{numerar ? <b className="or-ns">{f.ns.map((n) => <i key={n}>{n}</i>)}</b> : null}</strong>
+          <strong>{f.titulo || f.doc_id || 'Fonte'}</strong>
           {detalhes.length ? <small>{detalhes.map((x) => <span key={x}>{x}</span>)}</small> : null}
         </div>
       </div>
@@ -107,6 +109,11 @@ function Caminho({p, pergunta, roteamento}: {p: ParteComOrigem; pergunta?: strin
   const paradas: {t: string; d?: string}[] = [];
   const quem = quemRespondeu(p), fontes = p.fontes || [], lidos = p.trechos || [];
   if (pergunta) paradas.push({t: 'Você perguntou', d: `“${pergunta}”`});
+  if (p.estrategia?.length) {
+    // o backend já diz cada etapa (regras ou LLM, busca, modelo, conferência)
+    for (const e of p.estrategia) paradas.push({t: `${e.etapa}${e.ia ? ' · com IA' : ''}`, d: [e.como, e.detalhe].filter(Boolean).join('. ')});
+    return <ol className="or-caminho">{paradas.map((x, i) => <li key={i}><strong>{x.t}</strong>{x.d ? <span>{x.d}</span> : null}</li>)}</ol>;
+  }
   if (p.pergunta && pergunta && p.pergunta.trim().toLowerCase() !== pergunta.trim().toLowerCase()) paradas.push({t: 'Entendi assim', d: `“${p.pergunta}”`});
   paradas.push({t: p.dominio === 'mapa' ? 'Procurei no mapa do campus' : `Mandei para o ${quem.nome}`,
     d: roteamento === 'llm' ? 'A IA escolheu quem responde melhor' : 'Reconheci o assunto pelas palavras'});
@@ -130,14 +137,14 @@ export function explicacaoDaParte(p: ParteComOrigem, pergunta?: string, roteamen
   const quem = quemRespondeu(p), fontes = p.fontes || [];
   return {
     oQue: 'Resposta do Milton', quem: `${quem.nome}${quem.sub ? `, ${quem.sub}` : ''}`,
-    como: fontes.length ? 'A IA escreveu a resposta a partir dos documentos abaixo, e o app conferiu números e nomes com eles.'
+    como: fontes.length ? 'A resposta saiu dos documentos abaixo; cada etapa diz se usou IA e qual modelo.'
       : 'Nenhum documento falava disso; abaixo, o que foi procurado.',
-    parte: p, pergunta, roteamento,
+    etapas: p.estrategia, parte: p, pergunta, roteamento,
   };
 }
 
 /** O miolo do "De onde veio": fontes com a linha marcada, o caminho e o que foi lido. */
-export function DentroDaOrigem({p, pergunta, roteamento, foco}: {p: ParteComOrigem; pergunta?: string; roteamento?: string; foco: Foco | null}) {
+export function DentroDaOrigem({p, pergunta, roteamento, foco, semCaminho}: {p: ParteComOrigem; pergunta?: string; roteamento?: string; foco: Foco | null; semCaminho?: boolean}) {
   const fontes = p.fontes || [], lidos = p.trechos || [];
   const concordam = documentosQueConcordam(fontes, p.afirmacoes), alertas = p.alertas || [];
   const cartoes = juntarFontes(fontes);
@@ -145,10 +152,10 @@ export function DentroDaOrigem({p, pergunta, roteamento, foco}: {p: ParteComOrig
     <div className={`or-dentro origem--${quemRespondeu(p).cor}`}>
       {concordam > 1 && !alertas.length ? <Texto tipo="apoio" tom="sucesso">{`${concordam} documentos dizem a mesma coisa`}</Texto> : null}
       {alertas.length ? <Aviso tom="alerta" compacto>{`Confira na fonte: ${alertas.join(', ')} não aparece nos trechos que usei.`}</Aviso> : null}
-      {fontes.length ? <ul className="or-fontes">{cartoes.map((f) => <CartaoFonte key={f.ns[0]} f={f} p={p} foco={foco} numerar={cartoes.length > 1} />)}</ul>
+      {fontes.length ? <ul className="or-fontes">{cartoes.map((f) => <CartaoFonte key={f.ns[0]} f={f} p={p} foco={foco} />)}</ul>
         : <Texto tipo="apoio">Não quer dizer que não existe, só que nenhum documento que eu leio fala disso.</Texto>}
       <div>
-        <Camada titulo="Como cheguei nisso" resumo={p.tempo_ms ? seg(p.tempo_ms) : undefined}><Caminho p={p} pergunta={pergunta} roteamento={roteamento} /></Camada>
+        {!semCaminho && <Camada titulo="Como cheguei nisso" resumo={p.tempo_ms ? seg(p.tempo_ms) : undefined}><Caminho p={p} pergunta={pergunta} roteamento={roteamento} /></Camada>}
         {!fontes.length && lidos.length ? (
           <Camada titulo="O que eu li" resumo={plural(lidos.length, 'trecho', 'trechos')}>
             <ul className="or-lidos">

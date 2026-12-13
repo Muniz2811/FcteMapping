@@ -6,6 +6,9 @@ import {emitir} from '../../shared/eventos.ts';
 import {plural} from '../../shared/texto.ts';
 import type {ResumoIA} from '../conta.ts';
 
+/** Uma etapa de como foi feito (backend/estrategia.py no chat): o que, com que dado ou modelo, e se usou IA. */
+export interface EtapaDaIa {etapa: string; como: string; detalhe?: string; ia: boolean}
+
 export interface FonteDaIa {titulo: string; url?: string; detalhe?: string}
 
 export interface ExplicacaoDaIa {
@@ -18,6 +21,8 @@ export interface ExplicacaoDaIa {
   /** Em que se baseou ("12 comentários publicados"). */
   base?: string;
   fontes?: FonteDaIa[];
+  /** Como foi feito, etapa por etapa: a estratégia (regras, RAG, busca, modelo, conferência). */
+  etapas?: EtapaDaIa[];
   /** Resposta do chat: a folha mostra as fontes com a linha marcada e o caminho da pergunta. */
   parte?: ParteComOrigem; pergunta?: string; roteamento?: string;
 }

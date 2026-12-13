@@ -47,10 +47,13 @@ Regras de bloco (o que o usuário cobrou no RU):
   `Lista agrupada`.
 - **Espaço vem do molde**: entre blocos `--tela-gap` (a `Tela` e a `Folha` já põem), dentro do cartão
   `--cartao-padding`/`--cartao-gap`. Nunca margem na tela para "afastar" um bloco.
+- **Título em cima do bloco só quando ele não se explica.** Cartão com título próprio ou lista que se entende
+  (Perfil, RU, Eventos) fica sem; "Pré-requisitos", "1º semestre" e "Sua semana" precisam. Destaque de um item é
+  etiqueta dentro dele (`Linha selo="Combina com você"`), não um rótulo em cima.
 - **Um título por bloco.** Nada de rótulo + valor que dizem a mesma coisa ("Fila do RU" + "Sem fila"): o
   valor é o título.
 - **Hierarquia igual em toda tela**: título do cartão e valor em destaque no peso do `Titulo 2`; texto de
-  apoio em `Texto apoio`; rótulo de seção em `Secao rotulo`. O nome de uma coisa nunca pesa menos que um número
+  apoio em `Texto apoio`; nome de seção em `Secao titulo` (um formato só, sem caixa alta). O nome de uma coisa nunca pesa menos que um número
   ao lado.
 - **Mesmo papel, mesma peça e mesma cara**: dois seletores são `Segmentado`; dois links com seta são
   `Botao tipo="texto" iconeDepois="acoes/avancar"` (ou `Expansivel variante="link"`); selos no mesmo canto têm a

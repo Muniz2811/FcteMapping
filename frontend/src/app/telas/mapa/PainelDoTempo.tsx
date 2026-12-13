@@ -115,8 +115,8 @@ export function PainelDoTempo({aberto, aoFechar}: {aberto: boolean; aoFechar: ()
             <Metrica valor={`${String(Math.round((c.precipitation || 0) * 10) / 10).replace('.', ',')} mm`} legenda="Chuva agora" />
             <Metrica valor={`${Math.round(c.cloud_cover)}%`} legenda="Nuvens" />
           </Metricas>
-          <Secao rotulo="Próximas horas"><Cartao variante="sutil"><Horas d={e.dados!} /></Cartao></Secao>
-          <Secao rotulo="Próximos 7 dias"><Cartao variante="sutil"><Dias d={e.dados!} /></Cartao></Secao>
+          <Secao titulo="Próximas horas"><Cartao variante="sutil"><Horas d={e.dados!} /></Cartao></Secao>
+          <Secao titulo="Próximos 7 dias"><Cartao variante="sutil"><Dias d={e.dados!} /></Cartao></Secao>
         </>
       ) : !e.erro && <Aviso compacto>Buscando a previsão…</Aviso>}
       {clima && <>

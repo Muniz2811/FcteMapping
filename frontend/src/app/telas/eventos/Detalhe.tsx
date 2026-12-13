@@ -90,7 +90,7 @@ export function Detalhe({id}: {id: string}) {
     <TelaDeDetalhe titulo={e.titulo} aoVoltar={sairDaqui} acoes={acoes}
       capa={<Imagem src={e.cartaz} alt={`Cartaz: ${e.titulo}`} proporcao="16/9" cantos="cartao" vazio={<Icone nome={iconeDoTema(temas)} tamanho={72} />} />}>
       <Informacoes e={e} />
-      {e.sigaa?.resumo && <Secao rotulo="Sobre"><Texto tipo="apoio">{e.sigaa.resumo}</Texto></Secao>}
+      {e.sigaa?.resumo && <Secao titulo="Sobre"><Texto tipo="apoio">{e.sigaa.resumo}</Texto></Secao>}
       {/* (11/12) as avaliações de depois do evento; quem marcou "Vou" avalia quando ele começou */}
       <NotaGalera alvo="evento" id={e.id} de="deste evento"
         acao={indo && new Date(e.inicio).getTime() < Date.now()

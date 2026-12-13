@@ -33,7 +33,7 @@ export function Abertura({perguntar}: {perguntar: (texto: string) => void}) {
       <Milton tamanho={112} humor="feliz" />
       <div><Titulo nivel={2} alinhar="centro">{`Oi! Eu sou ${g.o}`}</Titulo><Texto tom="secundario" alinhar="centro">Em que posso te ajudar hoje?</Texto></div>
       <Lista variante="agrupada" rotulo="Sugestões">{ATALHOS.map((a) => <Linha key={a.titulo} icone={a.icone} titulo={a.titulo} texto={a.texto} seta onClick={() => perguntar(ajustar(a.pergunta))} />)}</Lista>
-      {MODO_DEMO && <Secao rotulo="Experimente também"><Chips>{EXPERIMENTE.map((e) => <Chip key={e.rotulo} contorno onClick={() => perguntar(e.pergunta)}>{e.rotulo}</Chip>)}</Chips></Secao>}
+      {MODO_DEMO && <Secao titulo="Experimente também"><Chips>{EXPERIMENTE.map((e) => <Chip key={e.rotulo} contorno onClick={() => perguntar(e.pergunta)}>{e.rotulo}</Chip>)}</Chips></Secao>}
     </section>
   );
 }

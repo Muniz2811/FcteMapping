@@ -81,7 +81,7 @@ export function Confere() {
   return (
     <Tela topo={<Topo titulo="Confere o cartaz" subtitulo="Preenche o que está escrito nele" aoVoltar={() => voltar('eventos')} />}>
       {foto && (
-        <Secao rotulo="Foto do cartaz">
+        <Secao titulo="Foto do cartaz">
           <Imagem src={foto} alt="Foto do cartaz que você tirou" proporcao="4/3" cantos="cartao" />
           <Acoes><Botao tipo="secundario" carregando={lendo} onClick={() => void lerComIA()}>{lidoPorIA ? 'Ler de novo com IA' : 'Ler com IA'}</Botao></Acoes>
           <Texto tipo="legenda">A foto vai ao Gemini só para ler o texto, com rostos borrados antes, e não fica guardada. Confira cada campo antes de publicar.</Texto>
@@ -103,7 +103,7 @@ export function Confere() {
         </CamposLadoALado>
         <CampoRotulado rotulo="Local"><Campo valor={r.local} maxLength={120} placeholder="UED, auditório" aoMudar={(v) => mudar({local: v})} /></CampoRotulado>
         <CampoRotulado rotulo="Link de inscrição (opcional)"><Campo tipo="url" valor={r.link} maxLength={300} placeholder="https://…" aoMudar={(v) => mudar({link: v})} /></CampoRotulado>
-        <Secao rotulo="Temas">
+        <Secao titulo="Temas">
           <Chips>{INTERESSES.map((t) => <Chip key={t} contorno ativo={r.temas.includes(t)} onClick={() => alternarTema(t)}>{t}</Chip>)}</Chips>
         </Secao>
         <Aviso tom={problemas.length ? 'alerta' : 'sucesso'} compacto>{problemas[0] || 'Data no futuro e local preenchido.'}</Aviso>

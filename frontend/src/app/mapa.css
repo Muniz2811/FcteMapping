@@ -25,7 +25,7 @@ html, body { background:var(--cor-fundo-pagina); }
 }
 .cp-search input::placeholder { color:var(--cor-texto-secundario); }
 .cp-search input:focus, .cp-search input:focus-visible { background:none; border:0; outline:none; box-shadow:none; }
-.cp-search-mic, .cp-search-clear { position:static !important; }
+.cp-search-mic, .cp-search-clear { position:relative !important; }   /* static soltava a área de toque do botão (BotaoIcone ::before) pela barra toda: não dava para digitar */
 
 .cp-inside { background:var(--aba-mapa); color:var(--cor-acao-texto); align-self:flex-start; }
 
@@ -61,7 +61,6 @@ html, body { background:var(--cor-fundo-pagina); }
 
 /* hoje no campus: RU e evento */
 
-.cp-h { margin:var(--e-2) 0 var(--e-1); font:var(--peso-normal) var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); letter-spacing:.02em; }
 
 /* listas (busca e prédios) — Figma 52:2833: 12/10, raio 16, badge 32, título 18/24 */
 .cp-list { grid-template-columns:minmax(0, 1fr); }
@@ -81,7 +80,7 @@ html, body { background:var(--cor-fundo-pagina); }
   body.buscando .cp-sheet-body { padding:0 var(--e-4) var(--e-4); }
   body.buscando #v-lista .cp-view-head { margin:0 0 var(--e-2); }
 }
-#lista-titulo { margin:0; font:var(--peso-negrito) var(--t-xs)/var(--a-xs) var(--fonte); letter-spacing:.06em; text-transform:uppercase; color:var(--cor-texto-secundario); }
+#lista-titulo { margin:0; font:var(--texto-titulo-2); color:var(--cor-texto-primario); }
 .cp-list { display:grid; gap:var(--e-2); }
 
 /* destino (Figma 11:454) e sala meia-tela (73:7742): badge do lugar, tipo em caixa alta, nome,

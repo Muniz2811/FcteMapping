@@ -45,7 +45,7 @@ export function Demonstracao() {
   const opcoes = [...PERSONAS.map((p) => ({id: p.id, titulo: p.rotulo, texto: p.descricao})),
     {id: '', titulo: 'Sem perfil (anônimo)', texto: 'Apaga curso, comida, grade e fluxograma. O app fica genérico.'}];
   return (
-    <Secao rotulo="Demonstração">
+    <Secao titulo="Demonstração">
       <Lista variante="agrupada">
         <Linha icone="abas/perfil-inativo" titulo="Perfil de exemplo" texto={atual ? `Usando ${atual.rotulo}` : 'Três estudantes fictícios, sem dado pessoal'} seta onClick={() => setAberta(true)} />
         <Linha icone="sistema/leve" titulo="RUmo (Grupo 04)" texto={textoDoRumo(saude, rumoFora)} />

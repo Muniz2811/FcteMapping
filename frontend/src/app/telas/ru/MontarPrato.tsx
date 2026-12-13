@@ -35,7 +35,7 @@ export function MontarPrato({aberta, aoFechar, grupos, itens, escolha, extras, p
         if (!opcoes.length) return null;
         const nome = NOME_GRUPO[g] || g;
         return (
-          <Secao key={g} rotulo={nome}>
+          <Secao key={g} titulo={nome}>
             <Lista escolha rotulo={nome}>
               {opcoes.map((i) => <Linha key={i.nome} titulo={i.nome} direita={aviso(i)} marcado={sel[g] === i.nome} onClick={() => setSel({...sel, [g]: i.nome})} />)}
               <Linha titulo={`Sem ${nome.toLowerCase()}`} marcado={!sel[g]} onClick={() => setSel({...sel, [g]: null})} />
@@ -44,7 +44,7 @@ export function MontarPrato({aberta, aoFechar, grupos, itens, escolha, extras, p
         );
       })}
       {opcoesExtras.length > 0 && (
-        <Secao rotulo={`Extras (até ${MAX_EXTRAS})`}>
+        <Secao titulo={`Extras (até ${MAX_EXTRAS})`}>
           <Lista variante="agrupada">
             {opcoesExtras.map((i) => {
               const marcado = ext.includes(i.nome);

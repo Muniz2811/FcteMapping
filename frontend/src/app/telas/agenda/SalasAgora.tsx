@@ -11,7 +11,7 @@ export function SalasAgora({data}: {data: string}) {
   if (salas === null) return null;
   const com = salas?.filter((s) => s.lugar).slice(0, 6);
   return (
-    <Secao rotulo={`Salas vazias às ${hhmm(bloco)}`}>
+    <Secao titulo={`Salas vazias às ${hhmm(bloco)}`}>
       {!com ? <Esqueleto linhas={2} rotulo="Vendo as salas vazias" /> : <>
         {com.length ? <Chips>{com.map((s) => <Chip key={s.nome} href={`/#${s.lugar!.predio}/${s.lugar!.sala}`}>{`${s.nome}, ${s.ate === null ? 'resto do dia' : `até ${hhmm(s.ate)}`}`}</Chip>)}</Chips>
           : <Texto tipo="apoio">Todas as salas de aula da UAC têm turma nesse horário.</Texto>}

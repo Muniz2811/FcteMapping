@@ -69,10 +69,10 @@ export function InicioDoMilton() {
       rodape={<CaixaMilton placeholder="Peça qualquer coisa…" aoEnviar={perguntarNaConversa} aoFalar={() => irPara('milton/ouvindo')} />}>
       {semIa && <SemIa />}
       <Recado />
-      <Secao rotulo="Para você agora">
+      <Secao titulo="Para você agora">
         <Lista variante="agrupada">{atalhos.map((a) => <Linha key={a.id} icone={a.icone} titulo={a.titulo} texto={a.texto} seta onClick={a.abrir} />)}</Lista>
       </Secao>
-      <Secao rotulo="Pergunte, por exemplo">
+      <Secao titulo="Pergunte, por exemplo">
         <Chips>{sugestoesDoDia().map((s) => <Chip key={s} contorno onClick={() => perguntarNaConversa(s)}>{s}</Chip>)}</Chips>
       </Secao>
     </Tela>

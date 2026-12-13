@@ -19,7 +19,7 @@ interface Saber {titulo: string; onde: string; apagar: () => void}
 function Grupo({rotulo, itens}: {rotulo: string; itens: Saber[]}) {
   if (!itens.length) return null;
   return (
-    <Secao rotulo={rotulo}>
+    <Secao titulo={rotulo}>
       <Lista variante="agrupada">
         {itens.map((s) => (
           <Linha key={s.titulo} titulo={s.titulo} texto={s.onde}

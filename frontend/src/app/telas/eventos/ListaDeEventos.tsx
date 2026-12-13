@@ -6,8 +6,8 @@ import {CHAVES, gravar, ler} from '../../../shared/armazem.ts';
 import {useGuardado} from '../../useGuardado.ts';
 import {perguntarNaConversa} from '../../../shared/milton.ts';
 import {fonte} from '../../FonteDeDados.ts';
-import {Acoes, Botao, CaixaMilton, Chip, Chips, DataHora, Esqueleto, Estado, Etiqueta, Linha, Lista, Secao, Tela, Topo} from '../../../ui/index.ts';
-import {dataLocal, diaEMes, hojeLocal, hora, inscricaoSigaa, quando, useEventos, type Evento} from './useEventos.ts';
+import {Acoes, Botao, CaixaMilton, Chip, Chips, DataHora, Esqueleto, Estado, Etiqueta, Linha, Lista, Tela, Topo} from '../../../ui/index.ts';
+import {dataLocal, diaEMes, hojeLocal, hora, inscricaoSigaa, useEventos, type Evento} from './useEventos.ts';
 
 const FILTROS = ['Para você', 'Hoje', 'Semana', 'Editais'] as const;
 type Filtro = (typeof FILTROS)[number];
@@ -22,11 +22,13 @@ function filtrar(l: Evento[], filtro: Filtro, interesses: string[]): Evento[] {
   return [...l].sort((a, b) => nota(a) - nota(b) || a.inicio.localeCompare(b.inicio));
 }
 
-function LinhaDeEvento({e}: {e: Evento}) {
+function LinhaDeEvento({e, combina}: {e: Evento; combina?: boolean}) {
   const {dia, mes} = diaEMes(e.inicio);
   const quandoCurto = e.sigaa?.periodo || (e.sigaa?.semHora ? e.sigaa.turno || 'Dia todo' : hora(e.inicio));
+  const texto = [quandoCurto, e.local, inscricaoSigaa(e)].filter(Boolean).join(' · ');
   return (
-    <Linha inicio={<DataHora dia={dia} mes={mes} tom="sutil" />} titulo={e.titulo} texto={[quandoCurto, e.local, inscricaoSigaa(e)].filter(Boolean).join(' · ')} seta
+    <Linha inicio={<DataHora dia={dia} mes={mes} tom="sutil" />} titulo={e.titulo} texto={texto} seta
+      selo={combina && 'Combina com você'}
       direita={e.sigaa && <Etiqueta tamanho="p">SIGAA</Etiqueta>} onClick={() => irPara(`eventos/${e.id}`)} />
   );
 }
@@ -59,18 +61,8 @@ export function ListaDeEventos() {
       {erro && <Estado tipo="erro" titulo="Não consegui carregar os eventos" texto="Tenta de novo daqui a pouco." />}
       {!erro && eventos === null && <Esqueleto forma="lista" quantos={5} rotulo="Vendo o que tem no campus" />}
 
-      {destaque && (
-        <Secao rotulo="Esse é a sua cara">
-          <Lista variante="agrupada">
-            <Linha milton titulo={destaque.titulo} texto={`${quando(destaque)} · ${destaque.local}`} seta onClick={() => irPara(`eventos/${destaque.id}`)} />
-          </Lista>
-        </Secao>
-      )}
-      {resto.length > 0 && (
-        <Secao rotulo={destaque ? 'Mais eventos' : 'Próximos'}>
-          <Lista variante="agrupada">{resto.map((e) => <LinhaDeEvento key={e.id} e={e} />)}</Lista>
-        </Secao>
-      )}
+      {destaque && <Lista variante="agrupada"><LinhaDeEvento e={destaque} combina /></Lista>}
+      {resto.length > 0 && <Lista variante="agrupada">{resto.map((e) => <LinhaDeEvento key={e.id} e={e} />)}</Lista>}
 
       {eventos !== null && !lista.length && (
         <Estado titulo={eventos.length ? 'Nada nesse filtro' : 'Ainda não tem evento publicado'}

@@ -35,7 +35,7 @@ export function AjustesDoMapa() {
 
   return (
     <Folha aberta={aberta} aoFechar={() => setAberta(false)} rotulo="Configurações" titulo="Configurações">
-      <Secao rotulo="Aparência">
+      <Secao titulo="Aparência">
         <Segmentado rotulo="Tema" variante="pilula" opcoes={TEMAS} valor={tema as Tema} aoMudar={(t) => { definirTema(t); setTema(t); }} />
         <Lista variante="agrupada">
           <Chave titulo="Animação de abertura" texto="A câmera desce até o campus ao abrir"
@@ -45,7 +45,7 @@ export function AjustesDoMapa() {
         </Lista>
       </Secao>
 
-      <Secao rotulo="Tempo e hora">
+      <Secao titulo="Tempo e hora">
         {clima ? <>
           <Lista variante="agrupada">
             <Chave titulo="O mapa reage ao tempo e à hora" texto="Sol, noite com postes acesos, chuva, neblina e estação reais"
@@ -57,7 +57,7 @@ export function AjustesDoMapa() {
         </> : <Esqueleto forma="lista" quantos={3} rotulo="Carregando o tempo" />}
       </Secao>
 
-      <Secao rotulo="Elementos da tela">
+      <Secao titulo="Elementos da tela">
         <Lista variante="agrupada">
           {ELEMENTOS_DO_MAPA.map((e) => <Chave key={e.chave} titulo={e.rotulo} texto={e.dica} ligado={ligado(e.chave)} aoMudar={(v) => feito(() => mostrarElemento(e, v))} />)}
           <Chave titulo="Interior dos prédios ao aproximar" texto="Desligado, aproximar mostra só o prédio por fora (mais leve)"

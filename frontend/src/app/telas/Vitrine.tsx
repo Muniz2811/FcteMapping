@@ -304,7 +304,7 @@ export function Vitrine() {
         <Cartao variante="imagem"><Imagem proporcao="16/9" /><div className="vt-miolo"><Texto tipo="corpo-forte">Com imagem</Texto></div></Cartao>
       </Peca>
       <Peca nome="Secao" nivel="organismo" origem={".rotulo-secao e os grupos do Perfil"} novas={"o título 2 e a ação \"Ver tudo\""}>
-        <Secao rotulo="Preferências"><Linha icone="acoes/notificacao" titulo="Notificações" seta onClick={() => {}} /></Secao>
+        <Secao titulo="Preferências"><Linha icone="acoes/notificacao" titulo="Notificações" seta onClick={() => {}} /></Secao>
         <Secao titulo="Hoje no campus" acao={{rotulo: 'Ver tudo', onClick: () => {}}}><Texto tipo="apoio">3 eventos e o RU aberto até 14h.</Texto></Secao>
       </Peca>
       <Peca nome="Lista" nivel="organismo" origem={".grupo-lista (Perfil) e .lista-simples"}>
@@ -423,7 +423,7 @@ export function Vitrine() {
       <Peca nome="TelaDeDetalhe" nivel="molde" origem={"Detalhe de evento, Disciplina, Sala, ComoChega"}>
         <div className="vt-molde"><TelaDeDetalhe titulo="Hackathon FCTE" subtitulo="15 de dez · 09h" aoVoltar={() => {}} capa={<Imagem proporcao="16/9" />}
           acoes={<><Botao>Vou</Botao><Botao tipo="secundario">Como chegar</Botao></>}>
-          <Secao rotulo="Onde"><Texto>UAC, Auditório</Texto></Secao>
+          <Secao titulo="Onde"><Texto>UAC, Auditório</Texto></Secao>
         </TelaDeDetalhe></div>
       </Peca>
       <Peca nome="TelaDeConclusao" nivel="molde" origem={"Publicado, Obrigado, fim do fluxo"}>

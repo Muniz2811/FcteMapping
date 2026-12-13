@@ -51,9 +51,9 @@ function Lugar({lugar}: {lugar: SalaAberta}) {
         {nota.ia && <Texto tipo="legenda">Resumo feito por IA a partir de {nota.ia.base.comentarios} comentários publicados; pode errar.</Texto>}
       </CartaoDeNota>
       <AulaNaSala sala={lugar} />
-      {recentes === null && <Secao rotulo="Recentes"><Esqueleto forma="lista" quantos={2} rotulo="Carregando os comentários" /></Secao>}
+      {recentes === null && <Secao titulo="Recentes"><Esqueleto forma="lista" quantos={2} rotulo="Carregando os comentários" /></Secao>}
       {recentes && recentes.length > 0 && (
-        <Secao rotulo="Recentes">
+        <Secao titulo="Recentes">
           <Lista variante="agrupada">
             {recentes.map((c) => {
               const rosto = notaParaRosto(c.nota);

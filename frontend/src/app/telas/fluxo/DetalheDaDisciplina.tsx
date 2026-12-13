@@ -18,7 +18,7 @@ function Turmas({codigo}: {codigo: string}) {
     return () => { vivo = false; };
   }, [codigo]);
   return (
-    <Secao rotulo={`Turmas ${oferta?.periodo || ''}`.trim()}>
+    <Secao titulo={`Turmas ${oferta?.periodo || ''}`.trim()}>
       {erro ? <Texto tipo="apoio">{erro}</Texto>
         : !oferta ? <Esqueleto linhas={2} rotulo="Procurando turmas…" />
           : !oferta.lista.length ? <Texto tipo="apoio">Sem turma ofertada neste semestre na consulta pública do SIGAA.</Texto>
@@ -43,7 +43,7 @@ export function DetalheDaDisciplina({no, situacao, arestas, nomes, cursei, aoAlt
     <Folha aberta aoFechar={aoFechar} rotulo={no.nome} titulo={no.nome} texto={`${no.codigo}, ${no.creditos} créditos${no.semestre ? `, ${no.semestre}º semestre` : ''}`}>
       <Acoes><Etiqueta tom={SITUACAO[situacao].tom}>{SITUACAO[situacao].rotulo}</Etiqueta></Acoes>
       <Botao bloco tipo={cursei ? 'secundario' : 'principal'} onClick={aoAlternar}>{cursei ? 'Desmarcar “já cursei”' : 'Já cursei'}</Botao>
-      <Secao rotulo="Pré-requisitos">
+      <Secao titulo="Pré-requisitos">
         {pre.length ? (
           <Lista variante="agrupada">
             {pre.map((a, i) => <Linha key={i} titulo={[a.origem, ...(a.alternativas || [])].map(nome).join(' ou ')}
@@ -51,7 +51,7 @@ export function DetalheDaDisciplina({no, situacao, arestas, nomes, cursei, aoAlt
           </Lista>
         ) : <Texto tipo="apoio">Nenhum pré-requisito no fluxograma oficial.</Texto>}
       </Secao>
-      <Secao rotulo="Destrava"><Texto tipo="apoio">{abre.length ? abre.map((a) => nome(a.destino)).join(', ') : 'Nenhuma disciplina depende desta.'}</Texto></Secao>
+      <Secao titulo="Destrava"><Texto tipo="apoio">{abre.length ? abre.map((a) => nome(a.destino)).join(', ') : 'Nenhuma disciplina depende desta.'}</Texto></Secao>
       <Turmas codigo={no.codigo} />
       <Botao tipo="discreto" bloco onClick={() => { irPara(''); perguntarNaConversa(`Quais os pré-requisitos de ${no.nome} (${no.codigo})?`); }}>{`Perguntar ${guia.ao}`}</Botao>
     </Folha>

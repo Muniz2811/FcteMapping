@@ -42,7 +42,7 @@ export function SemInternet() {
     <>
       <Aviso tom="alerta" anunciar className="sem-rede" acao={{rotulo: 'Fechar', onClick: () => setFechado(true)}}>Sem internet. O mapa, as rotas e o que está salvo continuam funcionando.</Aviso>
       <div className="salvo-no-celular">
-        <Secao rotulo="Salvo no celular">
+        <Secao titulo="Salvo no celular">
           <Lista variante="agrupada">
             {ru && <Linha icone="badges/ru" titulo="Cardápio de hoje" texto={`Atualizado às ${ru}`} seta onClick={() => irPara('ru')} />}
             <Linha icone="acoes/local" titulo="Mapa do campus" texto="Prédios, salas e rotas a pé" seta onClick={() => { setFechado(true); irPara(''); }} />

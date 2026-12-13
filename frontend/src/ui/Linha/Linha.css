@@ -8,6 +8,7 @@
 .k-linha-texto { flex:1; min-width:0; display:grid; gap:var(--e-meio); }
 .k-linha-texto strong { font:var(--peso-negrito) var(--t-md)/var(--a-md) var(--fonte); }   /* (12/12) 700: o título da linha pesa mais que o apoio */
 .k-linha-texto small { font:var(--texto-legenda); color:var(--cor-texto-secundario); }
+.k-linha-selo { display:flex; margin-top:var(--e-1); }
 .k-linha-seta { flex:none; color:var(--linha-seta); }
 .k-linha-valor { flex:none; font:var(--texto-apoio); color:var(--cor-texto-secundario); }
 button.k-linha:disabled { cursor:default; opacity:var(--opacidade-desligado); }

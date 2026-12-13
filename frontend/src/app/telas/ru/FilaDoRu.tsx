@@ -81,7 +81,7 @@ export function FilaDoRu({dados}: {dados: Cardapio}) {
         chave={detalhes ? 'Menos detalhes' : 'Ver horários e aviso de chegada'}>
         <Lista variante="embutida">
           {serie.length > 1 && (
-            <Secao rotulo="Horários com mais gente">
+            <Secao titulo="Horários com mais gente">
               <Colunas alta valores={serie.map((f) => f.espera / max)} destaque={agora} marca={voce}
                 rotulo={serie.map((f) => `${f.hora}: ~${f.espera} min`).join(', ')}
                 marcas={serie.map((f) => (f.hora.endsWith(':00') ? `${Number(f.hora.slice(0, 2))}h` : ''))}

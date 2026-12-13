@@ -54,7 +54,7 @@ export function Fluxo() {
               <Chips rolar rotulo="Filtrar disciplinas">{FILTROS.map((x) => <Chip key={x.id} contorno ativo={filtro === x.id} onClick={() => setFiltro(x.id)}>{x.rotulo}</Chip>)}</Chips>
               {!visiveis.length && <Texto tipo="apoio" alinhar="centro">Nenhuma disciplina neste filtro.</Texto>}
               {semestres.map((s) => (
-                <Secao key={s} rotulo={s ? `${s}º semestre` : 'Sem semestre fixo'}>
+                <Secao key={s} titulo={s ? `${s}º semestre` : 'Sem semestre fixo'}>
                   <Lista variante="agrupada">
                     {visiveis.filter((n) => (n.semestre ?? 0) === s).map((n) => {
                       const st = SITUACAO[f.situacaoDe(n.codigo)];

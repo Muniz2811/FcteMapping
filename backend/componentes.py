@@ -271,6 +271,14 @@ def vale_diagramar(parte: dict) -> bool:
             and not parte.get('escolha') and len(texto) >= 60)
 
 
+def lista_de_lugares(ambientes: list[dict]) -> dict:
+    """Ambientes achados no mapa (assistente.buscar_no_mapa) como a lista de cartões do chat, todos de uma vez:
+    o chat mostra os primeiros e filtra o resto. Sem resumo: a fala do Milton já diz quantos são."""
+    itens = [{'nome': a['nome'], 'onde': ' · '.join(x for x in (a['predio'], a['andar'], a['id']) if x and x != a['nome']),
+              'href': f"/#{a['predio_id']}/{a['id']}", 'categoria': a.get('categoria') or ''} for a in ambientes]
+    return {'resumo': '', 'blocos': [{'tipo': 'lugares', 'itens': itens}], 'origem': 'mapa'}
+
+
 def lugares_da_navegacao(parte: dict) -> dict | None:
     """O grupo 09 lista ambientes do mapa ("Encontrei **1** ambientes no inventário curado"): os ambientes
     vêm em `navegacao.locais`, e cada um vira um card que abre o mapa na sala."""
@@ -279,18 +287,19 @@ def lugares_da_navegacao(parte: dict) -> dict | None:
     if nav.get('operacao') != 'listar' or not locais:
         return None
     itens = []
-    for l in locais[:8]:
+    for l in locais[:80]:
         nome = str(l.get('nome') or l.get('ambiente_id') or '').strip()
         if not nome:
             continue
         onde = ' · '.join(str(x) for x in (l.get('predio'), l.get('andar_nome'), l.get('ambiente_id')) if x and x != nome)
         predio, sala = l.get('predio_id'), l.get('ambiente_id')
-        itens.append({'nome': nome, 'onde': onde, 'href': f'/#{predio}/{sala}' if predio and sala else (f'/#{predio}' if predio else '')})
+        itens.append({'nome': nome, 'onde': onde, 'href': f'/#{predio}/{sala}' if predio and sala else (f'/#{predio}' if predio else ''),
+                      **({'categoria': l['categoria']} if l.get('categoria') else {})})
     if not itens:
         return None
     n = len(locais)
     # a fala do Milton já apresenta ("Achei isso pra você"): a contagem só aparece quando a lista foi cortada
-    resumo = f'São {n} lugares; estes são os primeiros.' if n > len(itens) else ''
+    resumo = f'São {n} lugares; estes são os {len(itens)} primeiros.' if n > len(itens) else ''
     return {'resumo': resumo, 'blocos': [{'tipo': 'lugares', 'itens': itens}], 'origem': 'mapa'}
 
 

@@ -54,6 +54,33 @@ TIPOS = [
 ]
 PREDIOS = r'\b(uac|ued|ldtea)\b'
 
+# Palavras de lugar que a pessoa erra digitando no celular ("saboratorio", "banhero", "biblioteka").
+LUGARES_COMUNS = ('laboratorio', 'laboratorios', 'banheiro', 'banheiros', 'biblioteca', 'auditorio', 'secretaria',
+                  'cantina', 'lanchonete', 'elevador', 'escada', 'refeitorio', 'bandejao', 'estacionamento', 'bebedouro')
+
+
+def _distancia(a: str, b: str) -> int:
+    linha = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        anterior, linha[0] = linha[0], i
+        for j, cb in enumerate(b, 1):
+            anterior, linha[j] = linha[j], min(linha[j] + 1, linha[j - 1] + 1, anterior + (ca != cb))
+    return linha[-1]
+
+
+def corrigir_lugares(pergunta: str) -> str:
+    """Troca a palavra de lugar digitada errado pela certa: 1 letra de diferença de 7 a 9 letras, 2 a partir de 10.
+    Palavras curtas ficam ("escala" não vira "escada", "barbeiro" não vira "banheiro")."""
+    def troca(m: re.Match) -> str:
+        palavra = m.group()
+        base = ''.join(c for c in unicodedata.normalize('NFKD', palavra.lower()) if not unicodedata.combining(c))
+        if len(base) < 7 or base in LUGARES_COMUNS:
+            return palavra
+        limite = 2 if len(base) >= 10 else 1
+        perto = min(LUGARES_COMUNS, key=lambda x: _distancia(base, x))
+        return perto if _distancia(base, perto) <= limite and base[-2:] != 'ar' else palavra
+    return re.sub(r'[^\W\d_]+', troca, pergunta)
+
 
 def pedido_navegacao(pergunta: str) -> dict | None:
     t = ''.join(c for c in unicodedata.normalize('NFKD', pergunta.casefold())

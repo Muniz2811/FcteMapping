@@ -110,3 +110,13 @@ def test_recomenda_so_o_banheiro_que_a_pessoa_usa(escolhas):
     assert 'Feminino' in escolhas[7]['banheiro']['nome']
     # "tanto faz" pega o mais perto dos dois
     assert escolhas[5]['banheiro']['metros'] == min(escolhas[6]['banheiro']['metros'], escolhas[7]['banheiro']['metros'])
+
+
+def test_palavra_de_lugar_com_erro_de_digitacao_vira_a_certa():
+    from backend.navegacao import corrigir_lugares
+    assert corrigir_lugares('onde fica o saboratorio') == 'onde fica o laboratorio'
+    assert corrigir_lugares('banhero mais perto') == 'banheiro mais perto'
+    assert corrigir_lugares('onde fica a biblioteka') == 'onde fica a biblioteca'
+    # palavras parecidas que não são lugar ficam como estão
+    for frase in ('escala de prova', 'barbeiro', 'cantinho de estudo', 'quero estudar'):
+        assert corrigir_lugares(frase) == frase

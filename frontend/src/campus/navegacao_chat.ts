@@ -1,4 +1,5 @@
 /* Ponte tipada entre o chat e o motor existente. O GPS das rotas internas fica no navegador. */
+import type {Acao} from './chat/tipos.ts';
 import type {Alvo, ResultadoRota, Rota} from './rotas.ts';
 import type {LngLat} from '../shared/tipos.ts';
 import {montarHashRota} from './rota_link.ts';
@@ -27,7 +28,7 @@ export interface EscolhasNavegacao {origem?: string; destino?: string; andar?: s
 /** `alvo`: origem que não é sala (um prédio inteiro, "estou na UED"). */
 export interface OpcaoOrigem {chave: string; rotulo: string; predio: string; alvo?: Alvo}
 export interface ResolucaoNavegacao {
-  texto: string; acoes?: {url: string; rotulo: string}[];
+  texto: string; acoes?: Acao[];
   /** `localizacao`: como está a permissão do navegador, para o botão de ativar a localização. */
   pendencia?: {tipo: 'origem' | 'destino' | 'andar' | 'genero'; opcoes: {chave: string; rotulo: string}[]; localizacao?: PermissaoDeLocalizacao};
 }
@@ -119,10 +120,8 @@ async function resolver(plano: PlanoNavegacao, escolhas: EscolhasNavegacao): Pro
   if (plano.operacao === 'listar') {
     return {texto: locais.slice(0, 10).map((l) => `- ${referencia(l)}.`).join('\n')
       + (locais.length > 10 ? `\nMostrando 10 de ${locais.length} ambientes.` : ''),
-      acoes: locais.slice(0, 10).flatMap((l) => [
-        {rotulo: `Ver ${l.nome} no mapa`, url: `/#${chave(l)}`},
-        {rotulo: `Como chegar a ${l.nome}`, url: `/#${montarHashRota('', chave(l), plano.acessivel)}`},
-      ])};
+      // um cartão por lugar; a ficha dele no mapa já tem o "Como chegar"
+      acoes: locais.slice(0, 10).map((l) => ({rotulo: `Ver ${l.nome} no mapa`, url: `/#${chave(l)}`, nome: l.nome, onde: maiuscula(ondeEsta(l)), categoria: l.categoria}))};
   }
   // Banheiro mais perto: só do que a pessoa usa. Ainda não disse? Pergunta antes de sugerir (e guarda).
   let candidatos = locais;
@@ -225,5 +224,6 @@ async function resolver(plano: PlanoNavegacao, escolhas: EscolhasNavegacao): Pro
       + (origem.tipo === 'ponto' ? '\nSaindo de onde você está agora.' : `\nSaindo de: **${origem.nome}**.`)
       + (plano.acessivel ? ' Opção sem escadas conforme as plantas; não confirma o funcionamento do elevador.' : '') + avisoGps + ressalva
       + (plano.aviso ? `\n${plano.aviso}` : ''),
-    acoes: [{rotulo: 'Ver rota no mapa', url: `/#${montarHashRota(origemCodigo, chave(melhor.local), plano.acessivel)}`} ]};
+    acoes: [{rotulo: 'Ver rota no mapa', url: `/#${montarHashRota(origemCodigo, chave(melhor.local), plano.acessivel)}`,
+      nome: l.nome, onde: `${maiuscula(ondeEsta(l))} · ${melhor.rota.metros} m a pé`, categoria: l.categoria}]};
 }

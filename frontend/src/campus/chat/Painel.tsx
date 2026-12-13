@@ -2,6 +2,7 @@
    da URL: o mapa (mapa3d/navegar.ts) abre o lugar sem recarregar; no celular, onde o painel cobre o mapa, ele fecha. */
 import {Fragment, useCallback, useEffect, useRef, useState, type MouseEvent} from 'react';
 import {fixarDia, lerIlha} from '../../app/ilha/estado.ts';
+import {abrirNoMapa} from '../../app/navegacao.ts';
 import {useGuia} from '../../pets/usarGuia.ts';
 import {emitir} from '../../shared/eventos.ts';
 import {AreaDeTexto, BotaoIcone, Botao, Topo} from '../../ui/index.ts';
@@ -71,9 +72,10 @@ function useConversa(aoResponder: (longa: boolean) => void) {
 /** Abre um lugar do mapa ("#uac/T-043"): a conversa sai da frente, porque a ficha da sala abre no mesmo canto
     (no computador também), e volta pelo Milton com tudo o que foi dito. */
 function abrirLugar(alvo: string): void {
-  if (location.hash === alvo) history.replaceState(null, '', location.pathname);   // força o hashchange
+  // Primeiro sai do ?tela=ia, depois põe o #: fechando só pela conversa, o "voltar" dela chegava depois do # e
+  // reabria o chat por cima do lugar (no celular, precisava tocar duas vezes).
   fechar();
-  location.hash = alvo;
+  abrirNoMapa(alvo);
 }
 
 /** A resposta aponta um lugar só: o card de lugar com um item, ou uma única ação "Ver … no mapa". */

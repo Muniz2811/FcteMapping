@@ -10,9 +10,13 @@ import type {PropostaDoSemestre} from '../proximo_semestre.ts';
 /** Prato do RU que vem junto da resposta do RUmo sobre cardápio (backend/ru.py, prato_do_chat). */
 export interface PratoRU {data: string; dia_semana: string; refeicao: {id: string; nome: string; inicio: string; fim: string}; itens: Item[]; url: string}
 
+/** Botão da resposta. Com url do mapa ("/#uac/T-005", "/#rota=…") vira o cartão do lugar: `nome`, `onde` e a
+    `categoria` da planta (o ícone) dizem o que mostrar; sem eles, o nome sai do rótulo ("Ver a biblioteca no mapa"). */
+export interface LugarNaResposta {nome: string; onde: string; href: string; categoria?: string}
+export interface Acao {url: string; rotulo: string; nome?: string; onde?: string; categoria?: string}
 export interface Parte {
   grupo?: string; dominio?: string; rotulo?: string; resposta?: string; encontrou_base?: boolean; indisponivel?: boolean;
-  fontes?: Fonte[]; alertas?: string[]; acoes?: {url: string; rotulo: string}[];
+  fontes?: Fonte[]; alertas?: string[]; acoes?: Acao[];
   /** Falta um detalhe (refeição, curso): cada opção manda a pergunta completa de volta (backend/esclarecer.py). */
   escolha?: {rotulo: string; pergunta: string; legenda?: string; valor?: string}[];
   /** A resposta em peças (backend/componentes.py). origem "leitor": só os cards de disciplina tirados do texto. */
@@ -52,6 +56,6 @@ export type BlocoDeResposta =
   /** Frases do RAG que as outras peças não cobriram, como ele escreveu. */
   | {tipo: 'texto'; itens: string[]}
   /** Ambientes do mapa (grupo 09): cada um abre o mapa na sala. */
-  | {tipo: 'lugares'; itens: {nome: string; onde: string; href: string}[]};
+  | {tipo: 'lugares'; itens: LugarNaResposta[]};
 /** origem "leitor": cards tirados do texto, que continua; "llm" e "mapa": as peças tomam o lugar do texto. */
 export interface Componentes {resumo?: string; blocos: BlocoDeResposta[]; origem: 'llm' | 'leitor' | 'mapa'}

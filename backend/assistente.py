@@ -29,7 +29,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .config import Settings
 from .ia import IA, IAError
 from .consultas_rag import fallback_g09_ativo, perguntar_grupo09, perguntar_rumo, indisponivel, saude_rumo
-from .navegacao import pedido_navegacao, navegacao_pelo_mapa
+from .navegacao import corrigir_lugares, pedido_navegacao, navegacao_pelo_mapa
 from .transporte import eh_transporte, iniciar_consulta
 from .conversa import conversa_prioritaria, FONTES_ACOLHIMENTO
 from .guia import GuiaId, com_guia, nome_do_guia
@@ -396,6 +396,10 @@ def buscar_no_mapa(pergunta: str, docs: list[dict], limite: int = 5) -> dict:
             'predio': next((d for d in docs if d['properties']['id'] in citados), None) if so_predio else None}
 
 
+# Quantos lugares parecidos a lista do chat recebe (ela filtra e mostra 6 de cada vez).
+LUGARES_NA_LISTA = 80
+
+
 def link_mapa(predio_id: str, sala_id: str | None = None) -> str:
     """Link do mapa 3D do campus (página inicial): '/#ued/T-004' abre o prédio e a sala."""
     return f'/#{predio_id}/{sala_id}' if sala_id else f'/#{predio_id}'
@@ -629,17 +633,24 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
     ia = ia or IA(settings)
 
     async def parte_mapa(pergunta: str, max_trechos: int = 5, redigir: bool = True) -> dict:
-        achado = buscar_no_mapa(pergunta, plantas(), max_trechos)
+        # todos os parecidos vão para a lista de cartões (com filtro no chat); o texto e a IA veem só os primeiros
+        todos = buscar_no_mapa(pergunta, plantas(), LUGARES_NA_LISTA)
+        achado = {**todos, 'ambientes': todos['ambientes'][:max_trechos]}
         texto = resposta_mapa_regras(pergunta, achado)
-        if redigir and llm.ativo:
+        # "Onde fica o Lab. de Hardware?" acha também o "Lab. de Hardware 2": o nome inteiro na pergunta decide
+        termos = {_norm_token(t) for t in tokens(pergunta)}
+        citado = bool(todos['ambientes']) and {_norm_token(t) for t in tokens(todos['ambientes'][0]['nome'])} <= termos
+        varios = len(todos['ambientes']) > 1 and not citado
+        if redigir and llm.ativo and not varios:
             texto = await redigir_mapa(llm, pergunta, achado, texto)
         ambientes, predio = achado['ambientes'], achado['predio']
-        acoes = ([{'rotulo': f"Ver {a['nome']} no mapa", 'url': link_mapa(a['predio_id'], a['id'])}
-                  for a in ambientes[:3]]
-                 or ([{'rotulo': f"Abrir o mapa da {predio['properties']['nome']}",
-                       'url': link_mapa(predio['properties']['id'])}] if predio else []))
-        # "Me leva lá" vem primeiro: a resposta termina em rota, não só em texto.
-        if ambientes:
+        acoes = ([] if varios else [{'rotulo': f"Ver {a['nome']} no mapa", 'url': link_mapa(a['predio_id'], a['id'])}
+                                    for a in ambientes[:1]]) \
+            or ([{'rotulo': f"Abrir o mapa da {predio['properties']['nome']}",
+                  'url': link_mapa(predio['properties']['id'])}] if predio and not ambientes else [])
+        lista = componentes.lista_de_lugares(todos['ambientes']) if varios else None
+        # "Me leva lá" vem primeiro: a resposta termina em rota, não só em texto. Com vários, a pessoa escolhe na lista.
+        if ambientes and not varios:
             acoes.insert(0, {'rotulo': 'Me leva lá', 'url': link_rota(ambientes[0]['predio_id'], ambientes[0]['id']), 'rota': True})
         elif predio:
             acoes.insert(0, {'rotulo': 'Me leva lá', 'url': link_rota(predio['properties']['id']), 'rota': True})
@@ -656,7 +667,7 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
         return {'grupo': 'grupo09', 'resposta': texto, 'encontrou_base': bool(ambientes or predio),
                 'status': 'answered' if ambientes or predio else 'insufficient',
                 'dominio': 'mapa', 'rotulo': 'Mapa da FCTE', 'fontes': fontes_mapa(achado), 'acoes': acoes, 'resumo': resumo,
-                'seguir': seguir}
+                'seguir': seguir, **({'componentes': lista} if lista else {})}
 
     async def parte_grupo09(pergunta, contexto, origem, max_trechos=5):
         # "Onde tem tomada?": objetos vistos nas fotos revisadas da coleta (backend/objetos.py).
@@ -727,7 +738,8 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
                     'milton': {'fala': '', 'humor': 'happy'}, 'roteamento': 'regras', 'motivo': 'fora_escopo', 'llm': llm.ativo,
                     'request_id': request_id, 'tempo_ms': int((time.monotonic() - inicio) * 1000)}
         retomada = retomar_localizacao(entrada.mensagem, historico)
-        pergunta = retomada or entrada.mensagem
+        # "onde fica o saboratorio": a palavra de lugar digitada errado vira a certa antes de rotear
+        pergunta = corrigir_lugares(retomada or entrada.mensagem)
         rotas = rotear_por_regras(pergunta)
         if pede_localizacao(entrada.mensagem) and not retomada:
             rotas = {}

@@ -1,14 +1,50 @@
 /* A resposta montada em peças (backend/componentes.py): resumo, cards de disciplina, grupos com itens, passos,
    números em destaque e uma dica. Cada peça já foi conferida contra o texto do RAG no servidor; aqui só se desenha
    com o kit. Tocar numa disciplina ou num item pergunta sobre ele ao Milton. */
-import {Avatar, Chip, Chips, Linha, Lista, Metrica, Metricas, Texto} from '../../ui/index.ts';
+import {useState} from 'react';
+import {Avatar, Botao, Campo, Chip, Chips, Linha, Lista, Metrica, Metricas, Texto} from '../../ui/index.ts';
+import {semAcento} from '../../shared/texto.ts';
 import {ponte} from './conversa.ts';
-import type {BlocoDeResposta, Componentes, DisciplinaNaResposta} from './tipos.ts';
+import type {BlocoDeResposta, Componentes, DisciplinaNaResposta, LugarNaResposta} from './tipos.ts';
 
 const PAPEL: Record<string, string> = {
   alvo: 'A que você quer cursar', requisito: 'Pré-requisito', alternativa: 'Serve esta', libera: 'Libera',
   correquisito: 'Correquisito',
 };
+
+/** O glifo do lugar pela categoria da planta; sem categoria, prédio de ensino. */
+function iconeDoLugar(categoria = '', nome = ''): string {
+  const t = semAcento(`${categoria} ${nome}`);   // a categoria pode vir 'outro': o nome ("Lab. de Hardware") ajuda
+  if (/laborat|\blab\b/.test(t)) return 'predios/laboratorio';
+  if (/refeit|cantina|restaurante|lanchonete/.test(t)) return 'predios/restaurante';
+  if (/elevador|rampa|acessib/.test(t)) return 'sistema/acessibilidade';
+  if (/^sala\b|\baula\b/.test(t)) return 'aula';
+  return 'predios/ensino';
+}
+
+const VISIVEIS = 6;
+
+/** Lugares do mapa numa lista só: ícone, nome e onde fica; tocar abre o lugar (o Painel troca o # da URL).
+    Com mais de 6, um campo filtra pelo nome ou pelo prédio e o resto aparece em "Mostrar todos". */
+export function LugaresNoMapa({itens}: {itens: LugarNaResposta[]}) {
+  const [filtro, setFiltro] = useState('');
+  const [todos, setTodos] = useState(false);
+  const muitos = itens.length > VISIVEIS;
+  const termo = semAcento(filtro.trim());
+  const achados = termo ? itens.filter((l) => semAcento(`${l.nome} ${l.onde}`).includes(termo)) : itens;
+  const vistos = todos || termo ? achados : achados.slice(0, VISIVEIS);
+  return (
+    <>
+      {muitos && <Campo tipo="busca" valor={filtro} aoMudar={setFiltro} limpar placeholder={`Filtrar ${itens.length} lugares`} aria-label="Filtrar os lugares pelo nome ou pelo prédio" />}
+      {vistos.length > 0 ? (
+        <Lista variante="agrupada">
+          {vistos.map((l) => <Linha key={l.href || l.nome} icone={iconeDoLugar(l.categoria, l.nome)} titulo={l.nome} texto={l.onde || undefined} seta={Boolean(l.href)} href={l.href || undefined} />)}
+        </Lista>
+      ) : <Texto tipo="apoio">{`Nenhum lugar com "${filtro.trim()}".`}</Texto>}
+      {muitos && !todos && !termo && <Botao tipo="discreto" tamanho="sm" onClick={() => setTodos(true)}>{`Mostrar todos (${itens.length})`}</Botao>}
+    </>
+  );
+}
 
 function Disciplinas({titulo, itens}: {titulo?: string; itens: DisciplinaNaResposta[]}) {
   const alvo = itens.find((d) => d.papel === 'alvo');
@@ -56,12 +92,7 @@ function Bloco({b}: {b: BlocoDeResposta}) {
         </Metricas>
       );
     case 'dica': return <Texto tipo="apoio">{b.texto}</Texto>;
-    case 'lugares':
-      return (
-        <Lista variante="agrupada">
-          {b.itens.map((l) => <Linha key={l.href || l.nome} icone="predios/ensino" titulo={l.nome} texto={l.onde || undefined} seta={Boolean(l.href)} href={l.href || undefined} />)}
-        </Lista>
-      );
+    case 'lugares': return <LugaresNoMapa itens={b.itens} />;
     case 'texto': return <>{b.itens.map((t, k) => <Texto key={k} como="p">{t}</Texto>)}</>;
     default: return null;
   }

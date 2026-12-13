@@ -13,9 +13,9 @@ import {DiaNoChat} from './Dia.tsx';
 import {GradeSugerida} from './GradeSugerida.tsx';
 import {PratoNoChat} from './Prato.tsx';
 import {Opcoes} from './Opcoes.tsx';
-import {RespostaEmComponentes} from './Componentes.tsx';
+import {LugaresNoMapa, RespostaEmComponentes} from './Componentes.tsx';
 import {TextoDoGuia} from './Texto.tsx';
-import type {Parte} from './tipos.ts';
+import type {Acao, LugarNaResposta, Parte} from './tipos.ts';
 
 const GRUPO: Record<string, string> = {grupo09: 'Grupo 09', grupo04: 'Grupo 04'};
 const FILTRO_DO_RU = /vegan|vegetarian|leve|lactose|gluten|alerg|carne|frango|peixe|suin|porco|calori|protein|sobremesa|doce|fruta|saudavel|dieta|preco|cust|valor|horario|abre|fecha|sem\s/;
@@ -90,6 +90,22 @@ function juntarEscolhas(p: Parte, perguntas: string[]): string {
   return p.multipla.modelo.replace('{itens}', escolhidas.map((o) => o.valor || o.rotulo).join(p.multipla.juntar));
 }
 
+/** Lugar do mapa ("/#uac/T-005"); a rota sem lugar dito ("Me leva lá") continua botão. */
+const doMapa = (a: Acao) => a.url.startsWith('/#') && (Boolean(a.nome) || !/rota=/.test(a.url));
+/** "Ver a biblioteca no mapa" -> "Biblioteca"; a rota sem nome vira "Rota no mapa". */
+const nomeDoRotulo = (rotulo: string) => {
+  const m = rotulo.match(/^Ver (?:o |a |os |as )?(.+?) no mapa$/i);
+  return !m ? rotulo : /^rota$/i.test(m[1]) ? 'Rota no mapa' : m[1].replace(/^./, (c) => c.toUpperCase());
+};
+/** As ações do mapa viram o cartão do lugar (menos as que um bloco de lugares já mostra); o resto, botões. */
+function separarAcoes(p: Parte, avancado: boolean): {lugares: LugarNaResposta[]; botoes: Acao[]} {
+  const seguras = (p.acoes || []).flatMap((a) => { const url = urlSegura(a.url); return url ? [{...a, url}] : []; });
+  const jaNoCartao = new Set(p.componentes?.blocos.flatMap((b) => (b.tipo === 'lugares' ? b.itens.map((l) => l.href) : [])) || []);
+  const lugares = avancado ? [] : seguras.filter((a) => doMapa(a) && !jaNoCartao.has(a.url))
+    .map((a) => ({nome: a.nome || nomeDoRotulo(a.rotulo), onde: a.onde || '', href: a.url, categoria: a.categoria}));
+  return {lugares, botoes: seguras.filter((a) => avancado || !doMapa(a)).slice(0, avancado ? undefined : 2)};
+}
+
 export function ParteDaResposta({parte, pergunta, roteamento}: {parte: Parte; pergunta?: string; roteamento?: string}) {
   const [p, setP] = useState(parte);
   useEffect(() => setP(parte), [parte]);
@@ -99,7 +115,7 @@ export function ParteDaResposta({parte, pergunta, roteamento}: {parte: Parte; pe
   const pecas = avancado ? undefined : p.componentes;
   // com as peças do LLM ou do mapa, o texto corrido sai; os cards do leitor fixo vêm junto do texto
   const texto = soPrato || p.escolha?.length || (pecas && pecas.origem !== 'leitor') ? '' : textoVisivel(p);
-  const acoes = (p.acoes || []).flatMap((a) => { const url = urlSegura(a.url); return url ? [{...a, url}] : []; }).slice(0, avancado ? undefined : 2);
+  const {lugares, botoes: acoes} = separarAcoes(p, avancado);
   return (
     <ComOrigem explicacao={explicacaoDaParte(p, pergunta, roteamento)}>
     <Cartao como="article">
@@ -111,10 +127,11 @@ export function ParteDaResposta({parte, pergunta, roteamento}: {parte: Parte; pe
       {p.dia && <DiaNoChat plano={p.dia} />}
       {p.proximo && <GradeSugerida proposta={p.proximo} aoMudar={(proximo) => setP({...p, proximo})} />}
       <Navegacao p={p} aoMudar={setP} />
+      {lugares.length > 0 && <LugaresNoMapa itens={lugares} />}
       {acoes.length > 0 && (
         <Acoes>
           {acoes.map((a, i) => <Botao key={a.url + i} tipo={i ? 'secundario' : 'principal'} tamanho="sm" href={a.url} {...(a.url.startsWith('/') ? {} : {target: '_blank', rel: 'noopener noreferrer'})}>
-            {avancado ? a.rotulo : a.rotulo.replace(/^Ver .+ no mapa$/, 'Ver no mapa')}</Botao>)}
+            {a.rotulo}</Botao>)}
         </Acoes>
       )}
       {p.escolha && p.escolha.length > 0 && (

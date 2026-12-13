@@ -10,6 +10,10 @@
   background:var(--cor-fundo-pagina); border:var(--cartao-borda); border-bottom:0; box-shadow:var(--sombra-2);
 }
 .k-folha:focus { outline:none; }
+/* arrastando, a folha segue o dedo (translate, Folha.tsx); solta, volta com a curva de sempre */
+.k-folha { transition:translate var(--medio) var(--curva); }
+.k-folha--arrastando { transition:none; }
+.k-folha-alca, .k-folha-cab { cursor:grab; }
 .k-folha-alca { justify-self:center; width:var(--folha-alca-largura); height:var(--folha-alca-altura); border-radius:var(--r-xs); background:var(--cor-borda-suave); }
 .k-folha-cab { display:grid; gap:var(--e-1); }
 .k-folha-titulo { margin:0; font:var(--texto-titulo-2); color:var(--cor-texto-primario); }

@@ -1,9 +1,14 @@
-/* Folha (bottom sheet) sobre a tela: véu, alça, título opcional. Esc e toque no véu fecham; o foco
+/* Folha (bottom sheet) sobre a tela: véu, alça, título opcional. Esc, toque no véu e arrastar para baixo
+   (shared/arraste.ts: a folha acompanha o dedo; passou de um terço ou foi um puxão, fecha) fecham; o foco
    entra na folha e volta para quem a abriu. Fechar anima (movimento.css: .fechando). */
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
+import {arrastarNaVertical, rolagemNoTopo} from '../../shared/arraste.ts';
 import {BotaoIcone} from '../BotaoIcone/BotaoIcone.tsx';
 import './Folha.css';
+
+/** Velocidade (px/ms) que conta como puxão para baixo: fecha mesmo andando pouco. */
+const PUXAO = .5;
 
 export interface FolhaProps {
   aberta: boolean;
@@ -40,6 +45,25 @@ export function Folha({aberta, aoFechar, rotulo, titulo, texto, semVeu, children
     const t = setTimeout(() => { setMontada(false); setFechando(false); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
     return () => clearTimeout(t);
   }, [aberta]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // Arrastar para baixo: a folha desce junto com o dedo (só com a rolagem dela no topo).
+  const fechar = useRef(aoFechar);
+  fechar.current = aoFechar;
+  useEffect(() => {
+    const el = painel.current;
+    if (!montada || !el) return;
+    el.style.removeProperty('translate');
+    return arrastarNaVertical(el, {
+      soMouseEm: '.k-folha-alca, .k-folha-cab',
+      pode: (dy, alvo) => dy > 0 && rolagemNoTopo(alvo, el),
+      aoComecar: () => el.classList.add('k-folha--arrastando'),
+      aoMover: (dy) => { el.style.translate = `0 ${Math.max(0, dy)}px`; },
+      aoSoltar: (dy, v) => {
+        el.classList.remove('k-folha--arrastando');
+        if (dy > el.offsetHeight / 3 || (v > PUXAO && dy > 0)) fechar.current();
+        else el.style.removeProperty('translate');
+      },
+    });
+  }, [montada]);
   if (!montada) return null;
   return createPortal(
     <div className={['k-folha-fundo', semVeu && 'k-folha-fundo--livre', fechando && 'fechando'].filter(Boolean).join(' ')} onClick={(e) => { if (e.target === e.currentTarget) aoFechar(); }}>

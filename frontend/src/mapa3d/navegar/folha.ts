@@ -1,6 +1,7 @@
-/* Folha (painel de baixo): alturas, alça de arrastar, troca de vista e o aviso curto. */
+/* Folha (painel de baixo): alturas, arrastar (alça e conteúdo), troca de vista e o aviso curto. */
 import {alturaDoConteudo, alturaFolhaInicio} from '../../shared/folha-inicio.ts';
 import {ouvir} from '../../shared/eventos.ts';
+import {arrastarNaVertical, rolagemNoTopo} from '../../shared/arraste.ts';
 import {$, LARGO, VISTAS, type Vista} from './comum.ts';
 import type {Nav} from './estado.ts';
 
@@ -54,47 +55,47 @@ export function instalarFolha(nav: Nav): void {
     $('alca').setAttribute('aria-expanded', String(!mini));
   }).observe($('painel'), {attributes: true, attributeFilter: ['data-altura']});
 
-  /* Alça da folha: arrasta (acompanha o dedo e encaixa na altura mais perto) ou toca
-     (recolhe para ver o mapa / volta). Teclado: Enter e espaço fazem o mesmo que o toque. */
+  /* Arrastar a folha (shared/arraste.ts): pela alça ou pelo conteúdo, ela segue o dedo e, ao soltar, encaixa
+     na altura para onde ia (um puxão conta). Pelo conteúdo, descer só puxa a folha com a rolagem no topo e
+     subir só puxa enquanto ela não está toda aberta; no resto o conteúdo rola. Descer até embaixo com a
+     ficha de prédio/sala aberta fecha a ficha (altura('mini')). Toque na alça, Enter e espaço: recolhe/volta. */
   {
     const alca = $('alca'), painel = $('painel');
     alca.setAttribute('role', 'button');
     alca.tabIndex = 0;
     alca.removeAttribute('aria-hidden');
     alca.setAttribute('aria-controls', 'painel');
-    let y0 = 0, h0 = 0, ativo = false, moveu = false;
+    let h0 = 0;
     const atual = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--folha')) || ALTURA_PX.baixo();
     const alternar = () => altura(painel.dataset.altura === 'mini' ? 'baixo' : 'mini');
-    alca.addEventListener('pointerdown', (ev) => {
-      if (LARGO.matches) return;
-      ativo = true; moveu = false; y0 = ev.clientY; h0 = atual();
-      painel.classList.add('arrastando');
-      alca.setPointerCapture(ev.pointerId);
+    // as alturas em que a folha pode parar: no início todas; numa vista (ficha, rota) o meio é o do conteúdo
+    const paradas = (): [Altura, number][] => $('v-inicio').hidden
+      ? [['mini', ALTURA_PX.mini()], ['meio', alturaDaFolha()], ['alto', ALTURA_PX.alto()]]
+      : (Object.keys(ALTURA_PX) as Altura[]).map((n) => [n, ALTURA_PX[n]()]);
+    const PUXAO = .5;   // px/ms: um puxão leva para a próxima parada naquela direção
+    arrastarNaVertical(painel, {
+      soMouseEm: '#alca',
+      pode: (dy, alvo) => {
+        if (LARGO.matches || document.body.classList.contains('buscando') || document.body.classList.contains('teclado-aberto')) return false;
+        if (alca.contains(alvo)) return true;
+        return dy > 0 ? rolagemNoTopo(alvo, painel) : atual() < ALTURA_PX.alto() - 2;
+      },
+      aoComecar: () => { h0 = atual(); painel.classList.add('arrastando'); },
+      aoMover: (dy) => {
+        const h = Math.max(ALTURA_PX.mini(), Math.min(ALTURA_PX.alto(), h0 - dy));
+        document.documentElement.style.setProperty('--folha', `${Math.round(h)}px`);
+      },
+      aoSoltar: (dy, v) => {
+        painel.classList.remove('arrastando');
+        const h = h0 - dy, lista = paradas().sort((x, y) => x[1] - y[1]);
+        let alvo = lista.reduce((x, y) => (Math.abs(y[1] - h) < Math.abs(x[1] - h) ? y : x));
+        if (v > PUXAO) alvo = [...lista].reverse().find((p) => p[1] < h - 1) ?? lista[0];
+        else if (v < -PUXAO) alvo = lista.find((p) => p[1] > h + 1) ?? lista[lista.length - 1];
+        altura(alvo[0]);
+        if (alvo[0] === 'meio' && $('v-inicio').hidden) requestAnimationFrame(ajustar);
+      },
     });
-    alca.addEventListener('pointermove', (ev) => {
-      if (!ativo) return;
-      const dy = y0 - ev.clientY;
-      if (Math.abs(dy) > 6) moveu = true;
-      if (!moveu) return;
-      const h = Math.max(ALTURA_PX.mini(), Math.min(ALTURA_PX.alto(), h0 + dy));
-      document.documentElement.style.setProperty('--folha', `${Math.round(h)}px`);
-    });
-    const soltar = (ev: PointerEvent) => {
-      if (!ativo) return;
-      ativo = false;
-      painel.classList.remove('arrastando');
-      if (alca.hasPointerCapture(ev.pointerId)) alca.releasePointerCapture(ev.pointerId);
-      if (!moveu) { alternar(); return; }
-      // Encaixa na altura mais perto; um puxão rápido para baixo recolhe.
-      const h = atual();
-      const desceu = h < h0 - 40;
-      const nomes = (Object.keys(ALTURA_PX) as Altura[]);
-      let alvo = nomes.reduce((a, b) => (Math.abs(ALTURA_PX[b]() - h) < Math.abs(ALTURA_PX[a]() - h) ? b : a));
-      if (desceu && alvo === 'baixo' && h < ALTURA_PX.baixo() - 40) alvo = 'mini';
-      altura(alvo);
-    };
-    alca.addEventListener('pointerup', soltar);
-    alca.addEventListener('pointercancel', soltar);
+    alca.addEventListener('click', alternar);
     alca.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alternar(); } });
   }
   // O início ganha conteúdo depois (React: próxima aula, cartões do dia): a folha acompanha.

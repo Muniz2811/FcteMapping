@@ -33,7 +33,7 @@ from .navegacao import pedido_navegacao, navegacao_pelo_mapa
 from .transporte import eh_transporte, iniciar_consulta
 from .conversa import conversa_prioritaria, FONTES_ACOLHIMENTO
 from .guia import GuiaId, com_guia, nome_do_guia
-from . import demo, esclarecer, movimento, persona, redacao
+from . import componentes, demo, esclarecer, movimento, persona, redacao
 
 log = logging.getLogger('coleta.assistente')
 FUSO = ZoneInfo('America/Sao_Paulo')
@@ -60,7 +60,7 @@ CARDAPIO = r'\b(cardapio\w*|almoc\w*|jantar?|janta|cafe da manha|desjejum|comida
 FLUXO = (r'\b(disciplinas?|materias?|pre.?requisitos?|prerequisitos?|co.?requisitos?|fluxos?|fluxogramas?|semestres?|creditos?|'
          r'matricula\w*|ementas?|optativas?|obrigatorias?|tcc|estagio\w*|calendario|trancamento|curriculo|ppc|'
          r'cursar|reprova\w*|[a-z]{3}\d{4}|ira|ppgeb|engenharias|graduacao|pos.?graduacao|jubil\w*|desligamento|'
-         r'aproveitamento|extensao|complementares|formar|formatura|diploma|vem depois|calculo|fisica|quimica|algebra|'
+         r'aproveitamento|extensao|complementares|auxilios?|moradia|bolsas?|assistencia estudantil|socioeconomic\w*|formar|formatura|diploma|vem depois|calculo|fisica|quimica|algebra|'
          r'probabilidade|estruturas? de dados|apc)\b')
 MAPA = (r'\b(salas?|onde fica|onde e|onde tem|onde ficam|como chego|chegar|predios?|andar|terreo|superior|banheiros?|'
         r'sanitarios?|laboratorios?|lab|labs|escadas?|elevador\w*|rampas?|ued|uac|ldtea|quadra|containers?|auditorio|'
@@ -813,6 +813,11 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
         # (número ou citação fora do material e a redação é descartada, redacao.py).
         resultados = await asyncio.gather(*(
             redacao.redigir(llm, rotas[g], r) if isinstance(r, dict) and redacao.parece_cru(r) else asyncio.sleep(0, r)
+            for g, r in zip(tarefas, resultados)))
+        # Resposta de RAG em componentes (cards de disciplina, grupos, passos, destaques): o LLM principal só
+        # reorganiza, e cada peça tem de ter saído do texto do RAG (componentes.py).
+        resultados = await asyncio.gather(*(
+            componentes.diagramar(llm, rotas.get(g, pergunta), r) if isinstance(r, dict) else asyncio.sleep(0, r)
             for g, r in zip(tarefas, resultados)))
         if prato is not None:
             try:

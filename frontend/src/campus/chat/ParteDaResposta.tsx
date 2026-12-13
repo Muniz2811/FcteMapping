@@ -4,13 +4,14 @@ import {useEffect, useState} from 'react';
 import {modoAvancado} from '../../shared/modo.ts';
 import {semAcento} from '../../shared/texto.ts';
 import {Acoes, Botao, Campo, Cartao, Chip, Chips, Esqueleto, Etiqueta, Linha, Lista, Texto, Titulo} from '../../ui/index.ts';
-import {Origem, type Foco} from '../Origem.tsx';
+import {Origem} from '../Origem.tsx';
 import {ORIGEM_GPS, limparOrigemNavegacaoChat} from '../navegacao_chat.ts';
 import {prepararNavegacao} from './consultar.ts';
 import {ponte} from './conversa.ts';
 import {DiaNoChat} from './Dia.tsx';
 import {PratoNoChat} from './Prato.tsx';
 import {Opcoes} from './Opcoes.tsx';
+import {RespostaEmComponentes} from './Componentes.tsx';
 import {TextoDoGuia, inline} from './Texto.tsx';
 import type {Parte} from './tipos.ts';
 
@@ -28,10 +29,8 @@ function urlSegura(url?: string): string | null {
 function textoVisivel(p: Parte, temFala: boolean): string {
   const t = p.resposta || '';
   if (!p.encontrou_base && !p.indisponivel && /\btrechos?\b|evid[eê]ncia|fontes da base/i.test(t)) return temFala ? '' : 'Nenhum dos documentos que eu leio fala disso.';
-  // no mapa a fonte é uma só e o botão já leva até ela: os [1] repetidos só atrapalham
-  if (p.dominio === 'mapa') return p.fontes?.length === 1 ? t.replace(/ ?\[1\]/g, '') : t;
-  // citações seguidas ficam grudadas, para nenhum número cair sozinho na outra linha
-  return t.replace(/\] +(?=\[\d)/g, ']').replace(/ (?=\[\d)/g, ' ');
+  // sem os [1] [2] no meio da frase: a origem fica toda em "De onde veio"
+  return t.replace(/\s*\[\d{1,2}\]/g, '');
 }
 
 function EscolherLugar({titulo, opcoes, aoEscolher}: {titulo: string; opcoes: {chave: string; rotulo: string}[]; aoEscolher: (chave: string) => void}) {
@@ -83,13 +82,13 @@ function juntarEscolhas(p: Parte, perguntas: string[]): string {
 
 export function ParteDaResposta({parte, fala, pergunta, roteamento}: {parte: Parte; fala?: string; pergunta?: string; roteamento?: string}) {
   const [p, setP] = useState(parte);
-  const [foco, setFoco] = useState<Foco | null>(null);
   useEffect(() => setP(parte), [parte]);
   const avancado = modoAvancado();
-  const citar = (n: number) => setFoco((f) => ({n, vez: (f?.vez ?? 0) + 1}));
   // "O que tem no almoço?": o prato basta. Com filtro (vegana, mais leve, preço…) precisa do texto do RUmo.
   const soPrato = !avancado && Boolean(p.prato?.itens?.length) && !FILTRO_DO_RU.test(semAcento(p.pergunta || ''));
-  const texto = soPrato || p.escolha?.length ? '' : textoVisivel(p, Boolean(fala));
+  const pecas = avancado ? undefined : p.componentes;
+  // com as peças do LLM ou do mapa, o texto corrido sai; os cards do leitor fixo vêm junto do texto
+  const texto = soPrato || p.escolha?.length || (pecas && pecas.origem !== 'leitor') ? '' : textoVisivel(p, Boolean(fala));
   const acoes = (p.acoes || []).flatMap((a) => { const url = urlSegura(a.url); return url ? [{...a, url}] : []; }).slice(0, avancado ? undefined : 2);
   return (
     <Cartao como="article">
@@ -97,7 +96,8 @@ export function ParteDaResposta({parte, fala, pergunta, roteamento}: {parte: Par
       {p.demonstracao && <Acoes><Etiqueta tom="alerta">Resposta de exemplo: o serviço está fora agora</Etiqueta></Acoes>}
       {fala && <Titulo nivel={3} como="p">{inline(fala)}</Titulo>}
       {p.prato && <PratoNoChat prato={p.prato} />}
-      {texto && <TextoDoGuia texto={texto} fontes={p.fontes} aoCitar={citar}/>}
+      {texto && <TextoDoGuia texto={texto} />}
+      {pecas && !soPrato && <RespostaEmComponentes c={pecas} />}
       {p.dia && <DiaNoChat plano={p.dia} />}
       <Navegacao p={p} aoMudar={setP} />
       {acoes.length > 0 && (
@@ -112,7 +112,7 @@ export function ParteDaResposta({parte, fala, pergunta, roteamento}: {parte: Par
           aoConfirmar={(perguntas) => ponte.perguntar(juntarEscolhas(p, perguntas))} />
       )}
       {p.seguir && p.seguir.length > 0 && <Chips rotulo="Perguntar em seguida">{p.seguir.slice(0, 3).map((q) => <Chip key={q} onClick={() => ponte.perguntar(q)}>{q}</Chip>)}</Chips>}
-      <Origem p={p} pergunta={pergunta} roteamento={roteamento} foco={foco} />
+      <Origem p={p} pergunta={pergunta} roteamento={roteamento} foco={null} />
       {avancado && (p.request_id || p.base_version) && (
         <Texto tipo="legenda">{[p.request_id && `Execução: ${p.request_id}`, p.base_version && `Base: ${p.base_version}`, p.modelo && `Modelo: ${p.modelo}`, p.backend && `Modo: ${p.backend}`].filter(Boolean).join(', ')}</Texto>
       )}

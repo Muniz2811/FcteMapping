@@ -14,8 +14,9 @@
 
 .chat-texto { display:grid; gap:var(--e-2); font:var(--texto-corpo); }
 .chat-texto > * { margin:0; }
-.chat-texto > ul { display:grid; gap:var(--e-1); padding-left:var(--e-5); }
+.chat-texto > ul:not([class]) { display:grid; gap:var(--e-1); padding-left:var(--e-5); }
 .chat-texto li::marker { color:var(--cor-controle); }
+.chat-grupo { display:grid; gap:var(--e-1); }
 
 .chat-prato > svg { display:block; width:100%; max-width:var(--chat-prato); height:auto; margin-inline:auto; }
 .chat-prato-item { flex:none; width:var(--agenda-icone); height:var(--agenda-icone); }

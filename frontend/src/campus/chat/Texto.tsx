@@ -1,26 +1,19 @@
-/* O texto do guia: **negrito**, citações [n] e os blocos que o blocos.ts reconhece, cada um com uma peça do kit:
+/* O texto do guia: **negrito** e os blocos que o blocos.ts reconhece, cada um com uma peça do kit:
    preços e horários viram Metricas, "rótulo: valor" vira uma Lista de Linhas, passos numerados viram uma trilha.
    Tudo que vem do servidor é desenhado como texto pelo React, nunca como HTML. */
 import type {ReactNode} from 'react';
-import {Avatar, Citacao, Linha, Lista, Metrica, Metricas, Texto, Titulo} from '../../ui/index.ts';
-import type {Fonte} from '../origem.ts';
+import {Avatar, Linha, Lista, Metrica, Metricas, Texto, Titulo} from '../../ui/index.ts';
 import {grupoDoRotulo, lerBlocos, type Bloco} from './blocos.ts';
 import {PorGrupo} from './PorGrupo.tsx';
 
-type AoCitar = (n: number) => void;
-
-export function inline(texto: string, fontes: Fonte[] = [], aoCitar?: AoCitar): ReactNode[] {
-  return texto.split(/(\*\*.+?\*\*|\[\d{1,2}\])/g).map((t, i) => {
-    if (t.startsWith('**') && t.length > 4) return <strong key={i}>{t.slice(2, -2)}</strong>;
-    const n = Number(t.match(/^\[(\d{1,2})\]$/)?.[1]);
-    const fonte = n ? fontes.find((f) => Number(f.n) === n) : undefined;
-    if (!fonte) return t;
-    return <Citacao key={i} n={String(n)} titulo={[fonte.titulo, fonte.pagina ? `p. ${fonte.pagina}` : ''].filter(Boolean).join(', ')} aoAbrir={() => aoCitar?.(n)} />;
-  });
+/** **negrito** vira <strong>; as citações [n] saem (a origem fica em "De onde veio"). */
+export function inline(texto: string): ReactNode[] {
+  return texto.replace(/\s*\[\d{1,2}\]/g, '').split(/(\*\*.+?\*\*)/g).map((t, i) =>
+    t.startsWith('**') && t.length > 4 ? <strong key={i}>{t.slice(2, -2)}</strong> : t);
 }
 
-function Bloco({b, fontes, aoCitar}: {b: Bloco; fontes?: Fonte[]; aoCitar?: AoCitar}) {
-  const em = (t: string) => inline(t, fontes, aoCitar);
+function Bloco({b}: {b: Bloco}) {
+  const em = (t: string) => inline(t);
   // preço por grupo do RU (I a IV): pergunta o grupo da pessoa em vez de mostrar os quatro
   if ((b.tipo === 'pares' || b.tipo === 'destaques') && b.itens.filter((p) => grupoDoRotulo(p.rotulo)).length >= 2) {
     return <PorGrupo itens={b.itens} em={em} />;
@@ -42,10 +35,10 @@ function Bloco({b, fontes, aoCitar}: {b: Bloco; fontes?: Fonte[]; aoCitar?: AoCi
   }
 }
 
-export function TextoDoGuia({texto = '', fontes, aoCitar}: {texto?: string; fontes?: Fonte[]; aoCitar?: AoCitar}) {
+export function TextoDoGuia({texto = ''}: {texto?: string}) {
   return (
     <div className="chat-texto">
-      {lerBlocos(texto).map((b, i) => <Bloco key={i} b={b} fontes={fontes} aoCitar={aoCitar} />)}
+      {lerBlocos(texto).map((b, i) => <Bloco key={i} b={b} />)}
     </div>
   );
 }

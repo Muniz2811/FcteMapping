@@ -13,6 +13,8 @@ export interface Parte {
   fontes?: Fonte[]; alertas?: string[]; acoes?: {url: string; rotulo: string}[];
   /** Falta um detalhe (refeição, curso): cada opção manda a pergunta completa de volta (backend/esclarecer.py). */
   escolha?: {rotulo: string; pergunta: string; legenda?: string; valor?: string}[];
+  /** A resposta em peças (backend/componentes.py). origem "leitor": só os cards de disciplina tirados do texto. */
+  componentes?: Componentes;
   /** Com `multipla`, marca várias e o botão monta uma pergunta só: modelo com {itens}, unidos por `juntar`. */
   multipla?: {modelo: string; juntar: string};
   /** Perguntas para puxar assunto sobre o mesmo lugar. */
@@ -32,3 +34,18 @@ export interface Parte {
 }
 export interface Resposta {partes?: Parte[]; milton?: {fala: string; humor: string}; erro?: string; offline?: boolean; roteamento?: string}
 export interface Turno {pergunta: string; resposta: Resposta | null}
+
+/** Disciplina citada na resposta; `papel` diz o que ela é na pergunta (a que se quer cursar, pré-requisito…). */
+export interface DisciplinaNaResposta {nome: string; codigo: string; papel: 'alvo' | 'requisito' | 'alternativa' | 'libera' | 'correquisito' | ''}
+export type BlocoDeResposta =
+  | {tipo: 'disciplinas'; titulo?: string; itens: DisciplinaNaResposta[]}
+  | {tipo: 'grupos'; itens: {titulo: string; texto?: string; itens: string[]}[]}
+  | {tipo: 'passos'; itens: string[]}
+  | {tipo: 'destaques'; itens: {rotulo: string; valor: string}[]}
+  | {tipo: 'dica'; texto: string}
+  /** Frases do RAG que as outras peças não cobriram, como ele escreveu. */
+  | {tipo: 'texto'; itens: string[]}
+  /** Ambientes do mapa (grupo 09): cada um abre o mapa na sala. */
+  | {tipo: 'lugares'; itens: {nome: string; onde: string; href: string}[]};
+/** origem "leitor": cards tirados do texto, que continua; "llm" e "mapa": as peças tomam o lugar do texto. */
+export interface Componentes {resumo?: string; blocos: BlocoDeResposta[]; origem: 'llm' | 'leitor' | 'mapa'}

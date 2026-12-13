@@ -96,14 +96,17 @@ def content_security_policy(settings: Settings) -> str:
         "default-src 'self'",
         "base-uri 'none'",
         "object-src 'none'",
-        "frame-ancestors 'none'",
+        # Só o próprio site pode embutir o app: a apresentação (/apresentacao) mostra o app num iframe.
+        # Qualquer outro domínio continua barrado (clickjacking).
+        "frame-ancestors 'self'",
         "form-action 'self'",
         # 'wasm-unsafe-eval' só libera WebAssembly (o Milton em Rive roda num .wasm servido daqui);
         # continua sem eval de JavaScript.
         f"script-src 'self' 'wasm-unsafe-eval'{turnstile}",
         # O Leaflet escreve estilos diretamente nos elementos do mapa.
         "style-src 'self' 'unsafe-inline'",
-        f"img-src 'self' data: blob: {host}".strip(),
+        # Fotos da equipe na apresentação: github.com/<usuário>.png redireciona para avatars.githubusercontent.com.
+        f"img-src 'self' data: blob: {host} https://github.com https://avatars.githubusercontent.com".replace('  ', ' '),
         "media-src 'self' blob:",
         # Previsão do tempo do mapa do campus (clima.js), direto do Open-Meteo, sem chave.
         # blob: o GLTFLoader lê a textura embutida no .glb com fetch() de uma URL blob: (comida do RU);
@@ -111,7 +114,9 @@ def content_security_policy(settings: Settings) -> str:
         f"connect-src 'self' blob: {host} {supabase} https://api.open-meteo.com{turnstile}".replace('  ', ' ').replace('  ', ' '),
         "worker-src 'self'",
         "manifest-src 'self'",
-    ] + ([f"frame-src{turnstile}"] if turnstile else []))
+        # O iframe da apresentação (o próprio app) e, se configurado, o Turnstile.
+        f"frame-src 'self'{turnstile}",
+    ])
 
 
 # Documentação da API (/docs, link "API ↗" da coleta): o FastAPI carrega o Swagger de um CDN

@@ -98,7 +98,7 @@ def test_cabecalhos_de_seguranca_em_todas_as_paginas(client):
         r = client.get(caminho)
         assert r.headers['x-content-type-options'] == 'nosniff'
         csp = r.headers['content-security-policy']
-        assert "script-src 'self'" in csp and "frame-ancestors 'none'" in csp and "object-src 'none'" in csp
+        assert "script-src 'self'" in csp and "frame-ancestors 'self'" in csp and "object-src 'none'" in csp
 
 
 def test_csp_deixa_o_gltfloader_ler_textura_embutida(client):

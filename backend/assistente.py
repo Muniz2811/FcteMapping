@@ -566,7 +566,8 @@ Escreva horários como 8h ou 9h50. Se não houver aula, anime a pessoa para o di
 Se houver previsão do tempo, inclua-a numa frase curta com as temperaturas: chuva provável (50% ou mais) pede guarda-chuva
 e lugares cobertos; calor de 31° ou mais pede água; frio de 14° ou menos pede casaco. Use só os números do JSON.
 Se houver "casa", a pessoa vai embora quando a última aula termina (ir_embora): pode dizer a hora de sair de casa
-(sair_de_casa) para chegar na primeira aula, ou que chega em casa às chega_em_casa. Use só esses horários."""
+(sair_de_casa) para chegar na primeira aula, ou que chega em casa às chega_em_casa. Use só esses horários.
+O dia é o do "rotulo" (hoje, amanhã ou o dia da semana): chame-o assim; não diga "hoje" se o rótulo for outro."""
 
 _HORA_FALA = re.compile(r'\b(\d{1,2})(?:h(\d{2})?|:(\d{2}))\b')
 
@@ -582,6 +583,9 @@ def fala_confere(texto: str, dia: DiaResumo) -> bool:
     """Toda hora citada precisa estar no resumo; durações ("2h20 livres") também aparecem como hora, então
     aceita-se também a diferença entre o fim e o início de cada intervalo."""
     if not texto or len(texto) > 420:
+        return False
+    # "hoje" numa fala de amanhã ou de quarta engana a pessoa (o modelo local fazia isso)
+    if dia.rotulo != 'hoje' and re.search(r'\bhoje\b', texto, re.I):
         return False
     permitidas = horas_permitidas(dia)
     permitidas |= {(int(b.fim[:2]) * 60 + int(b.fim[3:])) - (int(b.inicio[:2]) * 60 + int(b.inicio[3:])) for b in dia.buracos}

@@ -11,12 +11,10 @@ import {limparOrigemNavegacaoChat} from '../navegacao_chat.ts';
 import {Abertura} from './Abertura.tsx';
 import {carregar, consultar, pedeCartaz, pedeSalaLivre, respostaDasSalas, respostaDoCartaz, respostaDoDia, salvar} from './consultar.ts';
 import {estado, fechar, humor, ponte} from './conversa.ts';
-import {marcarDiaNovo} from './Dia.tsx';
 import {Pensando, Pergunta, RespostaDoGuia} from './Mensagens.tsx';
 import type {Resposta, Turno} from './tipos.ts';
 
 const STATUS: Record<string, string> = {thinking: 'pensando…', offline: 'sem internet', comemorando: 'chegamos!'};
-const noCelular = () => !matchMedia('(min-width:900px)').matches;
 
 /** A lista de turnos (guardada na sessão) e como perguntar. */
 function useConversa(aoResponder: (longa: boolean) => void) {
@@ -39,9 +37,11 @@ function useConversa(aoResponder: (longa: boolean) => void) {
     const doDia = respostaDoDia(pergunta);
     const resposta = await (doDia ?? (pedeSalaLivre(pergunta) ? respostaDasSalas() : consultar(pergunta, ultimos.current)));
     const plano = resposta.partes?.[0]?.dia;
-    if (plano) marcarDiaNovo(plano);
     humor(resposta.offline ? 'offline' : resposta.erro ? 'confuso' : resposta.milton?.humor || 'happy');
     juntar(resposta);
+    // "Onde fica a I10?": um lugar só já abre na tela (no mapa, com a ficha da sala); dois ou mais, a pessoa escolhe
+    const lugar = lugarUnico(resposta);
+    if (lugar) setTimeout(() => abrirLugar(lugar), 900);
     setPendente(null);
     ocupado.current = false;
     aoResponder(Boolean(plano));
@@ -61,6 +61,25 @@ function useConversa(aoResponder: (longa: boolean) => void) {
     if (fila) void perguntar(fila);
   }, [perguntar]);
   return {turnos, pendente, perguntar, recomecar: () => { limparOrigemNavegacaoChat(); mudar([]); }};
+}
+
+/** Abre um lugar do mapa ("#uac/T-043"): a conversa sai da frente, porque a ficha da sala abre no mesmo canto
+    (no computador também), e volta pelo Milton com tudo o que foi dito. */
+function abrirLugar(alvo: string): void {
+  if (location.hash === alvo) history.replaceState(null, '', location.pathname);   // força o hashchange
+  fechar();
+  location.hash = alvo;
+}
+
+/** A resposta aponta um lugar só: o card de lugar com um item, ou uma única ação "Ver … no mapa". */
+function lugarUnico(r: Resposta): string | null {
+  const partes = r.partes || [];
+  if (partes.length !== 1) return null;
+  const p = partes[0];
+  const lugares = p.componentes?.blocos.flatMap((b) => (b.tipo === 'lugares' ? b.itens : [])) || [];
+  if (lugares.length) return lugares.length === 1 ? lugares[0].href.replace(/^\//, '') : null;
+  const ver = (p.acoes || []).filter((a) => /^\/#[a-z0-9-]+\/[^/|=]+$/i.test(a.url));
+  return ver.length === 1 ? ver[0].url.replace(/^\//, '') : null;
 }
 
 export function Painel() {
@@ -92,9 +111,7 @@ export function Painel() {
     const alvo = (e.target as Element).closest('a[href^="/#"]')?.getAttribute('href')?.slice(1);
     if (!alvo) return;
     e.preventDefault();
-    if (location.hash === alvo) history.replaceState(null, '', location.pathname);   // força o hashchange
-    location.hash = alvo;
-    if (noCelular()) fechar();
+    abrirLugar(alvo);
   };
   const conversando = turnos.length > 0 || pendente !== null;
   return (

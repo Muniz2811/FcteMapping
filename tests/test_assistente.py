@@ -442,3 +442,11 @@ def test_reserva_do_ru_nao_responde_pergunta_que_nao_e_do_ru(chat):
                                             ('o que vem depois de calculo 2?', 'grupo04')])
 def test_regras_de_rota(pergunta, grupo):
     assert grupo in rotear_por_regras(pergunta)
+
+
+def test_fala_de_outro_dia_nao_diz_hoje(tmp_path):
+    transport, _ = rumo_e_llm()
+    gerar, _ = ia_falsa('Hoje começa às 8h, leva guarda-chuva.')
+    with dia_app(tmp_path, transport, gerar) as c:
+        r = c.post('/api/dia/fala', json={'guia': 'capi', 'dia': DIA | {'rotulo': 'quarta'}})
+    assert r.status_code == 204

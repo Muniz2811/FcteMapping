@@ -1,7 +1,5 @@
 /* Folha do lugar tocado (Figma 11:454 Destino e 73:7742 Sala · meia-tela), igual nos dois
-   motores. Preenche o #v-detalhe do index.html: badge do lugar, nome, uma linha de dados, a dica
-   do Milton, a ação principal e as secundárias. Quem chama decide o que cada botão faz. */
-import {miltonSvg} from '../ui/milton.ts';
+   motores. Preenche o #v-detalhe do index.html: badge do lugar, nome, uma linha de dados, a ação principal e as secundárias. Quem chama decide o que cada botão faz. */
 import {urlFigma} from '../ui/figma-urls.ts';
 import {emitir} from './eventos.ts';
 
@@ -14,7 +12,6 @@ export interface Destino {
   fatos: string[];             // uma linha: "3 min a pé, 220 m, 2 andares"
   badge: string;               // HTML do ícone (badge ilustrado do Figma)
   cor?: string;                // cor da pastilha
-  dica?: string;               // a dica do Milton (uma frase); vazia esconde
   principal: Acao & {rotulo: string};
   entrar?: Acao;               // "Ver por dentro" (prédio com planta)
   ficha?: Acao;                // "Abrir ficha" (sala: folha aberta)
@@ -67,13 +64,6 @@ export function preencherDestino(d: Destino): void {
   const av = $('d-avatar');
   av.innerHTML = d.badge;
   av.style.setProperty('--tipo', d.cor || 'var(--aba-mapa)');
-  // A dica é a fala do Milton (28/11): um balão de gibi com o retrato dele, dentro da folha.
-  $('d-dica').hidden = !d.dica;
-  if (d.dica) {
-    $('d-dica-milton').innerHTML = miltonSvg(40, 'apontando');
-    $('d-dica-texto').textContent = d.dica;
-  }
-  $('d-nota-chip').hidden = true;
   ligar('d-rota', d.principal);
   ligar('d-entrar', d.entrar);
   ligar('d-ficha', d.ficha);

@@ -67,9 +67,9 @@ export function instalarRota(nav: Nav): void {
   function atualizarCampos() {
     if (!nav.rota) return;
     $('r-de').querySelector('.rotulo')!.textContent = nav.rota.origem?.nome || 'Escolha o ponto de partida';
-    $('r-de').classList.toggle('vazio', !nav.rota.origem);
+    $('r-de').classList.toggle('sem-lugar', !nav.rota.origem);
     $('r-para').querySelector('.rotulo')!.textContent = nav.rota.destino?.nome || 'Escolha o destino';
-    $('r-para').classList.toggle('vazio', !nav.rota.destino);
+    $('r-para').classList.toggle('sem-lugar', !nav.rota.destino);
     $('r-rapidos').hidden = true;   // menu do "De": só abre ao tocar no campo
   }
 

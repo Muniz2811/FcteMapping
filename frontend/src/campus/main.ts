@@ -48,7 +48,6 @@ function iniciarMapaVisivel() {
 
   const agendar = window.requestIdleCallback || ((f: () => void) => setTimeout(f, 1000));
   agendar(() => {
-    void import('./ru_cartao.ts');
     void import('./chat/index.tsx');
   }, {timeout: 2500});
 }

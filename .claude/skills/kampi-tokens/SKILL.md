@@ -35,6 +35,8 @@ tokens/
                    --rapido/--medio/--curva/--mola · --fonte, --fonte-titulo
   componentes.css  --texto-* (estilos de texto compostos), --raio-* (papéis), --sombra-foco,
                    --botao-*, --chip-*, --campo-*, --cartao-*, --linha-*, --folha-*, --topo-*, --tela-*
+  ilustracoes.css  medidas e tempos dos desenhos (começo, pacotinho)
+  mapa.css         medidas próprias das partes do mapa e da casca do app (--mapa-*, --campus-*, --app-*, --maquete-*…)
   index.css        importa na ordem acima
 styles/base.css    elementos HTML, foco, rolagem, alto contraste, classes u-* das páginas sem React
 ```

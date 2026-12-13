@@ -1,10 +1,10 @@
 /* ---------------------------------------------------------------- efeitos sobre o mapa */
-.cl-chuva, .cl-neblina, .cl-clarao { position:fixed; inset:0; z-index:1; pointer-events:none; }
+.cl-chuva, .cl-neblina, .cl-clarao { position:fixed; inset:0; z-index:var(--z-acima); pointer-events:none; }
 .cl-chuva { width:100%; height:100%;
   /* (08/12) a chuva some no alto da tela (o céu em volta da maquete): só cai sobre o campus */
   -webkit-mask-image:linear-gradient(to bottom, transparent 0, transparent 18%, var(--pal-grafite-950) 42%); mask-image:linear-gradient(to bottom, transparent 0, transparent 18%, var(--pal-grafite-950) 42%); }
 .cl-neblina {
-  opacity:0; transition:opacity 2s ease;
+  opacity:0; transition:opacity var(--clima-cl-neblina-troca) ease;
   background:linear-gradient(to bottom, color-mix(in srgb, var(--pal-nevoa-75) 95%, transparent), color-mix(in srgb, var(--pal-nevoa-75) 40%, transparent));
   /* Mais densa longe (topo da tela, com o mapa inclinado), mais rala perto. */
   background:linear-gradient(to bottom,
@@ -13,9 +13,9 @@
     color-mix(in srgb, var(--cl-neblina, var(--pal-nevoa-75)) 38%, transparent) 100%);
 }
 .cl-clarao { background:var(--pal-nevoa-50); opacity:0; mix-blend-mode:screen; }
-.cl-clarao--ativo { animation:cl-raio .55s ease-out; }
+.cl-clarao--ativo { animation:cl-raio var(--clima-cl-clarao-ativo-anima) ease-out; }
 @keyframes cl-raio {
-  0% { opacity:0; } 8% { opacity:.7; } 18% { opacity:.08; } 30% { opacity:.5; } 100% { opacity:0; }
+  0% { opacity:0; } 8% { opacity:var(--clima-cl-raio-opacidade); } 18% { opacity:var(--clima-cl-raio-opacidade-2); } 30% { opacity:var(--clima-cl-raio-opacidade-3); } 100% { opacity:0; }
 }
 @media (prefers-reduced-motion:reduce) {
   .cl-clarao--ativo { animation:none; }

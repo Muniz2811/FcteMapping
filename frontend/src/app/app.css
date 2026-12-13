@@ -13,25 +13,25 @@
    (28/11) Pílula flutuante, só ícones; a aba ativa ganha um círculo na cor dela. Traço de
    gibi como os cartões. O conteúdo termina antes dela (padding-bottom: var(--abas-h)). */
 .barra-abas {
-  position:fixed; z-index:40; left:max(var(--margem), env(safe-area-inset-left, 0px)); right:max(var(--margem), env(safe-area-inset-right, 0px)); bottom:calc(var(--tela-borda-v) + env(safe-area-inset-bottom, 0px));
+  position:fixed; z-index:var(--z-barra); left:max(var(--margem), env(safe-area-inset-left, 0px)); right:max(var(--margem), env(safe-area-inset-right, 0px)); bottom:calc(var(--tela-borda-v) + env(safe-area-inset-bottom, 0px));
   display:flex; align-items:center; justify-content:space-between; gap:var(--e-1);
-  height:66px; padding:0 var(--e-2); box-sizing:border-box;
+  height:var(--app-barra-abas-altura); padding:0 var(--e-2); box-sizing:border-box;
   background:var(--cor-fundo-superficie); border:var(--cartao-borda); border-radius:var(--r-xl);
   box-shadow:var(--sombra-barra);
 }
 .aba {
   --cor-aba:var(--aba-mapa);
   position:relative; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--e-meio);
-  height:54px; padding:0; border:0; border-radius:var(--r-lg); background:none; cursor:pointer;
+  height:var(--app-aba-altura); padding:0; border:0; border-radius:var(--r-lg); background:none; cursor:pointer;
   color:var(--cor-texto-secundario); font:var(--peso-forte) var(--t-xs)/var(--a-xs) var(--fonte);
   transition:background var(--rapido), color var(--rapido), transform var(--rapido) var(--curva);
 }
 .aba-ru { --cor-aba:var(--aba-ru); }
 .aba-eventos { --cor-aba:var(--aba-eventos); }
 .aba-perfil { --cor-aba:var(--aba-perfil); }
-.aba .icone { width:26px; height:26px; transition:transform var(--rapido) var(--curva); }
+.aba .icone { width:var(--app-icone-lado); height:var(--app-icone-lado); transition:transform var(--rapido) var(--curva); }
 .aba .aba-icone-mapa { color:var(--aba-mapa); }
-.aba-milton:not(.ativa) .icone { opacity:.55; }  /* as outras já vêm a 45% do Figma */
+.aba-milton:not(.ativa) .icone { opacity:var(--app-icone-opacidade); }  /* as outras já vêm a 45% do Figma */
 .aba:active { transform:scale(.94); }
 .aba.ativa { background:color-mix(in srgb, var(--cor-aba) 16%, var(--cor-fundo-superficie)); color:var(--cor-texto-primario); font-weight:var(--peso-negrito); }
 .aba:focus-visible { box-shadow:var(--foco); outline:none; }
@@ -40,12 +40,12 @@ body.teclado-aberto .barra-abas { display:none; }
 
 /* ---------------------------------------------------------------- tela cheia sobre o mapa */
 .app-tela {
-  position:fixed; inset:0; z-index:30; overflow-y:auto; overscroll-behavior:contain;
+  position:fixed; inset:0; z-index:var(--app-tela-camada); overflow-y:auto; overscroll-behavior:contain;
   background:var(--cor-fundo-pagina); color:var(--cor-texto-primario);
   padding-bottom:var(--abas-h);
 }
 /* sem View Transitions (navegacao.ts), a tela ainda entra suave */
-@supports not (view-transition-name:a) { .app-tela { animation:tela-entra .22s var(--curva); } }
+@supports not (view-transition-name:a) { .app-tela { animation:tela-entra var(--app-tela-anima) var(--curva); } }
 .app-tela.sem-barra { padding-bottom:0; }
 /* (12/12) Sem barra de rolagem também no computador: no painel de cantos arredondados ela invadia o canto e a caixa do Milton. A roda e o trackpad continuam rolando. */
 .app-tela { scrollbar-width:none; }
@@ -57,7 +57,6 @@ body[data-mapa-encoberto] #mapa,
 body[data-mapa-encoberto] :is(.cl-chuva, .cl-neblina, .cl-clarao) { visibility:hidden; }
 h1.grande { font-size:var(--t-3xl); line-height:28px; }
 .centro { text-align:center; justify-self:center; align-self:center; }
-.app-tela .vazio { flex:1; display:grid; place-content:center; justify-items:center; gap:var(--e-2-5); padding:var(--e-6) var(--e-3); text-align:center; }
 
 /* segmentado (Café · Almoço · Jantar; abas internas) */
 
@@ -66,17 +65,17 @@ h1.grande { font-size:var(--t-3xl); line-height:28px; }
 /* RU: tiles de objetivo/dieta e refeições */
 
 /* ---------------------------------------------------------------- abertura */
-.abertura { display:flex; flex-direction:column; min-height:100dvh; max-width:520px; margin:0 auto; }
+.abertura { display:flex; flex-direction:column; min-height:100dvh; max-width:var(--app-abertura-largura-max); margin:0 auto; }
 
-.check { display:grid; place-items:center; flex:none; width:28px; height:28px; border-radius:50%; background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
-.check svg { width:14px; height:14px; }
+.check { display:grid; place-items:center; flex:none; width:var(--app-check-lado); height:var(--app-check-lado); border-radius:50%; background:var(--cor-status-sucesso-fundo); color:var(--cor-status-sucesso-texto); }
+.check svg { width:var(--app-check-svg-lado); height:var(--app-check-svg-lado); }
 
-.loja { flex:1; display:flex; align-items:center; gap:var(--e-2-5); padding:9px 14px; border-radius:var(--r-md); background:var(--pal-tinta-850); color:var(--pal-branco); text-decoration:none; white-space:nowrap; font:var(--peso-forte) var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
-.loja svg { width:22px; height:22px; flex:none; }
-.loja small { display:block; font:var(--peso-normal) var(--t-2xs)/var(--a-2xs) var(--fonte); opacity:.8; }
+.loja { flex:1; display:flex; align-items:center; gap:var(--e-2-5); padding:var(--app-loja-folga) var(--app-loja-folga-2); border-radius:var(--r-md); background:var(--pal-tinta-850); color:var(--pal-branco); text-decoration:none; white-space:nowrap; font:var(--peso-forte) var(--t-xl)/var(--a-xl) var(--fonte-titulo); }
+.loja svg { width:var(--app-loja-svg-lado); height:var(--app-loja-svg-lado); flex:none; }
+.loja small { display:block; font:var(--peso-normal) var(--t-2xs)/var(--a-2xs) var(--fonte); opacity:var(--app-loja-small-opacidade); }
 :root[data-theme=dark] .loja { background:var(--pal-grafite-950); border:var(--cartao-borda); }
 
-@keyframes pulso { 70% { box-shadow:0 0 0 16px color-mix(in srgb, var(--pal-azul-550) 0%, transparent); } }
+@keyframes pulso { 70% { box-shadow:0 0 0 var(--app-pulso-sombra) color-mix(in srgb, var(--pal-azul-550) 0%, transparent); } }
 /* quando o aviso é o próprio parágrafo (grade), o texto corre normal, sem virar colunas */
 
 /* ---------------------------------------------------------------- RU */
@@ -107,13 +106,10 @@ h1.grande { font-size:var(--t-3xl); line-height:28px; }
 /* ---------------------------------------------------------------- Estados */
 
 /* ---------------------------------------------------------------- Sala e disciplina */
-.nota-chip { display:inline-flex; align-items:center; gap:var(--e-1); flex:none; padding:3px 9px; border-radius:var(--r-pill); background:var(--cor-fundo-sutil); font:var(--peso-forte) var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-primario); }
-.nota-chip small { font:var(--peso-normal) var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
 .foto { display:block; border-radius:var(--r-md); overflow:hidden; background:var(--pal-papel-250); position:relative; }
 .foto.f1 { background:url(../ui/figma/fotos/sala-1.svg) center/cover; }
 .foto.f2 { background:url(../ui/figma/fotos/sala-2.svg) center/cover; }
 .foto.f3 { background:url(../ui/figma/fotos/sala-3.svg) center/cover; }
-.progresso-disc-linha { display:flex; justify-content:space-between; font:var(--peso-normal) var(--t-xs)/var(--a-xs) var(--fonte); }
 .destaque { color:var(--cor-texto-link); font-weight:var(--peso-negrito); }
 
 /* ---------------------------------------------------------------- computador */
@@ -128,8 +124,6 @@ h1.grande { font-size:var(--t-3xl); line-height:28px; }
 .app-tela:is([data-tela="sala"], [data-tela^="sala/"]) { background:transparent; }
 
 /* entrevistas: chips grandes (alergias, Figma 18:1417) e tela final (18:1511) */
-.chips-grandes { gap:var(--e-2-5); }
-.chips-grandes .chip { height:var(--toque); padding:0 18px; font:var(--peso-negrito) var(--t-md)/var(--a-md) var(--fonte); }
 
 /* filtro em chip (contraste das abas) */
 
@@ -138,18 +132,18 @@ h1.grande { font-size:var(--t-3xl); line-height:28px; }
 /* ---------------------------------------------------------------- 09 · Perfil (Figma 60:7429, 44:2458) */
 /* o pet escolhido no pacotinho (Perfil.tsx: SeuPet) */
 .perfil-pet {
-  display:flex; align-items:center; gap:var(--e-3); width:100%; padding:var(--e-2) 14px var(--e-2) var(--e-2); border-radius:var(--r-xl); text-align:left;
+  display:flex; align-items:center; gap:var(--e-3); width:100%; padding:var(--e-2) var(--app-perfil-pet-folga) var(--e-2) var(--e-2); border-radius:var(--r-xl); text-align:left;
   background:radial-gradient(120% 140% at 0% 50%, var(--cor-fundo-pagina, var(--cor-fundo-superficie)) 0%, color-mix(in srgb, var(--fundo2, var(--cor-fundo-superficie)) 55%, var(--cor-fundo-superficie)) 100%);
   border:var(--borda-fina) solid var(--contorno); color:var(--cor-texto-primario, var(--cor-texto-primario));
 }
 .perfil-pet-texto { flex:1; display:grid; }
 .perfil-pet .k-barra { margin:var(--e-1-5) 0 var(--e-meio); }
 .perfil-pet strong { font:var(--peso-forte) var(--t-2xl)/var(--a-2xl) var(--fonte-titulo); }
-.perfil-pet small { font:var(--peso-normal) var(--t-sm)/var(--a-sm) var(--fonte); opacity:.78; }
-.perfil-pet-vivo { width:84px; height:84px; flex:none; }
+.perfil-pet small { font:var(--peso-normal) var(--t-sm)/var(--a-sm) var(--fonte); opacity:var(--app-perfil-pet-small-opacidade); }
+.perfil-pet-vivo { width:var(--app-perfil-pet-vivo-lado); height:var(--app-perfil-pet-vivo-lado); flex:none; }
 .k-botao-icone--limpo { background:none !important; border-color:transparent !important; }
-.chave { appearance:none; flex:none; width:var(--toque); height:26px; margin:0; border-radius:var(--r-md); background:var(--cor-borda-suave); position:relative; cursor:pointer; transition:background var(--rapido); }
-.chave::after { content:""; position:absolute; top:3px; left:3px; width:var(--icone-m); height:var(--icone-m); border-radius:50%; background:var(--cor-fundo-superficie); box-shadow:0 1px 3px color-mix(in srgb, var(--pal-grafite-950) 20%, transparent); transition:translate var(--medio) var(--curva); }
+.chave { appearance:none; flex:none; width:var(--toque); height:var(--app-chave-altura); margin:0; border-radius:var(--r-md); background:var(--cor-borda-suave); position:relative; cursor:pointer; transition:background var(--rapido); }
+.chave::after { content:""; position:absolute; top:var(--app-chave-depois-de-cima); left:var(--app-chave-depois-da-esquerda); width:var(--icone-m); height:var(--icone-m); border-radius:50%; background:var(--cor-fundo-superficie); box-shadow:0 var(--app-chave-depois-sombra) var(--app-chave-depois-sombra-2) color-mix(in srgb, var(--pal-grafite-950) 20%, transparent); transition:translate var(--medio) var(--curva); }
 .chave:checked { background:var(--cor-acao-fundo); }
 .chave:checked::after { translate:18px 0; }
 .chave:focus-visible { outline:none; box-shadow:var(--foco); }
@@ -167,7 +161,7 @@ body.sem-internet .cp-fabs { display:none !important; }
 .app-tela[data-tela^="boas-vindas"] .abertura { min-height:100dvh; }
 /* 08/12: faixa do mapa maior e limpa (sem pílula nem degradê lavando o mapa); a câmera gira em
    volta do campus no meio dela (cena.ts: areaLivre). A folha encosta com uma alça e sombra curta. */
-.abertura-mapa--vivo { height:42dvh; min-height:200px; background:none; }
+.abertura-mapa--vivo { height:42dvh; min-height:var(--app-abertura-mapa-vivo-altura-min); background:none; }
 .abertura-mapa--vivo::after { display:none; }
 
 /* computador: a introdução fica na coluna e o mapa inteiro aparece ao lado, sem faixa */
@@ -181,12 +175,12 @@ body.sem-internet .cp-fabs { display:none !important; }
   .app-tela[data-tela^="boas-vindas"] .abertura { height:100dvh; min-height:0; overflow:hidden; }
   /* a faixa do mapa parte de 42% e cede até 72 px; a folha ocupa o resto (sem vão embaixo) e, se
      o conteúdo passar disso, rola por dentro */
-  .app-tela[data-tela^="boas-vindas"] .abertura-mapa--vivo { flex:0 1 42dvh; height:auto; min-height:72px; }
+  .app-tela[data-tela^="boas-vindas"] .abertura-mapa--vivo { flex:0 1 42dvh; height:auto; min-height:var(--app-abertura-mapa-vivo-altura-min-2); }
 }
 /* celular baixo: folha mais compacta para o mapa não sumir */
 
 /* (11/12) a folha sobe inteira de baixo, já com o conteúdo (antes surgia vazia e semitransparente) */
-.amostra-tema { flex:none; width:var(--toque); height:var(--toque); border-radius:var(--r-md); border:2px solid var(--cor-borda-suave); }
+.amostra-tema { flex:none; width:var(--toque); height:var(--toque); border-radius:var(--r-md); border:var(--borda-media) solid var(--cor-borda-suave); }
 .amostra-tema--claro { background:linear-gradient(135deg, var(--pal-papel-50) 55%, var(--aba-mapa) 55%); }
 .amostra-tema--escuro { background:linear-gradient(135deg, var(--pal-grafite-875) 55%, var(--pal-azul-450) 55%); }
 .amostra-tema--auto { background:linear-gradient(135deg, var(--pal-papel-50) 50%, var(--pal-grafite-875) 50%); }
@@ -196,13 +190,11 @@ body.sem-internet .cp-fabs { display:none !important; }
 /* grade: editar aula */
 /* Safari do iOS: hora/data nativas têm largura mínima própria e passam da coluna (estouravam a
    folha "Nova aula"); sem a aparência nativa elas obedecem ao width. O seletor continua nativo. */
-.aula-linha--botao { width:100%; border:0; background:var(--cor-fundo-superficie); color:inherit; text-align:left; cursor:pointer; }
 
 /* avaliar agora: meia-folha sobre o mapa */
-.ic-linha { flex:none; display:inline-block; vertical-align:middle; }
 
 /* abas: o ícone da aba escolhida dá um pulinho (e o tracinho de cima entra deslizando) */
-.aba.ativa .icone { animation:aba-pula .42s cubic-bezier(.3,1.6,.5,1); }
+.aba.ativa .icone { animation:aba-pula var(--app-icone-anima) cubic-bezier(.3,1.6,.5,1); }
 @keyframes aba-pula { 0% { transform:translateY(3px) scale(.86); } 100% { transform:none; } }
 
 @media (prefers-reduced-motion: reduce) { .aba.ativa .icone { animation:none; } }
@@ -212,7 +204,7 @@ body.sem-internet .cp-fabs { display:none !important; }
 /* (29/11) Tela que termina na caixa do Milton (RU, Milton): 16 px da caixa até a barra de abas,
    o mesmo do cartão do mapa (12 aqui + 4 entre o fim da tela e o topo da barra). */
 
-a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
+a.k-botao { text-decoration:none; justify-content:center; }
 
 /* Fluxograma do curso (telas/Fluxo.tsx, Grupo 04 #134) */
 /* Alertas do RUmo na semana (telas/Grade.tsx, #64) e aviso antes do arquivo (#132) */
@@ -228,12 +220,12 @@ a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
 /* Caixa do Milton no topo (07/12): no RU e no Eventos ela fica onde a busca fica no mapa,
    com o mesmo desenho (52px, cantos 18px, sombra flutuante), e acompanha a rolagem. */
 .k-caixa-milton--topo {
-  position:sticky; top:calc(10px + env(safe-area-inset-top, 0px)); z-index:5; flex:none;
-  height:52px; min-height:52px; padding:var(--e-1-5) var(--e-1-5) var(--e-1-5) var(--e-2); gap:var(--e-2-5); border-radius:var(--r-lg);
+  position:sticky; top:calc(var(--app-k-caixa-milton-topo-de-cima) + env(safe-area-inset-top, 0px)); z-index:var(--app-k-caixa-milton-topo-camada); flex:none;
+  height:var(--app-k-caixa-milton-topo-altura); min-height:var(--app-k-caixa-milton-topo-altura); padding:var(--e-1-5) var(--e-1-5) var(--e-1-5) var(--e-2); gap:var(--e-2-5); border-radius:var(--r-lg);
   background:var(--cor-fundo-superficie); border:var(--borda-fina) solid var(--contorno); box-shadow:var(--sombra-2);
-  animation:topo-entra .4s var(--mola) both;
+  animation:topo-entra var(--app-k-caixa-milton-topo-anima) var(--mola) both;
 }
-.k-caixa-milton--topo input { height:40px; }
+.k-caixa-milton--topo input { height:var(--app-k-caixa-milton-topo-input-altura); }
 .k-caixa-milton--topo .k-botao-icone { background:var(--cor-fundo-sutil); border:var(--borda-fina) solid var(--contorno); }
 
 /* prato: 2D (desenho) ou 3D (gira com o dedo) */
@@ -256,11 +248,11 @@ a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
   --brilho-horizonte:color-mix(in srgb, var(--fundo2, var(--pal-pessego-325)) 45%, transparent);
   --facho:color-mix(in srgb, var(--pal-papel-125) 70%, transparent); --particula:color-mix(in srgb, var(--fundo2, var(--pal-pessego-325)) 80%, var(--pal-branco));
   --nome:var(--cor-texto-primario, var(--pal-terracota-800)); --texto-suave:color-mix(in srgb, var(--cor-texto-primario, var(--pal-terracota-800)) 72%, transparent);
-  position:relative; isolation:isolate; overflow:visible; align-items:center; gap:14px;
-  padding:var(--e-4) var(--e-4) var(--e-4) 146px; min-height:112px; border-radius:var(--r-xl);
+  position:relative; isolation:isolate; overflow:visible; align-items:center; gap:var(--app-perfil-pet-vao);
+  padding:var(--e-4) var(--e-4) var(--e-4) var(--app-perfil-pet-folga-2); min-height:var(--app-perfil-pet-altura-min); border-radius:var(--r-xl);
   border:var(--cartao-borda);
   background:none; color:var(--nome);
-  box-shadow:0 12px 26px color-mix(in srgb, var(--fundo2, var(--pal-pessego-325)) 28%, transparent), inset 0 1px 0 color-mix(in srgb, var(--pal-branco) 60%, transparent);
+  box-shadow:0 var(--app-perfil-pet-sombra) var(--app-perfil-pet-sombra-2) color-mix(in srgb, var(--fundo2, var(--pal-pessego-325)) 28%, transparent), inset 0 var(--app-perfil-pet-sombra-3) 0 color-mix(in srgb, var(--pal-branco) 60%, transparent);
 }
 :root[data-theme=dark] .perfil-pet {
   --luz-pet:var(--tema);
@@ -268,9 +260,9 @@ a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
   --brilho-horizonte:color-mix(in srgb, var(--fundo2, var(--pal-ipe-350)) 38%, transparent);
   --facho:color-mix(in srgb, var(--luz-pet) 52%, transparent); --particula:var(--luz-pet);
   --nome:var(--pal-papel-50); --texto-suave:color-mix(in srgb, var(--pal-papel-50) 72%, transparent);
-  box-shadow:0 14px 30px color-mix(in srgb, var(--pal-grafite-950) 38%, transparent), inset 0 1px 0 color-mix(in srgb, var(--pal-branco) 7%, transparent);
+  box-shadow:0 var(--app-perfil-pet-sombra-4) var(--app-perfil-pet-sombra-5) color-mix(in srgb, var(--pal-grafite-950) 38%, transparent), inset 0 var(--app-perfil-pet-sombra-3) 0 color-mix(in srgb, var(--pal-branco) 7%, transparent);
 }
-.perfil-pet-cena { position:absolute; inset:0; z-index:-1; border-radius:inherit; overflow:hidden; pointer-events:none; }
+.perfil-pet-cena { position:absolute; inset:0; z-index:var(--z-fundo); border-radius:inherit; overflow:hidden; pointer-events:none; }
 .perfil-pet-cena > * { position:absolute; display:block; }
 /* céu: do alto para o horizonte, que acende no tom do pet */
 .perfil-pet-cena .ceu { inset:0;
@@ -278,36 +270,36 @@ a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
     radial-gradient(130% 90% at 18% 115%, var(--brilho-horizonte) 0%, transparent 60%),
     linear-gradient(180deg, var(--ceu-topo) 0%, var(--ceu-meio) 60%, var(--ceu-chao) 100%); }
 /* facho de luz vindo de cima até o pet */
-.perfil-pet-cena .luz { left:var(--e-3); top:-10%; width:130px; height:120%;
+.perfil-pet-cena .luz { left:var(--e-3); top:-10%; width:var(--app-luz-largura); height:120%;
   background:linear-gradient(180deg, transparent 0%, var(--facho) 100%);
-  clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%); filter:blur(7px); opacity:.85; mix-blend-mode:screen; }
+  clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%); filter:blur(7px); opacity:var(--app-luz-opacidade); mix-blend-mode:screen; }
 /* chão: elipse clara onde o pet pisa, com a sombra dele no meio */
-.perfil-pet-cena .chao { left:22px; bottom:var(--e-1); width:106px; height:22px; border-radius:50%;
+.perfil-pet-cena .chao { left:var(--app-chao-da-esquerda); bottom:var(--e-1); width:var(--app-chao-largura); height:var(--app-chao-altura); border-radius:50%;
   background:radial-gradient(closest-side, color-mix(in srgb, var(--pal-grafite-950) 32%, transparent) 0 40%, color-mix(in srgb, var(--luz-pet) 55%, transparent) 62%, transparent 100%); }
 :root[data-theme=dark] .perfil-pet-cena .chao { background:radial-gradient(closest-side, color-mix(in srgb, var(--pal-grafite-950) 50%, transparent) 0 40%, color-mix(in srgb, var(--luz-pet) 45%, transparent) 62%, transparent 100%); }
 /* partículas: poeirinha dourada de dia, vaga-lumes de noite */
-.perfil-pet-cena b { width:4px; height:4px; border-radius:50%; background:var(--particula);
-  box-shadow:0 0 6px 2px color-mix(in srgb, var(--particula) 60%, transparent); opacity:.85; }
-.perfil-pet-cena b:nth-of-type(1) { left:58%; top:22%; } .perfil-pet-cena b:nth-of-type(2) { left:76%; top:58%; width:3px; height:3px; }
-.perfil-pet-cena b:nth-of-type(3) { left:90%; top:18%; } .perfil-pet-cena b:nth-of-type(4) { left:44%; top:70%; width:3px; height:3px; }
-.perfil-pet-cena b:nth-of-type(5) { left:6%; top:30%; width:3px; height:3px; } .perfil-pet-cena b:nth-of-type(6) { left:68%; top:84%; }
+.perfil-pet-cena b { width:var(--app-perfil-pet-cena-b-lado); height:var(--app-perfil-pet-cena-b-lado); border-radius:50%; background:var(--particula);
+  box-shadow:0 0 var(--app-perfil-pet-cena-b-sombra) var(--app-perfil-pet-cena-b-sombra-2) color-mix(in srgb, var(--particula) 60%, transparent); opacity:var(--app-perfil-pet-cena-b-opacidade); }
+.perfil-pet-cena b:nth-of-type(1) { left:58%; top:22%; } .perfil-pet-cena b:nth-of-type(2) { left:76%; top:58%; width:var(--app-perfil-pet-cena-lado); height:var(--app-perfil-pet-cena-lado); }
+.perfil-pet-cena b:nth-of-type(3) { left:90%; top:18%; } .perfil-pet-cena b:nth-of-type(4) { left:44%; top:70%; width:var(--app-perfil-pet-cena-lado); height:var(--app-perfil-pet-cena-lado); }
+.perfil-pet-cena b:nth-of-type(5) { left:6%; top:30%; width:var(--app-perfil-pet-cena-lado); height:var(--app-perfil-pet-cena-lado); } .perfil-pet-cena b:nth-of-type(6) { left:68%; top:84%; }
 @media (prefers-reduced-motion: no-preference) {
-  .perfil-pet-cena b { animation:vagalume 4.8s ease-in-out infinite; }
-  .perfil-pet-cena b:nth-of-type(2n) { animation-duration:6.2s; animation-delay:-2s; }
-  .perfil-pet-cena b:nth-of-type(3n) { animation-duration:5.4s; animation-delay:-3.4s; }
+  .perfil-pet-cena b { animation:vagalume var(--app-perfil-pet-cena-b-anima) ease-in-out infinite; }
+  .perfil-pet-cena b:nth-of-type(2n) { animation-duration:var(--app-perfil-pet-cena-anima); animation-delay:calc(-1 * var(--app-perfil-pet-cena-atraso)); }
+  .perfil-pet-cena b:nth-of-type(3n) { animation-duration:var(--app-perfil-pet-cena-anima-2); animation-delay:calc(-1 * var(--app-perfil-pet-cena-atraso-2)); }
 }
-@keyframes vagalume { 0%, 100% { translate:0 0; opacity:.2; } 30% { opacity:.95; } 50% { translate:6px -8px; opacity:.6; } 75% { translate:-4px -3px; opacity:1; } }
+@keyframes vagalume { 0%, 100% { translate:0 0; opacity:var(--app-vagalume-opacidade); } 30% { opacity:var(--app-vagalume-opacidade-2); } 50% { translate:6px -8px; opacity:var(--app-vagalume-opacidade-3); } 75% { translate:-4px -3px; opacity:1; } }
 /* o pet maior, dentro do cartão: o espaço em volta é só o da Tela */
 .perfil-pet .perfil-pet-vivo {
-  position:absolute; left:var(--e-meio); bottom:var(--e-2); width:142px; height:142px; margin:0; z-index:1;
+  position:absolute; left:var(--e-meio); bottom:var(--e-2); width:var(--app-perfil-pet-vivo-lado-2); height:var(--app-perfil-pet-vivo-lado-2); margin:0; z-index:var(--z-acima);
   filter:drop-shadow(0 8px 10px color-mix(in srgb, var(--pal-grafite-950) 28%, transparent));
 }
 :root[data-theme=dark] .perfil-pet .perfil-pet-vivo { filter:drop-shadow(0 8px 10px color-mix(in srgb, var(--pal-grafite-950) 45%, transparent)); }
 .perfil-pet .perfil-pet-texto { gap:var(--e-meio); }
 .perfil-pet .perfil-pet-rotulo { font:var(--peso-negrito) var(--t-xs)/var(--a-xs) var(--fonte); letter-spacing:.12em; text-transform:uppercase; color:var(--texto-suave); opacity:1; }
-:root[data-theme=dark] .perfil-pet .perfil-pet-rotulo { color:var(--luz-pet); opacity:.85; }
+:root[data-theme=dark] .perfil-pet .perfil-pet-rotulo { color:var(--luz-pet); opacity:var(--app-perfil-pet-rotulo-opacidade); }
 .perfil-pet strong { font:var(--peso-forte) var(--t-3xl)/var(--a-3xl) var(--fonte-titulo); color:var(--nome); }
-.perfil-pet .perfil-pet-especie { justify-self:start; padding:var(--e-meio) 9px; border-radius:var(--r-pill); opacity:1;
+.perfil-pet .perfil-pet-especie { justify-self:start; padding:var(--e-meio) var(--app-perfil-pet-especie-folga); border-radius:var(--r-pill); opacity:1;
   background:color-mix(in srgb, var(--fundo2, var(--pal-pessego-325)) 30%, transparent); color:var(--nome); font:var(--peso-forte) var(--t-xs)/var(--a-xs) var(--fonte); }
 :root[data-theme=dark] .perfil-pet .perfil-pet-especie { background:color-mix(in srgb, var(--luz-pet) 16%, transparent); color:var(--luz-pet); }
 .perfil-pet-frase { display:block; margin-top:var(--e-1-5); font:italic var(--peso-normal) var(--t-xs)/var(--a-xs) var(--fonte); color:var(--texto-suave); quotes:"“" "”"; }
@@ -332,7 +324,7 @@ a:is(.botao, .k-botao) { text-decoration:none; justify-content:center; }
 /* trocar o tema na introdução: o novo tema se abre em círculo a partir da opção tocada */
 html[data-vt=tema] .app-tela, html[data-vt=tema] .barra-abas { view-transition-name:none; }
 html[data-vt=tema]::view-transition-old(root) { animation:none; }
-html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-bezier(.45,0,.2,1); }
+html[data-vt=tema]::view-transition-new(root) { animation:ab-revela var(--app-root-root-anima) cubic-bezier(.45,0,.2,1); }
 @keyframes ab-revela { from { clip-path:circle(0 at var(--vt-x) var(--vt-y)); } to { clip-path:circle(var(--vt-r) at var(--vt-x) var(--vt-y)); } }
 
 /* (08/12) Baixar o app: selos das lojas no desenho oficial e vantagens enxutas */
@@ -370,12 +362,12 @@ html[data-vt=tema]::view-transition-new(root) { animation:ab-revela .65s cubic-b
 
 /* (11/12) Escolha da universidade e do campus (Abertura.tsx, Campus): dois passos curtos,
    minimalistas. Título, as opções e o botão; quase nada escrito. */
-.esc { position:relative; min-height:100dvh; max-width:480px; margin:0 auto; display:flex; flex-direction:column;
-  padding:calc(28px + env(safe-area-inset-top, 0px)) var(--margem) 0; background:var(--cor-fundo-pagina); }
+.esc { position:relative; min-height:100dvh; max-width:var(--app-esc-largura-max); margin:0 auto; display:flex; flex-direction:column;
+  padding:calc(var(--app-esc-folga) + env(safe-area-inset-top, 0px)) var(--margem) 0; background:var(--cor-fundo-pagina); }
 @media (prefers-reduced-motion: no-preference) {
-  .esc > * { animation:ab-entra .5s var(--mola) both; }
-  .esc > :nth-child(2) { animation-delay:60ms; } .esc > :nth-child(3) { animation-delay:120ms; }
-  .esc > :nth-child(4) { animation-delay:180ms; } .esc > :nth-child(5) { animation-delay:220ms; }
+  .esc > * { animation:ab-entra var(--app-esc-anima) var(--mola) both; }
+  .esc > :nth-child(2) { animation-delay:var(--app-esc-atraso); } .esc > :nth-child(3) { animation-delay:var(--app-esc-atraso-2); }
+  .esc > :nth-child(4) { animation-delay:var(--app-esc-atraso-3); } .esc > :nth-child(5) { animation-delay:var(--app-esc-atraso-4); }
 }
 /* símbolo da UnB preenchendo o círculo inteiro, sem branco em volta */
 /* cartão da universidade mais leve, no mesmo peso da busca */

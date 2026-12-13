@@ -1,7 +1,7 @@
 /* Base de todas as páginas: elementos HTML, foco, rolagem, ícones do Figma, alto contraste e as
    classes utilitárias u-* das páginas sem React (/coleta, /planta, /ru, /entrar).
    Só tokens aqui (styles/tokens/); no React, prefira os componentes de src/ui. */
-h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:var(--peso-forte); letter-spacing:0; }
+h1, h2, h3{ font-family:var(--fonte-titulo); font-weight:var(--peso-forte); letter-spacing:0; }
 
 /* ---------- componentes base (usados em todas as páginas) ---------- */
 
@@ -12,10 +12,10 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:var(--peso-fo
 /* ---------- barra de rolagem do app (todas as páginas, claro e escuro) ----------
    Fina, arredondada e na cor dos neutros; engrossa um pouco ao passar o mouse. */
 * { scrollbar-width:thin; scrollbar-color:var(--cor-borda-forte) transparent; }
-::-webkit-scrollbar { width:10px; height:10px; }
+::-webkit-scrollbar { width:var(--base-webkit-scrollbar-lado); height:var(--base-webkit-scrollbar-lado); }
 ::-webkit-scrollbar-track { background:transparent; }
-::-webkit-scrollbar-thumb { border-radius:var(--r-sm); border:3px solid transparent; background:var(--cor-borda-forte); background-clip:padding-box; }
-::-webkit-scrollbar-thumb:hover { border-width:2px; background-color:var(--cor-texto-suave); }
+::-webkit-scrollbar-thumb { border-radius:var(--r-sm); border:var(--borda-grossa) solid transparent; background:var(--cor-borda-forte); background-clip:padding-box; }
+::-webkit-scrollbar-thumb:hover { border-width:var(--borda-media); background-color:var(--cor-texto-suave); }
 ::-webkit-scrollbar-corner, ::-webkit-scrollbar-button { display:none; background:transparent; }
 
 /* ---------- ícones do Figma (src/ui/figma-urls.ts) ----------
@@ -31,11 +31,11 @@ h1, h2, h3, .titulo { font-family:var(--fonte-titulo); font-weight:var(--peso-fo
 
 /* ---------- (08/12) Alto contraste (Perfil > Acessibilidade, shared/modo.ts) ----------
    Texto secundário vira primário, bordas fortes, foco grosso, sem transparência nos cartões. */
-:root[data-contraste] :is(.cartao, .barra-abas, .cp-search, .hoje-cartao, .cp-sheet, .k-folha, button:is(.botao, .k-botao), .chip, .k-chip, .k-opcao, .k-linha) {
-  border-color:var(--cor-borda-suave) !important; border-width:2px !important; border-style:solid;
+:root[data-contraste] :is(.barra-abas, .cp-search, .cp-tempo, .cp-sheet, .k-folha, .k-chip, .k-opcao, .k-linha) {
+  border-color:var(--cor-borda-suave) !important; border-width:var(--borda-media) !important; border-style:solid;
 }
 :root[data-contraste] .aba:not(.ativa) .icone, :root[data-contraste] .aba-pet { opacity:1 !important; }
-:root[data-contraste] :focus-visible { outline:3px solid currentColor !important; outline-offset:3px; box-shadow:var(--foco) !important; }
+:root[data-contraste] :focus-visible { outline:var(--borda-grossa) solid currentColor !important; outline-offset:var(--borda-grossa); box-shadow:var(--foco) !important; }
 :root[data-contraste] a { text-decoration:underline; }
 /* texto maior: tudo em rem cresce; o resto escala pelo zoom do texto */
 :root[data-texto-maior] { font-size:118%; }

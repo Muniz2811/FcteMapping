@@ -17,11 +17,11 @@
   /* as telas ocupam a tela inteira e têm caixa de pergunta ou botões embaixo: a ilha fica só no mapa */
   body.app-tela-aberta[data-mapa-encoberto] .ilha:not(.ilha--maquete) { opacity:0; translate:-50% var(--e-6); pointer-events:none; }
   /* sem o cartão do tempo (desligado nos ajustes), logo acima da folha */
-  body:not(.app-tela-aberta) .ilha:not(.ilha--no-topo, .ilha--maquete) { bottom:calc(var(--abas-h) + var(--folha, var(--ilha-folha)) + var(--e-2)); }
+  body:not(.app-tela-aberta) .ilha:not(.ilha--no-alto, .ilha--maquete) { bottom:calc(var(--abas-h) + var(--folha, var(--ilha-folha)) + var(--e-2)); }
   /* fechada no mapa: no topo, ao lado do cartão do tempo e na mesma altura dele (usarLugarNoTopo) */
-  body:not(.app-tela-aberta) .ilha--no-topo { top:var(--ilha-topo); bottom:auto; }
-  body:not(.app-tela-aberta) .ilha--no-topo { left:var(--ilha-esq); width:auto; max-width:calc(100vw - var(--ilha-esq) - var(--tela-padding)); translate:0 0; }
-  .ilha--no-topo[data-oculta], body.navegando .ilha--no-topo, body.buscando .ilha--no-topo, body.teclado-aberto .ilha--no-topo, body.folha-aberta .ilha--no-topo { translate:0 calc(-1 * var(--e-3)); }
+  body:not(.app-tela-aberta) .ilha--no-alto { top:var(--ilha-topo); bottom:auto; }
+  body:not(.app-tela-aberta) .ilha--no-alto { left:var(--ilha-esq); width:auto; max-width:calc(100vw - var(--ilha-esq) - var(--tela-padding)); translate:0 0; }
+  .ilha--no-alto[data-oculta], body.navegando .ilha--no-alto, body.buscando .ilha--no-alto, body.teclado-aberto .ilha--no-alto, body.folha-aberta .ilha--no-alto { translate:0 calc(-1 * var(--e-3)); }
 }
 /* computador: na coluna da esquerda, logo acima da barra de abas */
 @media (min-width:900px) {
@@ -33,7 +33,7 @@
 .ilha--chegando .ilha-corpo { animation:ilha-pega var(--ilus-entra) var(--mola); }   /* chegou do chat: encolhe e volta passando um pouco */
 
 /* ---------- pílula ---------- */
-.ilha-topo { display:flex; align-items:center; gap:var(--e-1-5); padding:var(--e-1) var(--e-2); }
+.ilha-cabeca { display:flex; align-items:center; gap:var(--e-1-5); padding:var(--e-1) var(--e-2); }
 .ilha-pilula { flex:1; min-width:0; display:flex; align-items:center; gap:var(--e-2); min-height:var(--toque); }
 .ilha-pilula > div { display:grid; min-width:0; }
 .ilha-anel {
@@ -52,8 +52,8 @@
 .ilha-montando > .milton { margin-left:calc(var(--p) * (100% - var(--ilha-pet))); transition:margin-left var(--lento) var(--curva); }
 
 /* ---------- régua do dia ---------- */
-.ilha-regua-topo { display:flex; align-items:center; justify-content:space-between; gap:var(--e-3); margin-bottom:var(--e-2); }
-.ilha-regua-topo > div { min-width:0; }
+.ilha-regua-cabeca { display:flex; align-items:center; justify-content:space-between; gap:var(--e-3); margin-bottom:var(--e-2); }
+.ilha-regua-cabeca > div { min-width:0; }
 .ilha-trilho { position:relative; height:var(--ilha-trilho); margin-bottom:var(--e-5); border-radius:var(--r-md); background:var(--cor-fundo-sutil); touch-action:none; cursor:ew-resize; }
 .ilha-trilho:focus-visible { outline:none; box-shadow:var(--sombra-foco); }
 .ilha-faixa { position:absolute; inset-block:var(--e-2); border-radius:var(--r-xs); background:var(--acao-mapa); }

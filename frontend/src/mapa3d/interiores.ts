@@ -69,7 +69,6 @@ export function interiores(container: HTMLElement, edificios: Edificio[], voar: 
       tipo: 'sala', rotuloTipo: `${sala.categoria}, ${nomePredio}`, nome: sala.nome, badge, cor: sala.cor,
       fatos: [atual?.nome || '', sala.codigo, Number.isFinite(sala.area) ? `${Math.round(sala.area)} m²` : ''],
       // (08/12) mesma ficha do prédio: sem a fala do Milton, ações redondas (mapa.css)
-      dica: '',
       principal: {rotulo: 'Como chegar', ir: () => emitir('mapa3d-rota', {tipo: 'sala', predio: ativo, id: sala.codigo, nome: `${sala.nome} (${nomePredio})`})},
       daqui: {ir: () => emitir('mapa3d-rota-daqui', {tipo: 'sala', predio: ativo, id: sala.codigo, nome: `${sala.nome} (${nomePredio})`})},
       ficha: {ir: () => { lembrarSala(aberta); emitir('fcte-ir', `sala/${idDaSala(aberta)}`); }},

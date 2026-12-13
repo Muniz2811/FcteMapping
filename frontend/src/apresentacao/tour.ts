@@ -121,7 +121,7 @@ const PASSOS: PassoTour[] = [
   {legenda: 'Fluxograma do curso, com o que já foi feito e o que libera em seguida. Vem do RUmo, do Grupo 04.', se: (f) => f.rumo,
     async fazer(f) {
       f.ir('fluxo'); await f.esperar(1500);
-      const prog = await f.achar('.progresso-disc-linha', 9000); await f.focar(prog ?? await f.achar('.app-tela'), {margem: 6}); await f.esperar(4200);
+      await f.focar(await f.achar('.app-tela', 9000), {margem: 6}); await f.esperar(4200);
     }},
   {legenda: 'RU: o cardápio de hoje, montado no prato em 3D.',
     async fazer(f) { const aba = await f.achar('.aba-ru', 3000); await f.focar(aba); await f.clicar(aba); if (!aba) f.ir('ru'); await f.esperar(1800); await f.focar(await f.achar('.app-tela'), {sem: true}); await f.esperar(3800); }},

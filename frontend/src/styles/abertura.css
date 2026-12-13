@@ -3,43 +3,45 @@
    quando o app está pronto (.saindo). Usada no mapa (index.html) e no login (entrar.html).
    Minimalista de propósito: papel liso e uma frase. (12/12) Sem barra de progresso (Figma
    "Abertura · carregando"): só a faísca e os risquinhos piscam e a frase muda. */
+/* medidas e tempos da abertura: aqui mesmo, porque este arquivo entra no <head> antes dos tokens */
+:root { --ab-camada:100; --ab-troca:.5s; --ab-troca-2:.6s; --ab-centro-vao:22px; --ab-logo-largura:184px; --ab-k-capelo-anima:.7s; --ab-k-faisca-anima:.5s; --ab-k-faisca-anima-2:.45s; --ab-k-faisca-anima-3:1.8s; --ab-k-faisca-anima-4:1.4s; --ab-k-risco-path-anima:.35s; --ab-k-risco-path-anima-2:1.8s; --ab-k-risco-atraso:.7s; --ab-k-risco-atraso-2:.78s; --ab-k-risco-atraso-3:1.75s; --ab-k-letra-anima:.45s; --ab-k-letra-anima-2:.55s; --ab-k-letra-anima-3:.06s; --ab-risco-pisca-opacidade:.35; --ab-texto-largura:1px; --ab-texto-altura:1px; --ab-troca-anima:.4s; --ab-ad-largura:52px; --ab-ad-anima:.6s; --ab-ad-anima-2:3.2s; --ab-ad-atraso:0s; --ab-ad-atraso-2:.6s; --ab-ad-troca:1.8s; --ab-ad-anima-3:9s; }
 .ab {
   --ab-azul:var(--aba-mapa, var(--pal-azul-450)); --ab-amarelo:var(--pal-ipe-250);
-  position:fixed; inset:0; z-index:100; display:grid; place-items:center;
+  position:fixed; inset:0; z-index:var(--ab-camada); display:grid; place-items:center;
   background:var(--cor-fundo-pagina, var(--pal-papel-125)); color:var(--cor-texto-primario, var(--pal-tinta-650));
-  transition:opacity .5s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1), visibility .6s;
+  transition:opacity var(--ab-troca) cubic-bezier(.2,.8,.2,1), transform var(--ab-troca-2) cubic-bezier(.2,.8,.2,1), visibility var(--ab-troca-2);
 }
 :root[data-theme=dark] .ab { --ab-azul:var(--aba-mapa, var(--pal-azul-450)); }
 .ab.saindo { opacity:0; transform:scale(1.04); visibility:hidden; pointer-events:none; }
-.ab-centro { display:flex; flex-direction:column; align-items:center; gap:22px; transform:translateY(-3vh); }
+.ab-centro { display:flex; flex-direction:column; align-items:center; gap:var(--ab-centro-vao); transform:translateY(-3vh); }
 
 /* ---------- a logo ---------- */
-.ab-logo { display:block; width:min(46vw, 184px); height:auto; overflow:visible; }
+.ab-logo { display:block; width:min(46vw, var(--ab-logo-largura)); height:auto; overflow:visible; }
 .ab-k-azul, .ab-k-letra { fill:var(--ab-azul); }
 .ab-k-amarelo, .ab-k-faisca { fill:var(--ab-amarelo); }
 
 /* 1. o capelo cai e assenta */
-.ab-k-capelo { animation:ab-capelo .7s cubic-bezier(.3,1.4,.5,1) both; }
+.ab-k-capelo { animation:ab-capelo var(--ab-k-capelo-anima) cubic-bezier(.3,1.4,.5,1) both; }
 /* 2. a faísca acende e depois fica piscando devagar */
-.ab-k-faisca { animation:ab-faisca .5s .45s cubic-bezier(.3,1.6,.5,1) both, ab-pisca 1.8s 1.4s ease-in-out infinite; }
+.ab-k-faisca { animation:ab-faisca var(--ab-k-faisca-anima) var(--ab-k-faisca-anima-2) cubic-bezier(.3,1.6,.5,1) both, ab-pisca var(--ab-k-faisca-anima-3) var(--ab-k-faisca-anima-4) ease-in-out infinite; }
 /* 3. os risquinhos pulam */
 .ab-k-risco path { transform-box:fill-box; transform-origin:50% 100%;
-  animation:ab-risco .35s cubic-bezier(.3,1.6,.5,1) both, ab-risco-pisca 1.8s var(--pulso) ease-in-out infinite; }
-.ab-k-risco path:nth-child(1) { animation-delay:.7s, var(--pulso); }
-.ab-k-risco path:nth-child(2) { animation-delay:.78s, 1.75s; }
+  animation:ab-risco var(--ab-k-risco-path-anima) cubic-bezier(.3,1.6,.5,1) both, ab-risco-pisca var(--ab-k-risco-path-anima-2) var(--pulso) ease-in-out infinite; }
+.ab-k-risco path:nth-child(1) { animation-delay:var(--ab-k-risco-atraso), var(--pulso); }
+.ab-k-risco path:nth-child(2) { animation-delay:var(--ab-k-risco-atraso-2), var(--ab-k-risco-atraso-3); }
 /* 4. as letras sobem uma a uma */
-.ab-k-letra { animation:ab-letra .45s calc(.55s + var(--l) * .06s) cubic-bezier(.2,.9,.3,1.2) both; }
+.ab-k-letra { animation:ab-letra var(--ab-k-letra-anima) calc(var(--ab-k-letra-anima-2) + var(--l) * var(--ab-k-letra-anima-3)) cubic-bezier(.2,.9,.3,1.2) both; }
 
 @keyframes ab-capelo { from { opacity:0; transform:translateY(-900px) rotate(-10deg); } 60% { opacity:1; } }
 @keyframes ab-faisca { from { opacity:0; transform:scale(0) rotate(-90deg); } }
 @keyframes ab-pisca { 0%, 100% { transform:scale(1) rotate(0); } 50% { transform:scale(.82) rotate(18deg); } }
 @keyframes ab-risco { from { opacity:0; transform:scale(.2); } }
-@keyframes ab-risco-pisca { 0%, 100% { opacity:1; transform:scale(1); } 50% { opacity:.35; transform:scale(.8); } }
+@keyframes ab-risco-pisca { 0%, 100% { opacity:1; transform:scale(1); } 50% { opacity:var(--ab-risco-pisca-opacidade); transform:scale(.8); } }
 @keyframes ab-letra { from { opacity:0; transform:translateY(520px); } }
 
 /* ---------- frase ---------- */
-.ab-texto { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; padding:0; }
-.ab-texto.troca { animation:ab-frase .4s cubic-bezier(.2,.8,.2,1) both; }
+.ab-texto { position:absolute; width:var(--ab-texto-largura); height:var(--ab-texto-altura); overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; padding:0; }
+.ab-texto.troca { animation:ab-frase var(--ab-troca-anima) cubic-bezier(.2,.8,.2,1) both; }
 @keyframes ab-sobe { from { opacity:0; transform:translateY(8px); } }
 @keyframes ab-frase { from { opacity:0; transform:translateY(6px); } }
 
@@ -51,9 +53,9 @@
 /* (11/12) Adesivos da marca (public/assets/marca/adesivos) em volta da logo: entram com um "pop"
    em sequência e ficam balançando. Sem frases: o texto fica só para leitor de tela. */
 .ab-adesivos { position:absolute; inset:0; pointer-events:none; }
-.ab-ad { position:absolute; width:var(--t,52px); height:auto; left:var(--x); top:var(--y); rotate:var(--r,0deg);
-  animation:ab-ad-pop .6s cubic-bezier(.3,1.6,.5,1) both, ab-ad-balanca 3.2s ease-in-out infinite alternate;
-  animation-delay:var(--d,0s), calc(var(--d,0s) + .6s); }
+.ab-ad { position:absolute; width:var(--t,var(--ab-ad-largura)); height:auto; left:var(--x); top:var(--y); rotate:var(--r,0deg);
+  animation:ab-ad-pop var(--ab-ad-anima) cubic-bezier(.3,1.6,.5,1) both, ab-ad-balanca var(--ab-ad-anima-2) ease-in-out infinite alternate;
+  animation-delay:var(--d,var(--ab-ad-atraso)), calc(var(--d,var(--ab-ad-atraso)) + var(--ab-ad-atraso-2)); }
 /* (11/12) Em volta do centro da logo (50% - 3vh), na mesma distância em cima e embaixo. */
 .ab-ad.a1 { --x:calc(50% - 150px); --y:calc(50% - 3vh - 169px); --r:-14deg; --d:.15s; --t:58px; }
 .ab-ad.a2 { --x:calc(50% + 96px);  --y:calc(50% - 3vh - 177px); --r:12deg;  --d:.3s;  --t:54px; }
@@ -65,9 +67,9 @@
 .ab-ad.a8 { --x:calc(50% - 40px);  --y:calc(50% - 3vh + 186px); --r:4deg;   --d:1.2s; --t:70px; }
 /* (11/12) Primeira abertura: com o app pronto (.ab--pronta, Comeco.tsx) os adesivos se afastam da
    logo para as bordas e abrem espaço para o "Começar". */
-.ab-ad { transition:left 1.8s cubic-bezier(.45,.05,.2,1), top 1.8s cubic-bezier(.45,.05,.2,1); }
+.ab-ad { transition:left var(--ab-ad-troca) cubic-bezier(.45,.05,.2,1), top var(--ab-ad-troca) cubic-bezier(.45,.05,.2,1); }
 /* depois de se afastar, cada adesivo flutua num caminho próprio (sorteado em Comeco.tsx) */
-.ab--pronta .ab-ad { animation:ab-ad-flutua var(--fd,9s) ease-in-out infinite; animation-delay:var(--fa,0s); }
+.ab--pronta .ab-ad { animation:ab-ad-flutua var(--fd,var(--ab-ad-anima-3)) ease-in-out infinite; animation-delay:var(--fa,var(--ab-ad-atraso)); }
 @keyframes ab-ad-flutua {
   0%, 100% { translate:0 0; rotate:var(--r,0deg); }
   25% { translate:var(--f1x,10px) var(--f1y,-12px); rotate:calc(var(--r,0deg) + var(--fr,8deg)); }

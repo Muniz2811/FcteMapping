@@ -12,6 +12,8 @@
 }
 .k-campo :is(input, select, textarea):focus-visible { box-shadow:none; }
 :root[data-contraste] .k-campo :is(input, select, textarea):focus-visible { outline:none !important; box-shadow:none !important; }
+/* alto contraste: o campo precisa ser achado pela borda (3:1) */
+:root[data-contraste] .k-campo:not(.k-campo--erro) { border-color:var(--cor-borda-controle); }
 :root[data-contraste] .k-campo:focus-within { outline:var(--foco-espessura) solid currentColor; outline-offset:var(--foco-afastamento); }
 .k-campo input::-webkit-search-cancel-button, .k-campo input::-webkit-search-decoration { -webkit-appearance:none; appearance:none; }
 .k-campo input:is([type=date], [type=time]) { -webkit-appearance:none; appearance:none; }

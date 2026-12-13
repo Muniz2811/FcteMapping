@@ -1,0 +1,101 @@
+/* Medidas próprias das partes do mapa e da casca do app (o CSS que não é peça do kit). Um nome por medida, com o
+   valor que o desenho já tinha: mudou o tamanho de uma parte, é aqui. Peça do kit: componentes.css. */
+:root {
+  /* app/app.css: barra de abas, telas e cartão do pet */
+  --app-barra-abas-altura:66px; --app-aba-altura:54px; --app-icone-lado:26px; --app-icone-opacidade:.55;
+  --app-tela-camada:30; --app-tela-anima:.22s; --app-abertura-largura-max:520px; --app-check-lado:28px;
+  --app-check-svg-lado:14px; --app-loja-folga:9px; --app-loja-folga-2:14px; --app-loja-svg-lado:22px;
+  --app-loja-small-opacidade:.8; --app-pulso-sombra:16px;   --app-perfil-pet-folga:14px; --app-perfil-pet-small-opacidade:.78; --app-perfil-pet-vivo-lado:84px;
+  --app-chave-altura:26px; --app-chave-depois-de-cima:3px; --app-chave-depois-da-esquerda:3px;
+  --app-chave-depois-sombra:1px; --app-chave-depois-sombra-2:3px; --app-abertura-mapa-vivo-altura-min:200px;
+  --app-abertura-mapa-vivo-altura-min-2:72px; --app-icone-anima:.42s; --app-k-caixa-milton-topo-de-cima:10px; --app-k-caixa-milton-topo-camada:5;
+  --app-k-caixa-milton-topo-altura:52px; --app-k-caixa-milton-topo-anima:.4s;
+  --app-k-caixa-milton-topo-input-altura:40px; --app-perfil-pet-vao:14px; --app-perfil-pet-folga-2:146px; --app-perfil-pet-altura-min:112px;
+  --app-perfil-pet-sombra:12px; --app-perfil-pet-sombra-2:26px; --app-perfil-pet-sombra-3:1px; --app-perfil-pet-sombra-4:14px;
+  --app-perfil-pet-sombra-5:30px; --app-luz-largura:130px; --app-luz-opacidade:.85; --app-chao-da-esquerda:22px; --app-chao-largura:106px;
+  --app-chao-altura:22px; --app-perfil-pet-cena-b-lado:4px; --app-perfil-pet-cena-b-sombra:6px;
+  --app-perfil-pet-cena-b-sombra-2:2px; --app-perfil-pet-cena-b-opacidade:.85; --app-perfil-pet-cena-lado:3px;
+  --app-perfil-pet-cena-b-anima:4.8s; --app-perfil-pet-cena-anima:6.2s; --app-perfil-pet-cena-atraso:2s; --app-perfil-pet-cena-anima-2:5.4s;
+  --app-perfil-pet-cena-atraso-2:3.4s; --app-vagalume-opacidade:.2; --app-vagalume-opacidade-2:.95; --app-vagalume-opacidade-3:.6;
+  --app-perfil-pet-vivo-lado-2:142px; --app-perfil-pet-rotulo-opacidade:.85;
+  --app-perfil-pet-especie-folga:9px; --app-root-root-anima:.65s; --app-esc-largura-max:480px; --app-esc-folga:28px; --app-esc-anima:.5s;
+  --app-esc-atraso:60ms; --app-esc-atraso-2:120ms; --app-esc-atraso-3:180ms; --app-esc-atraso-4:220ms;
+  --mapa-tempo-altura:54px; --mapa-tempo-largura-max:240px;
+  /* app/mapa.css: busca, folha, botões e seletor de andares do mapa */
+  --mapa-cp-search-altura:52px; --mapa-cp-search-input-altura:40px; --mapa-cp-sheet-altura-max:76px; --mapa-cp-sheet-altura:64px;
+  --mapa-cp-grip-span-largura:40px; --mapa-cp-grip-span-altura:4px;   --mapa-cp-search-sombra:4px; --mapa-cp-search-sombra-2:16px; --mapa-cp-search-folga:14px; --mapa-cp-destino-folga:44px;
+  --mapa-cp-destino-texto-vao:1px; --mapa-cp-fabs-de-baixo:112px;
+  --mapa-cp-toast-de-cima:104px; --mapa-cp-top-largura:400px; --mapa-cp-inside-da-esquerda:428px; --mapa-cp-inside-largura-max:440px;
+  --mapa-cp-inside-largura-max-2:260px; --mapa-cp-sheet-de-cima:178px; --mapa-cp-sheet-largura:400px; --mapa-cp-sheet-altura-max-2:178px;
+  --mapa-cp-sheet-altura-max-3:10px; --mapa-cp-sheet-altura-max-4:12px; --mapa-barra-abas-largura:400px; --mapa-barra-abas-altura:76px;
+  --mapa-app-tela-largura:400px; --mapa-app-tela-folga:72px; --mapa-app-tela-folga-2:40px; --mapa-k-folha-largura:400px;
+  --mapa-cp-partida-menu-sombra:6px; --mapa-cp-partida-menu-sombra-2:14px; --mapa-cp-partida-menu-anima:.16s; --mapa-cp-grip-altura:28px;
+  --mapa-cp-grip-span-altura-2:5px; --mapa-cp-inside-anima:.32s; --mapa-cp-floors-da-esquerda:12px; --mapa-cp-floors-de-cima:128px;
+  --mapa-cp-floors-camada:6; --mapa-cp-floors-anima:.4s; --mapa-cp-floors-button-largura:62px; --mapa-laje-altura:30px; --mapa-laje-i-lado:26px;
+  --mapa-laje-i-sombra:6px; --mapa-laje-i-sombra-2:1px; --mapa-laje-i-troca:.35s; --mapa-laje-i-troca-2:.25s;
+  --mapa-laje-i-opacidade:.7; --mapa-laje-i-sombra-3:10px; --mapa-laje-i-sombra-4:16px; --mapa-laje-i-sombra-5:14px; --mapa-laje-i-opacidade-2:.95;
+  --mapa-laje-i-anima:.5s; --mapa-laje-fora-svg-troca:.35s; --mapa-laje-fora-svg-troca-2:.25s; --mapa-cp-floors-da-esquerda-2:428px;
+  --mapa-cp-floors-de-cima-2:76px;         --mapa-arrastando-troca:.45s; --mapa-d-entrar-svg-anima:2.4s; --mapa-d-entrar-svg-anima-2:1s; --mapa-cp-inside-largura-min:120px;
+  --mapa-cp-floors-anima-2:.08s; --mapa-cp-inside-folga:5px; --mapa-cp-floors-folga:3px; --mapa-cp-floors-button-largura-2:54px;
+  --mapa-cp-floors-button-folga:3px; --mapa-laje-largura:40px;   --mapa-v-detalhe-altura:40px; --mapa-v-detalhe-folga:14px; --mapa-cp-inside-folga-2:3px;
+  --mapa-cp-floors-button-folga-2:5px; --mapa-cp-floors-button-troca:.2s; --mapa-cp-search-milton-rosto-svg-lado:26px;
+    --mapa-cp-search-mic-lado:40px; --mapa-cp-search-milton-lado:30px;
+  --mapa-v-detalhe-folga-2:11px; --mapa-v-detalhe-sombra:1px; --mapa-cp-search-altura-2:58px;
+  --mapa-cp-search-folga-2:7px; --mapa-cp-search-milton-lado-2:38px; --mapa-cp-search-mic-svg-lado:22px;
+    /* app/movimento.css: tempos das entradas e trocas */
+  --mov-app-button-button-troca:.28s; --mov-app-button-button-troca-2:.08s; --mov-app-tela-tela-anima:.18s; --mov-app-tela-tela-anima-2:.1s;
+  --mov-app-tela-tela-anima-3:.2s; --mov-app-tela-tela-atraso:.03s; --mov-app-aba-indicador-largura:12px; --mov-app-aba-indicador-troca:.45s;
+  --mov-app-aba-indicador-troca-2:.3s; --mov-app-aba-indicador-troca-3:.2s; --mov-app-icone-anima:.5s; --mov-app-cp-list-li-anima:.32s;
+  --mov-app-cp-list-atraso:.03s; --mov-app-cp-list-atraso-2:.06s; --mov-app-cp-list-atraso-3:.09s; --mov-app-cp-list-atraso-4:.12s;
+  --mov-app-cp-list-atraso-5:.18s; --mov-app-arrastando-troca:.42s; --mov-app-cp-fabs-troca:.42s; --mov-app-cp-fabs-troca-2:.25s;
+  --mov-app-k-folha-anima:.42s; --mov-app-folha-sobe-mola-opacidade:.3; --mov-app-hoje-cartao-anima:.4s; --mov-app-tres-predio-anima:.4s;
+  --mov-app-pilula-pronta-antes-troca:.42s; --mov-app-pilula-pronta-antes-troca-2:.3s; --mov-app-pilula-pronta-antes-troca-3:.25s;
+  --mov-app-k-opcao-ativa-anima:.38s; --mov-app-k-rosto-anima:.5s; --mov-app-apagada-atraso:.03s; --mov-app-apagada-atraso-2:.06s;
+  --mov-app-apagada-atraso-3:.09s; --mov-app-apagada-atraso-4:.12s; --mov-app-icone-troca:.2s; --mov-app-chave-depois-troca:.32s;
+  --mov-app-chave-depois-troca-2:.18s; --mov-app-chave-depois-largura:26px; --mov-app-before-summary-antes-troca:.25s; --mov-app-img-troca:.3s;
+  --mov-app-peca-anima:.01ms; --mov-app-peca-atraso:0s; --mov-app-peca-troca:.01ms;
+  /* styles/campus.css: painel do mapa, rota e avisos */
+  --campus-cp-top-camada:5; --campus-cp-fabs-camada:4; --campus-cp-toast-camada:7; --campus-cp-toast-de-cima:68px; --campus-cp-sheet-camada:6;
+  --campus-cp-sheet-sombra:6px; --campus-cp-sheet-sombra-2:24px; --campus-cp-grip-altura:22px; --campus-cp-grip-span-largura:40px;
+  --campus-cp-grip-span-altura:5px; --campus-cp-search-input-folga:46px; --campus-cp-top-camada-2:7; --campus-cp-inside-da-esquerda:376px;
+  --campus-cp-inside-largura-max:376px; --campus-cp-inside-largura-max-2:260px; --campus-cp-sheet-largura:376px; --campus-cp-sheet--folga:84px;
+  --campus-cp-toast-da-esquerda:194px; --campus-cp-search-mic-anima:1s; --campus-pulsar-sombra:6px; --campus-cp-search-mic-input-folga:52px;
+  --campus-cp-route-line-vao:3px; --campus-cp-route-line-largura:18px; --campus-cp-route-line-folga:14px; --campus-a-lado:12px;
+  --campus-a-sombra:3px; --campus-cp-route-line-i-largura:2px; --campus-cp-route-line-i-altura:26px; --campus-b-lado:12px;
+  --campus-b-sombra:3px; --campus-cp-route-field-vao:1px; --campus-cp-sheet-altura:64px; --campus-cp-gira-lado:26px;
+  --campus-cp-gira-anima:.8s; --campus-button-troca:.18s; --campus-solta-anima:.38s; --campus-r-resumo-anima:.42s;
+  --campus-r-acoes-atraso:.06s; --campus-mudou-anima:.4s; --campus-cp-toast-anima:.38s;       /* mapa3d/interiores.css: nomes e pinos em cima do 3D */
+  --interior-tres-predio-vao:5px; --interior-tres-predio-largura-max:170px; --interior-tres-predio-sombra:2px; --interior-tres-predio-sombra-2:8px;
+  --interior-icone-figma-lado:26px; --interior-icone-figma-lado-2:22px;
+  --interior-tres-predio-svg-lado:22px;
+  --interior-discreto-sombra-texto:3px; --interior-tres-eu-lado:18px; --interior-tres-eu-margem:9px;
+  --interior-tres-eu-sombra:6px; --interior-tres-eu-sombra-2:2px; --interior-destino-margem:34px; --interior-destino-margem-2:18px;
+  --interior-previa-sombra:2px; --interior-previa-sombra-2:8px; --interior-tres-ponto-rota-lado:18px;
+  --interior-tres-ponto-rota-margem:9px; --interior-tres-ponto-rota-sombra:2px; --interior-tres-ponto-rota-sombra-2:6px;
+  --interior-tres-ponto-rota-depois-recuo:9px; --interior-ponto-rota-opacidade:.9; --interior-tres-ponto-rota-depois-opacidade:.4;
+  --interior-foco-camada:2; --interior-foco-sombra:3px; --interior-foco-sombra-2:6px; --interior-foco-sombra-3:16px; --interior-foco-sombra-texto:2px;
+  --interior-foco-sombra-texto-2:4px; --interior-foco-sombra-texto-3:1px; --interior-foco-sombra-texto-4:6px; --interior-icone-figma-lado-3:18px;
+  --interior-foco-svg-lado:18px; --interior-foco-svg-folga:3px;
+  --interior-foco-svg-sombra:1px; --interior-foco-svg-sombra-2:3px;
+  /* mapa3d/maquete.css: o dia no mapa */
+  --maquete-cp-top-troca:.35s; --maquete-maq-plaq-largura-min:92px; --maquete-maq-plaq-largura-max:150px; --maquete-maq-plaq-folga:7px;
+  --maquete-maq-plaq-sombra:4px; --maquete-maq-plaq-sombra-2:10px; --maquete-maq-plaq-sombra-3:18px; --maquete-maq-plaq-anima:.75s;
+  --maquete-maq-plaq-atraso:110ms; --maquete-maq-plaq-troca:.35s; --maquete-maq-plaq-parada-folga:9px; --maquete-maq-hora-opacidade:.7;
+  --maquete-maq-plaq-small-opacidade:.75; --maquete-maq-haste-largura:2px; --maquete-maq-haste-opacidade:.45; --maquete-maq-haste-anima:.45s;
+  --maquete-maq-haste-atraso:110ms; --maquete-maq-sombra-largura:22px; --maquete-maq-sombra-altura:8px; --maquete-maq-agora-camada:3;
+  --maquete-maq-plaq-sombra-4:6px; --maquete-maq-plaq-sombra-5:28px; --maquete-maq-plaq-largura-max-2:118px; --maquete-maq-plaq-folga-2:5px;
+  --maquete-maq-plaq-folga-3:9px; --maquete-maq-plaq-opacidade:.94; --maquete-maq-semente-altura:34px; --maquete-maq-semente-sombra:6px;
+  --maquete-maq-semente-sombra-2:14px; --maquete-maq-semente-anima:.6s; --maquete-maq-semente-atraso:400ms; --maquete-maq-semente-atraso-2:90ms;
+  --maquete-maq-semente-span-largura-max:92px;
+  /* styles/base.css */
+  --base-webkit-scrollbar-lado:10px;
+  /* styles/clima.css: chuva, neblina e raio */
+  --clima-cl-neblina-troca:2s; --clima-cl-clarao-ativo-anima:.55s; --clima-cl-raio-opacidade:.7; --clima-cl-raio-opacidade-2:.08;
+  --clima-cl-raio-opacidade-3:.5;
+  /* ui/milton.css */
+  --guia-pet-na-rota-lado:68px; --guia-pet-na-rota-margem:64px; --guia-pet-na-rota-margem-2:34px;
+  --guia-pet-na-rota-camada:2;
+  /* ui/ui.css */
+  --ui-confete-camada:1001; --ui-confete-i-largura:8px;
+  --ui-confete-i-altura:12px; --ui-confete-i-anima:1.3s;
+}

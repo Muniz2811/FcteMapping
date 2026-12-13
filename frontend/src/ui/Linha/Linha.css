@@ -13,4 +13,4 @@
 button.k-linha:disabled { cursor:default; opacity:var(--opacidade-desligado); }
 .k-linha-texto > .k-barra { margin-top:var(--e-1); }
 .k-linha--atual, .k-lista--trilha > li > .k-linha.k-linha--atual { background:var(--cor-fundo-sutil); }
-.k-linha--atual .k-linha-texto strong { color:var(--cor-acao-fundo); }
+.k-linha--atual .k-linha-texto strong { color:var(--cor-texto-link); }

@@ -19,7 +19,7 @@ const SEM_ILHA = /^(pacotinho|boas-vindas|grade|local|avaliar|disciplina)/;
 
 function Pilula({estado, aoAbrir}: {estado: Agora; aoAbrir: () => void}) {
   return (
-    <div className="ilha-topo">
+    <div className="ilha-cabeca">
       <Toque className="ilha-pilula" rotulo={`Seu dia: ${estado.titulo}. ${estado.detalhe}. Abrir na Sua semana`} onClick={aoAbrir}>
         <i className="ilha-anel" style={{'--p': Math.max(0, Math.min(1, estado.progresso))} as CSSProperties} aria-hidden="true" />
         <div><Texto como="span" tipo="corpo-forte" linhas={1}>{estado.titulo}</Texto><Texto como="span" tipo="legenda" tom="secundario" linhas={1}>{estado.detalhe}</Texto></div>
@@ -49,7 +49,7 @@ export function Ilha() {
   if (!plano || !estado) return null;
   const perguntar = estado.perguntar && !marcado(faltas, estado.perguntar, plano.data) ? estado.perguntar : null;
   const aoMarcar = (foi: boolean) => { setFaltas(marcar(faltas, perguntar!, plano.data, foi)); navigator.vibrate?.(12); emitir('fcte-acao', 'presenca'); };
-  const classes = ['ilha', `ilha--${estado.fase}`, lugar && 'ilha--no-topo', chegando && 'ilha--chegando'].filter(Boolean).join(' ');
+  const classes = ['ilha', `ilha--${estado.fase}`, lugar && 'ilha--no-alto', chegando && 'ilha--chegando'].filter(Boolean).join(' ');
 
   return (
     <div className={classes} data-oculta={chat || SEM_ILHA.test(tela) || undefined} style={lugar ? {'--ilha-topo': `${lugar.topo}px`, '--ilha-esq': `${lugar.esq}px`} as CSSProperties : undefined}>

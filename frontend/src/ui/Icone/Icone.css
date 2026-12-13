@@ -1,3 +1,4 @@
 .icone { display:block; flex:none; }
 .icone.apagada { filter:grayscale(1) opacity(.35); }
 .icone--tinta { background:currentColor; -webkit-mask:var(--icone-url) center / contain no-repeat; mask:var(--icone-url) center / contain no-repeat; }
+.ic-linha { flex:none; display:inline-block; vertical-align:middle; }   /* ícone de traço no meio do texto (icones-linha.ts) */

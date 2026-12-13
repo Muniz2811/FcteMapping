@@ -7,7 +7,6 @@ import {tipoDoPredio} from '../../campus/predios_icones.ts';
 import {type Colecao, type LngLat, type Planta} from '../../shared/tipos.ts';
 import {PARADAS} from '../../app/dia.ts';
 import {registrarNavDia} from '../maquete.ts';
-import {emitir} from '../../shared/eventos.ts';
 import {fecharConversa} from '../../shared/milton.ts';
 import {dados, planta, plantas as plantasDoServidor, talvez} from '../../shared/api.ts';
 import {semAcento} from '../../shared/texto.ts';
@@ -104,29 +103,6 @@ export function instalarDados(nav: Nav): void {
     registrarChat();
     registrarMaquete();
     nav.aplicarHash();
-    void marcarEventos();
-  }
-
-  /* Eventos da semana com local num prédio do campus: vão para o cartão do topo (revezando com
-     o RU); tocar abre o evento. */
-  async function marcarEventos() {
-    const {fonte} = await import('../../app/FonteDeDados.ts');
-    const eventos = await fonte.eventos.listar().catch(() => []);   // alunos (se houver Supabase) + SIGAA
-    const semana = Date.now() + 7 * 864e5;
-    // Um pino por prédio: com vários eventos no mesmo lugar (ex.: auditório da UAC), o primeiro
-    // e "+N"; tocar abre a lista de Eventos. Antes os pinos ficavam empilhados no mesmo ponto.
-    const porPredio = new Map<Item, typeof eventos>();
-    for (const e of eventos) {
-      if (e.inicio && (new Date(e.inicio).getTime() > semana || new Date(e.inicio).getTime() < Date.now() - 864e5)) continue;
-      const lugar = semAcento(e.local.split(/[·–,]/)[0]).replace(/ginasio/, 'quadra');
-      const it = nav.indice.find((x) => x.alvo.tipo === 'predio' && (semAcento(x.rotulo).startsWith(lugar) || x.chave.includes(lugar)));
-      if (it) porPredio.set(it, [...(porPredio.get(it) || []), e]);
-    }
-    // Sem pino flutuando sobre o mapa (cobria prédios e nomes): os eventos da semana revezam
-    // com o RU no cartão do topo, com o local escrito por extenso.
-    const {mostrarEventosNoTopo} = await import('../../shared/hoje-rodizio.ts');
-    mostrarEventosNoTopo([...porPredio.entries()].flatMap(([it, lista]) => lista.map((e) => ({...e, local: e.local || it.rotulo}))),
-      (destino) => emitir('fcte-ir', destino));
   }
 
   /* O Milton (campus/chat) pergunta ao mapa e pede para mostrar a rota: ponte em navegacao_chat.ts. */

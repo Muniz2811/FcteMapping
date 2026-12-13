@@ -8,7 +8,7 @@ button, input, a { font:inherit; color:inherit; }
 
 /* ---------------------------------------------------------------- topo */
 .cp-top {
-  position:fixed; z-index:5; top:0; left:0; right:0; display:flex; align-items:center; gap:var(--e-2);
+  position:fixed; z-index:var(--campus-cp-top-camada); top:0; left:0; right:0; display:flex; align-items:center; gap:var(--e-2);
   padding:calc(var(--e-3) + env(safe-area-inset-top, 0px)) max(var(--e-3), env(safe-area-inset-right, 0px)) 0 max(var(--e-3), env(safe-area-inset-left, 0px));
   pointer-events:none;
 }
@@ -25,15 +25,15 @@ button, input, a { font:inherit; color:inherit; }
    Uma coluna à direita com grupos (zoom · vista · localização), todos do mesmo tamanho,
    mesma cor e mesmo traço de ícone, como os controles do Waze. */
 .cp-fabs {
-  position:fixed; z-index:4; right:max(var(--e-3), env(safe-area-inset-right, 0px));
-  bottom:calc(var(--folha, 172px) + var(--e-3)); display:flex; flex-direction:column; align-items:flex-end; gap:var(--e-2);
+  position:fixed; z-index:var(--campus-cp-fabs-camada); right:max(var(--e-3), env(safe-area-inset-right, 0px));
+  bottom:calc(var(--folha, var(--ilha-folha)) + var(--e-3)); display:flex; flex-direction:column; align-items:flex-end; gap:var(--e-2);
   transition:bottom var(--medio) var(--curva), opacity var(--rapido);
 }
 /* No celular o zoom é de pinça: o grupo de zoom só aparece no computador. */
 .cp-fabs .cp-zoom { display:none; }
 
 .cp-toast {
-  position:fixed; z-index:7; left:50%; top:calc(68px + env(safe-area-inset-top, 0px)); transform:translateX(-50%);
+  position:fixed; z-index:var(--campus-cp-toast-camada); left:50%; top:calc(var(--campus-cp-toast-de-cima) + env(safe-area-inset-top, 0px)); transform:translateX(-50%);
   margin:0; padding:var(--e-2-5) var(--e-4); border-radius:var(--r-pill); background:var(--cor-texto-primario); color:var(--pal-branco);
   font-size:var(--t-md); box-shadow:var(--sombra-2); max-width:calc(100% - var(--icone-g)); text-align:center;
 }
@@ -41,18 +41,18 @@ button, input, a { font:inherit; color:inherit; }
 
 /* ---------------------------------------------------------------- folha inferior */
 .cp-sheet {
-  position:fixed; z-index:6; left:0; right:0; bottom:0; height:var(--folha, 172px);
+  position:fixed; z-index:var(--campus-cp-sheet-camada); left:0; right:0; bottom:0; height:var(--folha, var(--ilha-folha));
   display:flex; flex-direction:column; background:var(--cor-fundo-superficie); border-radius:var(--r-2xl) var(--r-2xl) 0 0;
-  box-shadow:0 -6px 24px rgb(var(--cor-sombra) / .18); padding-bottom:env(safe-area-inset-bottom, 0px);
+  box-shadow:0 calc(-1 * var(--campus-cp-sheet-sombra)) var(--campus-cp-sheet-sombra-2) rgb(var(--cor-sombra) / .18); padding-bottom:env(safe-area-inset-bottom, 0px);
   transition:height var(--medio) var(--curva); touch-action:none;
 }
 .cp-sheet.arrastando { transition:none; }
-.cp-grip { flex:none; display:grid; place-items:center; height:22px; cursor:grab; touch-action:none; }
-.cp-grip span { width:40px; height:5px; border-radius:var(--r-xs); background:var(--cor-borda-forte); }
+.cp-grip { flex:none; display:grid; place-items:center; height:var(--campus-cp-grip-altura); cursor:grab; touch-action:none; }
+.cp-grip span { width:var(--campus-cp-grip-span-largura); height:var(--campus-cp-grip-span-altura); border-radius:var(--r-xs); background:var(--cor-borda-forte); }
 
 .cp-search { position:relative; flex:none; margin:0 var(--e-4) var(--e-3); touch-action:none; }
 .cp-search input {
-  width:100%; height:var(--toque-lg); padding:0 46px 0 46px; border-radius:var(--r-pill); border:1.5px solid transparent;
+  width:100%; height:var(--toque-lg); padding:0 var(--campus-cp-search-input-folga) 0 var(--campus-cp-search-input-folga); border-radius:var(--r-pill); border:var(--borda-ponto) solid transparent;
   background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); font-size:var(--t-xl); font-weight:var(--peso-medio);
   -webkit-appearance:none; appearance:none;
 }
@@ -96,32 +96,30 @@ button, input, a { font:inherit; color:inherit; }
    Painel à esquerda com cabeçalho (marca + assistente), corpo rolável e "Coletar" no
    rodapé; à direita, o tempo e a coluna de controles; créditos do mapa num "i" discreto. */
 @media (min-width:900px) {
-  .cp-top { left:0; z-index:7; padding:0; }
-  .cp-inside { position:fixed; top:var(--e-4); left:calc(376px + var(--e-3) * 2 + var(--e-2)); max-width:calc(100vw - 376px - 260px); }
+  .cp-top { left:0; z-index:var(--campus-cp-top-camada-2); padding:0; }
+  .cp-inside { position:fixed; top:var(--e-4); left:calc(var(--campus-cp-inside-da-esquerda) + var(--e-3) * 2 + var(--e-2)); max-width:calc(100vw - var(--campus-cp-inside-largura-max) - var(--campus-cp-inside-largura-max-2)); }
 
   .cp-sheet {
-    top:calc(var(--e-3) + env(safe-area-inset-top, 0px)); left:var(--e-3); bottom:var(--e-3); right:auto; width:376px;
+    top:calc(var(--e-3) + env(safe-area-inset-top, 0px)); left:var(--e-3); bottom:var(--e-3); right:auto; width:var(--campus-cp-sheet-largura);
     height:auto !important; border-radius:var(--r-2xl); box-shadow:var(--sombra-3); padding-top:var(--e-4); touch-action:auto;
   }
   .cp-grip { display:none; }
-  .cp-sheet-body { padding-bottom:84px; }
+  .cp-sheet-body { padding-bottom:var(--campus-cp-sheet--folga); }
 
   .cp-fabs { top:calc(var(--e-4) + var(--toque) + var(--e-3)); bottom:auto; right:var(--e-4); }
   .cp-fabs .cp-zoom { display:flex; }
 
-  .cp-toast { left:calc(50% + 194px); }
+  .cp-toast { left:calc(50% + var(--campus-cp-toast-da-esquerda)); }
 }
 
 /* ---------------------------------------------------------------- busca: microfone */
 .cp-search-mic { color:var(--cor-acao-fundo); }
 .cp-search-mic svg { width:var(--icone-m); height:var(--icone-m); }
-.cp-search-mic[aria-pressed=true] { background:var(--cor-status-erro-fundo); color:var(--cor-status-erro); animation:pulsar 1s infinite; }
-@keyframes pulsar { 50% { box-shadow:0 0 0 6px color-mix(in srgb, var(--pal-terracota-600) 15%, transparent); } }
-.cp-search:has(.cp-search-mic:not([hidden])) input { padding-right:52px; }
+.cp-search-mic[aria-pressed=true] { background:var(--cor-status-erro-fundo); color:var(--cor-status-erro); animation:pulsar var(--campus-cp-search-mic-anima) infinite; }
+@keyframes pulsar { 50% { box-shadow:0 0 0 var(--campus-pulsar-sombra) color-mix(in srgb, var(--pal-terracota-600) 15%, transparent); } }
+.cp-search:has(.cp-search-mic:not([hidden])) input { padding-right:var(--campus-cp-search-mic-input-folga); }
 /* Com texto: o "x" de limpar fica na ponta e o microfone sai do caminho. */
 .cp-search:has(.cp-search-clear:not([hidden])) .cp-search-mic { display:none; }
-
-.cp-erro { margin:var(--e-3) 0 0; padding:var(--e-3); border-radius:var(--r-md); background:var(--cor-status-erro-fundo); color:var(--cor-status-erro); font-size:var(--t-md); }
 
 /* ---------------------------------------------------------------- detalhe: ações */
 .cp-actions-row { display:flex; gap:var(--e-2); flex-wrap:wrap; }
@@ -131,18 +129,18 @@ button, input, a { font:inherit; color:inherit; }
 
 /* ---------------------------------------------------------------- rota */
 .cp-route-ends { display:flex; align-items:center; gap:var(--e-2); margin-bottom:var(--e-3); }
-.cp-route-line { display:flex; flex-direction:column; align-items:center; gap:3px; flex:none; width:18px; padding:14px 0; }
-.cp-route-line .a { width:12px; height:12px; border-radius:50%; background:var(--cor-status-sucesso); box-shadow:0 0 0 3px var(--cor-status-sucesso-fundo); }
-.cp-route-line i { width:2px; height:26px; background:repeating-linear-gradient(var(--cor-borda-forte) 0 3px, transparent 3px 6px); }
-.cp-route-line .b { width:12px; height:12px; border-radius:var(--r-xs); background:var(--cor-marca); box-shadow:0 0 0 3px var(--cor-acao-suave); }
+.cp-route-line { display:flex; flex-direction:column; align-items:center; gap:var(--campus-cp-route-line-vao); flex:none; width:var(--campus-cp-route-line-largura); padding:var(--campus-cp-route-line-folga) 0; }
+.cp-route-line .a { width:var(--campus-a-lado); height:var(--campus-a-lado); border-radius:50%; background:var(--cor-status-sucesso); box-shadow:0 0 0 var(--campus-a-sombra) var(--cor-status-sucesso-fundo); }
+.cp-route-line i { width:var(--campus-cp-route-line-i-largura); height:var(--campus-cp-route-line-i-altura); background:repeating-linear-gradient(var(--cor-borda-forte) 0 3px, transparent 3px 6px); }
+.cp-route-line .b { width:var(--campus-b-lado); height:var(--campus-b-lado); border-radius:var(--r-xs); background:var(--cor-marca); box-shadow:0 0 0 var(--campus-b-sombra) var(--cor-acao-suave); }
 .cp-route-fields { display:flex; flex-direction:column; gap:var(--e-1-5); flex:1; min-width:0; }
 .cp-route-field {
-  display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-height:var(--toque); padding:var(--e-1-5) var(--e-3);
+  display:flex; flex-direction:column; align-items:flex-start; gap:var(--campus-cp-route-field-vao); min-height:var(--toque); padding:var(--e-1-5) var(--e-3);
   border:0; border-radius:var(--r-md); background:var(--cor-fundo-sutil); text-align:left; cursor:pointer; min-width:0;
 }
 .cp-route-field small { font-size:var(--t-xs); color:var(--cor-texto-suave); font-weight:var(--peso-forte); text-transform:uppercase; letter-spacing:.06em; }
 .cp-route-field .rotulo { font-size:var(--t-lg); font-weight:var(--peso-forte); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.cp-route-field.vazio .rotulo { color:var(--cor-marca); font-weight:var(--peso-medio); }
+.cp-route-field.sem-lugar .rotulo { color:var(--cor-marca); font-weight:var(--peso-medio); }
 
 .cp-route-sum { display:flex; align-items:baseline; gap:var(--e-3); margin:var(--e-1) 0 var(--e-3); }
 .cp-route-sum strong { font-size:var(--t-5xl); font-weight:var(--peso-titulo); color:var(--cor-status-sucesso); letter-spacing:-.02em; }
@@ -164,7 +162,7 @@ button, input, a { font:inherit; color:inherit; }
    em que a pessoa digita nunca fica escondido atrás dele. */
 @media (max-width:899px) {
   .cp-sheet { bottom:var(--teclado, 0px); transition:height var(--medio) var(--curva), bottom var(--rapido) linear; }
-  body.teclado-aberto .cp-sheet { height:min(var(--folha, 172px), calc(var(--vv-altura, 100dvh) - 64px)) !important; }
+  body.teclado-aberto .cp-sheet { height:min(var(--folha, var(--ilha-folha)), calc(var(--vv-altura, 100dvh) - var(--campus-cp-sheet-altura))) !important; }
   body.teclado-aberto .cp-fabs { opacity:0; pointer-events:none; }
 }
 
@@ -177,7 +175,7 @@ button, input, a { font:inherit; color:inherit; }
 .cp-calculando .txt { display:flex; flex-direction:column; gap:var(--e-meio); }
 .cp-calculando strong { font-size:var(--t-lg); color:var(--cor-acao-fundo); }
 .cp-calculando small { font-size:var(--t-md); color:var(--cor-texto-suave); }
-.cp-gira { width:26px; height:26px; border-radius:50%; border:3px solid var(--cor-acao-suave); border-top-color:var(--cor-marca); animation:cp-gira .8s linear infinite; }
+.cp-gira { width:var(--campus-cp-gira-lado); height:var(--campus-cp-gira-lado); border-radius:50%; border:var(--borda-grossa) solid var(--cor-acao-suave); border-top-color:var(--cor-marca); animation:cp-gira var(--campus-cp-gira-anima) linear infinite; }
 @keyframes cp-gira { to { transform:rotate(1turn); } }
 /* esqueleto do kit (index.html) ocupando a largura toda do cartão */
 .cp-calculando .k-esqueleto { grid-column:1 / -1; margin-top:var(--e-1); }
@@ -186,8 +184,8 @@ button, input, a { font:inherit; color:inherit; }
 /* ---------------------------------------------------------------- toque animado (Waze)
    Todo botão afunda ao apertar e volta com mola; uma onda sai do ponto do toque.
    Usa a propriedade "scale" (não "transform"), para não brigar com transforms de posição. */
-button, [role=button] { transition:scale .18s var(--mola), background var(--rapido), box-shadow var(--rapido), color var(--rapido); }
-.solta { animation:cp-solta .38s var(--mola); }
+button, [role=button] { transition:scale var(--campus-button-troca) var(--mola), background var(--rapido), box-shadow var(--rapido), color var(--rapido); }
+.solta { animation:cp-solta var(--campus-solta-anima) var(--mola); }
 @keyframes cp-solta { 0% { scale:.93; } 55% { scale:1.04; } 100% { scale:1; } }
 .cp-route-field { position:relative; overflow:hidden; isolation:isolate; }
 
@@ -196,11 +194,11 @@ button, [role=button] { transition:scale .18s var(--mola), background var(--rapi
 @keyframes cp-sobe { from { opacity:0; translate:0 10px; } to { opacity:1; translate:0 0; } }
 
 /* Resumo da rota "pula" na tela; campo de origem/destino recém-escolhido dá um pulo. */
-#r-resumo:not([hidden]), #r-acoes:not([hidden]) { animation:cp-pop .42s var(--mola) both; }
-#r-acoes:not([hidden]) { animation-delay:.06s; }
+#r-resumo:not([hidden]), #r-acoes:not([hidden]) { animation:cp-pop var(--campus-r-resumo-anima) var(--mola) both; }
+#r-acoes:not([hidden]) { animation-delay:var(--campus-r-acoes-atraso); }
 @keyframes cp-pop { from { opacity:0; scale:.85; } to { opacity:1; scale:1; } }
-.cp-route-field.mudou { animation:cp-pop .4s var(--mola); }
-.cp-toast:not([hidden]) { animation:cp-aviso .38s var(--mola); }
+.cp-route-field.mudou { animation:cp-pop var(--campus-mudou-anima) var(--mola); }
+.cp-toast:not([hidden]) { animation:cp-aviso var(--campus-cp-toast-anima) var(--mola); }
 @keyframes cp-aviso { from { opacity:0; translate:0 -14px; scale:.9; } to { opacity:1; translate:0 0; scale:1; } }
 
 /* Pino fixo do "escolher no mapa". */
@@ -235,12 +233,12 @@ h3 { letter-spacing:var(--entreletra-titulo); }
 /* Rota sem escadas: a Linha do kit com o Interruptor à direita */
 .cp-acessivel { margin-top:var(--e-3); }
 /* Campo vazio do De/Para: convite discreto, não link azul. */
-.cp-route-field.vazio .rotulo { color:var(--cor-texto-suave); font-weight:var(--peso-medio); }
+.cp-route-field.sem-lugar .rotulo { color:var(--cor-texto-suave); font-weight:var(--peso-medio); }
 
 /* ---------------------------------------------------------------- modo escuro: contraste
    Textos em azul da marca e glifos coloridos ficavam escuros sobre o fundo escuro. */
 
-:root[data-theme=dark] .cp-route-field.vazio .rotulo { color:var(--pal-papel-300); }
+:root[data-theme=dark] .cp-route-field.sem-lugar .rotulo { color:var(--pal-papel-300); }
 
 /* Hierarquia de texto (iOS): número 28/700 · título de tela 22/700 · título de painel/item
    17/600-500 · corpo e botão 15 · secundário 13 cinza · rótulo de seção 12/600 maiúsculo. */
@@ -250,25 +248,4 @@ h3 { letter-spacing:var(--entreletra-titulo); }
 .cp-facts li { font-size:var(--t-lg); color:var(--cor-texto-secundario); }
 
 /* Card "RU agora" na folha inicial (src/campus/ru_cartao.ts). */
-.ru-cartao {
-  display:flex; align-items:center; gap:var(--e-3); margin:0 0 var(--e-3); padding:var(--e-2-5) var(--e-3) var(--e-2-5) var(--e-2-5); border-radius:var(--r-lg);
-  background:var(--cor-fundo-superficie); border:var(--cartao-borda); box-shadow:var(--sombra-1); color:var(--cor-texto-primario); text-decoration:none;
-  transition:transform var(--rapido) var(--curva), box-shadow var(--rapido);
-}
-.ru-cartao:hover { box-shadow:var(--sombra-2); }
-.ru-cartao:active { transform:scale(.99); }
-.ru-cartao-prato { display:grid; place-items:center; width:64px; height:64px; flex:none; border-radius:50%; background:color-mix(in srgb, var(--pal-ipe-400) 13.3%, transparent); }
-.ru-cartao-prato svg { width:64px; height:64px; }
-.ru-cartao-prato:empty::before {
-  content:""; width:30px; height:30px; background:var(--pal-ipe-400);
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 3v7a2 2 0 002 2 2 2 0 002-2V3M8 3v18M17 21V3c-2.2 1.4-3 3.8-3 7v4h3'/%3E%3C/svg%3E") center/contain no-repeat;
-          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 3v7a2 2 0 002 2 2 2 0 002-2V3M8 3v18M17 21V3c-2.2 1.4-3 3.8-3 7v4h3'/%3E%3C/svg%3E") center/contain no-repeat;
-}
-.ru-cartao-txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
-.ru-cartao-cab { display:flex; align-items:baseline; gap:var(--e-2); flex-wrap:wrap; }
-.ru-cartao-cab strong { font-size:var(--t-lg); font-weight:var(--peso-titulo); }
-.ru-cartao-cab small { color:var(--pal-terracota-575); font-size:var(--t-xs); font-weight:var(--peso-forte); }
-:root[data-theme=dark] .ru-cartao-cab small { color:var(--pal-pessego-275); }
-.ru-cartao-itens { color:var(--cor-texto-secundario); font-size:var(--t-md); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ru-cartao-seta { width:var(--icone-m); height:var(--icone-m); flex:none; color:var(--cor-texto-suave); }
-
+.cp-route-falha { margin:var(--e-3) 0 0; }

@@ -36,7 +36,7 @@ const Folha = ({achou}: {achou: boolean}) => (
   <svg className={`or-folha ${achou ? '' : 'vazia'}`} viewBox="0 0 30 34" aria-hidden="true">
     <path className="papel" d="M7 2h11l9 9v16a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Z" />
     <path className="dobra" d="M18 2v5a4 4 0 0 0 4 4h5Z" />
-    <path className="linha" d="M8 13h6M8 25h9" />
+    <path className="traco" d="M8 13h6M8 25h9" />
     <path className="marca" pathLength="1" d="M8 19h14" />
   </svg>
 );
@@ -75,7 +75,7 @@ function CartaoFonte({f, p, foco, numerar}: {f: Fonte & {ns: number[]}; p: Parte
   const detalhes = [interno ? '' : site(f.url), f.pagina ? `página ${f.pagina}` : '', data ? `conferido em ${data.texto}` : ''].filter(Boolean);
   return (
     <li ref={el} className="or-fonte">
-      <div className="or-fonte-topo">
+      <div className="or-fonte-cabeca">
         <div>
           <strong>{f.titulo || f.doc_id || 'Fonte'}{numerar ? <b className="or-ns">{f.ns.map((n) => <i key={n}>{n}</i>)}</b> : null}</strong>
           {detalhes.length ? <small>{detalhes.map((x) => <span key={x}>{x}</span>)}</small> : null}

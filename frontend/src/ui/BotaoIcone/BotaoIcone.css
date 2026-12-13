@@ -16,5 +16,5 @@
 .k-botao-icone--principal { background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
 .k-botao-icone[aria-pressed=true] { background:var(--cor-acao-suave); color:var(--cor-texto-link); }
 /* destaque: o ícone na cor da aba (fora de uma aba, o azul do mapa); ligado, um fundo clarinho da mesma cor */
-.k-botao-icone--destaque { color:var(--tema, var(--aba-mapa)); }
-.k-botao-icone--destaque[aria-pressed=true] { color:var(--tema, var(--aba-mapa)); background:color-mix(in srgb, var(--tema, var(--aba-mapa)) 16%, var(--cor-fundo-superficie)); }
+.k-botao-icone--destaque { color:var(--cor-controle, var(--aba-mapa)); }
+.k-botao-icone--destaque[aria-pressed=true] { color:var(--cor-controle, var(--aba-mapa)); background:color-mix(in srgb, var(--tema, var(--aba-mapa)) 16%, var(--cor-fundo-superficie)); }

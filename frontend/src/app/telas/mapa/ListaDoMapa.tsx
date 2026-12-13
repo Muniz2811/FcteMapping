@@ -8,14 +8,14 @@ export function ResultadosDoMapa() {
   const {itens, dica, vazio} = useSyncExternalStore(listaDoMapa.ouvir, listaDoMapa.ler);
   return (
     <>
-      {dica && <li className="cp-achado-dica"><Texto tipo="apoio" tom="secundario">{dica}</Texto></li>}
+      {dica && <li className="cp-achado-legenda"><Texto tipo="apoio" tom="secundario">{dica}</Texto></li>}
       {itens.map((it, i) => (
         <li key={`${i}-${it.titulo}`} className="cp-achado">
           <Linha titulo={it.titulo} texto={it.texto} icone={it.icone} milton={it.milton} seta onClick={it.ir}
             className={it.milton ? 'cp-achado-milton' : ''} />
         </li>
       ))}
-      {!itens.length && vazio && <li className="cp-achado-dica"><Texto tipo="corpo" tom="secundario">{vazio}</Texto></li>}
+      {!itens.length && vazio && <li className="cp-achado-legenda"><Texto tipo="corpo" tom="secundario">{vazio}</Texto></li>}
     </>
   );
 }

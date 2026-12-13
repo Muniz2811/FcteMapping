@@ -34,7 +34,7 @@ export function instalarFolha(nav: Nav): void {
   const ajustarInicio = () => {
     if ($('v-inicio').hidden || document.body.classList.contains('app-tela-aberta') || $('painel').classList.contains('arrastando')) return;
     const alt = $('painel').dataset.altura;
-    const vazio = !document.querySelector('#v-inicio .folha-do-dia, #v-inicio .recado-do-guia, #v-inicio .ru-cartao');
+    const vazio = !document.querySelector('#v-inicio .folha-do-dia, #v-inicio .recado-do-guia');
     document.body.classList.toggle('folha-vazia', vazio);
     if (alt === 'baixo' || (vazio && alt === 'meio')) altura('baixo');
   };

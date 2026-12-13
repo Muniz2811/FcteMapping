@@ -3,56 +3,22 @@
 /* tipografia */
 
 /* Botão: primário na cor da aba, secundário em fundo sutil */
-.botao {
-  display:inline-flex; align-items:center; justify-content:center; gap:var(--e-2);
-  min-height:var(--toque); padding:var(--e-3) var(--e-6); border-radius:var(--r-pill); border:0; cursor:pointer;
-  font:var(--peso-negrito) var(--t-lg)/var(--a-md) var(--fonte); text-decoration:none; white-space:nowrap;
-  transition:transform var(--rapido) var(--curva), filter var(--rapido), background var(--rapido);
-}
-.botao:active { transform:scale(.97); }
-.botao:disabled { opacity:.45; cursor:default; transform:none; }
-.botao--texto { background:none; color:var(--cor-texto-secundario); font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); min-height:var(--toque-sm); padding:var(--e-2) var(--e-3); }
-.botao--texto:hover { color:var(--cor-texto-primario); }
-.botao--bloco { display:flex; width:100%; }
 
 /* botão redondo (voltar, microfone, fechar) */
 
 /* chips */
-.chip {
-  display:inline-flex; align-items:center; gap:var(--e-1-5); flex:none; padding:var(--e-2) var(--e-3); border-radius:var(--r-pill);
-  border:1px solid transparent; background:var(--cor-fundo-sutil); color:var(--cor-texto-primario);
-  font:var(--peso-normal) var(--t-md)/var(--a-md) var(--fonte); white-space:nowrap; cursor:pointer; text-decoration:none;
-  transition:background var(--rapido), color var(--rapido);
-}
-span.chip { cursor:default; }
-.chip--ativo { background:var(--cor-acao-fundo); color:var(--cor-acao-texto); font-family:var(--fonte); font-weight:var(--peso-negrito); }
-.chip-contorno { background:var(--cor-fundo-superficie); border-color:var(--cor-borda-suave); font-family:var(--fonte); font-weight:var(--peso-negrito); }
-.chip.chip-contorno.chip--ativo { background:var(--cor-acao-fundo); border-color:transparent; color:var(--cor-acao-texto); }
-
-.etiqueta { display:inline-flex; align-items:center; gap:var(--e-1); padding:3px 9px; border-radius:var(--r-pill); font:var(--peso-normal) var(--t-xs)/var(--a-xs) var(--fonte); white-space:nowrap; }
-.etiqueta--sutil { background:var(--cor-fundo-sutil); color:var(--cor-texto-primario); }
-.etiqueta--alerta { background:var(--cor-status-alerta-fundo); color:var(--cor-status-alerta-texto); }
-.etiqueta--acao { background:var(--cor-acao-fundo); color:var(--cor-acao-texto); }
 
 /* cartões */
-.dica--legenda p { font-size:var(--t-sm); line-height:17px; }
-
-.fonte { margin:0; font:var(--peso-normal) var(--t-xs)/var(--a-xs) var(--fonte); color:var(--cor-texto-secundario); }
 
 /* opção grande (entrevistas): 14/12, raio 20, selecionada com borda 2,5 terracota */
 
 /* linhas */
-.linha {
-  display:flex; align-items:center; gap:var(--e-2-5); width:100%; padding:var(--e-2-5) var(--e-3); text-align:left; text-decoration:none;
-  border-radius:var(--r-lg); background:var(--cor-fundo-superficie); border:var(--cartao-borda); color:var(--cor-texto-primario); font:inherit;
-}
-button.linha, a.linha { cursor:pointer; }
 
 /* campo de texto */
 
 /* Confete ao avaliar e ao chegar (app/confete.ts: estourarConfete). */
-.confete { position:fixed; inset:0; z-index:1001; pointer-events:none; }
-.confete i { position:absolute; width:8px; height:12px; border-radius:var(--r-xs); animation:confete 1.3s cubic-bezier(.2,.7,.4,1) forwards; }
+.confete { position:fixed; inset:0; z-index:var(--ui-confete-camada); pointer-events:none; }
+.confete i { position:absolute; width:var(--ui-confete-i-largura); height:var(--ui-confete-i-altura); border-radius:var(--r-xs); animation:confete var(--ui-confete-i-anima) cubic-bezier(.2,.7,.4,1) forwards; }
 @keyframes confete { to { translate:var(--dx) calc(var(--dy) + 260px); rotate:var(--r); opacity:0; } }
 
 /* sem o ícone, a dica e a pílula da câmera ficam com o mesmo respiro dos dois lados */

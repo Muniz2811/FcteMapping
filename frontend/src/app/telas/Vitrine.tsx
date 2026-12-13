@@ -89,7 +89,7 @@ export function Vitrine() {
 
   return (
     <div className="vt" data-aba={aba}>
-      <header className="vt-topo">
+      <header className="vt-cabeca">
         <Titulo nivel={1}>Vitrine do kit</Titulo>
         <Texto tipo="apoio">Cada peça de src/ui, em todas as variantes, com a cor de cada aba. Embaixo do nome: de onde veio no app de hoje e, em laranja, o que é proposta nova.</Texto>
         <Segmentado rotulo="Tema" valor={tema} aoMudar={(t) => { setTema(t); mudarTema(t); }}
@@ -264,7 +264,7 @@ export function Vitrine() {
         <Acoes alinhar="fim"><Botao tipo="discreto">Agora não</Botao><Botao>Continuar</Botao></Acoes>
         <Acoes bloco><Botao>Continuar</Botao><Botao tipo="discreto">Pular</Botao></Acoes>
       </Peca>
-      <Peca nome="CabecalhoDeCartao" nivel="molécula" origem={"o topo dos cartões (ru-cartao-cab, avaliacao-cab…)"}>
+      <Peca nome="CabecalhoDeCartao" nivel="molécula" origem={"o topo dos cartões (nota, pet, agenda…)"}>
         <CabecalhoDeCartao destaque como="p" titulo="~12 min" legenda="de espera agora" direita={<Botao tamanho="sm" icone="acoes/a-pe">Rota</Botao>} />
         <CabecalhoDeCartao inicio="acoes/estrela" titulo="Nota da galera" legenda="32 avaliações hoje" direita={<Etiqueta tom="sucesso">Bom</Etiqueta>} />
         <CabecalhoDeCartao inicio={<DataHora dia={15} mes="dez" />} titulo="Hackathon FCTE" legenda="09h · UAC, Auditório" direita={<BotaoIcone icone="acoes/compartilhar" rotulo="Compartilhar" tipo="limpo" />} />
@@ -301,7 +301,7 @@ export function Vitrine() {
           <Cartao variante="sutil"><Texto tipo="corpo-forte">Sutil</Texto></Cartao>
           <Cartao onClick={() => {}} rotulo="Abrir a sala I-9"><Texto tipo="corpo-forte">Tocável</Texto></Cartao>
         </div>
-        <Cartao variante="imagem"><Imagem proporcao="16/9" /><div className="vt-cartao-miolo"><Texto tipo="corpo-forte">Com imagem</Texto></div></Cartao>
+        <Cartao variante="imagem"><Imagem proporcao="16/9" /><div className="vt-miolo"><Texto tipo="corpo-forte">Com imagem</Texto></div></Cartao>
       </Peca>
       <Peca nome="Secao" nivel="organismo" origem={".rotulo-secao e os grupos do Perfil"} novas={"o título 2 e a ação \"Ver tudo\""}>
         <Secao rotulo="Preferências"><Linha icone="acoes/notificacao" titulo="Notificações" seta onClick={() => {}} /></Secao>

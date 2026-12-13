@@ -9,7 +9,7 @@ export function alturaFolhaInicio(minimo = 178): number {
   if (!painel || !corpo || !fim) return Math.max(minimo, Math.min(300, innerHeight * .38));
   // Sem recado do Milton na vez: a folha some (08/12; antes ficava só a alça, uma meia folha
   // vazia atrás das abas). mapa.css esconde a folha com body.folha-vazia enquanto o início está à vista.
-  const vazia = !fim.querySelector('.folha-do-dia, .recado-do-guia, .ru-cartao');
+  const vazia = !fim.querySelector('.folha-do-dia, .recado-do-guia');
   document.body.classList.toggle('folha-vazia', vazia);
   if (vazia) return 0;
   const topoCorpo = corpo.getBoundingClientRect().top - corpo.scrollTop;

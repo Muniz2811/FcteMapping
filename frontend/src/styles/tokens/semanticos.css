@@ -153,7 +153,7 @@
   --acao-texto:var(--pal-grafite-900); --acao-texto-mapa:var(--pal-grafite-900); --acao-texto-ru:var(--pal-grafite-900); --controle-ru:var(--acao-ru);
   --base-pagina:var(--pal-grafite-900); --base-superficie:var(--pal-grafite-875); --base-sutil:var(--pal-grafite-800);
   --base-selecionado:var(--pal-grafite-775); --base-borda:var(--pal-grafite-775); --base-borda-forte:var(--pal-grafite-700);
-  --tinta-pagina:10%; --tinta-superficie:9%; --tinta-sutil:16%; --tinta-borda:32%;
+  --tinta-pagina:10%; --tinta-superficie:9%; --tinta-sutil:15%; --tinta-borda:32%;
   --tinta-grafico:45%; --base-grafico:var(--pal-grafite-800);
   --cor-grafico-barra:color-mix(in srgb, var(--acao-mapa) var(--tinta-grafico), var(--base-grafico));
 }

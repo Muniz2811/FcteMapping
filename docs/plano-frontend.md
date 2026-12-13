@@ -1,6 +1,7 @@
 # Plano do frontend do Kampi: padrão, reuso e limpeza
 
-Este é **o plano vivo**: junta a [proposta de arquitetura](proposta-arquitetura-frontend.md) (diagnóstico e motivos,
+**Concluído no código em 12/12/2026.** Ficaram de fora, com motivo: as páginas do Figma (5.4) e o CSS da apresentação,
+que sai com ela depois da entrega (decisão 6). Junta a [proposta de arquitetura](historico/proposta-arquitetura-frontend.md) (diagnóstico e motivos,
 de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `main` (`cff93b2`), que cobriu todo o
 `frontend/src`: telas React, chat, ilha, `index.html` e as partes montadas por texto (`navegar.ts`, `config.ts`,
 `ru_cartao.ts`). Cada fase, ao terminar, marca aqui o que ficou pronto.
@@ -12,8 +13,8 @@ de 12/12/2026) com o levantamento de componentes feito no mesmo dia sobre a `mai
 | 1b | Retirada das páginas `/ru`, `/planta`, `/coleta`, `/entrar` | ✅ `cff93b2` |
 | 2 | Fundações: kit de componentes, vitrine, serviços e travas novas (sem mudar telas) | ✅ (2.1 a 2.8; a `FonteDeDados` veio com a tela 3) |
 | 3 | Passada por tela: cada tela passa a usar o kit e os serviços e é dividida em arquivos pequenos | **feita** (15 de 15 telas, 12/12) ✅ |
-| 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | **em andamento** (4.1 a 4.4 feitas; 4.5: `clima.ts` e pratos) |
-| 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | a fazer |
+| 4 | Mapa e motor: `index.html`, painéis montados por texto e os arquivos gigantes do 3D | ✅ (4.1 a 4.6) |
+| 5 | Fechamento: CSS morto, exceções zeradas, skills e Figma | ✅ no código (5.1, 5.2, 5.3 e 5.5); 5.4 (Figma) pendente |
 
 ---
 
@@ -92,11 +93,12 @@ Regras:
 - **2.8:** skills `kampi-componentes` e `kampi-servicos`.
 - **Exceções da trava:** 4.534 ao ligar as 17 regras.
 
-**Fase 3, feita** (15 de 15 telas; detalhe de cada uma na tabela da fase 3). Próxima: fase 4, pelo passo 4.1 (painéis do mapa).
+**Fase 3, feita** (15 de 15 telas; detalhe de cada uma na tabela da fase 3).
 
-**Fase 4, começada (12/12):** controles do mapa em React (passo 4.1, primeira parte). Exceções: 1.465 → 1.450.
+**Fase 4, feita** (12/12; tabela da fase 4). **Fase 5, feita no código** (12/12; tabela da fase 5).
+
 - **1 · Perfil, Faltas, Equipe e Ajustes do mapa (`07ce432`, `0db9cb6`):** pasta `telas/perfil/`, peças `Faixa` e `Linha` com valor.
-- **2 · RU (`acd92b4`):** pasta `telas/ru/`. O cartão do RU no mapa (`ru_cartao.ts`) fica para a fase 4.
+- **2 · RU (`acd92b4`):** pasta `telas/ru/`. O cartão do RU no mapa saiu na 5.2 (estava escondido).
 - **3 · Eventos (`f951e64`):** pasta `telas/eventos/`, uma tela só para dado real e de exemplo, peça `Camera`.
 - **4 · Avaliações:** pasta `telas/avaliacoes/`, um jeito só de dar nota (a folha por cima do mapa), peças `BotaoGoogle` e `BotaoDeFoto`.
 - **5 · Agenda do dia:** pasta `telas/agenda/`, peças `CartaoDeAgenda` e `SeletorDeDia`; a ficha da sala no mapa (aulas e movimento) deixou de ser HTML montado à mão e usa as mesmas peças.
@@ -111,7 +113,7 @@ Regras:
 - **14 · Chat:** pasta `campus/chat/` (um arquivo por papel) toda no kit; `chat.css`, `conversa.css` e `milton-amigavel.css` saíram.
 - **15 · Casca do app:** `main.tsx` enxuto, todas as chaves do aparelho em `CHAVES` e o modo de exemplo só na `FonteDeDados`.
 - **Conferido no código (12/12):** as telas feitas têm zero exceções, zero `<button>` e `header.topo` à mão e zero `PROTOTIPO`.
-- **Exceções da trava:** 1.465. `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
+- **Exceções da trava:** 242 (240 da apresentação e os 2 arquivos grandes do motor). `fetch-direto`, `storage-direto`, `evento-string` e `global-window` em zero: caso novo reprova.
 
 ---
 
@@ -438,12 +440,12 @@ e de conectividade (`tests/test_chao.py`, testes de rotas) a cada passo. Tamanho
 | Passo | O que |
 |---|---|
 | 5.1 ✅ | CSS sem uso: `app.css` (1.402), `mapa.css` (995), `campus.css`, `chat.css` devem cair para menos da metade; `u-btn`, `cp-back` e afins saem | **Feita (12/12):** `app.css` 1.402 → 403, `campus.css` 429 → 274, `chat.css` 43; `mapa.css` 995 → 570 (57%, um pouco acima da meta: o resto é usado, são os remendos datados do mapa). Achador de classe sem uso (ignora comentários) zerado; `u-btn`, `cp-back`, `cp-actions`, `capa-login` e a mira de partida saíram. |
-| 5.2 | Exceções zeradas em todas as regras; arquivo de exceções vazio | **Em andamento (12/12):** 1.449 → 803. Troca automática de todo valor que já batia com um token (espaço, peso, duração, ícone, toque). O que sobra não tem token igual: zerar pede token de componente novo ou arredondar (muda o visual). Maior parte: `apresentacao.css` 240 (sai depois da entrega, decisão 6), `mapa.css` 200, `app.css` 89, `campus.css` 69, `movimento.css` 48; `arquivo-grande` só `rotas.ts` e `cena.ts` (closures do motor e da cena). |
+| 5.2 ✅ | Exceções zeradas em todas as regras; arquivo de exceções vazio | **Feita (12/12):** 1.449 → 803 → **242**, e nenhuma fora de dois lugares combinados. (1) Toda medida própria do CSS do mapa e da casca do app virou token com nome em `styles/tokens/mapa.css`, com o mesmo valor (conferido desfazendo a troca). (2) As classes com nome de peça do kit saíram: eram CSS antigo sem dono (`.botao`, `.chip`, `.linha`, `.etiqueta`, `.nota-chip`…) ou o cartão do RU e o dos eventos no topo do mapa, que uma regra escondia desde 08/12 mas cujo código seguia rodando (`campus/ru_cartao.ts` e `shared/hoje-rodizio.ts` apagados). O tempo no topo é um bloco só (`.cp-tempo`). **O que sobra, de propósito:** `apresentacao.css` 240 (sai depois da entrega, decisão 6) e `arquivo-grande` em `rotas.ts` e `cena.ts`, cada um uma closure só (a grade com o A*, e a câmera com o WebGL): dividir arrisca quebrar o mapa sem ganho para quem usa. |
 | 5.3 ✅ | Skills revistas: as 7 `kampi-*` descrevendo o código como está, com exemplos certo/errado tirados das telas novas | **Feita (12/12):** loja (`criarLoja`, motor publica e React desenha) e `navegar/` em `kampi-servicos` e `kampi-padrao`; `Lista trilha`, `Linha atual`, `Icone tinta`, `Aviso tom ia`, `Chip ia`, `CartaoDeAgenda` por módulo em `kampi-componentes`; cor do módulo, um azul no mapa, IA amarela, sem bordas e bordas da tela iguais em `kampi-tokens`; conferência headless e contraste em `kampi-revisao`. |
-| 5.4 | Figma: página Componentes espelhando o kit (mesmos nomes e variantes); página Fundamentos com os 8 estilos de texto |
-| 5.5 | `docs/proposta-arquitetura-frontend.md` arquivada como histórico; este plano marcado como concluído |
+| 5.4 | Figma: página Componentes espelhando o kit (mesmos nomes e variantes); página Fundamentos com os 8 estilos de texto | **Pendente:** precisa de alguém com o Figma conectado. A fonte é a vitrine (`?tela=dev/componentes`) e os `styles/tokens/`. |
+| 5.5 ✅ | Proposta de arquitetura arquivada como histórico; este plano marcado como concluído | **Feita (12/12):** `docs/historico/proposta-arquitetura-frontend.md`. |
 
-Tamanho: 2 dias. **Total restante: 15 a 19 dias.**
+**Contraste (12/12):** 34 → 19 avisos no `contraste_kit.mjs`. No alto contraste o campo voltou a ter borda de 3:1; ícone em destaque e passo atual da rota usam a cor de leitura da aba. O que sobra é escolha de visual: campo sem borda nos temas claro e escuro (7 avisos, 1,05:1) e o azul único do mapa, que passa no AA e não no AAA (12 avisos).
 
 ---
 
@@ -466,7 +468,7 @@ Tamanho: 2 dias. **Total restante: 15 a 19 dias.**
 | 2 | Eventos de protótipo (`Eventos.tsx`) | Fica como dados de exemplo da `FonteDeDados`, numa tela só (os 7 pares viram 1) | tela 3 |
 | 3 | Painéis do mapa | Só classes do kit e montadores na fase 4.1; React no `navegar.ts` na 4.2 | fase 4 |
 | 4 | Chat | O chat usa o mesmo `Cartao`/`Botao`/`Texto` do app; só o `Balao` é próprio de conversa | tela 14 |
-| 5 | Assets de marca sem uso (`arco-iris.png`, `kampi-horizontal-negativo.svg`, `cena/noite|tarde.svg`) | Ficam em `docs/marca/` (fora do build) | 5.1 |
+| 5 | Assets de marca sem uso (`arco-iris.png`, `kampi-horizontal-negativo.svg`, `cena/noite|tarde.svg`) | Ficam só em `docs/marca/` (fora do build). **Feito (12/12)** | 5.1 |
 | 6 | Apresentação do Grupo 09 (`/palco-g09-7q2m`) | Sai depois da entrega; até lá fica fora das travas de componente | 4.6 |
 
 ---

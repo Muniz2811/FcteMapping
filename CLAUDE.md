@@ -24,8 +24,8 @@ Travas automáticas (não contorne, corrija):
 - `tests/test_padrao_frontend.py` roda as duas no `pytest` (e no CI).
 - Hook em `.claude/settings.json` roda a trava a cada arquivo editado.
 
-Plano (o que já foi feito, o que falta e em que ordem): `docs/plano-frontend.md`.
-Histórico e motivos: `docs/proposta-arquitetura-frontend.md`.
+Plano do frontend (concluído em 12/12; o que foi feito, as decisões e as pendências): `docs/plano-frontend.md`.
+Histórico e motivos: `docs/historico/proposta-arquitetura-frontend.md`.
 
 ## Verificar
 

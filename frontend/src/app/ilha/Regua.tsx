@@ -26,7 +26,7 @@ export function Regua({plano, minuto, aoMudar, tocando, aoTocar}: {plano: PlanoD
   const horas = Array.from({length: (fim - ini) / 60 + 1}, (_, i) => ini + i * 60);
   return (
     <div className="ilha-regua">
-      <div className="ilha-regua-topo">
+      <div className="ilha-regua-cabeca">
         <div><Titulo nivel={2} como="strong">{hm(minuto)}</Titulo><Texto tipo="apoio" tom="secundario" linhas={1}>{faixas.find((f) => minuto >= f.ini && minuto < f.fim)?.rotulo || 'Em trânsito'}</Texto></div>
         <Botao tipo="secundario" tamanho="sm" onClick={aoTocar}>{tocando ? 'Pausar' : 'Tocar o dia'}</Botao>
       </div>

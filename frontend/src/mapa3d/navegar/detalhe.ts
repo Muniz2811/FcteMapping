@@ -78,7 +78,6 @@ export function instalarDetalhe(nav: Nav): void {
     preencherDestino({
       tipo: 'predio', rotuloTipo: tipo.rotulo, nome: it.rotulo, fatos: partes, badge: tipo.icone, cor: tipo.cor,
       // (08/12) sem a fala do Milton: a ficha fica baixa e o prédio aparece inteiro no mapa
-      dica: '',
       principal: {rotulo: 'Como chegar', ir: () => nav.abrirRota(it.alvo, ultimaPrevia?.origem ?? null)},
       // "Ver por dentro" virou o seletor Fora/andares no topo do mapa (interiores.ts)
       milton: {ir: () => perguntarNaConversa(`O que tem na ${nomeCurto}?`)},

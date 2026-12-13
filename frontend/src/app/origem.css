@@ -19,7 +19,7 @@
 .origem .or-folha { width:var(--origem-folha-largura); height:var(--origem-folha-altura); flex:none; stroke-width:2.4; transition:rotate var(--origem-folha) var(--mola, var(--curva)), translate var(--origem-folha) var(--mola, var(--curva)); }
 .or-folha .papel { fill:var(--cor-fundo-pagina); stroke:var(--cor-borda-suave); stroke-width:1.6; }
 .or-folha .dobra { fill:var(--cor-borda-suave); stroke:none; }
-.or-folha .linha { stroke:color-mix(in srgb, var(--cor-texto-secundario) 45%, transparent); }
+.or-folha .traco { stroke:color-mix(in srgb, var(--cor-texto-secundario) 45%, transparent); }
 .or-folha .marca { stroke:var(--cor-realce); stroke-width:4.4; stroke-dasharray:1; stroke-dashoffset:.62; transition:stroke-dashoffset var(--origem-caneta) var(--curva) var(--origem-caneta-atraso); }
 .or-folha.vazia .marca { stroke:color-mix(in srgb, var(--cor-texto-secundario) 45%, transparent); stroke-width:2.4; stroke-dashoffset:.3; }
 .or-chave:hover .or-folha { rotate:-5deg; translate:0 calc(-1 * var(--origem-vao-minimo)); }
@@ -52,12 +52,12 @@
 .or-fonte { display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--origem-vao-fonte); padding:var(--e-3); border-radius:var(--r-md); background:var(--cor-fundo-superficie); box-shadow:var(--origem-sombra); }
 .or-fonte.em-foco { animation:or-foco var(--origem-foco) var(--curva) var(--origem-foco-atraso); }
 @keyframes or-foco { 25%, 60% { box-shadow:0 0 0 var(--borda-media) var(--cor-realce); } }
-.or-fonte-topo > div { min-width:0; display:grid; gap:var(--origem-vao-minimo); }
+.or-fonte-cabeca > div { min-width:0; display:grid; gap:var(--origem-vao-minimo); }
 /* o mesmo número da citação no texto, do mesmo jeito */
 .or-ns { display:inline-flex; gap:var(--origem-vao-numeros); margin-left:var(--origem-folga); vertical-align:1px; }
 .or-ns i { min-width:var(--citacao-tamanho); height:var(--citacao-tamanho); padding:0 var(--e-1); display:grid; place-items:center; border-radius:var(--r-xs) var(--origem-raio-ponta) var(--r-xs) var(--r-xs); background:var(--cor-fundo-sutil); color:var(--cor-texto-secundario); font:normal var(--peso-negrito) var(--origem-numero)/1 var(--fonte); }
-.or-fonte-topo strong { font:var(--peso-negrito) var(--t-md)/var(--a-sm) var(--fonte); overflow-wrap:anywhere; }
-.or-fonte-topo small { display:flex; flex-wrap:wrap; column-gap:var(--e-2-5); font:var(--texto-legenda); color:var(--cor-texto-secundario); }
+.or-fonte-cabeca strong { font:var(--peso-negrito) var(--t-md)/var(--a-sm) var(--fonte); overflow-wrap:anywhere; }
+.or-fonte-cabeca small { display:flex; flex-wrap:wrap; column-gap:var(--e-2-5); font:var(--texto-legenda); color:var(--cor-texto-secundario); }
 .or-fonte blockquote { margin:0; padding:0 var(--e-meio); display:grid; gap:var(--e-1); font:var(--peso-normal) var(--t-sm)/var(--origem-entrelinha-trecho) var(--fonte); color:var(--cor-texto-secundario); overflow-wrap:anywhere; }
 .or-fonte blockquote.inteiro { max-height:var(--origem-trecho-max); overflow:auto; }
 /* marca-texto: corre a frase do começo ao fim, linha por linha, como uma caneta de verdade */

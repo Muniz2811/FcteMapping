@@ -822,7 +822,8 @@ export function criarMotor(campus: Colecao, plantas: Map<string, Planta>, chao: 
 
   /* Opções de células de uma ponta na grade, da melhor para a pior:
      sala/ambiente: as células dela (a rota sai/chega pela porta); se a sala não tem porta na
-       planta (fica isolada), as células livres em volta dela (até 1,6 m), de preferência fora de sala;
+       planta (fica isolada), as células livres em volta dela (até 1,6 m), de preferência fora de sala
+       e do lado de dentro do prédio;
      prédio com acessos cadastrados: só as entradas (o pedaço delas e 1,5 m em volta, para pegar a
        calçada); prédio sem acessos: a volta dele (4 m); ponto: a célula livre mais perto. */
   function opcoesDe(grade: Grade, x: Ponta): Opcao[] {
@@ -840,7 +841,17 @@ export function criarMotor(campus: Colecao, plantas: Map<string, Planta>, chao: 
     // Sala cercada de outras e sem porta na planta: o chão andável mais perto, até 4 m.
     const longe = celulasDe(grade, [x.geom], 4).filter((i) => !dentroSet.has(i) && grade.custo[i] <= 2.7);
     const ate4 = longe.length ? longe : celulasDe(grade, [x.geom], 4).filter((i) => !dentroSet.has(i));
-    return [{celulas: dentro}, {celulas: fora, semPorta: true}, {celulas: volta, semPorta: true}, {celulas: ate4, semPorta: true}];
+    const semPorta: Opcao[] = [{celulas: fora, semPorta: true}, {celulas: volta, semPorta: true}, {celulas: ate4, semPorta: true}];
+    /* (12/12) Esse "chão mais perto" tem de ser do lado de dentro: na I2 da UAC ele era a calçada atrás da
+       parede, e a rota chegava pelos fundos, sem passar pela única entrada do prédio. */
+    const corredores = x.predio?.doc.features.filter((f) => f.properties.tipo === 'ambiente' && f.properties.andar === x.andar && f.properties.categoria in ANDAVEL) || [];
+    if (!corredores.length || x.predio!.predio.properties.ao_ar_livre) return [{celulas: dentro}, ...semPorta];
+    const internas = new Set(celulasDe(grade, corredores.map((f) => f.geometry)));
+    const porDentro = semPorta.map((o) => ({...o, celulas: o.celulas!.filter((i) => internas.has(i))}));
+    // corredor a mais de 4 m da sala: o ponto do corredor mais perto dela
+    const m = maisPerto(grade, paraC(paraM(x.ponto)), 80, (i) => internas.has(i) && grade.tamanho[grade.comp[i]] > 400);
+    return [{celulas: dentro}, ...porDentro, ...(m ? [{celulas: [m[1] * W + m[0]], semPorta: true}] : []),
+      ...(x.predio!.doc.features.some((f) => f.properties.entrada) ? [] : semPorta)];
   }
 
   // Escolhe as células de saída e de chegada que estão no mesmo pedaço ligado da grade.
@@ -1236,7 +1247,7 @@ export function criarMotor(campus: Colecao, plantas: Map<string, Planta>, chao: 
     const zonas: {pr: Planta | null | undefined; len: number}[] = [];
     for (let i = 1; i < pts.length; i++) {
       const meio = deM([(pts[i - 1][0] + pts[i][0]) / 2, (pts[i - 1][1] + pts[i][1]) / 2]);
-      const pr = andar > 0 ? p.predio : (classes[i] >= 175 || classes[i - 1] >= 175 ? predioEm(meio) : null);
+      const pr = andar > 0 ? p.predio : (classes[i] >= 175 || classes[i - 1] >= 175 ? predioEm(meio) : null) || patioEm(meio);
       zonas.push({pr, len: dist(pts[i - 1], pts[i])});
     }
     for (let volta = 0; volta < 2; volta++) {
@@ -1322,6 +1333,12 @@ export function criarMotor(campus: Colecao, plantas: Map<string, Planta>, chao: 
 
   function predioEm(lngLat: LngLat): Planta | null {
     return [...plantas.values()].find((p) => dentroDe(lngLat, p.predio.geometry.coordinates[0])) || null;
+  }
+
+  /** Prédio cujo pátio ou jardim interno (fora do contorno do mapa) tem este ponto. */
+  function patioEm(lngLat: LngLat): Planta | null {
+    return [...plantas.values()].find((p) => !p.predio.properties.ao_ar_livre && p.doc.features.some((f) => f.properties.tipo === 'ambiente' && f.properties.andar === 0
+      && dentroDe(lngLat, aneisDe(f.geometry)[0]))) || null;
   }
 
   function ambienteEm(p: Planta | null | undefined, andar: number, lngLat: LngLat): string | null {

@@ -11,6 +11,7 @@ node = shutil.which('node')
 pytestmark = pytest.mark.skipif(node is None, reason='Node não instalado')
 
 ENTRADA_NORTE = {'tipo': 'ponto', 'lngLat': [-48.043939, -15.9882964], 'nome': 'Entrada norte'}
+PARADA_NORTE = {'tipo': 'ponto', 'lngLat': [-48.0446741, -15.9878694], 'nome': 'Parada da entrada norte'}
 CASOS = [
     {'de': {'tipo': 'sala', 'predio': 'ued', 'id': 'T-007'}, 'para': {'tipo': 'sala', 'predio': 'uac', 'id': 'T-005'}},
     {'de': ENTRADA_NORTE, 'para': {'tipo': 'sala', 'predio': 'ued', 'id': 'S-001'}},
@@ -30,6 +31,9 @@ CASOS = [
     # Platéia; térreo pelo Pátio Descoberto -> Platéia.
     {'de': {'tipo': 'ponto', 'lngLat': [-48.04402, -15.99035], 'nome': 'Perto do LDTEA'}, 'para': {'tipo': 'sala', 'predio': 'uac', 'id': 'S-033'}},
     {'de': {'tipo': 'ponto', 'lngLat': [-48.04402, -15.99035], 'nome': 'Perto do LDTEA'}, 'para': {'tipo': 'sala', 'predio': 'uac', 'id': 'T-048'}},
+    # I2 e I7 (UAC): a planta não desenha a porta delas. Da parada da entrada norte, que fica atrás do prédio.
+    {'de': PARADA_NORTE, 'para': {'tipo': 'sala', 'predio': 'uac', 'id': 'T-001'}},
+    {'de': PARADA_NORTE, 'para': {'tipo': 'sala', 'predio': 'uac', 'id': 'T-004'}},
 ]
 
 
@@ -146,6 +150,14 @@ def test_auditorio_da_uac_tem_as_duas_entradas(rotas):
         assert r['passos'][-1].startswith('Chegue em Palco'), r['passos']
     assert any(p.startswith('Suba pela Rampa') for p in rotas[11]['passos']), rotas[11]['passos']
     assert not any(p.startswith(('Suba', 'Pegue')) for p in rotas[12]['passos']), rotas[12]['passos']
+
+
+def test_sala_sem_porta_na_planta_chega_pela_entrada_do_predio(rotas):
+    """Antes a rota parava na calçada atrás da parede da I2, sem passar pela única entrada da UAC."""
+    for r in rotas[13:15]:
+        assert not r['erro'], r
+        assert any(p.startswith('Entre na UAC') for p in r['passos']), r['passos']
+        assert r['metros'] > 150, r   # dá a volta até a frente; pelos fundos eram uns 110 m
 
 
 def test_portas_manuais_ligam_os_dois_lados():

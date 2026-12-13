@@ -13,7 +13,11 @@ LINK_GOOGLE = 'https://www.google.com/maps/dir/?' + urlencode({
 
 def eh_transporte(texto: str) -> bool:
     texto = unicodedata.normalize('NFKD', texto).encode('ascii', 'ignore').decode().lower()
-    return bool(re.search(r'\b(onibus|busao|brt|coletivo|transporte publico|linha de onibus|parada de onibus)\b', texto))
+    if re.search(r'\b(onibus|busao|brt|coletivo|transporte publico|linha de onibus|parada de onibus)\b', texto):
+        return True
+    # "Como chego no campus saindo da rodoviária?": origem fora do campus é viagem, não rota interna
+    return bool(re.search(r'\b(rodoviaria|metro|plano piloto|asa (?:sul|norte)|taguatinga|ceilandia|samambaia|santa maria|'
+                          r'valparaiso|aeroporto|darcy ribeiro)\b', texto))
 
 
 async def iniciar_consulta(pergunta: str, contexto: dict) -> dict:

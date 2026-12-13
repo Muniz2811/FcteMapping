@@ -16,8 +16,6 @@
 .chat-texto > * { margin:0; }
 .chat-texto > ul { display:grid; gap:var(--e-1); padding-left:var(--e-5); }
 .chat-texto li::marker { color:var(--cor-controle); }
-/* altura fixa com fim esmaecido: o line-clamp embaralhava as linhas com listas e números de citação */
-.chat-texto--curto { max-height:var(--chat-curto); overflow:clip; mask-image:linear-gradient(var(--pal-preto) 60%, transparent); }
 
 .chat-prato > svg { display:block; width:100%; max-width:var(--chat-prato); height:auto; margin-inline:auto; }
 .chat-prato-item { flex:none; width:var(--agenda-icone); height:var(--agenda-icone); }

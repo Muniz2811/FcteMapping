@@ -401,6 +401,48 @@ def quando_da_pergunta(texto: str, agora: datetime) -> tuple[date, str | None]:
     return dia, refeicao
 
 
+def dias_de_funcionamento(dias: set[int]) -> str:
+    """{0..4} → "de segunda a sexta"; outros conjuntos viram a lista dos nomes curtos."""
+    nomes = [DIAS[d].split('-')[0] for d in sorted(dias)]
+    seguidos = sorted(dias) == list(range(min(dias), max(dias) + 1)) if dias else False
+    if seguidos and len(nomes) > 2:
+        return f'de {nomes[0]} a {nomes[-1]}'
+    return ', '.join(nomes[:-1]) + f' e {nomes[-1]}' if len(nomes) > 1 else (nomes[0] if nomes else '')
+
+
+def sem_cardapio(unidade: Unidade, pergunta: str, agora: datetime) -> dict:
+    """Quando o RUmo não tem o cardápio do dia: diz por quê, com o que é fixo (dias e horários de ru.json).
+
+    Nunca cita prato: só o funcionamento, que vem da DRU, e onde o cardápio sai. Citações [1] e [2] = fontes de ru.json.
+    """
+    dia, ref = quando_da_pergunta(pergunta, agora)
+    hoje = agora.date()
+    nome_dia = 'Hoje' if dia == hoje else 'Amanhã' if dia == hoje + timedelta(days=1) else DIAS[dia.weekday()].capitalize()
+    refeicoes = [r for r in unidade.refeicoes if not ref or r.id == ref]
+    abre = {d for r in refeicoes for d in r.dias}
+    if dia.weekday() not in abre:
+        qual = refeicoes[0].nome.lower() if ref and refeicoes else 'refeição'
+        quando = f'{nome_dia} ({DIAS[dia.weekday()]})' if nome_dia in ('Hoje', 'Amanhã') else nome_dia
+        abertura = (f'{quando} o RU do Gama não serve {qual}: ele funciona '
+                    f'{dias_de_funcionamento(abre)}. [1]')
+        proxima = next(((dia + timedelta(days=k)) for k in range(1, 8) if (dia + timedelta(days=k)).weekday() in abre), None)
+        if proxima:
+            abertura += f' O próximo dia com RU é **{DIAS[proxima.weekday()]}, {proxima.strftime("%d/%m")}**.'
+    else:
+        abertura = (f'O cardápio de **{DIAS[dia.weekday()]}, {dia.strftime("%d/%m")}** ainda não foi publicado. '
+                    'Quando sair, ele aparece no site do RU. [2]')
+    if re.search(r'\b(agora|aberto|aberta|abre|fecha|funcionando)\b', normalizar(pergunta)) and dia == hoje:
+        # "Tá aberto agora?": a situação da refeição da vez, a mesma da tela /ru.
+        _, r, sit = refeicao_da_vez(agora, unidade.refeicoes)
+        abertura = f"**{sit['texto']}** ({r.nome.lower()}). [1]"
+    horarios = '\n'.join(f'- {r.nome}: {hm(r.inicio)} às {hm(r.fim)} [1]' for r in refeicoes)
+    fontes = [{'n': i, 'doc_id': f'ru-config-{i}', 'titulo': f.get('titulo'), 'orgao': f.get('orgao'), 'pagina': None, 'url': f.get('url')}
+              for i, f in enumerate(unidade.fontes[:2], 1)]
+    if not fontes:
+        return {}
+    return {'resposta': f'{abertura}\n\n**Horários**\n{horarios}', 'fontes': fontes}
+
+
 def registrar(app: FastAPI, settings: Settings, throttle, transport=None):
     unidade = carregar_unidade(settings.ru_config_path)
     por_id = {r.id: r for r in unidade.refeicoes}
@@ -487,6 +529,8 @@ def registrar(app: FastAPI, settings: Settings, throttle, transport=None):
 
     # O chat (assistente.py) é registrado antes: ele acha esta função em app.state na hora da pergunta.
     app.state.ru_prato = prato_do_chat
+    app.state.ru_unidade = unidade
+    app.state.ru_sem_cardapio = lambda pergunta: sem_cardapio(unidade, pergunta, datetime.now(FUSO))
 
     async def cardapio_agora(request: Request) -> dict:
         """Refeição da vez e seus itens (para a foto da bandeja, em ru_ia.py)."""

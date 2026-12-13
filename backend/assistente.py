@@ -33,7 +33,7 @@ from .navegacao import pedido_navegacao, navegacao_pelo_mapa
 from .transporte import eh_transporte, iniciar_consulta
 from .conversa import conversa_prioritaria, FONTES_ACOLHIMENTO
 from .guia import GuiaId, com_guia, nome_do_guia
-from . import demo, movimento, persona
+from . import demo, esclarecer, movimento, persona, redacao
 
 log = logging.getLogger('coleta.assistente')
 FUSO = ZoneInfo('America/Sao_Paulo')
@@ -54,7 +54,7 @@ def tokens(texto: str) -> list[str]:
 
 # ---------------------------------------------------------------- roteamento por regras
 
-RU = r'\b(ru|restaurante|refeic\w*|almoc\w*|jantar?|janta|cafe da manha|desjejum|cardapio\w*|comida|vegetarian\w*|vegan\w*|bandejao|prato\w*|gratuidade|refeitorio)\b'
+RU = r'\b(ru|restaurante|grupo (?:i{1,3}|iv|[1-4])|refeic\w*|almoc\w*|jantar?|janta|cafe da manha|desjejum|cardapio\w*|comida|vegetarian\w*|vegan\w*|bandejao|prato\w*|gratuidade|refeitorio)\b'
 # Pergunta sobre o que se come (não preço nem gratuidade): ganha o atalho para a tela /ru.
 CARDAPIO = r'\b(cardapio\w*|almoc\w*|jantar?|janta|cafe da manha|desjejum|comida|comer|prato\w*|vegetarian\w*|vegan\w*|sobremesa|o que tem)\b'
 FLUXO = (r'\b(disciplinas?|materias?|pre.?requisitos?|prerequisitos?|co.?requisitos?|fluxos?|fluxogramas?|semestres?|creditos?|'
@@ -62,13 +62,16 @@ FLUXO = (r'\b(disciplinas?|materias?|pre.?requisitos?|prerequisitos?|co.?requisi
          r'cursar|reprova\w*|[a-z]{3}\d{4})\b')
 MAPA = (r'\b(salas?|onde fica|onde e|onde tem|onde ficam|como chego|chegar|predios?|andar|terreo|superior|banheiros?|'
         r'sanitarios?|laboratorios?|lab|labs|escadas?|elevador\w*|rampas?|ued|uac|ldtea|quadra|containers?|auditorio|'
-        r'secretaria|coordenacao|bebedouro|mapa|almoxarifado|copa|[a-z]{1,2}-?\d{1,3})\b')
+        r'secretaria|coordenacao|bebedouro|mapa|almoxarifado|copa(?!\s+(?:do mundo|de \d{4}|\d{4}))|[a-z]{1,2}-?\d{1,3})\b')
 SERVICOS = (r'\b(biblioteca\w*|cabines?|estudar|estudo|doa\w*|emprest\w*|livros?|acervo|'
-            r'assistencia|estudantil|dds|saude|dasu|sou|psicolog\w*|acessibilidade|daces|'
+            r'assistencia|estudantil|dds|saude|dasu|(?<!eu )(?<!voce )sou|psicolog\w*|acessibilidade|daces|'
             r'infraestrutura|servicos?|atendimento|computadores?)\b')
 CONTEUDO_SERVICO = (r'\b(cabines?|estudar|estudo|doa\w*|emprest\w*|livros?|acervo|funcionamento|horarios?|'
                     r'assistencia|estudantil|saude|psicolog\w*|acessibilidade|servicos?|atendimento|'
                     r'computadores?|externos?|visitantes?|regras?|permit\w*|pode|podem|posso)\b')
+PRECO_RU = r'\b(quanto|precos?|custa\w*|valor\w*|pag\w*|gratuid\w*|grupo)\b'
+# "O RU tá aberto agora?", "que horas fecha o bandejão": o funcionamento é fixo (config/ru.json).
+FUNCIONAMENTO_RU = r'\b(ru|restaurante|bandejao|refeitorio)\b.*\b(agora|aberto|aberta|abre|fecha|funciona\w*|horarios?)\b|\b(agora|aberto|abre|fecha|funciona\w*|horarios?)\b.*\b(ru|restaurante|bandejao|refeitorio)\b'
 GATILHOS = r'(?:como|onde|qual|quais|quanto|quanta|quando|que horas|o que|posso|preciso|tem)'
 CUMPRIMENTO = re.compile(r'^(oi|ola|bom dia|boa tarde|boa noite|e ai|opa|hey|obrigad[oa]|valeu|ajuda|help|o que voce faz)\b')
 
@@ -687,6 +690,11 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
                 rotas_llm, conversa = await rotear_com_llm(llm, entrada.mensagem, historico, nome_do_guia(entrada.guia))
                 if rotas_llm or conversa:
                     rotas, roteamento = rotas_llm, 'llm'
+                    # "Que horas abre o RU e onde fica o banheiro?": se o LLM largou um dos assuntos citados, volta o das regras
+                    if rotas_llm:
+                        for g, sub in rotear_por_regras(pergunta).items():
+                            if g != 'transporte' and 'transporte' not in rotas:
+                                rotas.setdefault(g, sub)
             except LLMError as exc:
                 log.info('Roteador por regras (LLM falhou): %s', exc)
         pergunta_espacial = rotear_por_regras(pergunta).get('grupo09', pergunta)
@@ -707,6 +715,16 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
                     'tempo_ms': int((time.monotonic() - inicio) * 1000)}
 
         contexto = contexto_da_entrada(entrada.contexto)
+        if set(rotas) == {'grupo04'}:
+            # Falta um detalhe que muda a resposta (a refeição, o curso): pergunta com botões em vez de chutar.
+            unidade = getattr(request.app.state, 'ru_unidade', None)
+            duvida = ((esclarecer.escolha_da_refeicao(rotas['grupo04'], unidade, datetime.now(FUSO)) if unidade else None)
+                      or esclarecer.escolha_do_curso(rotas['grupo04'], contexto.get('curso')))
+            if duvida:
+                parte = {'grupo': 'assistente', 'rotulo': ROTULOS['assistente'], 'encontrou_base': True, 'fontes': [], 'acoes': [],
+                         'pergunta': rotas['grupo04']} | duvida
+                return {'partes': [parte], 'milton': {'fala': '', 'humor': 'happy'}, 'roteamento': roteamento, 'llm': llm.ativo,
+                        'request_id': request_id, 'esclarecimento': True, 'tempo_ms': int((time.monotonic() - inicio) * 1000)}
         tarefas = {}
         if 'transporte' in rotas:
             tarefas['transporte'] = iniciar_consulta(rotas['transporte'], contexto)
@@ -717,9 +735,15 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
         # Pergunta de cardápio: o prato do dia vem junto, para o chat desenhar (mesma consulta da tela /ru).
         prato = None
         ru_prato = getattr(request.app.state, 'ru_prato', None)
-        if 'grupo04' in rotas and ru_prato and re.search(CARDAPIO, normalizar(rotas['grupo04'])):
+        if ('grupo04' in rotas and ru_prato and re.search(CARDAPIO, normalizar(rotas['grupo04']))
+                and not esclarecer.varias_refeicoes(rotas['grupo04'])):
             prato = asyncio.ensure_future(ru_prato(request, rotas['grupo04']))
         resultados = await asyncio.gather(*tarefas.values(), return_exceptions=True)
+        # O LLM principal dá a forma (valores em lista, passos numerados) e salva o texto cru do modo extrativo,
+        # preso às fontes: número ou citação fora do material e a redação é descartada (redacao.py).
+        resultados = await asyncio.gather(*(
+            redacao.redigir(llm, rotas[g], {'grupo': g} | r) if isinstance(r, dict) and (redacao.parece_cru(r) or redacao.deve_redigir({'grupo': g} | r)) else asyncio.sleep(0, r)
+            for g, r in zip(tarefas, resultados)))
         if prato is not None:
             try:
                 prato = await prato
@@ -735,12 +759,22 @@ def registrar(app: FastAPI, settings: Settings, plantas, throttle, transport=Non
             if parte.get('status') == 'unavailable' and demo.eh_demo(request):
                 # Demonstração: o serviço do grupo está fora; entra a resposta da base de exemplo.
                 parte = demo.parte_chat(grupo, rotas[grupo]) or parte
-            if grupo == 'grupo04' and re.search(CARDAPIO, normalizar(rotas[grupo])):
+            if grupo == 'grupo04' and re.search(CARDAPIO, normalizar(rotas[grupo])) or (
+                    grupo == 'grupo04' and not parte.get('encontrou_base') and re.search(FUNCIONAMENTO_RU, normalizar(rotas[grupo]))):
                 # Cardápio: a aba RU desenha a refeição no prato; o texto continua sendo o do RUmo.
                 if prato:
                     parte['prato'] = prato
-                parte['acoes'] = [*parte['acoes'], {'rotulo': 'Ver no prato', 'url': prato['url'] if prato else '/?tela=ru'},
-                                  {'rotulo': 'Como chegar ao RU', 'url': link_rota('ru'), 'rota': True}]
+                elif not parte.get('encontrou_base') and not parte.get('indisponivel') and not re.search(PRECO_RU, normalizar(rotas[grupo])):
+                    # Domingo, feriado ou semana ainda sem cardápio na base: em vez de "não encontrei",
+                    # o que é fixo (dias e horários do RU, config/ru.json), com a fonte.
+                    reserva = getattr(request.app.state, 'ru_sem_cardapio', None)
+                    reserva = reserva(rotas[grupo]) if reserva else None
+                    if reserva:
+                        parte |= reserva | {'encontrou_base': True, 'status': 'answered', 'indisponivel': False,
+                                            'dominio': 'ru_funcionamento'}
+                if not re.search(PRECO_RU, normalizar(rotas[grupo])) or prato:
+                    parte['acoes'] = [*parte['acoes'], {'rotulo': 'Ver no prato', 'url': prato['url'] if prato else '/?tela=ru'},
+                                      {'rotulo': 'Como chegar ao RU', 'url': link_rota('ru'), 'rota': True}]
             partes.append(parte | {'rotulo': parte.get('rotulo') or ROTULOS[grupo], 'pergunta': rotas[grupo]})
         if len(partes) > 1 and any(p['encontrou_base'] for p in partes):
             partes.sort(key=lambda p: not p['encontrou_base'])

@@ -64,6 +64,8 @@ export const CHAVES = {
   interesses: 'fcte-interesses',
   ru: 'fcte-ru-perfil',
   ruPerguntado: 'fcte-ru-perguntado',
+  /** Grupo de acesso do RU (I a IV) ou 'nao-sei': o chat mostra só o preço desse grupo. */
+  grupoDoRu: 'fcte-ru-grupo',
   avisos: 'fcte-avisos',
   voz: 'fcte-voz',
   ruCache: 'fcte-ru-cache',

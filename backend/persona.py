@@ -86,13 +86,15 @@ def fala(partes: list[dict], sorteio: random.Random | None = None) -> dict:
             # (11/12) conversa de amigo: comenta o lugar em vez de repetir o botão que já está ali
             frases.append((sorteio or random).choice(PREDIO).format(p=resumo['predio']))
         elif p.get('grupo') == 'grupo04':
-            # O RUmo também responde sobre disciplinas: "Bora ver o RU!" só quando a pergunta é de comida.
-            frases.append(abertura('ru' if ASSUNTO_RU.search(p.get('pergunta') or 'ru') else 'achou', sorteio))
+            # RU e curso: a resposta já começa direto ("o almoço custa…"); um "Bora ver o RU!" antes só ocupa espaço.
+            continue
         elif p.get('grupo') == 'grupo09':
             frases.append(abertura('servicos', sorteio))
     if fora:
         frases.append(('Uma parte tá cochilando agora, mas o resto eu respondi.' if achou
                        else f"{abertura('fora', sorteio)} Essa parte tá cochilando agora. Tenta de novo daqui a pouquinho?"))
+    if not frases and achou:
+        return {'fala': '', 'humor': 'happy'}
     if not frases and partes and all(p.get('grupo') in ('grupo09', 'grupo04') and p.get('dominio') != 'mapa' for p in partes):
         # Dúvida de serviço ou curso: pedir "o nome da sala" não ajuda quem perguntou onde imprimir.
         return {'fala': f"{abertura('confuso', sorteio)} {SEM_DOCUMENTO}", 'humor': 'confuso'}

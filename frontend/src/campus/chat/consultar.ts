@@ -4,7 +4,7 @@ import {interpretarPedidoDia, type PlanoDia} from '../../app/dia.ts';
 import {salasVazias} from '../../app/ilha/lugares.ts';
 import {guia} from '../../pets/guia.ts';
 import {ErroDeApi, conversar} from '../../shared/api.ts';
-import {CHAVES, sessao} from '../../shared/armazem.ts';
+import {CHAVES, ler, sessao} from '../../shared/armazem.ts';
 import {dataISO, hhmm, minutoDoDia} from '../../shared/tempo.ts';
 import {semAcento} from '../../shared/texto.ts';
 import {prepararDia} from '../dia_chat.ts';
@@ -66,8 +66,10 @@ export async function consultar(mensagem: string, turnos: Turno[]): Promise<Resp
     // Pergunta de seguimento sobre serviços: o orquestrador continua a mesma consulta.
     const anterior = (turnos.at(-1)?.resposta?.partes || []).find((p) => p.grupo === 'grupo09' && p.dominio === 'servicos_infraestrutura' && p.encontrou_base
       && !p.navegacao && /^[a-f0-9-]{36}$/i.test(p.request_id || ''));
+    // o curso do perfil: "quais disciplinas posso cursar?" já sai no curso certo, sem perguntar de novo
+    const curso = ler<{nome?: string} | null>(CHAVES.curso, null)?.nome?.slice(0, 60);
     // guia: o pet que conversa (o backend responde com o nome dele, "Eu sou a Capitu")
-    const dados = await conversar<Resposta>({mensagem, historico: historico(turnos), guia: guia().id, contexto: anterior ? {previous_request_id: anterior.request_id} : {}}, controle.signal);
+    const dados = await conversar<Resposta>({mensagem, historico: historico(turnos), guia: guia().id, contexto: {...(anterior ? {previous_request_id: anterior.request_id} : {}), ...(curso ? {curso} : {})}}, controle.signal);
     if (!Array.isArray(dados.partes)) return {erro: 'Não consegui responder agora. Tente de novo.'};
     return {...dados, partes: await Promise.all(dados.partes.map((p) => prepararNavegacao(p)))};
   } catch (e) {

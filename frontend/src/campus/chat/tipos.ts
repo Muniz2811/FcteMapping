@@ -11,6 +11,10 @@ export interface PratoRU {data: string; dia_semana: string; refeicao: {id: strin
 export interface Parte {
   grupo?: string; dominio?: string; rotulo?: string; resposta?: string; encontrou_base?: boolean; indisponivel?: boolean;
   fontes?: Fonte[]; alertas?: string[]; acoes?: {url: string; rotulo: string}[];
+  /** Falta um detalhe (refeição, curso): cada opção manda a pergunta completa de volta (backend/esclarecer.py). */
+  escolha?: {rotulo: string; pergunta: string; legenda?: string; valor?: string}[];
+  /** Com `multipla`, marca várias e o botão monta uma pergunta só: modelo com {itens}, unidos por `juntar`. */
+  multipla?: {modelo: string; juntar: string};
   /** Perguntas para puxar assunto sobre o mesmo lugar. */
   seguir?: string[];
   /** O serviço do grupo falhou e, na demonstração, respondeu a base de exemplo (backend/demo.py). */

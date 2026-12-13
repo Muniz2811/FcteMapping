@@ -10,6 +10,7 @@ import {prepararNavegacao} from './consultar.ts';
 import {ponte} from './conversa.ts';
 import {DiaNoChat} from './Dia.tsx';
 import {PratoNoChat} from './Prato.tsx';
+import {Opcoes} from './Opcoes.tsx';
 import {TextoDoGuia, inline} from './Texto.tsx';
 import type {Parte} from './tipos.ts';
 
@@ -73,17 +74,22 @@ function Navegacao({p, aoMudar}: {p: Parte; aoMudar: (p: Parte) => void}) {
   return <Acoes><Botao tipo="texto" onClick={() => { limparOrigemNavegacaoChat(); void refazer({destino: p.navegacao_escolhas?.destino}); }}>Mudar de onde você sai</Botao></Acoes>;
 }
 
+/** As opções marcadas viram uma pergunta só ("no café da manhã e no almoço"); uma marcada é a pergunta dela. */
+function juntarEscolhas(p: Parte, perguntas: string[]): string {
+  const escolhidas = (p.escolha || []).filter((o) => perguntas.includes(o.pergunta));
+  if (escolhidas.length < 2 || !p.multipla) return escolhidas[0]?.pergunta || perguntas[0];
+  return p.multipla.modelo.replace('{itens}', escolhidas.map((o) => o.valor || o.rotulo).join(p.multipla.juntar));
+}
+
 export function ParteDaResposta({parte, fala, pergunta, roteamento}: {parte: Parte; fala?: string; pergunta?: string; roteamento?: string}) {
   const [p, setP] = useState(parte);
-  const [inteira, setInteira] = useState(false);
   const [foco, setFoco] = useState<Foco | null>(null);
   useEffect(() => setP(parte), [parte]);
   const avancado = modoAvancado();
   const citar = (n: number) => setFoco((f) => ({n, vez: (f?.vez ?? 0) + 1}));
   // "O que tem no almoço?": o prato basta. Com filtro (vegana, mais leve, preço…) precisa do texto do RUmo.
   const soPrato = !avancado && Boolean(p.prato?.itens?.length) && !FILTRO_DO_RU.test(semAcento(p.pergunta || ''));
-  const texto = soPrato ? '' : textoVisivel(p, Boolean(fala));
-  const curto = !avancado && !p.dia && !inteira && texto.length > 160;
+  const texto = soPrato || p.escolha?.length ? '' : textoVisivel(p, Boolean(fala));
   const acoes = (p.acoes || []).flatMap((a) => { const url = urlSegura(a.url); return url ? [{...a, url}] : []; }).slice(0, avancado ? undefined : 2);
   return (
     <Cartao como="article">
@@ -91,8 +97,7 @@ export function ParteDaResposta({parte, fala, pergunta, roteamento}: {parte: Par
       {p.demonstracao && <Acoes><Etiqueta tom="alerta">Resposta de exemplo: o serviço está fora agora</Etiqueta></Acoes>}
       {fala && <Titulo nivel={3} como="p">{inline(fala)}</Titulo>}
       {p.prato && <PratoNoChat prato={p.prato} />}
-      {texto && <TextoDoGuia texto={texto} fontes={p.fontes} aoCitar={citar} curto={curto} />}
-      {curto && <Acoes><Botao tipo="texto" onClick={() => setInteira(true)}>Ver mais</Botao></Acoes>}
+      {texto && <TextoDoGuia texto={texto} fontes={p.fontes} aoCitar={citar}/>}
       {p.dia && <DiaNoChat plano={p.dia} />}
       <Navegacao p={p} aoMudar={setP} />
       {acoes.length > 0 && (
@@ -100,6 +105,11 @@ export function ParteDaResposta({parte, fala, pergunta, roteamento}: {parte: Par
           {acoes.map((a, i) => <Botao key={a.url + i} tipo={i ? 'secundario' : 'principal'} tamanho="sm" href={a.url} {...(a.url.startsWith('/') ? {} : {target: '_blank', rel: 'noopener noreferrer'})}>
             {avancado ? a.rotulo : a.rotulo.replace(/^Ver .+ no mapa$/, 'Ver no mapa')}</Botao>)}
         </Acoes>
+      )}
+      {p.escolha && p.escolha.length > 0 && (
+        <Opcoes pergunta={p.resposta || 'Qual você quer?'} opcoes={p.escolha.map((o) => ({chave: o.pergunta, titulo: o.rotulo, legenda: o.legenda}))}
+          aoEscolher={(pergunta) => ponte.perguntar(pergunta)} multipla={Boolean(p.multipla)}
+          aoConfirmar={(perguntas) => ponte.perguntar(juntarEscolhas(p, perguntas))} />
       )}
       {p.seguir && p.seguir.length > 0 && <Chips rotulo="Perguntar em seguida">{p.seguir.slice(0, 3).map((q) => <Chip key={q} onClick={() => ponte.perguntar(q)}>{q}</Chip>)}</Chips>}
       <Origem p={p} pergunta={pergunta} roteamento={roteamento} foco={foco} />

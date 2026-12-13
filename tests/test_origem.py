@@ -25,9 +25,8 @@ def test_sem_documento_nao_pede_nome_de_sala():
     assert 'prédio' in persona.fala([{'grupo': 'grupo09', 'dominio': 'mapa', 'encontrou_base': False}])['fala']
 
 
-def test_rumo_so_fala_de_ru_quando_a_pergunta_e_de_comida():
-    disciplina = {'grupo': 'grupo04', 'encontrou_base': True, 'pergunta': 'Quais os pré-requisitos de Testes de Software?'}
-    falas = {persona.fala([disciplina])['fala'] for _ in range(40)}
-    assert falas <= set(persona.ABERTURAS['achou'])
-    almoco = {persona.fala([disciplina | {'pergunta': 'Quanto custa o almoço?'}])['fala'] for _ in range(40)}
-    assert almoco <= set(persona.ABERTURAS['ru'])
+def test_rumo_responde_direto_sem_abertura():
+    # RU e curso começam pela resposta: sem "Bora ver o RU!" na frente (pedido de 13/12)
+    for pergunta in ('Quais os pré-requisitos de Testes de Software?', 'Quanto custa o almoço?'):
+        fala = persona.fala([{'grupo': 'grupo04', 'encontrou_base': True, 'pergunta': pergunta}])
+        assert fala == {'fala': '', 'humor': 'happy'}

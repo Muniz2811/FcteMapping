@@ -98,4 +98,21 @@
   /* ui/ui.css */
   --ui-confete-camada:1001; --ui-confete-i-largura:8px;
   --ui-confete-i-altura:12px; --ui-confete-i-anima:1.3s;
+  /* apresentacao.css: o cartaz da apresentação (título gigante, faixa em onda, cartão, celular da demonstração).
+     --ap-tinta, --ap-destaque e --ap-base trocam a cada capítulo (apresentacao/main.ts, CARTAZ do roteiro). */
+  --ap-tinta:var(--pal-branco); --ap-destaque:var(--pal-ipe-225); --ap-base:var(--pal-papel-50);
+  --ap-margem:clamp(24px, 4vw, 72px); --ap-titulo:clamp(56px, 6.8vw, 140px); --ap-titulo-entrelinha:.92; --ap-titulo-topo:40px;
+  --ap-conteudo-topo:calc(var(--ap-titulo-topo) + var(--ap-titulo) * 2.2); --ap-base-altura:38vh; --ap-onda-altura:56px;
+  --ap-cartao-largura:min(680px, 40vw); --ap-capa-largura:min(640px, 46vw); --ap-capa-sub:clamp(20px, 1.6vw, 30px);
+  --ap-h2:clamp(26px, 2.1vw, 40px); --ap-corpo:clamp(18px, 1.3vw, 26px); --ap-corpo-pequeno:clamp(15px, 1.05vw, 20px);
+  --ap-r3d:clamp(13px, .85vw, 17px); --ap-r3d-pequeno:clamp(12px, .75vw, 15px); --ap-r3d-titulo:clamp(14px, .95vw, 18px); --ap-r3d-icone:clamp(20px, 1.5vw, 28px); --ap-foto:clamp(64px, 5.6vw, 104px); --ap-qr:clamp(88px, 7vw, 132px); --ap-qr-espera:clamp(120px, 11vw, 190px); --ap-qr-demo:clamp(170px, 30vh, 300px);
+  --ap-fundo:var(--pal-azul-450);
+  --ap-troca:.7s; --ap-atraso:.08s; --ap-curva:cubic-bezier(.2,.8,.2,1); --ap-curva-mola:cubic-bezier(.3,1.4,.5,1);
+  --ap-giro:-3deg; --ap-contorno:4px; --ap-progresso:5px;
+  --ap-r3d-cartao-min:150px; --ap-r3d-meta-min:120px; --ap-r3d-ia-max:200px; --ap-nota-largura:280px; --ap-log-largura:380px;
+  --ap-pet-campus:64px;
+  --ap-espera-logo:min(88vw, 100vh); --ap-espera-adesivo:clamp(64px, 8vh, 112px);
+  --ap-espera-ciclo:7s; --ap-espera-respira:6s;
+  --ap-celular-largura:410px; --ap-celular-altura:860px; --ap-celular-moldura:10px; --ap-iframe-largura:390px; --ap-iframe-altura:840px;
+  --ap-celular-sobe:60px; --ap-demo-vao:44px; --ap-legenda-largura:min(440px, 34vw); --ap-cursor:30px; --ap-clique:28px;
 }

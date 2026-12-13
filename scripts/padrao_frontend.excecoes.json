@@ -1,30 +1,12 @@
 {
-  "espaco-solto": {
-    "src/styles/apresentacao.css": 76
-  },
-  "borda-solta": {
-    "src/styles/apresentacao.css": 8
-  },
-  "peso-solto": {
-    "src/styles/apresentacao.css": 26
-  },
-  "sombra-solta": {
-    "src/styles/apresentacao.css": 7
-  },
-  "camada-solta": {
-    "src/styles/apresentacao.css": 11
-  },
-  "opacidade-solta": {
-    "src/styles/apresentacao.css": 1
-  },
   "tamanho-solto": {
-    "src/styles/apresentacao.css": 52
+    "src/styles/apresentacao.css": 2
   },
   "duracao-solta": {
-    "src/styles/apresentacao.css": 34
+    "src/styles/apresentacao.css": 2
   },
   "classe-do-kit": {
-    "src/styles/apresentacao.css": 25
+    "src/styles/apresentacao.css": 17
   },
   "arquivo-grande": {
     "src/campus/rotas.ts": 1,

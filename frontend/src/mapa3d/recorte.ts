@@ -49,7 +49,7 @@ export function planosDoRecorte(f: Forma, folga = .3): THREE.Plane[] {
 }
 
 /** A lateral e a tampa de baixo do bloco. */
-export function lateralDaMaquete(f: Forma, gradiente: THREE.Texture): THREE.Group {
+export function lateralDaMaquete(f: Forma, gradiente: THREE.Texture, comRelevo = true): THREE.Group {
   const grupo = new THREE.Group();
   grupo.name = 'maquete';
   const cantos = f.cantos;
@@ -60,7 +60,8 @@ export function lateralDaMaquete(f: Forma, gradiente: THREE.Texture): THREE.Grou
     const n = Math.max(1, Math.round(Math.hypot(u - x, w - z) / PASSO));
     for (let j = 0; j < n; j++) beira.push([x + (u - x) * j / n, z + (w - z) * j / n]);
   }
-  const topo = beira.map(([x, z]) => alturaEm(x, z));
+  // sem relevo (a maquete plana da apresentação), a beirada fica rente ao chão em y = 0
+  const topo = beira.map(([x, z]) => comRelevo ? alturaEm(x, z) : 0);
   const fundo = Math.min(...topo) - PROFUNDIDADE;
   // camadas, de cima para baixo: [espessura (m), cor]; a última vai até o fundo
   const CAMADAS: [number, string][] = [[.9, '#7da34f'], [6, '#a87a4f'], [9, '#8a6040'], [Infinity, '#6b5444']];

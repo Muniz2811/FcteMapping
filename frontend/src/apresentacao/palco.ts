@@ -1,15 +1,40 @@
-/* Palco 3D da apresentação: renderer, luz, chão creme do app, câmera que voa entre tomadas e
-   etiquetas HTML presas a objetos 3D (CSS2DRenderer). Cada cena registra um `quadro(t, dt)`.
-   Paleta e fontes vêm dos tokens do app (tokens.css), para a apresentação ter a cara do Coleta. */
+/* Palco 3D da apresentação, no visual "anime 2.5D" do mapa do app: céu em degradê com nuvens, luz de fim
+   de tarde, sombreamento toon em faixas com pinceladas e contorno marrom nas peças (mapa3d/cena e
+   mapa3d/contorno.ts). Câmera que voa entre tomadas e etiquetas HTML presas a objetos 3D (CSS2DRenderer).
+   Cada cena registra um `quadro(t, dt)`. */
 import * as THREE from 'three';
 import {CSS2DObject, CSS2DRenderer} from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+import {toon} from '../mapa3d/cena/pincel.ts';
+import {PIXEL, contornar} from '../mapa3d/contorno.ts';
 
+/** Cor de um token do app (tokens.css), resolvida pelo navegador: o 3D usa as mesmas cores das telas. */
+function token(nome: string): number {
+  const el = document.createElement('i');
+  el.style.color = `var(${nome})`;
+  document.body.append(el);
+  const css = getComputedStyle(el).color;
+  el.remove();
+  const ctx = document.createElement('canvas').getContext('2d')!;
+  ctx.fillStyle = css; ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  return (r << 16) | (g << 8) | b;
+}
+
+/** Paleta do 3D: cor de cada módulo e da IA vem dos tokens; o chão, o concreto e o traço são os do mapa
+    (construir.worker.ts e contorno.ts), para a apresentação ser o mesmo mundo 2.5D do app. */
 export const COR = {
-  fundo: 0xf4ebd9, superficie: 0xfbf6ec, sutil: 0xefe4cf, borda: 0xe6dac3, tinta: 0x3b3a36,
-  ipe: 0xf3d27a, ipeS: 0xd9ae4e, rosa: 0xeda9a6, salvia: 0xa9c98f, salviaS: 0x7fa567,
-  lilas: 0xb9aedc, lilasS: 0x9487bf, ceu: 0x9ccbe3, ceuS: 0x73a8c6, terracota: 0xe9a271, terracotaS: 0xc97c4c,
-  mapa: 0x3e79b4, ru: 0xec7e45, eventos: 0x5aa8c5, milton: 0xa7734a, perfil: 0xa368b4, kampi: 0x3089dc, faisca: 0xfdc53a, inativo: 0xcbbfa8,
+  // módulos (abas) e IA
+  mapa: token('--aba-mapa'), ru: token('--aba-ru'), eventos: token('--aba-eventos'), milton: token('--aba-milton'), perfil: token('--aba-perfil'),
+  kampi: token('--aba-mapa'), faisca: token('--cor-ia-icone'),
+  // tons claros dos mesmos módulos, para peças grandes (plataformas, placas)
+  mapaClaro: token('--pal-azul-200'), ruClaro: token('--pal-pessego-250'), eventosClaro: token('--pal-turquesa-250'), perfilClaro: token('--pal-lilas-250'), iaClaro: token('--pal-ipe-150'),
+  // apoio: bom, ruim e neutro
+  bom: token('--pal-verde-375'), ruim: token('--pal-terracota-375'), inativo: token('--pal-papel-200'),
+  // do mapa
+  papel: 0xf6f1e6, calcada: 0xecdfc6, grama: 0xa6cc6c,
 };
+/** Cores de série (nós de diagrama, barras): os módulos do app em ordem. */
+export const SERIE = [COR.mapa, COR.ru, COR.eventos, COR.perfil, COR.faisca, COR.milton];
 
 export interface Tomada {pos: [number, number, number]; alvo: [number, number, number]; fov?: number}
 type Quadro = (t: number, dt: number) => void;
@@ -19,7 +44,7 @@ export const reduzMovimento = matchMedia('(prefers-reduced-motion: reduce)').mat
 
 export class Palco {
   readonly cena = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(42, 1, .1, 900);
+  readonly camera = new THREE.PerspectiveCamera(42, 1, .5, 7000);
   readonly renderer: THREE.WebGLRenderer;
   readonly rotulos = new CSS2DRenderer();
   private quadros = new Set<Quadro>();
@@ -34,40 +59,32 @@ export class Palco {
   private desvioAtual = 0;
 
   constructor(raiz: HTMLElement) {
-    this.renderer = new THREE.WebGLRenderer({antialias: true, alpha: false, powerPreference: 'high-performance'});
+    this.renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, powerPreference: 'high-performance'});
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMapping = THREE.NoToneMapping;   // cor chapada, como pintura (igual ao mapa)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     raiz.append(this.renderer.domElement);
     this.rotulos.domElement.className = 'palco-rotulos';
     raiz.append(this.rotulos.domElement);
 
-    this.cena.background = new THREE.Color(COR.fundo);
-    this.cena.fog = new THREE.Fog(COR.fundo, 130, 430);
-    const ceu = new THREE.HemisphereLight(0xfff6e6, 0xd9c7a6, 1.35);
-    this.cena.add(ceu);
-    const sol = this.sol = new THREE.DirectionalLight(0xfff1dc, 2.1);
+    // Fundo transparente: atrás do 3D fica o cartaz do capítulo (cor sólida e título gigante, main.ts).
+    this.renderer.setClearColor(0x000000, 0);
+    this.cena.add(new THREE.HemisphereLight(0xdcecf5, 0xb89a6c, 1.05));
+    const sol = this.sol = new THREE.DirectionalLight(0xffe9c7, 2.1);
     sol.position.set(40, 70, 30);
     sol.castShadow = true;
     sol.shadow.mapSize.set(2048, 2048);
     Object.assign(sol.shadow.camera, {left: -160, right: 160, top: 160, bottom: -160, near: 1, far: 400});
     sol.shadow.bias = -.0004;
-    sol.shadow.radius = 6;
     this.cena.add(sol, sol.target);
 
-    // Chão: disco creme do app, com uma malha de pontos discreta (como o papel do mapa).
-    const chao = new THREE.Mesh(new THREE.CircleGeometry(1200, 96), new THREE.MeshStandardMaterial({color: COR.sutil, roughness: 1}));
-    chao.rotation.x = -Math.PI / 2;
-    chao.receiveShadow = true;
-    this.cena.add(chao);
-    const pontos = new THREE.BufferGeometry();
-    const p: number[] = [];
-    for (let x = -330; x <= 330; x += 7) for (let z = -330; z <= 330; z += 7) p.push(x, .02, z);
-    pontos.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-    this.cena.add(new THREE.Points(pontos, new THREE.PointsMaterial({color: COR.borda, size: .35, sizeAttenuation: true})));
+    // Sombra das peças "no fundo": um plano que só recebe sombra, sobre a cor do capítulo.
+    const sombra = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({opacity: .16}));
+    sombra.rotation.x = -Math.PI / 2;
+    sombra.receiveShadow = true;
+    this.cena.add(sombra);
 
     addEventListener('resize', () => this.ajustar());
     this.ajustar();
@@ -81,9 +98,16 @@ export class Palco {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
     this.rotulos.setSize(w, h);
+    this.medirPixel();
   }
 
+  /** Metros por pixel a 1 m da câmera: o contorno (contorno.ts) fica com a mesma espessura em qualquer tela. */
+  private medirPixel() { PIXEL.value = 2 * Math.tan(this.camera.fov * Math.PI / 360) / innerHeight; }
+
   aoQuadro(f: Quadro): () => void { this.quadros.add(f); return () => this.quadros.delete(f); }
+
+  /** A câmera está voando entre tomadas (as etiquetas se escondem até ela parar). */
+  get voando(): boolean { return this.voo !== null; }
 
   /** Voa até a tomada. Sem animação se a pessoa pediu menos movimento. */
   irPara(t: Tomada, dur = 1.8) {
@@ -105,7 +129,7 @@ export class Palco {
         de.pos[2] + (para.pos[2] - de.pos[2]) * e);
       this.olhar.set(de.alvo[0] + (para.alvo[0] - de.alvo[0]) * e, de.alvo[1] + (para.alvo[1] - de.alvo[1]) * e, de.alvo[2] + (para.alvo[2] - de.alvo[2]) * e);
       const fov = (de.fov ?? 42) + ((para.fov ?? 42) - (de.fov ?? 42)) * e;
-      if (Math.abs(this.camera.fov - fov) > .01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
+      if (Math.abs(this.camera.fov - fov) > .01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); this.medirPixel(); }
       if (k >= 1) this.voo = null;
     }
     if (!this.voo && !reduzMovimento && this.deriva) {
@@ -128,18 +152,21 @@ export class Palco {
   }
 }
 
-/* ---------- peças de construção, todas no estilo do app (pastel, cantos arredondados) ---------- */
+/* ---------- peças de construção, no estilo do mapa (blocos retos, toon, contorno marrom) ---------- */
 
-import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-
-export function material(cor: number, opcoes: Partial<THREE.MeshStandardMaterialParameters> = {}) {
-  return new THREE.MeshStandardMaterial({color: cor, roughness: .78, metalness: 0, ...opcoes});
+export type OpcoesMaterial = Pick<THREE.MeshToonMaterialParameters, 'emissive' | 'emissiveIntensity' | 'transparent' | 'opacity' | 'side'>;
+export function material(cor: number, opcoes: OpcoesMaterial = {}) {
+  return toon({color: cor, ...opcoes});
 }
 
-export function bloco(l: number, a: number, p: number, cor: number, raio = .35): THREE.Mesh {
-  const m = new THREE.Mesh(new RoundedBoxGeometry(l, a, p, 4, Math.min(raio, l / 2, a / 2, p / 2)), material(cor));
+/** Põe o traço marrom do mapa numa peça (casco invertido, contorno.ts). */
+export function contorno<T extends THREE.Mesh>(m: T, px = 1.6): T { contornar(m, {px, maximo: .35}); return m; }
+
+/** Bloco reto, como os prédios do mapa, com sombra e contorno. */
+export function bloco(l: number, a: number, p: number, cor: number): THREE.Mesh {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(l, a, p), material(cor));
   m.castShadow = true; m.receiveShadow = true;
-  return m;
+  return contorno(m);
 }
 
 /** Etiqueta HTML presa a um objeto 3D (texto nítido e acessível, com as fontes do app). */
@@ -169,7 +196,7 @@ export function fluxo(de: THREE.Vector3, para: THREE.Vector3, cor: number, {altu
       b.visible = ativo > .02;
       b.scale.setScalar(ativo * (.6 + .4 * Math.sin(u * Math.PI)));
     });
-    (tubo.material as THREE.MeshStandardMaterial).opacity = .12 + .33 * ativo;
+    (tubo.material as THREE.MeshToonMaterial).opacity = .12 + .33 * ativo;
   };
   return {grupo, quadro, curva, definir: (v: number) => { ativo = v; }};
 }
@@ -181,9 +208,8 @@ export function seguir(atual: number, alvo: number, dt: number, rapidez = 4) {
 
 /* ---------- marca Kampi em 3D (docs/marca) ---------- */
 
-import {SVGLoader} from 'three/examples/jsm/loaders/SVGLoader.js';
 
-/** Faísca de 4 pontas, o símbolo da IA na marca Kampi, extrudada e com bisel macio. */
+/** Faísca de 4 pontas, o símbolo da IA na marca Kampi, extrudada, com bisel macio e contorno. */
 export function faisca3d(cor: number = COR.faisca, tamanho = 2): THREE.Mesh {
   const s = new THREE.Shape(), r = tamanho, c = tamanho * .16;
   s.moveTo(0, r);
@@ -193,31 +219,7 @@ export function faisca3d(cor: number = COR.faisca, tamanho = 2): THREE.Mesh {
   s.quadraticCurveTo(-c, c, 0, r);
   const g = new THREE.ExtrudeGeometry(s, {depth: tamanho * .22, bevelEnabled: true, bevelThickness: tamanho * .12, bevelSize: tamanho * .1, bevelSegments: 4, curveSegments: 16});
   g.center();
-  const m = new THREE.Mesh(g, material(cor, {emissive: cor, emissiveIntensity: .25, roughness: .5}));
+  const m = new THREE.Mesh(g, material(cor, {emissive: cor, emissiveIntensity: .25}));
   m.castShadow = true;
-  return m;
-}
-
-/** Símbolo Kampi (capelo azul, faísca e risquinhos amarelos) extrudado a partir do SVG oficial. */
-export async function simboloKampi(largura = 24): Promise<THREE.Group> {
-  const dados = await new SVGLoader().loadAsync('/assets/marca/kampi-simbolo-cor.svg');
-  const g = new THREE.Group();
-  for (const caminho of dados.paths) {
-    const cor = new THREE.Color(caminho.userData?.style?.fill || '#3089DC');
-    const amarelo = cor.getHex() !== 0x3089dc;
-    for (const forma of SVGLoader.createShapes(caminho)) {
-      const geo = new THREE.ExtrudeGeometry(forma, {depth: amarelo ? 70 : 110, bevelEnabled: true, bevelThickness: 18, bevelSize: 12, bevelSegments: 3, curveSegments: 24});
-      const m = new THREE.Mesh(geo, material(cor.getHex(), {roughness: .45, emissive: cor.getHex(), emissiveIntensity: amarelo ? .3 : .08}));
-      m.castShadow = true;
-      if (amarelo) m.position.z = 30;
-      g.add(m);
-    }
-  }
-  // SVG tem y para baixo: vira, centraliza e escala para a largura pedida.
-  g.scale.set(1, -1, 1);
-  const caixa = new THREE.Box3().setFromObject(g), centro = caixa.getCenter(new THREE.Vector3()), tam = caixa.getSize(new THREE.Vector3());
-  g.children.forEach((m) => m.position.sub(new THREE.Vector3(centro.x, -centro.y, 0)));
-  const k = largura / tam.x;
-  const raiz = new THREE.Group(); raiz.add(g); g.scale.multiplyScalar(k); g.scale.z = k;
-  return raiz;
+  return contorno(m);
 }

@@ -49,7 +49,7 @@ async function cartazDeExemplo(): Promise<Blob> {
 
 const PASSOS: PassoTour[] = [
   {legenda: 'Ao abrir o app, o Milton já traz o que importa agora: a próxima aula, com sala e horário, ou um evento do dia.',
-    async fazer(f) { await f.esperar(900); await f.focar(await f.achar('#hoje-cartao', 9000)); await f.esperar(3800); }},
+    async fazer(f) { await f.esperar(900); await f.focar(await f.achar('#hoje-cartao', 9000)); await f.esperar(300); }},
   {legenda: 'Busca de salas: toque na caixa e digite o código. Aqui, a sala I10.',
     async fazer(f) {
       const campo = await f.achar('#busca') as HTMLInputElement | null;
@@ -80,7 +80,7 @@ const PASSOS: PassoTour[] = [
       await f.esperarResposta(30000);
       const ultima = [...f.d.querySelectorAll('#conversa .chat-resposta')].at(-1);
       if (ultima) { ultima.scrollIntoView({block: 'nearest'}); await f.focar(ultima, {margem: 6}); }
-      await f.esperar(5500);
+      await f.esperar(300);
     }},
   {legenda: 'Pergunta sobre serviço: vai para o RAG do Grupo 09. Busca híbrida, reranker e Gemini, com a fonte citada.',
     async fazer(f) { await perguntarNoChat(f, 'Onde fica a DASU e qual o horário?'); }},
@@ -109,31 +109,31 @@ const PASSOS: PassoTour[] = [
     async fazer(f) {
       const cartaz = await f.porTexto('.lista-opcoes button', /Cartaz/, 2000); await f.focar(cartaz, {margem: 4}); await f.clicar(cartaz); await f.esperar(700);
       const seguir = await f.porTexto('button', /^Continuar$/, 2000); await f.focar(seguir); await f.clicar(seguir); await f.esperar(1600);
-      const ler = await f.porTexto('button', /Ler com IA/, 5000); await f.focar(ler ? ler.closest('.ler-ia') ?? ler : await f.achar('.app-tela'), {margem: 8}); await f.esperar(4500);
+      const ler = await f.porTexto('button', /Ler com IA/, 5000); await f.focar(ler ? ler.closest('.ler-ia') ?? ler : await f.achar('.app-tela'), {margem: 8}); await f.esperar(300);
     }},
   {legenda: 'Grade por print ou PDF do SIGAA: o RAG do Grupo 09 faz OCR e o Gemini transcreve as turmas.',
     async fazer(f) {
       f.ir('grade/como'); await f.esperar(1300);
-      const op = await f.porTexto('.app-tela button, .app-tela [role="radio"]', /Foto ou print/, 4000); await f.focar(op ?? await f.achar('.app-tela'), {margem: 6}); await f.esperar(4200);
+      const op = await f.porTexto('.app-tela button, .app-tela [role="radio"]', /Foto ou print/, 4000); await f.focar(op ?? await f.achar('.app-tela'), {margem: 6}); await f.esperar(300);
     }},
   {legenda: 'Contagem de faltas, com projeção: avisa antes de chegar no limite de cada disciplina.',
-    async fazer(f) { f.ir('perfil/faltas'); await f.esperar(1500); await f.focar(await f.achar('.app-tela', 2000), {sem: true}); await f.esperar(4200); }},
+    async fazer(f) { f.ir('perfil/faltas'); await f.esperar(1500); await f.focar(await f.achar('.app-tela', 2000), {sem: true}); await f.esperar(300); }},
   {legenda: 'Fluxograma do curso, com o que já foi feito e o que libera em seguida. Vem do RUmo, do Grupo 04.', se: (f) => f.rumo,
     async fazer(f) {
       f.ir('fluxo'); await f.esperar(1500);
-      await f.focar(await f.achar('.app-tela', 9000), {margem: 6}); await f.esperar(4200);
+      await f.focar(await f.achar('.app-tela', 9000), {margem: 6}); await f.esperar(300);
     }},
   {legenda: 'RU: o cardápio de hoje, montado no prato em 3D.',
-    async fazer(f) { const aba = await f.achar('.aba-ru', 3000); await f.focar(aba); await f.clicar(aba); if (!aba) f.ir('ru'); await f.esperar(1800); await f.focar(await f.achar('.app-tela'), {sem: true}); await f.esperar(3800); }},
+    async fazer(f) { const aba = await f.achar('.aba-ru', 3000); await f.focar(aba); await f.clicar(aba); if (!aba) f.ir('ru'); await f.esperar(1800); await f.focar(await f.achar('.app-tela'), {sem: true}); await f.esperar(300); }},
   {legenda: 'Na avaliação do almoço, a foto da bandeja vira marcas: o Gemini diz o que veio do cardápio e o tamanho da porção.',
     async fazer(f) {
       f.ir('avaliar/almoco'); await f.esperar(1500);
-      const foto = await f.porTexto('.k-folha button', /bandeja/i, 4000); await f.focar(foto ?? await f.achar('.app-tela'), {margem: 6}); await f.esperar(4200);
+      const foto = await f.porTexto('.k-folha button', /bandeja/i, 4000); await f.focar(foto ?? await f.achar('.app-tela'), {margem: 6}); await f.esperar(300);
     }},
   {legenda: 'Eventos do campus, filtrados pelos interesses do estudante.',
     async fazer(f) {
       const aba = await f.achar('.aba-eventos', 3000); await f.focar(aba); await f.clicar(aba); if (!aba) f.ir('eventos');
-      await f.esperar(1500); await f.focar(await f.achar('.k-tela .k-lista', 5000), {margem: 6}); await f.esperar(4000);
+      await f.esperar(1500); await f.focar(await f.achar('.k-tela .k-lista', 5000), {margem: 6}); await f.esperar(300);
     }},
   {legenda: 'Perfil: o pet evolui com as missões da semana.',
     async fazer(f) {
@@ -143,7 +143,7 @@ const PASSOS: PassoTour[] = [
     }},
   {legenda: '“O que o Milton sabe de você”: tudo o que foi aprendido, com onde é usado e um botão para apagar.',
     async fazer(f) {
-      f.ir('perfil/sabe'); await f.esperar(1500); await f.focar(await f.achar('.app-tela', 2000), {sem: true}); await f.esperar(4200);
+      f.ir('perfil/sabe'); await f.esperar(1500); await f.focar(await f.achar('.app-tela', 2000), {sem: true}); await f.esperar(300);
       const mapa = await f.achar('.aba-mapa', 2000); await f.focar(mapa); await f.clicar(mapa); await f.esperar(1800); await f.focar(null);
     }},
 ];
@@ -158,7 +158,7 @@ async function perguntarNoChat(f: Ferramentas, texto: string) {
   await f.esperarResposta(70000);
   const ultima = [...f.d.querySelectorAll('#conversa .chat-resposta')].at(-1);
   if (ultima) { ultima.scrollIntoView({block: 'nearest'}); await f.focar(ultima, {margem: 6}); }
-  await f.esperar(6500);
+  await f.esperar(300);
 }
 
 export interface Tour {iniciar(): Promise<void>; parar(): void; pular(): void; readonly rodando: boolean; readonly terminou: boolean}
@@ -167,13 +167,16 @@ export function criarTour(raiz: HTMLElement, aoLegenda: (texto: string, i: numbe
   const iframe = raiz.querySelector('iframe') as HTMLIFrameElement;
   const holofote = raiz.querySelector('.holofote') as HTMLElement;
   const cursor = raiz.querySelector('.cursor') as HTMLElement;
-  let geracao = 0, rodando = false, terminou = false, pularPasso: (() => void) | null = null;
+  // A demonstração não anda sozinha: cada passo faz suas ações e espera o → (proximo). Com → no meio de um
+  // passo, as esperas dele zeram (apressar) e ele termina logo.
+  let geracao = 0, rodando = false, terminou = false, pularPasso: (() => void) | null = null, proximo: (() => void) | null = null, apressar = false;
 
   const montarFerramentas = (minha: number): Ferramentas => {
     const vivo = () => { if (minha !== geracao) throw new Parado(); };
     const w = () => iframe.contentWindow as Ferramentas['w'];
     const d = () => iframe.contentDocument!;
     const esperar = (ms: number) => new Promise<void>((ok, nao) => {
+      if (apressar) ms = 0;
       const id = setTimeout(() => { pularPasso = null; minha === geracao ? ok() : nao(new Parado()); }, ms);
       pularPasso = () => { clearTimeout(id); pularPasso = null; ok(); };
     });
@@ -224,7 +227,7 @@ export function criarTour(raiz: HTMLElement, aoLegenda: (texto: string, i: numbe
         vivo();
         definir.call(el, el.value + c);
         el.dispatchEvent(new (w() as unknown as typeof globalThis).Event('input', {bubbles: true}));
-        await new Promise((r) => setTimeout(r, 55 + Math.random() * 70));
+        await new Promise((r) => setTimeout(r, apressar ? 0 : 55 + Math.random() * 70));
       }
     };
     const esperarResposta: Ferramentas['esperarResposta'] = async (ms = 60000) => {
@@ -269,8 +272,11 @@ export function criarTour(raiz: HTMLElement, aoLegenda: (texto: string, i: numbe
         const ativos = PASSOS.filter((p) => !p.se || p.se(f));
         for (let i = 0; i < ativos.length; i++) {
           if (minha !== geracao) return;
+          apressar = false;
           aoLegenda(ativos[i].legenda, i + 1, ativos.length);
           try { await ativos[i].fazer(f); } catch (e) { if (e instanceof Parado) throw e; console.warn('passo do tour', i, e); }
+          // Espera o → de quem apresenta para seguir.
+          if (i < ativos.length - 1) await new Promise<void>((ok) => { proximo = ok; });
         }
         terminou = true;
         aoLegenda('Fim do passeio. Tudo isso é o app real, rodando com dados de exemplo.', ativos.length, ativos.length);
@@ -280,7 +286,10 @@ export function criarTour(raiz: HTMLElement, aoLegenda: (texto: string, i: numbe
         if (minha === geracao) rodando = false;
       }
     },
-    parar() { geracao++; rodando = false; pularPasso = null; holofote.classList.remove('ligado', 'moldura'); cursor.classList.remove('visivel'); },
-    pular() { pularPasso?.(); },
+    parar() { geracao++; rodando = false; pularPasso = null; proximo = null; apressar = false; holofote.classList.remove('ligado', 'moldura'); cursor.classList.remove('visivel'); },
+    pular() {
+      if (proximo) { const ok = proximo; proximo = null; ok(); return; }
+      apressar = true; pularPasso?.();
+    },
   };
 }

@@ -1,7 +1,7 @@
 /* A resposta montada em peças (backend/componentes.py): resumo, cards de disciplina, grupos com itens, passos,
    números em destaque e uma dica. Cada peça já foi conferida contra o texto do RAG no servidor; aqui só se desenha
    com o kit. Tocar numa disciplina ou num item pergunta sobre ele ao Milton. */
-import {Avatar, Chip, Chips, Linha, Lista, Metrica, Metricas, Texto, Titulo} from '../../ui/index.ts';
+import {Avatar, Chip, Chips, Linha, Lista, Metrica, Metricas, Texto} from '../../ui/index.ts';
 import {ponte} from './conversa.ts';
 import type {BlocoDeResposta, Componentes, DisciplinaNaResposta} from './tipos.ts';
 
@@ -38,7 +38,7 @@ function Bloco({b}: {b: BlocoDeResposta}) {
         <>
           {b.itens.map((g) => (
             <div className="chat-grupo" key={g.titulo}>
-              <Titulo nivel={3} como="p">{g.titulo}</Titulo>
+              <Texto tipo="corpo-forte">{g.titulo}</Texto>
               {g.texto && <Texto tipo="apoio">{g.texto}</Texto>}
               {g.itens.length > 0 && (
                 <Chips rotulo={g.titulo}>{g.itens.map((i) => <Chip key={i} contorno onClick={() => ponte.perguntar(`O que é ${i}?`)}>{i}</Chip>)}</Chips>

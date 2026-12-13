@@ -2,7 +2,7 @@
    preços e horários viram Metricas, "rótulo: valor" vira uma Lista de Linhas, passos numerados viram uma trilha.
    Tudo que vem do servidor é desenhado como texto pelo React, nunca como HTML. */
 import type {ReactNode} from 'react';
-import {Avatar, Linha, Lista, Metrica, Metricas, Texto, Titulo} from '../../ui/index.ts';
+import {Avatar, Linha, Lista, Metrica, Metricas, Texto} from '../../ui/index.ts';
 import {grupoDoRotulo, lerBlocos, type Bloco} from './blocos.ts';
 import {PorGrupo} from './PorGrupo.tsx';
 
@@ -19,7 +19,7 @@ function Bloco({b}: {b: Bloco}) {
     return <PorGrupo itens={b.itens} em={em} />;
   }
   switch (b.tipo) {
-    case 'titulo': return <Titulo nivel={3} como="p">{em(b.texto)}</Titulo>;
+    case 'titulo': return <Texto tipo="corpo-forte">{em(b.texto)}</Texto>;
     case 'lista': return <ul>{b.itens.map((t, k) => <li key={k}>{em(t)}</li>)}</ul>;
     case 'passos':
       return <Lista variante="trilha">{b.itens.map((t, k) => <Linha key={k} inicio={<Avatar iniciais={String(k + 1)} tom="acao" />} titulo={em(t)} />)}</Lista>;

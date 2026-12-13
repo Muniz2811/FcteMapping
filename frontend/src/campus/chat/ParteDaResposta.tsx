@@ -1,9 +1,9 @@
-/* Um cartão da resposta: a fala do guia, o prato ou o dia, o texto com as fontes, o que falta escolher para uma
+/* Um cartão da resposta: o prato ou o dia, o texto com as fontes, o que falta escolher para uma
    rota, os botões e as perguntas de seguimento. */
 import {useEffect, useState} from 'react';
 import {modoAvancado} from '../../shared/modo.ts';
 import {semAcento} from '../../shared/texto.ts';
-import {Acoes, Botao, Campo, Cartao, Chip, Chips, Esqueleto, Etiqueta, Linha, Lista, Texto, Titulo} from '../../ui/index.ts';
+import {Acoes, Botao, Campo, Cartao, Chip, Chips, Esqueleto, Etiqueta, Linha, Lista, Texto} from '../../ui/index.ts';
 import {Origem} from '../Origem.tsx';
 import {ORIGEM_GPS, limparOrigemNavegacaoChat} from '../navegacao_chat.ts';
 import {prepararNavegacao} from './consultar.ts';
@@ -12,7 +12,7 @@ import {DiaNoChat} from './Dia.tsx';
 import {PratoNoChat} from './Prato.tsx';
 import {Opcoes} from './Opcoes.tsx';
 import {RespostaEmComponentes} from './Componentes.tsx';
-import {TextoDoGuia, inline} from './Texto.tsx';
+import {TextoDoGuia} from './Texto.tsx';
 import type {Parte} from './tipos.ts';
 
 const GRUPO: Record<string, string> = {grupo09: 'Grupo 09', grupo04: 'Grupo 04'};
@@ -25,10 +25,10 @@ function urlSegura(url?: string): string | null {
   try { const u = new URL(url); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; }
 }
 
-/** O texto que aparece. Recusa em linguagem de sistema ("não há evidência nos trechos") não: a fala já disse isso. */
-function textoVisivel(p: Parte, temFala: boolean): string {
+/** O texto que aparece. Recusa em linguagem de sistema ("não há evidência nos trechos") vira uma frase de gente. */
+function textoVisivel(p: Parte): string {
   const t = p.resposta || '';
-  if (!p.encontrou_base && !p.indisponivel && /\btrechos?\b|evid[eê]ncia|fontes da base/i.test(t)) return temFala ? '' : 'Nenhum dos documentos que eu leio fala disso.';
+  if (!p.encontrou_base && !p.indisponivel && /\btrechos?\b|evid[eê]ncia|fontes da base/i.test(t)) return 'Nenhum dos documentos que eu leio fala disso.';
   // sem os [1] [2] no meio da frase: a origem fica toda em "De onde veio"
   return t.replace(/\s*\[\d{1,2}\]/g, '');
 }
@@ -80,7 +80,7 @@ function juntarEscolhas(p: Parte, perguntas: string[]): string {
   return p.multipla.modelo.replace('{itens}', escolhidas.map((o) => o.valor || o.rotulo).join(p.multipla.juntar));
 }
 
-export function ParteDaResposta({parte, fala, pergunta, roteamento}: {parte: Parte; fala?: string; pergunta?: string; roteamento?: string}) {
+export function ParteDaResposta({parte, pergunta, roteamento}: {parte: Parte; pergunta?: string; roteamento?: string}) {
   const [p, setP] = useState(parte);
   useEffect(() => setP(parte), [parte]);
   const avancado = modoAvancado();
@@ -88,13 +88,12 @@ export function ParteDaResposta({parte, fala, pergunta, roteamento}: {parte: Par
   const soPrato = !avancado && Boolean(p.prato?.itens?.length) && !FILTRO_DO_RU.test(semAcento(p.pergunta || ''));
   const pecas = avancado ? undefined : p.componentes;
   // com as peças do LLM ou do mapa, o texto corrido sai; os cards do leitor fixo vêm junto do texto
-  const texto = soPrato || p.escolha?.length || (pecas && pecas.origem !== 'leitor') ? '' : textoVisivel(p, Boolean(fala));
+  const texto = soPrato || p.escolha?.length || (pecas && pecas.origem !== 'leitor') ? '' : textoVisivel(p);
   const acoes = (p.acoes || []).flatMap((a) => { const url = urlSegura(a.url); return url ? [{...a, url}] : []; }).slice(0, avancado ? undefined : 2);
   return (
     <Cartao como="article">
       {avancado && <Acoes><Etiqueta>{p.rotulo || 'Assistente'}</Etiqueta>{GRUPO[p.grupo || ''] && <Texto tipo="legenda">{GRUPO[p.grupo!]}</Texto>}</Acoes>}
       {p.demonstracao && <Acoes><Etiqueta tom="alerta">Resposta de exemplo: o serviço está fora agora</Etiqueta></Acoes>}
-      {fala && <Titulo nivel={3} como="p">{inline(fala)}</Titulo>}
       {p.prato && <PratoNoChat prato={p.prato} />}
       {texto && <TextoDoGuia texto={texto} />}
       {pecas && !soPrato && <RespostaEmComponentes c={pecas} />}

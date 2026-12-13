@@ -1,7 +1,6 @@
 /* As mensagens da conversa: a sua pergunta, a resposta do guia (um cartão por parte), o erro e a espera. */
 import {useEffect, useState} from 'react';
-import {modoAvancado} from '../../shared/modo.ts';
-import {Acoes, Balao, Botao, CabecalhoDeCartao, Cartao, Esqueleto, Icone, Texto, Titulo} from '../../ui/index.ts';
+import {Acoes, Balao, Botao, CabecalhoDeCartao, Cartao, Esqueleto, Icone, Texto} from '../../ui/index.ts';
 import {falhaDaIa} from './consultar.ts';
 import {ponte} from './conversa.ts';
 import {ParteDaResposta} from './ParteDaResposta.tsx';
@@ -22,13 +21,14 @@ function Erro({erro, pergunta}: {erro: string; pergunta: string}) {
 export function RespostaDoGuia({resposta, pergunta}: {resposta: Resposta; pergunta: string}) {
   const partes = resposta.erro ? [] : resposta.partes || [];
   const fala = resposta.milton?.fala;
-  // a fala vai dentro do primeiro cartão; sozinha só quando não há cartão (ou no modo avançado)
-  const falaSolta = fala && (modoAvancado() || !partes.length);
+  // a fala do Milton ("Achei isso pra você") não vira título em cima da resposta: o conteúdo já diz.
+  // Ela só aparece quando é a resposta inteira (nenhum cartão).
+  const falaSolta = fala && !partes.length;
   return (
     <div className="chat-resposta">
-      {falaSolta && <Cartao><Titulo nivel={3} como="p">{inline(fala)}</Titulo></Cartao>}
+      {falaSolta && <Cartao><Texto>{inline(fala)}</Texto></Cartao>}
       {resposta.erro && <Erro erro={resposta.erro} pergunta={pergunta} />}
-      {partes.map((p, i) => <ParteDaResposta key={i} parte={p} fala={i === 0 && !falaSolta ? fala : undefined} pergunta={pergunta} roteamento={resposta.roteamento} />)}
+      {partes.map((p, i) => <ParteDaResposta key={i} parte={p} pergunta={pergunta} roteamento={resposta.roteamento} />)}
     </div>
   );
 }
